@@ -531,3 +531,38 @@ tree (the records in `evidence/host_checks/`); of what they mutate, this section
 
 As section 13 has it, with what is said beforehand above and the rehearsal named under F4. Nothing in this section
 changed the prober: the image is section 13's, 19,260 bytes, sha256 `18cd254d…5557`, crc32 `ec805203`.
+
+## 15. S3.0 on the board, the run under the carrier (2026-11-29): PASS; COR0 is `0x02003fe5`, SINGLE clear
+
+The owner released it on 2026-11-29. One run of the set `s3_0` on `17A6`, the carrier loaded, the image of section 13
+for the first time on a board; the account is `evidence/s3_0_17A6_2026-11-29/RESULT.md`. The result was committed as
+stored (`23b272b`) before it was read. The run under `s2a` (`s3_0b`) has not been made: it waits for the owner's word
+of its own, as section 13 has it.
+
+- **A one-word read of COR0 through PCAP works in the form section 5 gave** (`28012001`): `0x02003fe5`, the same
+  three times, every read delivered.
+- **Bit 23 (SINGLE) is clear under the carrier.** By the register's word each capture loads new values. No bit set
+  that table 5-31 does not name; start-up clock CCLK; the fields are in the result note.
+- **IDCODE, CTL0 and STAT are what S2.0 read**: `0x13722093`, `0x00000501`, `0x46107ffc`. The address register
+  `0xb9b` after every read of the reference frame; the reference frame the known frame all five times; no error bit,
+  no status bit that is not usual, bit 5 not seen.
+
+**The value is the twin's default.** `02003FE5` was put into the twin as a made-up value — the word UG470's sample
+bitstream writes for another part (section 13). The device, under the carrier, reads that very word. For COR0 a
+result of the twin and a result of the board therefore do not differ in the value; that this result is the board's
+rests on the console log, on STAT (`46107ffc` here, `401079fc` in the twin) and on the processor's words in the
+header, as the result note says. No program rests on the two differing. **Not changed**: the twin's default. Whether
+it should become a word no bitstream would write — so that a twin result can never again be taken for a board's by
+its COR0 — is a small question for the owner; I would change it with the host side of S3.1, where the twin is
+touched in any case, and not on its own.
+
+**The rehearsal** (section 14, F4) was made before the precheck: a twin run of `s3_0` through the run script, stored
+under `evidence/` in a scratch copy made as the mutants tool makes its own, and the whole suite there — 1,268 run,
+three failures, all of them counts in `tests/test_evidence_audit.py`. Those counts were raised in the commit that
+stored the run (239 runs, 233 with a result of their own, 193 PASS). My first try used the pretend board of
+`tests/test_s1a_run.py`, whose address register follows another rule than the device's, and the judge failed it for
+that; the pretend board of S2 (`tests/test_s2_host.py`, `run`) is the one that stands for this device.
+
+**What it changes for the steps to come.** Nothing in the plan. `s3_0b` is as built. For S3.1: under the one design
+read so far captures are not single-shot, which is what `s3a` will ask; what COR0 holds under `s3a` is read there.
+

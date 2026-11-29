@@ -566,3 +566,33 @@ that; the pretend board of S2 (`tests/test_s2_host.py`, `run`) is the one that s
 **What it changes for the steps to come.** Nothing in the plan. `s3_0b` is as built. For S3.1: under the one design
 read so far captures are not single-shot, which is what `s3a` will ask; what COR0 holds under `s3a` is read there.
 
+## 16. S3.0 on the board, the run under `s2a` (2026-11-29): PASS; COR0 is the same word, `0x02003fe5`
+
+The owner's word of its own came after section 15 was reported: `s3_0b` may run, and what is committed is pushed when
+it is done. One run of the set `s3_0b` on `17A6`, `s2a` loaded from the card, the same image; the account is
+`evidence/s3_0b_17A6_2026-11-29/RESULT.md`. The result was committed as stored (`38c7549`) before it was read. A
+rehearsal of storing before the precheck, this time with the audit's counts raised in the scratch copy beforehand:
+the whole suite there 1,268 OK.
+
+- **COR0 under `s2a` is `0x02003fe5`, the same three times — the word read under the carrier.** SINGLE clear, no bit
+  the table does not name. The outcome section 14 named as a finding, a COR0 that differs between the two designs,
+  did not come about.
+- **IDCODE, CTL0 and STAT are what S2.1 read**: `0x13722093`, `0x00000501`, `0x46107ffc`.
+- **The design from its own side is what it was in S2.1**: the identification `53324131` at the prompt, the four
+  SLCR words as wanted, 1,164 accesses with nothing wrong, the counter running, the RAM's four states read back, the
+  shift registers holding the words they are loaded with, 256 writes and no shift counted.
+- The reference frame the same first and last (the all-zero frame under this design, as in S2.1); no error bit, no
+  status bit that is not usual, bit 5 not seen.
+
+**S3.0 is done.** Both designs read so far — one built in another project, one built here with Vivado 2025.2 — leave
+the same word in COR0, and by that word captures are not single-shot. What section 5 hung on S3.0 is answered for
+these two: nothing here asks for RCAP. It is not answered for `s3a`, which is read in S3.1 (section 5; F5 of section
+14), and RCAP stays what point 5 of section 12 made it: a proposal of its own only if COR0 has SINGLE set there.
+
+**Open, for the owner** (from section 15, unchanged): whether the twin's default for COR0 should become a word no
+bitstream would write, now that the device has read the twin's made-up word under two designs. My recommendation
+stands: with the host side of S3.1, not on its own.
+
+**Next**: S3.1 — the design `s3a`, the first capture, COR0 under it — begins with a proposal (point 1 of section 12).
+Nothing of it is built.
+

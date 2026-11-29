@@ -596,3 +596,240 @@ stands: with the host side of S3.1, not on its own.
 **Next**: S3.1 — the design `s3a`, the first capture, COR0 under it — begins with a proposal (point 1 of section 12).
 Nothing of it is built.
 
+## 17. S3.1 — the design `s3a`, and the first capture (proposal, 2026-11-29; not yet agreed)
+
+The owner (2026-11-29): begin the proposal of S3.1, and change the twin's default for COR0 with it (the open point of
+sections 15 and 16). This section is that proposal. Nothing of it is built. Every statement about the prober is
+checked against the source at `60fc3f9` (`prober/sm_core.c`, `run_s9` and what it calls; `prober/sm.h`), every one
+about the earlier designs against `pl/s2a/` and `pl/s2b/make_s2b.py`. The points for the owner are at the end.
+
+### What S3.1 asks, and what it cannot
+
+Section 5: does a capture happen, from the design's side, and is the design undisturbed by it? Three things in that:
+
+1. Does our third design answer, and is it, from its own side, what it was built to be — eight flip-flops that hold
+   what is written, and hold after configuration the initial values the source gave them?
+2. Does the write that asks for a capture return, and after it: do the eight read as before, does a stopped counter
+   stand where it stood, does CTL0 read as before, does a frame still read?
+3. What do COR0, CTL0 and STAT hold under `s3a`?
+
+**What it cannot show: that anything was captured.** `CAPTUREE2` has no output (section 2: two inputs and one
+attribute). From the design's side there is the pulse — the design counts the pulses it made on `CAP` — and nothing
+of what the device did with it. Whether a capture stored anything is seen in configuration memory alone, and
+looking there is S3.2. S3.1 reads one frame, the reference frame; if that frame changes after a capture it is a
+finding by chance and is recorded, not concluded from (outcome 8).
+
+### No new image
+
+The image of S3.0 (19,260 bytes, `18cd254d…5557`) runs both runs of S3.1 as it stands:
+
+- **Stage 9** (S2.3's: the host's list of accesses to the design, and the host's list of reads) knows nothing of
+  what the design behind the eight offsets is. It holds the identification register to the word the set names, an
+  offset to the eight registers and the envelope, and a write to the registers the set allows inside the image's own
+  bound `PL_WRITABLE9` — offsets `04`, `0c`, `10`, `14`, `18`. It is how the image of S2.3 ran `s2b`.
+- **Stage 6** (S2.0's, with COR0 since S3.0) reads the four registers and touches nothing of the PL.
+
+What stage 9 does not do: it reads CTL0 before the first state and after the last, and no other configuration
+register. So COR0 and STAT under `s3a` are read by a run of stage 6 — with the design loaded and before any capture —
+and never after a capture. I take that as enough: COR0 is a word the bitstream writes; what S3.1 wants of it is
+whether `SINGLE` is set under this design. A read of COR0 after a capture would need a new stage, a new image and
+the mutants of it, for a word nothing here expects to move (point 2).
+
+### The design `s3a` (section 6, made definite)
+
+- **The registers**, on `s2a`'s eight offsets, each thing the prober writes on an offset the image lets a run write:
+
+  | offset | name | read | write |
+  |---|---|---|---|
+  | `00` | ID | `53334131` ("S3A1") | ignored |
+  | `04` | SCRATCH | what was last written | stored |
+  | `08` | COUNT | a counter of FCLK0; stands while STOP is set | ignored |
+  | `0c` | STOP | bit 0 | bit 0: the counter stands |
+  | `10` | PROBES | the eight flip-flops, bit k from probe k | all eight loaded from bits 7..0 |
+  | `14` | — | zero | ignored |
+  | `18` | CAPTURE | zero | one pulse on `CAP`, whatever is written |
+  | `1c` | COUNTS | loads of the probes (bits 15..0) and pulses on `CAP` (bits 31..16) since the design was loaded | ignored |
+
+  A run of S3.1 is allowed the writes of `0c`, `10` and `18` (`P_PL_WRITE` = `01011000`) and no other. As in `s2a`
+  every transfer is answered: no address and no value leaves a channel waiting.
+- **The probes**: eight `FDRE`, each instantiated by name, `R` tied low, one clock enable for all eight (the load),
+  `D` of probe k the bit k written. Nothing but a write of PROBES changes them, and no reset reaches them: what they
+  hold after configuration is their `INIT`. **The initial values: `69` hex** — bit k of it for probe k (1, 0, 0, 1, 0,
+  1, 1, 0 from probe 0 up): four ones, four zeroes, the low byte of the first word `s2a` loads a shift register with,
+  so a number already in this project and not one chosen for where anything may lie. That the eight read `69` before
+  anything is written is the first known answer of S3.1.
+- **The site: `SLICE_X10Y77`**, by continuing the rule that chose `s2b`'s ten single sites (`pl/s2b/make_s2b.py`: the
+  i-th of the columns 10, 12, 20, 24, 28, 30, 32, 34, 38, 42 at row (7 + 37 i) mod 100, i from 0 to 9): the next
+  term, i = 10, takes the first column again and row 77. It is a SLICEM site of Vivado's list
+  (`pl/s2a/slicem_sites.txt`), in a column S2 measured (at row 7 only), at a row S2 did not probe — point 7 of
+  section 12 — and nothing S2 found is used to choose it. Any other site under the rule of section 6 would do as
+  well; the rule is there so that the choice is not mine (point 3).
+- **Their positions.** The eight are constrained to the site, and each to a flip-flop position of its own, the
+  position before the site as `s2a.xdc` found it must be. The names of the positions are Vivado's; the build script
+  asks Vivado for the flip-flop positions of that one site and fails unless there are eight and each probe is on the
+  one the constraints name. That is a second thing asked of Vivado's model of the part, beside the names of the
+  SLICEM sites (`pl/s2a/list_sites.tcl`): the names of the positions of one site, and nothing of where they lie
+  (point 4). **If Vivado refuses eight in one slice** — I do not know that it will take two flip-flops beside each
+  LUT position with eight separate data inputs; that a slice has eight is general knowledge (section 6) — the build
+  stops, nothing is run, and I come back with what it said and what is possible (four, or two sites).
+- **`CAPTUREE2`**: one, clocked by FCLK0, `ONESHOT` `"FALSE"`. `CAP` is high for one clock, the clock after the one
+  that took the write of CAPTURE — the same clock in which the write is answered. So at every capture the design's
+  other flip-flops are at the same point of the same transfer; what of them differs from one capture to the next is
+  what the lists of S3.2 will have to keep alike, and its restless bits will show (section 4, point 5).
+- **The counter** as in `s2a`, with the stop. **No RAM, no shift register, no block RAM, no pin**; every register
+  kept from becoming a shift register, as in `s2a`.
+- **The build script** fails unless: exactly eight `FDRE` carry the probes' names and are on the site, each on its
+  position; exactly one `CAPTUREE2` exists; no primitive whose name begins `RAM`, `SRL`, `FIFO` or `ROM` exists
+  (`s2a`'s check, turned round); everything is routed and in time. It writes the bitstream and the record
+  (`build.json`: the probes' positions, the hashes) and nothing else that describes the design.
+- **A bench** under iverilog with the AXI3 master of `s2a`'s: every register; a load; the stop; one write of CAPTURE
+  makes one pulse of one clock, counted; an access to anything else makes none. The capture itself is not simulated.
+
+### The two runs
+
+**Before either: the design to the card** — `s3a.bit` by YMODEM into RAM, its crc32, `fatwrite`, read back; the two
+designs already there read back as they were. As `evidence/card_2026-11-20/`.
+
+**Run 1, the set `s3_1r`: the design answers, and the configuration registers under it.** Stage 6, `s3_0`'s
+operations (the address register after the reference frame, IDCODE, CTL0, STAT, COR0, three times; the reference
+frame first and last), with `s3a` loaded. Before `go` the run script reads the four SLCR words and then the
+identification register at the prompt (`md.l 40000000 1`), as it does for every set of `s2a`: the first access to
+this design is made where a failure costs least. The prober touches nothing of the PL. No capture, no write to the
+design.
+
+One thing the judge needs for it: stage 6 has so far run under the carrier, and its judge holds every frame to the
+carrier's known content. Under `s3a` the reference frame has no known content; it is held to its own first reading,
+as stage 7's is under `s2a`. That is a case the judge is given by the set — `s3_1r` names `pl/s3a/design.json`,
+which has no known frames — and a set of the carrier cannot fall into it (a test, and mutants of it).
+
+**Run 2, the set `s3_1c`: the first capture.** Stage 9. The list of reads is one read: the reference frame. The
+list of accesses is five states, written out in the set at build time (no plan made at run time):
+
+- **State 0, as loaded, no capture.** PROBES must read `69`. COUNTS must read zero. COUNT is read twice (the judge:
+  it runs). STOP is written 1 and must read 1. COUNT is read twice (the judge: it stands). *The frame is read.*
+  COUNT is read (it stands); PROBES must read `69`.
+- **States 1 to 4, a capture each**, the probes at `00`, `ff`, `a5`, `5a`. PROBES is written and must read what was
+  written. COUNT is read. **CAPTURE is written.** PROBES must read the same. COUNT is read (the judge: where it
+  stood). COUNTS must read s loads and s pulses in state s. *The frame is read.* PROBES must read the same; COUNT
+  is read (where it stood).
+- **At the end of state 4**: STOP is written 0; COUNT is read twice (it runs again).
+
+"Must read" is the prober's own check (`A_EXPECT`): the first reading that is not so ends the run there, and nothing
+more is accessed — in particular **no capture is asked for unless everything before it read as it must**. What the
+counter read is recorded and compared by the judge. The prober reads CTL0 before state 0 and after state 4, and the
+reference frame at the very start and the very end; it holds the last reference read to the first (the image's
+health check). Nine records, fifty accesses to the design (the prober's own read of the identification among them),
+four captures.
+
+The judge of run 2 is new (`s3_1c_judge`): the log is the list, access for access, in order; every value read is
+worked out again from the list and the design's facts (`pl/s3a/design.json`) — the probes, the counts; the
+counter's relations (runs, stands, stands across each capture and each frame read, runs again); CTL0 the same twice,
+and what it was in run 1; the seven readings of the reference frame, compared with each other, and where they differ
+the bits listed against the state they follow.
+
+### What may come out, said beforehand
+
+1. **Pass, both runs.** The design answers; the probes hold `69` as loaded and what is written; a write of CAPTURE
+   returns and disturbs nothing S3.1 looks at; COR0 under `s3a` has `SINGLE` clear. S3.2 is proposed.
+2. **The access at the prompt does not return**, or raises an abort (run 1). As outcomes 2 and 3 of S2.1: the board
+   is switched off and on by the owner; nothing is damaged; the design goes back to the bench.
+3. **COR0 under `s3a` has bit 23 set**, though the design asks for repeated captures. Run 1 passes — the judge has no
+   known answer for COR0 — and this is its finding. By point 5 of section 12 RCAP becomes a proposal of its own. Run 2
+   is not made before the owner has said so: as it stands it would capture once and ask three times more for nothing,
+   which from the design's side looks the same (point 6).
+4. **COR0 under `s3a` differs from `02003fe5` elsewhere**, or CTL0 or STAT from what the other designs read: a
+   finding, recorded; nothing is concluded from a single bit without the owner.
+5. **The probes do not read `69` as loaded** (run 2 stops in state 0, before any capture). Either the initial value
+   of a flip-flop is not what the source says, or a probe is not connected as meant: the design goes back to the
+   bench and the build. Nothing was captured.
+6. **The write of CAPTURE does not return.** The prober says `SM9 start` and nothing more. The board is switched off
+   and on by the owner. The log is lost with it (it is in memory), so nothing says at which capture; the console log
+   and the fact are stored. A finding of weight: S3 as planned stops, and what next is the owner's.
+7. **After a capture the probes read otherwise, or the stopped counter moved, or COUNTS is not what was done.** The
+   prober stops at that reading (for the counter: the judge fails the run). A capture disturbs the design, or the
+   design is wrong; told apart by whether it is the same at every capture and by the bench. If it is the device:
+   the stop of S3 as planned (section 5).
+8. **The reference frame reads otherwise after a capture.** The run ends as a health stop — the image holds the last
+   reference read to the first — with every record taken; the judge fails it and lists which bits differ and after
+   which state. That would be captured state seen by chance, in the one frame read: recorded, and S3.2 — which looks
+   for exactly this, everywhere — would have to name another reference frame in its proposal. Not a fault of the
+   device.
+9. **Bit 5 of `INT_STS` after a read of the frame that follows a capture.** Recorded and cleared, alone, as since
+   S2.2; it would fit what S2 saw of it (a frame read whose content is not what was loaded) and nothing rests on it.
+10. **An error bit of `INT_STS`, or PCFG_DONE gone, after a capture.** The next read meets it and the run ends there
+    (`C_LATE`, `C_DEVERR`, `C_DONE_DROPPED`). A finding of weight, as outcome 6.
+11. **CTL0 after the captures is not CTL0 before them.** The judge fails the run; a finding.
+12. **The counter does not stand when stopped, or does not run again** — with no capture involved (state 0, the end
+    of state 4): the design is wrong; back to the bench.
+
+### The twin, and its COR0
+
+- **A model of `s3a`** behind the eight offsets (`SM_DESIGN=s3a`): the registers above; the probes at `69` when the
+  run begins; a capture as a counted pulse. A switch for each outcome the prober or the judge can meet: the probes
+  loaded otherwise (5); a capture that changes a probe, moves the counter, or is not counted (7); a cell of a probe
+  put into the reference frame, so that a capture changes it (8); bit 5 after such a read (9); an error bit after a
+  capture (10); another CTL0 afterwards (11); a counter that does not stop (12). A write that never returns (6) and
+  an access that hangs (2) cannot be met by a twin; the pretend board of the run script's tests has them.
+- **Where captured state shows in the twin's frames** is made up, as the places of the RAM were in S2.2's twin, and
+  only as far as outcome 8 needs it. The model of capture into configuration memory proper — every flip-flop, a
+  single-shot device — is S3.2's.
+- **The default of COR0 becomes `F2003FE5`**: the word the device read, with bits 28 to 31 set — bits UG470's table
+  5-31 has reserved and both designs read as zero. A result of the twin then says in its own verdict that bits are
+  set which the table does not name, and cannot be taken for a board's by its COR0; the fields that mean something
+  (`SINGLE` clear, the start-up clock) stay what the device has, so that the twin's default is still a device whose
+  captures repeat. Tests that want a particular word name it, as they do now. The image does not change by this
+  (`prober/twin_hal.c` is no part of it; a test holds the hash). The twin's IDCODE and CTL0 stay the device's words —
+  they are known answers — and its STAT already differs (point 7).
+
+### What has to be built, and what it costs
+
+The design, its bench, build script and record; a trial build first (about three minutes), because of the eight
+positions. The twin's model. Two sets and their words; the judge's case for stage 6 under a design without known
+frames; the judge of run 2; the run script's entries (the design, the identification, the SLCR words at the prompt
+for `s3_1r` too). `tests/test_s2_numbers.py` extended to the programs of S3 (section 7). Tests; mutants of what is
+new and of what changed — the prober's own are not among them, the image does not change; the owner's review; a
+rehearsal of storing for each run, with the pretend board of S2. Then the board: the card, run 1, run 2 — a few
+minutes of board time in all.
+
+By point 2 of section 12 S3 stays among the stages that only read for the mutant rule: the suite, the mutants of the
+increment, the review; the complete set before S4.
+
+### What S3.1 will not show
+
+- That a capture stored anything, or where. S3.2.
+- That the design is undisturbed in what S3.1 does not look at: the registers of the AXI front, the scratch
+  register. S3.2's captures of one state twice look at every flip-flop.
+- That a capture with the counter running, or in the middle of another access, does no harm: every capture here is
+  made at one point of one kind of transfer, with the counter stopped.
+- COR0 or STAT after a capture.
+
+### For the owner
+
+1. **The cut**: two runs — `s3_1r` (the design answers at the prompt; IDCODE, CTL0, STAT, COR0 under it; stage 6; no
+   capture) and `s3_1c` (the design from its own side and four captures; stage 9) — and the design to the card
+   before them. I recommend it. The other way is one run: stage 9 alone, leaving COR0 under `s3a` unread; then
+   `SINGLE` under this design would be found only by S3.2.
+2. **No new image; COR0 and STAT are read before any capture and not after.** I recommend it. The other way is a new
+   stage that reads them after a capture as well: a new image, its mutants, and a review of the prober, for words
+   nothing expects to move.
+3. **The site `SLICE_X10Y77`**, by the next term of `s2b`'s rule. I recommend it. Another rule would do; what should
+   not be is a site chosen by looking at what S2 found.
+4. **The eight probes each on a named flip-flop position**, the names asked of Vivado for that one site by the build
+   script. I recommend it: the description of S3.3 can then say probe k is on position such-and-such from the
+   constraints, checked by the build. The other way is `s2a`'s for its RAM: only the site constrained, and the
+   positions taken from the build's record, which asks Vivado nothing new before the build.
+5. **The initial values `69`**, and the four captured states `00`, `ff`, `a5`, `5a`. S3.1 does not look for
+   content, so the states only have to differ from each other and from `69`.
+6. **Two words, as in S3.0**: the card and run 1 on one; run 2, the first capture, on a word of its own after run 1
+   is reported. And if run 1 finds `SINGLE` set (outcome 3), run 2 waits for the owner's decision. I recommend both.
+7. **The twin's COR0 `F2003FE5`**, changed with this step's host side as the owner said. The other choice I see is a
+   word that shares nothing with the device's (so that no field of a twin result is a device's either); I recommend
+   `F2003FE5` because the twin then stays a model of a device whose captures repeat, which the tests of S3.2 will
+   want as the default.
+8. **The health check and outcome 8.** The image ends the run as a health stop if the reference frame changed. I
+   recommend leaving that as it is and naming the outcome, as above: it costs nothing unless it happens, and if it
+   happens the run is whole and says what changed.
+
+If this is agreed, the next thing built is the design and its trial build — because point 4 can fail there — then
+the rest of the host side, its "as built" section here, and the owner's review. The board on the owner's word.
+

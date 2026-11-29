@@ -145,11 +145,20 @@ def params_valid(par: list[int], stage: int) -> bool:
     return not any(par[24:32])
 
 
-def judge(words: list[int], known: dict | None, planned: list[int], stage: int = 6) -> dict:
+def judge(words: list[int], known: dict | None, planned: list[int], stage: int = 6, own_design: bool = False) -> dict:
     """`known`: for stage 6 the known frames (data/known_frames_17A6.json); for stage 7 the facts of the probe
-    design (pl/s2a/design.json), of which the words loaded into the shift registers are used."""
+    design (pl/s2a/design.json), of which the words loaded into the shift registers are used.
+
+    `own_design` (S3.1, docs/s3_plan.md, section 17): stage 6 with a design of ours loaded instead of the carrier. No
+    frame has a known content then: every frame delivered cleanly is held to the first clean reading of its address
+    in the run. `known` is that design's record, and one that brings known frames is refused: it is the carrier's,
+    and a run under the carrier is not judged this way. Only the judge of such a set asks for this (s3_1r_judge)."""
     out: dict = {"problems": [], "records": []}
     bad = out["problems"].append
+    if own_design and (stage != 6 or not known or "frames" in known or "id" not in known):
+        bad("judged as a run under a design of ours: that is stage 6 with the design's own record, which names no known frame")
+        out["verdict"] = "INVALID"
+        return out
     HB = header_words(stage)
 
     def invalid(why: str) -> dict:
@@ -234,7 +243,8 @@ def judge(words: list[int], known: dict | None, planned: list[int], stage: int =
         bad(f"the run reports done, but its final INT_STS {sts1:08x} has PCFG_DONE clear or an error bit set")
 
     # ---- the records, each from its raw words
-    frames_known = {int(k, 16): [int(w, 16) for w in v["words"]] for k, v in known["frames"].items()} if stage == 6 and known else {}
+    frames_known = {int(k, 16): [int(w, 16) for w in v["words"]] for k, v in known["frames"].items()} if stage == 6 and known and not own_design else {}
+    first_reading: dict[int, tuple[int, list[int]]] = {}   # own_design: address -> (the record, the frame) of its first clean reading
     recs: list[dict] = []
     first_clean: dict[int, dict] = {}
     seen: dict[int, dict[int, list[int]]] = {}        # register -> value read -> records
@@ -322,7 +332,12 @@ def judge(words: list[int], known: dict | None, planned: list[int], stage: int =
         digests = []
         for j, frame in enumerate(rec["frames"]):
             digests.append(hashlib.sha256(b"".join(struct.pack(">I", w) for w in frame)).hexdigest())
-            if code == 0 and stage == 6:
+            if code == 0 and own_design:
+                was = first_reading.setdefault(far + j, (i, frame))
+                if frame != was[1]:
+                    diff = [k for k in range(FRAME) if frame[k] != was[1][k]]
+                    bad(f"record {i}: frame {j} (FAR {far + j:#010x}) read cleanly but differs from its first reading (record {was[0]}) in {len(diff)} word(s), first at {diff[0]}")
+            elif code == 0 and stage == 6:
                 if far + j not in frames_known:
                     bad(f"record {i}: no known answer for FAR {far + j:#010x}")
                 elif frame != frames_known[far + j]:

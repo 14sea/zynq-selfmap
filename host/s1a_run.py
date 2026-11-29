@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """A board run of one stage: exactly what the host types into U-Boot, in order.
 
-    s1a_run.py [--stage s1a|s1b0|s1b0b|s1b1|s1b1r|s1b2|rate*|dx*|s2_*|s3_0|s3_0b] --dry-run          print the whole plan and exit; touches no serial port
-    s1a_run.py [--stage s1a|s1b0|s1b0b|s1b1|s1b1r|s1b2|rate*|dx*|s2_*|s3_0|s3_0b] --go --out DIR     run it (refuses unless the image on disk is the one tests fixed)
+    s1a_run.py [--stage s1a|s1b0|s1b0b|s1b1|s1b1r|s1b2|rate*|dx*|s2_*|s3_0|s3_0b|s3_1r|s3_1c] --dry-run          print the whole plan and exit; touches no serial port
+    s1a_run.py [--stage s1a|s1b0|s1b0b|s1b1|s1b1r|s1b2|rate*|dx*|s2_*|s3_0|s3_0b|s3_1r|s3_1c] --go --out DIR     run it (refuses unless the image on disk is the one tests fixed)
 
 The stages share everything but the parameter block, the judge and the size of a record; the prober
 image is the same and picks the stage from the parameter block.
@@ -66,6 +66,8 @@ import s2_5c_judge  # noqa: E402
 import s2_5f_judge  # noqa: E402
 import s2_5s_judge  # noqa: E402
 import s2_3_states  # noqa: E402
+import s3_1c_judge  # noqa: E402
+import s3_1r_judge  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
@@ -122,6 +124,17 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # loaded. Their judges are S2.0's and S2.1's: which register an operation reads is the host's table.
           "s3_0": {"judge": s2_0_judge, "expected": ROOT / "build" / "prober" / "expected_s3_0.json"},
           "s3_0b": {"judge": s2_1_judge, "expected": ROOT / "build" / "prober" / "expected_s3_0b.json", "known": ROOT / "pl" / "s2a" / "design.json"},
+          # S3.1 (docs/s3_plan.md, section 17): the third probe design, s3a — eight flip-flops and the capture primitive —
+          # with the image as it is. s3_1r: the set of s3_0 word for word, with s3a loaded: the four registers under
+          # this design, no access to it by the prober. The first access to the design is made at the prompt all the
+          # same (before_go; the set says what must be read there, since stage 6 has no words for it). Under a design
+          # of ours no frame has a known content: the judge holds every frame to its first reading.
+          "s3_1r": {"judge": s3_1r_judge, "expected": ROOT / "build" / "prober" / "expected_s3_1r.json", "known": ROOT / "pl" / "s3a" / "design.json"},
+          # s3_1c: the capture run — stage 9, five states, a capture in four of them, the reference frame read in each.
+          # Both lists are the set's own, written with it; no plan is made at run time. The census is what the stage's
+          # judge holds the list of reads and the address register to.
+          "s3_1c": {"judge": s3_1c_judge, "expected": ROOT / "build" / "prober" / "expected_s3_1c.json", "known": ROOT / "pl" / "s3a" / "design.json",
+                    "census": s2_2_shares.CENSUS},
           # S2.2 (section 19): one run of the chain that reads block type 0 in three states of the design's RAM. The set
           # has no list of reads of its own: a run is of one share of the census's addresses, given at run time
           # (--share), see with_share() below. What the judge holds the run to is the design's facts and the census.
@@ -392,16 +405,25 @@ def before_go(exp: dict, pl_bytes: int, pl_crc: str) -> list[dict]:
     add("the design in RAM is the file, whichever way it came", f"crc32 {PL_ADDR:08x} {pl_bytes:x}", f"crc32 {pl_crc}", crc=pl_crc)
     add("configure the PL", f"fpga loadb 0 {PL_ADDR:08x} {pl_bytes:x}", "no error", timeout=60)
     add("status after the load", "md.l f800700c 1", "bit 2 (PCFG_DONE) set", bit=(2, True))
+    prompt = None
     if int(exp["params"][P_STAGE], 16) in (7, 8, 9):
         # S2.1 and every stage after it that touches user logic: the first access to it is made here, at the prompt, where a design that does not answer costs
         # a power cycle and nothing else. Before it, the PS side of the PL as the prober itself will want it: the four
         # words the set carries. The prober runs in U-Boot's context and mapping, so this read is the read it will make.
-        for k, (addr, name) in enumerate(SLCR_GATES):
-            want = int(exp["params"][P_SLCR + k], 16)
+        prompt = ([int(exp["params"][P_SLCR + k], 16) for k in range(len(SLCR_GATES))], int(exp["params"][P_PL_ID], 16), int(exp["params"][P_PL_LO], 16))
+    elif "at_the_prompt" in exp:
+        # S3.1, run 1: a design of ours under a stage that does not touch it. The same steps are made at the prompt — the
+        # first access to a new design belongs here — and what they must read is the set's own word: stage 6 has no
+        # place for it in the parameter block, whose unused words must be zero.
+        prompt = ([int(w, 16) for w in exp["at_the_prompt"]["slcr"]], int(exp["at_the_prompt"]["id"], 16), int(exp["at_the_prompt"]["address"], 16))
+        if len(prompt[0]) != len(SLCR_GATES):
+            raise ValueError("the set does not name the four SLCR words that must be read at the prompt")
+    if prompt:
+        for (addr, name), want in zip(SLCR_GATES, prompt[0]):
             add(f"{name} is as recorded on this board", f"md.l {addr:08x} 1", f"reads {want:08x}", word=want)
-        ident = int(exp["params"][P_PL_ID], 16)
+        ident = prompt[1]
         add("THE FIRST ACCESS TO USER LOGIC: the design's identification register. If no prompt comes back, the design does not answer: power cycle",
-            f"md.l {int(exp['params'][P_PL_LO], 16):08x} 1", f"reads {ident:08x}", word=ident)
+            f"md.l {prompt[2]:08x} 1", f"reads {ident:08x}", word=ident)
     add("zero the parameter block", f"mw.l {PAR_ADDR:08x} 0 {PAR_WORDS:x}", "prompt")
     for i, w in enumerate(exp["params"]):
         if int(w, 16):

@@ -1,0 +1,30 @@
+{
+ "schema": "probe_design_build",
+ "schema_version": 1,
+ "name": "s3a",
+ "part": "xc7z010clg400-1",
+ "vivado": "2025.2",
+ "flip_flop_positions_of_the_site": ["A5FF", "AFF", "B5FF", "BFF", "C5FF", "CFF", "D5FF", "DFF"],
+ "probes": {
+    "regs/probe0": {"site": "SLICE_X10Y77", "bel": "AFF", "primitive": "FDRE", "init": 1},
+    "regs/probe1": {"site": "SLICE_X10Y77", "bel": "BFF", "primitive": "FDRE", "init": 0},
+    "regs/probe2": {"site": "SLICE_X10Y77", "bel": "CFF", "primitive": "FDRE", "init": 0},
+    "regs/probe3": {"site": "SLICE_X10Y77", "bel": "DFF", "primitive": "FDRE", "init": 1},
+    "regs/probe4": {"site": "SLICE_X10Y77", "bel": "A5FF", "primitive": "FDRE", "init": 0},
+    "regs/probe5": {"site": "SLICE_X10Y77", "bel": "B5FF", "primitive": "FDRE", "init": 1},
+    "regs/probe6": {"site": "SLICE_X10Y77", "bel": "C5FF", "primitive": "FDRE", "init": 1},
+    "regs/probe7": {"site": "SLICE_X10Y77", "bel": "D5FF", "primitive": "FDRE", "init": 0}
+ },
+ "capture": {"cell": "regs/capture", "primitive": "CAPTUREE2", "oneshot": "FALSE"},
+ "setup_slack_ns": 2.529,
+ "hold_slack_ns": 0.179,
+ "clock_period_ns": 10.000,
+ "bitstream": {"file": "s3a.bit", "sha256": "1974b6a30dc6e63cdf4b09b72cbf68cd7a45a374b1b53891a78947deeae1e691", "bytes": 2083859},
+ "sources": {
+    "pl/s3a/s3a_top.v": "23fd2adea375b36afad2d55332aee094d7af26a44996dc411da0917bb889463d",
+    "pl/s3a/s3a_regs.v": "88dea9feae7dcce9944468b7229d9bb5e93c4164ace9539e66ade940c2801fc2",
+    "imported/fabricmap/carrier_axi3_lite.v": "4a6c3bb8a13693ed3d6a1d5382aff83aa3b74ebedeae99df262343ce32448fdf",
+    "pl/s3a/s3a.xdc": "f9270edb79592bb173bc4cf5e20d0c2bf90b14e3db3686b1c0fe0cab39c8c76c",
+    "pl/s3a/build_s3a.tcl": "0bc166dc49b268df56ca1d6a016ff18e0fecd87f0016c7cc77544fdad29cb411"
+ }
+}

@@ -32,7 +32,11 @@
  *
  * S2.0 and S2.1 (docs/s2_plan.md). The engine answers a one-word read of IDCODE, CTL0 and STAT as well, and since
  * S3.0 (docs/s3_plan.md) of COR0; what they hold is SM_CREG=idcode:V,ctl0:V,stat:V,cor0:V (hex), each with a default
- * that is made up (COR0's is the word UG470's sample bitstream writes, for another part). The four SLCR words stage 7 looks at can be
+ * of its own. IDCODE's and CTL0's are the words the board read (they are known answers); STAT's is made up; COR0's
+ * is the word the board read under two designs on 2026-11-29 with bits 28 to 31 set — bits UG470's table has reserved
+ * and the board read as zero — so that a result of the twin says of itself, in the judge's own words, that bits are
+ * set which the table does not name, and is not taken for a board's (docs/s3_plan.md, sections 15 and 17). The fields
+ * that mean something are the device's: SINGLE clear. The four SLCR words stage 7 looks at can be
  * read, and the eight registers of the probe design s2a: a scratch register, a counter, a LUT RAM of 64 x 4 bits
  * written through an address and a data register, four shift registers of 32 bits whose outputs can be read, and
  * the design's count of writes and shifts. This is the design as its source describes it, not the board.
@@ -86,6 +90,23 @@
  *   bmiss                            a write to every site does not reach site 7
  *   bdisturb@R                       frame read R changes a cell (site 3, memory 1, address 9)
  *
+ * S3.1 (docs/s3_plan.md, sections 6 and 17). SM_DESIGN=s3a puts the third probe design behind the eight offsets: 0x04
+ * a scratch register; 0x08 the counter, which stands while the stop is set; 0x0c the stop (bit 0); 0x10 the eight
+ * probes — a write loads them, a read gives them; before any write they hold 0x69, what the design gives them as
+ * initial values; 0x14 nothing; 0x18 the capture — a write is one pulse on CAP and counted, a read gives zero; 0x1c
+ * the count of loads (low half) and of pulses (high half). A write to 0x14 is logged as a VIOLATION.
+ * What a capture does to configuration memory is modelled only as far as S3.1 needs it. SM_FFMAP=<file> says where a
+ * probe's captured state shows: a line for each place — the probe, the frame address (hex), the word, the bit, and 1
+ * if inverted. Before the first capture a frame reads as the file of frames has it; after a capture each such place
+ * delivers what its probe held at the last capture that took. If COR0 has bit 23 set (SM_CREG), only the first
+ * capture takes: nothing here sends RCAP. Where such cells lie on the device nobody here knows. Faults of this design:
+ *   probesinit                       the probes hold 0x68 before anything is written
+ *   capdisturbs capmoves             a capture changes probe 4 / moves the stopped counter
+ *   capuncounted                     the design does not count a capture
+ *   caperr capdrop                   a capture leaves an error bit in INT_STS / takes PCFG_DONE away
+ *   capctl0                          after a capture CTL0 reads otherwise
+ *   nostop                           the counter goes on although the stop is set
+ *
  * SM_DIRTY=1 (review of 5936a8e): memory holds something when the prober starts, as on a board, where the result of
  * the run before lies where this run's will. Every word then holds a word of its own, and a result that takes in a
  * word neither the prober nor the engine wrote in this run is not written out: the twin says STALE and ends with 4.
@@ -130,7 +151,7 @@ static uint32_t shows(uint32_t position)
 static uint32_t queue[4096]; static unsigned q_n, q_at;
 
 /* configuration registers a read-only stage may read one word of, beside FAR (S2.0) */
-static uint32_t creg_idcode = 0x13722093u, creg_ctl0 = 0x00000501u, creg_stat = 0x401079FCu, creg_cor0 = 0x02003FE5u;
+static uint32_t creg_idcode = 0x13722093u, creg_ctl0 = 0x00000501u, creg_stat = 0x401079FCu, creg_cor0 = 0xF2003FE5u;
 static unsigned n_stat_reads; static int disturbed;
 
 /* the PS side of the PL, and the probe design s2a */
@@ -150,6 +171,17 @@ static struct { uint32_t addr, mem, far, word, bit, inv; } srl_place[MAX_PLACES]
 #define MAX_BPLACES 40000u
 static int design_b; static uint32_t b_site, b_ram[B_SITES][RAM_DEPTH];
 static struct bplace { uint32_t far, site, addr, mem, word, bit, inv; } b_place[MAX_BPLACES]; static unsigned n_bplaces;
+/* the third probe design, s3a (SM_DESIGN=s3a): eight flip-flops and the capture primitive behind the same offsets */
+#define C_ID_WORD  0x53334131u                         /* "S3A1" */
+#define C_PROBES_INIT 0x69u                            /* what pl/s3a gives the eight probes as initial values */
+#define C_STOP     0x0Cu
+#define C_PROBES   0x10u
+#define C_NONE     0x14u
+#define C_CAPTURE  0x18u
+#define C_COUNTS   0x1Cu
+#define MAX_FFPLACES 64u
+static int design_c; static uint32_t c_probes = C_PROBES_INIT, c_stop, c_loads, c_caps, c_taken, c_captured;
+static struct { uint32_t probe, far, word, bit, inv; } ff_place[MAX_FFPLACES]; static unsigned n_ff_places;   /* SM_FFMAP */
 static int by_far(const void *x, const void *y)
 {
     const struct bplace *a = x, *b = y;
@@ -217,6 +249,12 @@ static const uint32_t *frame(uint32_t far)
             changed[b_place[i].word] = (changed[b_place[i].word] & ~(1u << b_place[i].bit)) | cell << b_place[i].bit;
         }
     }
+    for (i = 0; i < n_ff_places && c_taken; i++)                              /* s3a: what the last capture that took stored of a probe */
+        if (ff_place[i].far == far) {
+            uint32_t cell = ((c_captured >> ff_place[i].probe) & 1u) ^ ff_place[i].inv;
+            if (!shown++) memcpy(changed, f, sizeof changed);
+            changed[ff_place[i].word] = (changed[ff_place[i].word] & ~(1u << ff_place[i].bit)) | cell << ff_place[i].bit;
+        }
     if (!disturbed) return shown ? changed : f;
     if (!shown) memcpy(changed, f, sizeof changed);
     changed[3] ^= 0x00010000u;
@@ -333,9 +371,49 @@ static void wait_over(void)
 }
 void hal_watch(const uint32_t *polls) { wait_over(); watch = polls; }
 
+/* s3a: a read of one of its eight registers */
+static uint32_t c_rd(uint32_t off)
+{
+    uint32_t v;
+    switch (off) {
+    case PL_ID:      return fault_on("plid") ? 0x53334132u : C_ID_WORD;
+    case PL_SCRATCH: return pl_scratch;
+    case PL_COUNT:   v = pl_count; if (!fault_on("countstuck") && (!c_stop || fault_on("nostop"))) pl_count += 37u; return v;
+    case C_STOP:     return c_stop;
+    case C_PROBES:   return c_probes;
+    case C_COUNTS:   return c_loads | c_caps << 16;
+    default:         return 0u;                         /* 0x14 and the capture read zero */
+    }
+}
+
+/* s3a: a write. The capture is the write of 0x18: one pulse, counted; what it stores is what the probes hold now. */
+static void c_wr(uint32_t a, uint32_t v)
+{
+    switch (a - PL_BASE) {
+    case PL_SCRATCH: pl_scratch = v; break;
+    case C_STOP:     c_stop = v & 1u; break;
+    case C_PROBES:   c_probes = v & 0xFFu; c_loads = (c_loads + 1u) & 0xFFFFu; break;
+    case C_CAPTURE:  if (!fault_on("capuncounted")) c_caps = (c_caps + 1u) & 0xFFFFu;
+                     if (!(c_taken && (creg_cor0 >> 23 & 1u))) { c_captured = c_probes; c_taken = 1u; }   /* single-shot: only the first takes */
+                     if (fault_on("capdisturbs")) c_probes ^= 0x10u;
+                     if (fault_on("capmoves"))    pl_count += 1u;
+                     if (fault_on("caperr"))      reg_sts |= 0x00040000u;
+                     if (fault_on("capdrop"))     reg_sts &= ~STS_PCFG_DONE;
+                     if (fault_on("capctl0"))     creg_ctl0 |= 0x00000010u;
+                     break;
+    default: printf("VIOLATION write %08x: no register of s3a that is written\n", a); wild(); break;
+    }
+}
+
 uint32_t hal_rd(uint32_t a)
 {
     uint32_t v;
+    if (design_c && a >= PL_BASE && a < PL_BASE + PL_SPAN && !(a & 3u)) {
+        v = c_rd(a - PL_BASE);
+        wait_over();
+        printf("R %08x %08x\n", a, v);
+        return v;
+    }
     switch (a) {
     case DEVCFG_CTRL:    v = reg_ctrl; break;
     case DEVCFG_MCTRL:   v = reg_mctrl; break;
@@ -376,6 +454,7 @@ void hal_wr(uint32_t a, uint32_t v)
 {
     wait_over();
     printf("W %08x %08x\n", a, v);
+    if (design_c && a >= PL_BASE && a < PL_BASE + PL_SPAN) { c_wr(a, v); return; }
     switch (a) {
     case DEVCFG_INT_STS:  if (v != STS_SEU_ERR && fault_at("preclear", n_dma + 1u)) reg_sts |= 0x00040000u;
                           if (!fault_on("stale")) reg_sts &= ~(fault_on("donestays") ? v & ~0x00001000u : v); else reg_sts |= 0x00000800u;
@@ -551,6 +630,19 @@ int main(int argc, char **argv)
             if (!feof(m)) { fclose(m); return 2; }       /* a line that is no place, or more places than there is room for */
             fclose(m);
             qsort(b_place, n_bplaces, sizeof b_place[0], by_far);
+        }
+        design_c = getenv("SM_DESIGN") && !strcmp(getenv("SM_DESIGN"), "s3a");
+        if (design_c && fault_on("probesinit")) c_probes = C_PROBES_INIT ^ 1u;
+        if (design_c && getenv("SM_FFMAP")) {
+            FILE *m = fopen(getenv("SM_FFMAP"), "r"); unsigned long a, c, d, e, g;
+            if (!m) return 2;
+            while (n_ff_places < MAX_FFPLACES && fscanf(m, "%lu %lx %lu %lu %lu", &a, &c, &d, &e, &g) == 5) {
+                if (a >= 8u || d >= FRAME_WORDS || e >= 32u || g > 1u) return 2;
+                ff_place[n_ff_places].probe = (uint32_t)a; ff_place[n_ff_places].far = (uint32_t)c; ff_place[n_ff_places].word = (uint32_t)d;
+                ff_place[n_ff_places].bit = (uint32_t)e; ff_place[n_ff_places].inv = (uint32_t)g; n_ff_places++;
+            }
+            if (!feof(m)) { fclose(m); return 2; }       /* a line that is no place, or more places than there is room for */
+            fclose(m);
         }
         if (fault_on("ctrl"))   reg_ctrl &= ~0x08000000u;
         if (fault_on("lpbk"))   reg_mctrl |= MCTRL_PCAP_LPBK;

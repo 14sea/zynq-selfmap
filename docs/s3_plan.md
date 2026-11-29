@@ -833,3 +833,154 @@ increment, the review; the complete set before S4.
 If this is agreed, the next thing built is the design and its trial build — because point 4 can fail there — then
 the rest of the host side, its "as built" section here, and the owner's review. The board on the owner's word.
 
+## 18. Decisions on S3.1 (owner, 2026-11-29)
+
+The owner: all eight points of section 17 as recommended, and begin the host side.
+
+1. **Two runs**, `s3_1r` and `s3_1c`, the design to the card before them.
+2. **No new image**; COR0 and STAT are read before any capture and not after.
+3. **The site `SLICE_X10Y77`**, by the next term of `s2b`'s rule.
+4. **Each probe on a named flip-flop position**, the names asked of Vivado for that one site by the build script.
+5. **The initial values `69`**; the captured states `00`, `ff`, `a5`, `5a`.
+6. **Two words**: the card and run 1 on one; run 2, the first capture, on a word of its own; and run 2 waits for the
+   owner if run 1 finds `SINGLE` set.
+7. **The twin's COR0 `F2003FE5`**.
+8. **The health check stays**; outcome 8 is named.
+
+## 19. S3.1 as built (2026-11-29; host side, nothing on a board yet)
+
+What section 17 asked for, with the image untouched: 19,260 bytes, sha256 `18cd254d…5557`, held by a test of this
+step as by S3.0's.
+
+### What was built
+
+- **The design** (`pl/s3a/`): `s3a_regs.v`, `s3a_top.v` (`s2a`'s top level with the two names changed — a test holds
+  that), `s3a.xdc`, `build_s3a.tcl`, `tb_s3a.v`, `design.json`. **The first build was the build**: Vivado took eight
+  `FDRE` on the eight flip-flop positions of `SLICE_X10Y77`, each where the constraints name it (`AFF`, `BFF`, `CFF`,
+  `DFF`, `A5FF`, `B5FF`, `C5FF`, `D5FF` for probe 0 to 7), with the initial values of the source and one `CAPTUREE2`,
+  `ONESHOT` `"FALSE"`; setup slack 2.5 ns against the 10 ns the design is held to. Nothing was changed in the sources
+  afterwards, so its record is the record (`pl/s3a/build.json`) and its bitstream the design: 2,083,859 bytes, sha256
+  `1974b6a3…e691`, crc32 `3c17337f`; the copy in git is `evidence/s3_1_build_2026-11-29/s3a.bit`, and
+  `host/stage_designs.py` stages it as the other three. Vivado warned at synthesis that the capture primitive has no
+  output and may be removed; the script requires it after routing, and it is there.
+- **What the build script asks of Vivado**, beyond building: the positions of that one site whose names end in `FF`
+  (there must be eight, the eight the constraints name); of each probe its site, its position, what it is and its
+  initial value; of the capture primitive its `ONESHOT`; the clock's period and the two slacks. A test holds the
+  script to exactly these questions.
+- **The bench** (555 checks): every register; the probes at `69` before anything is written and through all 256
+  contents, read through the register and inside Vivado's model of `FDRE`; the stop; one write of CAPTURE one clock of
+  `CAP`, in the clock in which the write is answered, counted; no pulse from a read, a load, a write of part of a
+  word or a far address.
+- **The twin** (`prober/twin_hal.c`, `SM_DESIGN=s3a`): the registers; the probes at `69`; a capture a counted pulse;
+  `SM_FFMAP` for where a probe's captured state shows in a frame (made up by each test); a device whose COR0 has bit
+  23 set takes the first capture only. Faults: `probesinit`, `capdisturbs`, `capmoves`, `capuncounted`, `caperr`,
+  `capdrop`, `capctl0`, `nostop`. **COR0's default is `F2003FE5`.**
+- **The list of accesses** (`host/s3_1_states.py`): five states, 59 entries, 50 accesses with the prober's own, as
+  section 17 has them, written into the set at build time with the list of reads (`10000b99`).
+- **Two sets**: `s3_1r` — `s3_0`'s parameter block word for word, `s3a` loaded, no known frame, and beside the block
+  what the run script must read at the prompt (`at_the_prompt`: the four SLCR words, the identification, its
+  address), since stage 6 has no word for a design and its unused words must be zero. `s3_1c` — stage 9, the envelope
+  of the register sets (`b98` to `b9a`), 9 records, 4,500 words.
+- **The run script**: the two entries; the steps at the prompt taken from the block (stages 7 to 9, as before) or
+  from the set's own word (`s3_1r`).
+- **The judges**: `s3_1r_judge` — the judge of stage 6 told that a design of ours is loaded (`s2_judge`,
+  `own_design`): every frame delivered is held to the first reading of its address; a record that brings known
+  frames, or no identification, or another stage, is refused as INVALID. `s3_1c_judge` — the judge of stage 9 for
+  everything of the stage, and for the design's side what section 17 says: the probes worked out from the log, the
+  counts, the counter's standing and running by the stop the log shows, CTL0 twice, every reading of the reference
+  frame against the first with the bits that differ listed by state.
+
+### Where it departs from section 17, and what was not known there
+
+1. **CTL0 against run 1.** Section 17 has the judge of run 2 hold CTL0 to "what it was in run 1". It holds CTL0 to be
+   the same before the first state and after the last, and reports it. That it is the word run 1 read is for the
+   result note to say: the judge would need run 1's stored result, and S3.1 has no chain to hand it over. Said here
+   so that it is not taken as checked by a program.
+2. **A file of four bytes by YMODEM.** The list of reads of run 2 is one word. No run on the board has sent a file
+   that small (the lists of S2 had dozens of words). The run script holds what U-Boot reports of the size, and the
+   checksum of what is in memory, before `go`: if it does not arrive, nothing was started.
+3. **Outcomes 6 and 10 as the image has them.** An error bit after a capture ends the run at the next read with
+   status `224` (the bit stood there when a transfer was to begin), PCFG_DONE gone with `223`; four records then, the
+   last the read that met it. The judge says the run did not complete and counts the anomalous read.
+4. **Outcome 8 on a single-shot device** is not what section 17 describes for a device whose captures repeat: every
+   reading after the first capture then shows the first capture. A test has both.
+5. **The judge's number for where the records begin** (180) is written in the judge and held to the plan by a test,
+   not worked out from the plan when the judge is loaded — see the mutants below.
+
+### What the tests and the look at the mutants showed, and what was changed for it
+
+- **A wrong design the bench passed.** A register file that lowers `CAP` when the write's response is taken, instead
+  of in the next clock, passed the bench. Behind the copied front it is the same design: the front takes the
+  register file's response in the clock after it is given, whatever the processor does. The bench now has a write of
+  CAPTURE whose response the master lets wait five clocks — one clock of `CAP` there too — and the test of wrong
+  designs says why that one is not among them.
+- **A fault of the twin that undid itself.** `capctl0` turned a bit of CTL0 over at every capture: four captures,
+  and CTL0 was as before. Seen when the sweep of faults passed that one. It sets the bit now.
+- **A record with seven probes was a `KeyError`.** `s3_1_states.initial` asked for the eighth before it had counted
+  them. It counts first and says what is wrong.
+- **Three mutants that took the suite down instead of failing it.** The judge of run 2 made the plan when it was
+  loaded, to know its header's length. A plan that refuses — the list without its capture, a captured state equal to
+  the state as loaded, a register written that the step does not write — then raised in every module that loads the
+  run script; the tests of those modules did not run, which the mutant tool calls a mutant that did not build. The
+  same fault as section 25 of `docs/s2_plan.md` in another place, and it would have meant that a damaged
+  `pl/s3a/design.json` stops the run script for every stage. The judge now carries the number; a test holds it to
+  the plan and holds that no plan is made when the judge is loaded. (`s2_3c_judge` and its kin do work out their
+  header from `pl/s2a/design.json` when loaded. Not changed here: those stages are closed.)
+- **The number 50.** The number the judge now carries — the accesses of the capture run's log — is also the number of
+  rows in a half of the device, which the list of sites gives. The test that keeps numbers of the part out of the
+  programs (section 7; extended to the programs of S3 in this step) failed the suite for it, as it is meant to: the
+  number is listed there now with where it comes from. A coincidence, and the test did its work on its first day
+  over S3.
+
+### Tests
+
+1,324 (56 new: 18 in `tests/test_pl_s3a.py`, 38 in `tests/test_s3_1_host.py`; the tests of staging, of the image's
+sets and of the numbers of the part are extended, the last to the programs of S3 as section 7 said). In
+`tests/test_s3_1_host.py`: both sets word by word and the list of accesses entry by entry; the dry runs; run 1 clean,
+with what the prompt must read held before `go`, with `SINGLE` set, with the carrier's frames refused; run 2 clean
+and in each of outcomes 5 and 7 to 12, with captured state in the reference frame on a device whose captures repeat
+and on one that is single-shot; the judge of run 2 on results altered after the fact (a reading of the probes, of the
+counter, of the stop, the counts, a frame, the lists); a rehearsal of storing — run 2's result taken again as the
+audit of stored evidence takes every stored run.
+
+The whole suite, with `SELFMAP_NO_BOARD=1`, in this tree: 1,324 OK (2 skipped). In a copy made as the mutants tool
+makes its own it is the tool's first step, with the run below.
+
+### Mutants
+
+1,813 in the list, none stale by the tool's own rule. **78 are new**: 10 of the run script (the two entries, what is
+read at the prompt), 2 of the staging of the design, 6 of the judge of stage 6 under a design of ours, 27 of the list
+of accesses, 33 of the judge of run 2. The anchors of two older ones lay in the steps at the prompt, which were
+rewritten; they follow the lines. **80 in the increment.**
+
+As a look of mine and not the tool's verdict: each of the 80 applied in a scratch copy, the six test files of its
+part run there — 80 failed them, each with every test of those files run. (The first look had 75: one test asked
+only for INVALID where it meant a particular refusal, and the three of the fourth point above.)
+
+**The tool's run of the 80** follows this section's commit and is reported in the section after it, as section 14's
+was. The other 1,733 the tool has judged before, as they stand, on earlier trees; of what they mutate this step
+changed `host/s1a_run.py` (the steps at the prompt, two entries), `host/s2_judge.py` (the case of a design of ours)
+and `host/stage_designs.py` (one design more). They are run with the complete set before S4.
+
+**Held by no mutant, and said.** In the judge of run 2, five things a run that went through is asked for and that
+no result can lack while both lists are the step's — which the judge holds first: four captures at the four states;
+CTL0 read twice; the counter seen to run before the stop and after it; seven clean readings of the frame (this one
+is held: a mutant that leaves the last reading out fails the clean run); and that CAPTURE reads zero and PROBES is
+written no more than eight bits, which no list of the step asks. They are there for a list that drifts from the
+judge, and a mutant of the list is what tests them: 27 do, and each fails the tests of the list itself first.
+
+### For the board, when the owner says
+
+The card first: `s3a.bit` by YMODEM into RAM, crc32 `3c17337f`, `fatwrite`, read back; `carrier.bit`, `s2a.bit` and
+`s2b.bit` read back as they were (`evidence/card_2026-11-20/` is the pattern). Then, each with a rehearsal of storing
+before it (the pretend board of `tests/test_s3_1_host.py`, `run3`; the audit's counts are 240 runs, 234 with a result
+of their own, 194 PASS, 238 unchanged now, and each stored run adds one) and a precheck (`fatsize` of `s3a.bit`,
+`filesize=1fcc13`):
+
+- `python3 -B host/s1a_run.py --stage s3_1r --go --out evidence/s3_1r_17A6_<date>/run` — stored, committed as it
+  stands, read, reported;
+- on the owner's word of its own, `--stage s3_1c` likewise. If run 1 has found `SINGLE` set, run 2 waits for the
+  owner's decision (point 6 of section 18).
+
+What may come out is section 17's list of twelve, with items 3 and 4 above.
+

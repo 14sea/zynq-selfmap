@@ -435,6 +435,38 @@ class Image(unittest.TestCase):
                 e22, stage=f"S2.5, other sites — {what}", params=[f"{w:08x}" for w in p25],
                 pl_design={"sha256": built_b["bitstream"]["sha256"], "bytes": built_b["bitstream"]["bytes"], "file": "build/pl/s2b.bit", "card_name": "s2b.bit",
                            "note": "the probe design s2b (pl/s2b), built here and loaded as an opaque file"}), indent=1) + "\n")
+        # S3.1 (docs/s3_plan.md, section 17): the third probe design, s3a, and the image as it is. s3_1r: the set of s3_0
+        # word for word — stage 6, the five operations three times — with s3a loaded and no known frame; what the run
+        # script must read at the prompt before `go` (the four SLCR words, the design's identification) is said beside
+        # the parameter block, which has no place for it in this stage.
+        design_3 = json.loads((ROOT / "pl" / "s3a" / "design.json").read_text())
+        built_3 = json.loads((ROOT / "pl" / "s3a" / "build.json").read_text())
+        pl_3 = {"sha256": built_3["bitstream"]["sha256"], "bytes": built_3["bitstream"]["bytes"], "file": "build/pl/s3a.bit", "card_name": "s3a.bit",
+                "note": "the probe design s3a (pl/s3a), built here and loaded as an opaque file"}
+        slcr = [0x0000000F, 0x00000000, 0x00400800, 0x0000003F]
+        (BUILD / "expected_s3_1r.json").write_text(json.dumps(dict(
+            e21, stage="S3.1, run 1: the configuration registers read through PCAP, the design s3a loaded", params=[f"{w:08x}" for w in p30],
+            pl_design=pl_3, at_the_prompt={"slcr": [f"{w:08x}" for w in slcr], "id": f"{int(design_3['id'], 16):08x}", "address": f"{PL_BASE:08x}"},
+            records=rec30, result_words=64 + rec30 * 480,
+            console=["SM6 start", "SM6 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (rec30, 64 + rec30 * 480)]), indent=1) + "\n")
+        # s3_1c: the capture run — stage 9 with the envelope of the register sets (the three known addresses) and the
+        # reference frame as its one read. Five states; both lists are made by host/s3_1_states.py from the design's
+        # record and written here with the set: nothing of this run is planned at run time.
+        import s3_1_states
+        import s2_2_shares
+        plan_3 = s3_1_states.plan(design_3, 0xB99)
+        p31 = [0] * 32
+        p31[0:10] = [0x31504D53, 1, 9, 0xB98, 0xB9A, 0xB99, 0, len(plan_3["states"]), 0, 0x00200000]
+        p31[15] = 2 << 8
+        p31[16], p31[18], p31[19] = len(plan_3["reads"]), len(plan_3["entries"]), plan_3["may_write"]
+        p31[24], p31[25], p31[26] = PL_BASE, PL_BASE + 0x1F, int(design_3["id"], 16)
+        p31[28:32] = slcr
+        rec31 = 4 + len(plan_3["states"]) * len(plan_3["reads"])
+        (BUILD / "expected_s3_1c.json").write_text(json.dumps(dict(
+            e22, stage="S3.1, run 2: the design s3a from its own side and four captures, the reference frame read after each", params=[f"{w:08x}" for w in p31],
+            pl_design=pl_3, list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_3["reads"])], acc=[f"{w:08x}" for w in plan_3["acc"]],
+            records=rec31, result_words=plan_3["hdr"] + rec31 * 480,
+            console=["SM9 start", "SM9 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (rec31, plan_3["hdr"] + rec31 * 480)]), indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

@@ -34,7 +34,7 @@ The commit of the prediction is earlier than the run on the board.
 | S1a | Frames that an earlier project measured | Complete. The prober read the same contents. |
 | S1b | Census of the frame addresses | Complete. Grading: no difference. |
 | S2 | Position of the bits of LUT RAM and of shift registers | Complete. All six steps, S2.0 to S2.5, are complete on the board. Grading: no difference. The owner closed S2 on 2026-11-26, after the review in `docs/s2_review.md`. |
-| S3 | State of flip-flops (not mandatory) | Planned (`docs/s3_plan.md`); the owner agreed to the plan on 2026-11-26. The first step, S3.0, is built on the host and was reviewed on 2026-11-27. Both its runs were made on 2026-11-29, under the carrier and under `s2a`: PASS, COR0 reads `0x02003fe5` under both, SINGLE (bit 23) clear. S3.1 (the design `s3a` and the first capture) is proposed in section 17 there and not yet agreed; nothing of it is built. |
+| S3 | State of flip-flops (not mandatory) | Planned (`docs/s3_plan.md`); the owner agreed to the plan on 2026-11-26. The first step, S3.0, is built on the host and was reviewed on 2026-11-27. Both its runs were made on 2026-11-29, under the carrier and under `s2a`: PASS, COR0 reads `0x02003fe5` under both, SINGLE (bit 23) clear. S3.1 (the design `s3a` and the first capture) was proposed and agreed on 2026-11-29 (sections 17 and 18 there) and is built on the host (section 19): a third probe design, two sets, no new image. S3.1 has not been on the board. |
 | S4 | First write to the configuration memory | Not started |
 | S5 | LUTs of SLICEL sites | Not started |
 | S6 | Grading and report | Not started |
@@ -121,7 +121,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 1,268 tests. They take approximately 12 minutes.
+There are 1,324 tests. They take approximately 12 minutes.
 
 These tools are necessary:
 
@@ -156,7 +156,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `proposal.md` gives the purpose, the closed-book rule and the stages.
 - `docs/s1a_plan.md`, `docs/s1b_plan.md` and `docs/s1b_review.md` are the records of S1.
 - `docs/s2_plan.md` is the record of S2. The first paragraphs tell you the status. `docs/s2_review.md` is the review of S2 as a whole.
-- `docs/s3_plan.md` is the plan for S3. The owner agreed it on 2026-11-26.
+- `docs/s3_plan.md` is the plan for S3 and the record of its steps. The owner agreed the plan on 2026-11-26.
 - `census/README.md` describes the census.
 
 The plans are in time sequence. A later section can correct an earlier section.

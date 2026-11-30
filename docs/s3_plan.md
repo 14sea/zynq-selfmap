@@ -984,3 +984,27 @@ of their own, 194 PASS, 238 unchanged now, and each stored run adds one) and a p
 
 What may come out is section 17's list of twelve, with items 3 and 4 above.
 
+
+## 20. The tool's run of the 80 mutants of S3.1 (2026-11-29 to 2026-11-30; host side, nothing on a board)
+
+Section 19 left this for after its commit. The tool ran on that commit, `9310b37`, with nothing changed or new in the
+tree, in its own copies, with `SELFMAP_NO_BOARD=1`, eight at a time.
+
+- The unmutated tree in the tool's copy: 1,324 OK (4 skipped).
+- **80 judged, 80 killed, none survived**, every one with all 1,324 tests run — among them the three of section 19
+  that had taken modules down before the judge's header length was made a constant.
+- The eight copies restored and passing.
+- The record: `evidence/host_checks/mutants_2026-11-29_s3_1_increment.txt`.
+
+The 80 are the 45 whose names contain "s3.1", the 33 whose names begin "judge31", and the two older ones of the run
+script whose anchors moved with this step. The tool takes one substring of a name and no substring gives these 80:
+as for section 14's run the tool was loaded, its `taken` replaced by one that gives the 80 by name, and its `main`
+run — everything else the tool's own; the record's first line says so.
+
+It took 4 hours 5 minutes (20:54 to 00:59 UTC), not the two to three I had said. I did not measure why; nothing of
+mine ran beside it, and nothing was sent to the board while it ran.
+
+**Not run**: the other 1,733 of the list, as section 19 has it; they are run with the complete set before S4.
+
+Nothing in the tree changed for this section but this section and the record. What section 19 says for the board
+stands as written, and waits for the owner's word.

@@ -1,0 +1,86 @@
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=8 python3 -B <a wrapper>   (the 80 mutants of the increment, docs/s3_plan.md section 19: every mutant whose name contains "s3.1" (45), every one whose name begins "judge31" (33), and the two older ones whose anchors moved with S3.1 — "run s2: the design's identification is read before the SLCR" and "run s2: the first access is somewhere else in the PL". The tool takes one substring of a name and no substring gives these 80: the wrapper loads tests/mutants.py, replaces its `taken` by one that gives the 80 by name, and runs its `main`; everything else is the tool's own)
+# started 2026-11-29T20:54:53Z on 9310b375dbe67a73b92ccb0e0ea43c284c1a7869 with a working tree of nothing changed or new
+# ended 2026-11-30T00:59:41Z, exit 0: 80 judged, 80 killed, none with a test fewer. 4 hours 5 minutes
+unmutated: Ran 1324 OK (skipped=4); 0 test(s): 
+KILLED   run s2: the design's identification is read before the SLCR    Ran 1324 FAILED (failures=4, errors=5, skipped=4); 6 test(s): s2_1_an_abort_at_the_first_access_and_the_p, s2_1_an_slcr_word_that_is_not_the_board_s_s
+KILLED   run s2: the first access is somewhere else in the PL           Ran 1324 FAILED (failures=101, errors=95, skipped=4); 158 test(s): a_bit_of_the_pairs_that_follows_no_cell_is_, a_candidate_among_the_ram_s_places_halts_th
+KILLED   run s3.1: s3_1r is judged as a run under the carrier           Ran 1324 FAILED (failures=1, errors=6, skipped=4); 7 test(s): a_frame_is_held_to_its_first_reading, clean
+KILLED   run s3.1: s3_1r is held to the carrier's known frames          Ran 1324 FAILED (failures=2, errors=4, skipped=4); 6 test(s): a_frame_is_held_to_its_first_reading, clean
+KILLED   run s3.1: s3_1c is judged by the judge of the code run of S2.3 Ran 1324 FAILED (failures=25, errors=1, skipped=4); 25 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   run s3.1: s3_1c is given the record of s2a                     Ran 1324 FAILED (failures=18, errors=1, skipped=4); 19 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   run s3.1: s3_1c is given no census                             Ran 1324 FAILED (errors=25, skipped=4); 24 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   run s3.1: a set that says what must be read at the prompt is not asked Ran 1324 FAILED (failures=5, errors=1, skipped=4); 4 test(s): a_set_that_does_not_name_the_four_words_is_, clean
+KILLED   run s3.1: the identification wanted at the prompt is not the set's Ran 1324 FAILED (failures=2, errors=6, skipped=4); 8 test(s): a_frame_is_held_to_its_first_reading, clean
+KILLED   run s3.1: the SLCR words wanted at the prompt are not the set's Ran 1324 FAILED (failures=3, errors=6, skipped=4); 7 test(s): a_frame_is_held_to_its_first_reading, clean
+KILLED   run s3.1: the first access at the prompt is to another address than the set's Ran 1324 FAILED (failures=2, errors=7, skipped=4); 8 test(s): a_frame_is_held_to_its_first_reading, clean
+KILLED   run s3.1: a set that names three SLCR words is run             Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): a_set_that_does_not_name_the_four_words_is_
+KILLED   designs s3.1: s3a is staged from the copy of s2b               Ran 1324 FAILED (failures=3, errors=2, skipped=4); 5 test(s): a_design_that_is_there_is_left_as_it_is_wha, each_copy_is_the_file_its_record_names_and_
+KILLED   designs s3.1: s3a is held to the record of s2b                 Ran 1324 FAILED (failures=2, errors=2, skipped=4); 4 test(s): a_design_that_is_there_is_left_as_it_is_wha, each_copy_is_the_file_its_record_names_and_
+KILLED   s2 judge s3.1: a record that brings known frames is judged as a design of ours Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_judge_is_not_the_carrier_s_and_the_carr
+KILLED   s2 judge s3.1: a record without an identification is judged as a design of ours Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_judge_is_not_the_carrier_s_and_the_carr
+KILLED   s2 judge s3.1: stage 7 is judged as a design of ours under stage 6 Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_judge_is_not_the_carrier_s_and_the_carr
+KILLED   s2 judge s3.1: under a design of ours a frame is held to nothing Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): a_frame_is_held_to_its_first_reading
+KILLED   s2 judge s3.1: a frame is held to the reading before it, not to the first Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): a_frame_is_held_to_its_first_reading
+KILLED   s2 judge s3.1: a design of ours is held to known frames all the same Ran 1324 FAILED (errors=6, skipped=4); 6 test(s): a_frame_is_held_to_its_first_reading, clean
+KILLED   states s3.1: the probes are not held to their initial values as loaded Ran 1324 FAILED (failures=2, skipped=4); 2 test(s): outcome_5_the_probes_are_not_as_loaded_and_, the_list_of_accesses_is_what_the_plan_says_
+KILLED   states s3.1: the counts are not held to zero as loaded         Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_list_of_accesses_is_what_the_plan_says_
+KILLED   states s3.1: the counter is not stopped                        Ran 1324 FAILED (failures=12, skipped=4); 12 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   states s3.1: the stop is not read back                         Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_list_of_accesses_is_what_the_plan_says_
+KILLED   states s3.1: the probes are not held as loaded after the frame Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_list_of_accesses_is_what_the_plan_says_
+KILLED   states s3.1: the probes are not held to what was written before the capture Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_list_of_accesses_is_what_the_plan_says_
+KILLED   states s3.1: no capture is made                                Ran 1324 FAILED (failures=1, errors=684, skipped=2); 467 test(s): a_bit_of_the_pairs_that_follows_no_cell_is_, a_block_type_of_a_few_frames_is_an_answer
+KILLED   states s3.1: the capture is made before the probes are read back Ran 1324 FAILED (failures=3, skipped=4); 3 test(s): a_counter_that_moved_across_a_capture_or_a_, outcome_7_a_capture_disturbs_the_design
+KILLED   states s3.1: the probes are not held after the capture         Ran 1324 FAILED (failures=2, skipped=4); 2 test(s): outcome_7_a_capture_disturbs_the_design, the_list_of_accesses_is_what_the_plan_says_
+KILLED   states s3.1: the counter is not read after the capture         Ran 1324 FAILED (failures=26, errors=1, skipped=4); 26 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   states s3.1: the counts are not held after a capture           Ran 1324 FAILED (failures=2, skipped=4); 2 test(s): outcome_7_a_capture_disturbs_the_design, the_list_of_accesses_is_what_the_plan_says_
+KILLED   states s3.1: the counts expect a pulse fewer                   Ran 1324 FAILED (failures=15, errors=1, skipped=4); 15 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   states s3.1: the probes are not held after the frame of a captured state Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_list_of_accesses_is_what_the_plan_says_
+KILLED   states s3.1: the counter is not started again at the end       Ran 1324 FAILED (failures=26, errors=1, skipped=4); 26 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   states s3.1: the counter is read once at the end               Ran 1324 FAILED (failures=26, errors=1, skipped=4); 26 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   states s3.1: a capture in the state as loaded                  Ran 1324 FAILED (failures=26, errors=1, skipped=4); 26 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   states s3.1: three captures                                    Ran 1324 FAILED (failures=26, errors=1, skipped=4); 26 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   states s3.1: a captured state is the state as loaded           Ran 1324 FAILED (failures=1, errors=685, skipped=2); 468 test(s): a_bit_of_the_pairs_that_follows_no_cell_is_, a_block_type_of_a_few_frames_is_an_answer
+KILLED   states s3.1: two states that hold the same are taken           Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1: the run may write the scratch register            Ran 1324 FAILED (failures=2, errors=684, skipped=2); 468 test(s): a_bit_of_the_pairs_that_follows_no_cell_is_, a_block_type_of_a_few_frames_is_an_answer
+KILLED   states s3.1: the registers of another design are taken         Ran 1324 FAILED (errors=1, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1: seven probes are taken                            Ran 1324 FAILED (errors=1, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1: a count of probes that is not eight is taken      Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1: an initial value that is no bit is taken          Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1: the initial word is not held to the cells         Ran 1324 FAILED (failures=2, skipped=4); 2 test(s): a_design_s_record_that_is_not_of_this_desig, the_design_s_record_is_needed_and_must_be_t
+KILLED   states s3.1: the reference frame is read two frames at a time  Ran 1324 FAILED (failures=9, skipped=4); 9 test(s): a_card_without_the_design_gets_it_by_ymodem, a_reference_frame_that_reads_otherwise_in_a
+KILLED   states s3.1: the header is longer than the log makes it        Ran 1324 FAILED (failures=2, skipped=4); 2 test(s): clean, s3_1c_word_by_word
+KILLED   judge31: the design's side is not judged                       Ran 1324 FAILED (failures=1, errors=23, skipped=4); 23 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   judge31: the list of reads need not be the reference frame alone Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): lists_that_are_not_the_step_s
+KILLED   judge31: the list of accesses need not be the step's           Ran 1324 FAILED (failures=3, skipped=4); 3 test(s): a_capture_with_the_counter_running_is_said, a_write_to_the_offset_that_is_nothing_is_a_
+KILLED   judge31: the word of what may be written need not be the step's Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): lists_that_are_not_the_step_s
+KILLED   judge31: a record that is not this design's is not said to be  Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_design_s_record_is_needed_and_must_be_t
+KILLED   judge31: a record without the probes is not said to lack them  Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): the_design_s_record_is_needed_and_must_be_t
+KILLED   judge31: a reading of the probes is held to nothing            Ran 1324 FAILED (failures=3, skipped=4); 3 test(s): a_reading_of_the_probes_after_a_capture_tha, outcome_5_the_probes_are_not_as_loaded_and_
+KILLED   judge31: a write of the probes does not change what they are taken to hold Ran 1324 FAILED (failures=8, skipped=4); 8 test(s): a_card_without_the_design_gets_it_by_ymodem, a_reading_of_the_probes_after_a_capture_tha
+KILLED   judge31: a load is not counted                                 Ran 1324 FAILED (failures=8, skipped=4); 8 test(s): a_card_without_the_design_gets_it_by_ymodem, clean
+KILLED   judge31: a capture is not counted                              Ran 1324 FAILED (failures=9, skipped=4); 9 test(s): a_card_without_the_design_gets_it_by_ymodem, a_reading_of_the_probes_after_a_capture_tha
+KILLED   judge31: the stop is not followed                              Ran 1324 FAILED (failures=10, skipped=4); 10 test(s): a_card_without_the_design_gets_it_by_ymodem, a_counter_that_moved_across_a_capture_or_a_
+KILLED   judge31: a write of the stop does not part two readings of the counter Ran 1324 FAILED (failures=7, skipped=4); 7 test(s): a_card_without_the_design_gets_it_by_ymodem, clean
+KILLED   judge31: a reading of the stop is held to nothing              Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): a_reading_of_the_stop_that_is_not_what_was_
+KILLED   judge31: a capture with the counter running is not said        Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): a_capture_with_the_counter_running_is_said
+KILLED   judge31: the design's counts are held to nothing               Ran 1324 FAILED (failures=2, skipped=4); 2 test(s): counts_that_are_not_the_log_s, outcome_7_a_capture_disturbs_the_design
+KILLED   judge31: the stopped counter may move                          Ran 1324 FAILED (failures=3, skipped=4); 3 test(s): a_counter_that_moved_across_a_capture_or_a_, outcome_12_the_counter_does_not_stop_or_doe
+KILLED   judge31: a capture between two readings of the counter is not said Ran 1324 FAILED (failures=3, skipped=4); 3 test(s): a_counter_that_moved_across_a_capture_or_a_, outcome_12_the_counter_does_not_stop_or_doe
+KILLED   judge31: the counter held across a capture is not counted      Ran 1324 FAILED (failures=6, skipped=4); 6 test(s): a_card_without_the_design_gets_it_by_ymodem, clean
+KILLED   judge31: the running counter may stand                         Ran 1324 FAILED (failures=2, skipped=4); 2 test(s): a_counter_that_stood_while_it_was_to_run, outcome_12_the_counter_does_not_stop_or_doe
+KILLED   judge31: a capture is remembered over every later reading of the counter Ran 1324 FAILED (failures=7, skipped=4); 7 test(s): a_card_without_the_design_gets_it_by_ymodem, clean
+KILLED   judge31: an access no run of the step makes is not said        Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): a_write_to_the_offset_that_is_nothing_is_a_
+KILLED   judge31: the counter need not be held across every capture     Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): outcome_7_a_capture_disturbs_the_design
+KILLED   judge31: CTL0 may read otherwise after the captures            Ran 1324 FAILED (failures=1, skipped=4); 1 test(s): outcome_11_ctl0_is_another_after_the_captur
+KILLED   judge31: the reference frame is held to nothing                Ran 1324 FAILED (failures=3, skipped=4); 3 test(s): a_reference_frame_that_reads_otherwise_in_a, a_single_shot_device_shows_the_first_captur
+KILLED   judge31: the reference frame is held to the reading before it, not to the first Ran 1324 FAILED (failures=3, skipped=4); 3 test(s): a_reference_frame_that_reads_otherwise_in_a, a_single_shot_device_shows_the_first_captur
+KILLED   judge31: the last reading of the reference frame is not held   Ran 1324 FAILED (failures=7, skipped=4); 7 test(s): a_card_without_the_design_gets_it_by_ymodem, a_single_shot_device_shows_the_first_captur
+KILLED   judge31: a reading after the first capture is said to have none before it Ran 1324 FAILED (failures=2, skipped=4); 2 test(s): a_reference_frame_that_reads_otherwise_in_a, outcome_8_captured_state_in_the_reference_f
+KILLED   judge31: three of the bits that differ are written out         Ran 1324 FAILED (failures=2, skipped=4); 2 test(s): a_single_shot_device_shows_the_first_captur, outcome_8_captured_state_in_the_reference_f
+KILLED   judge31: a run that did not complete is not said to be one     Ran 1324 FAILED (failures=4, skipped=4); 3 test(s): another_design_behind_the_registers_is_not_, outcome_10_an_error_bit_or_done_gone_after_
+KILLED   judge31: anomalous reads are not said                          Ran 1324 FAILED (failures=2, skipped=4); 1 test(s): outcome_10_an_error_bit_or_done_gone_after_
+KILLED   judge31: a run with problems passes                            Ran 1324 FAILED (failures=12, skipped=4); 11 test(s): a_reading_of_the_probes_after_a_capture_tha, a_reference_frame_that_reads_otherwise_in_a
+KILLED   judge31: the result's header is two words longer               Ran 1324 FAILED (failures=25, errors=1, skipped=4); 25 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   judge31: the log is taken to have an access fewer              Ran 1324 FAILED (failures=26, errors=1, skipped=4); 26 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+restored: Ran 1324 OK (skipped=4); 0 test(s):  (8 copies)
+80 mutants, 0 survived

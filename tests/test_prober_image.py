@@ -467,6 +467,13 @@ class Image(unittest.TestCase):
             pl_design=pl_3, list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_3["reads"])], acc=[f"{w:08x}" for w in plan_3["acc"]],
             records=rec31, result_words=plan_3["hdr"] + rec31 * 480,
             console=["SM9 start", "SM9 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (rec31, plan_3["hdr"] + rec31 * 480)]), indent=1) + "\n")
+        # S3.2 (docs/s3_plan.md, section 26): stage 9 over block type 0 with the design s3a — the set of S2.5, part 1,
+        # word for word but for the design. Both lists and the words that count them are the plan's, made at run time.
+        p32 = list(p23)
+        p32[26] = int(design_3["id"], 16)
+        (BUILD / "expected_s3_2.json").write_text(json.dumps(dict(
+            e22, stage="S3.2: one share of block type 0 as loaded and after six captures — all zero, all one, all zero, each twice",
+            params=[f"{w:08x}" for w in p32], pl_design=pl_3), indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

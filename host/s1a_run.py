@@ -69,6 +69,8 @@ import s2_5s_judge  # noqa: E402
 import s2_3_states  # noqa: E402
 import s3_1c_judge  # noqa: E402
 import s3_1r_judge  # noqa: E402
+import s3_2_judge  # noqa: E402
+import s3_2_states  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
@@ -136,6 +138,12 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # judge holds the list of reads and the address register to.
           "s3_1c": {"judge": s3_1c_judge, "expected": ROOT / "build" / "prober" / "expected_s3_1c.json", "known": ROOT / "pl" / "s3a" / "design.json",
                     "census": s2_2_shares.CENSUS},
+          # S3.2 (docs/s3_plan.md, section 26): is flip-flop state seen in readback, and where — stage 9, the design
+          # s3a, the image as it is. A run is of one share of the census's addresses of block type 0 (--share) in seven
+          # states: as loaded, and six captures. Both lists are made at run time (with_plan below; s3_2_states.plan).
+          # Its chain holds the first run to the CTL0 of S2.2's runs, under which the census's shares were read.
+          "s3_2": {"judge": s3_2_judge, "expected": ROOT / "build" / "prober" / "expected_s3_2.json", "known": ROOT / "pl" / "s3a" / "design.json",
+                   "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2},
           # S2.2 (section 19): one run of the chain that reads block type 0 in three states of the design's RAM. The set
           # has no list of reads of its own: a run is of one share of the census's addresses, given at run time
           # (--share), see with_share() below. What the judge holds the run to is the design's facts and the census.
@@ -222,6 +230,8 @@ PLANS_AT_RUN_TIME.update(s2_4c="code", s2_4s="singles", s2_4p="pairs")   # and p
 PLANNED_BY = {name: s2_4_states for name in ("s2_4f", "s2_4c", "s2_4s", "s2_4p")}   # which program makes the plan of a set, where it is not S2.3's
 PLANS_AT_RUN_TIME.update(s2_5f="find", s2_5c="code", s2_5s="singles")    # S2.5: a run of part 1 is of one share, a run of the singles one of sixteen
 PLANNED_BY.update({name: s2_5_states for name in ("s2_5f", "s2_5c", "s2_5s")})
+PLANS_AT_RUN_TIME["s3_2"] = s3_2_states.KIND                 # S3.2: a run is of one share of the census's addresses (--share)
+PLANNED_BY["s3_2"] = s3_2_states
 SINGLES_OF = {"s2_4s": "two", "s2_5s": "sixteen"}        # how many runs of the singles a step has, where it is not S2.3's four
 ONE_OF_SEVERAL = {"find": "a run of part 1 is of one share of the census's addresses (--share)", "singles": "a run of the singles is one of four (--share)"}
 ONE_RUN = {"code": "the code run is one run", "pairs": "the run of the pairs is one run"}

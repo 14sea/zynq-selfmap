@@ -52,6 +52,81 @@ MAX_RECORDS = (RESULT_MAX_WORDS - HDR) // REC
 BITS_LISTED = 64                                       # of a reading of the frame that differs: so many of its bits are written out
 
 
+def the_log(log: list, reg: dict, held: int, bad) -> dict:
+    """The design from its own side: the log, access by access (the first is the prober's own, the identification).
+    `held`: what the probes hold before anything is written. What is found wanting is said through `bad`; what the
+    log amounts to is returned. Used by the judge of every run under this design (S3.1's capture run, S3.2's).
+
+    Two things are asked of every capture because it takes every flip-flop of the design, not the probes alone
+    (docs/s3_plan.md, section 21): that the probes were written since the capture before it, and that the last
+    reading before it was of the counter — which, stopped, is one word at every capture of a run."""
+    loaded_since = False
+    last_read = None
+    loads = pulses = stop = 0
+    before: int | None = None                        # the counter's last reading, if no write of STOP has come since
+    pulse_since = False
+    counter = {"ran": [], "stood": [], "stood_across_a_capture": 0}
+    probes_read: list[str] = []
+    captures: list[dict] = []
+    for at in range(1, len(log)):
+        word, value = log[at]
+        addr, write = word & ~3, bool(word & 1)
+        if addr == reg["PROBES"]:
+            if write:
+                if value >> st.PROBES:
+                    bad(f"PL access {at}: {value:#010x} written to the probes: more than the eight bits there are")
+                held = value & (1 << st.PROBES) - 1
+                loads += 1
+                loaded_since = True
+            else:
+                probes_read.append(f"{value:#04x}")
+                if value != held:
+                    bad(f"PL access {at}: the probes read {value:#04x}; by the log they hold {held:#04x}"
+                        + (f" (after {pulses} capture(s))" if pulses else " (before any capture)"))
+        elif addr == reg["STOP"]:
+            if write:
+                if value >> 1:
+                    bad(f"PL access {at}: {value:#010x} written to the stop: more than the one bit it is")
+                stop, before = value & 1, None
+            elif value != stop:
+                bad(f"PL access {at}: the stop read {value:#x}; by the log it was last written {stop}")
+        elif addr == reg["CAPTURE"]:
+            if write:
+                pulses += 1
+                pulse_since = True
+                if not loaded_since:
+                    bad(f"PL access {at}: a capture with no write of the probes since the capture before it")
+                if last_read != reg["COUNT"]:
+                    bad(f"PL access {at}: the last read before the capture was not of the counter")
+                loaded_since = False
+                captures.append({"access": at, "probes": f"{held:#04x}", "stop": stop})
+                if not stop:
+                    bad(f"PL access {at}: a capture with the counter not stopped; no run of this step makes one")
+            elif value:
+                bad(f"PL access {at}: CAPTURE read {value:#x}, not zero")
+        elif addr == reg["COUNTS"] and not write:
+            if value != (loads | pulses << 16):
+                bad(f"PL access {at}: the design counted {value & 0xFFFF} load(s) and {value >> 16} pulse(s); the log has {loads} and {pulses}")
+        elif addr == reg["COUNT"] and not write:
+            if before is not None:
+                if stop:
+                    counter["stood"].append(at)
+                    if value != before:
+                        bad(f"PL access {at}: the stopped counter read {before:#010x} and then {value:#010x}" + (", a capture between the two" if pulse_since else ""))
+                    elif pulse_since:
+                        counter["stood_across_a_capture"] += 1
+                else:
+                    counter["ran"].append(at)
+                    if value == before:
+                        bad(f"PL access {at}: the counter read {value:#010x} twice with the stop clear: the design's clock did not go on")
+            before, pulse_since = value, False
+        else:
+            bad(f"PL access {at}: {'a write to' if write else 'a read of'} {addr:#010x}, which no run of this step makes")
+        if not write:
+            last_read = addr
+    return {"probes_read": probes_read, "loads": loads, "pulses": pulses, "captures": captures, "counter": counter}
+
+
 def design_side(c: dict) -> dict:
     """The rest of the judging, given what the stage's judge found (s2_3_judge.judge, `rest`)."""
     out, known, par, log, cuts, recs = c["out"], c["known"], c["par"], c["log"], c["cuts"], c["recs"]
@@ -85,61 +160,9 @@ def design_side(c: dict) -> dict:
             bad(f"the run's word of what it may write is {par[19]:#010x}; the step writes {plan['may_write']:#010x}")
         whole = status == 1 and passes_made == n_states == len(plan["states"]) and len(log) == len(plan["log"]) and all(r["code"] == 0 for r in recs)
 
-        # ---- the design from its own side: the log, access by access (the first is the prober's own, the identification)
-        loads = pulses = stop = 0
-        before: int | None = None                        # the counter's last reading, if no write of STOP has come since
-        pulse_since = False
-        counter = {"ran": [], "stood": [], "stood_across_a_capture": 0}
-        probes_read: list[str] = []
-        captures: list[dict] = []
-        for at in range(1, len(log)):
-            word, value = log[at]
-            addr, write = word & ~3, bool(word & 1)
-            if addr == reg["PROBES"]:
-                if write:
-                    if value >> st.PROBES:
-                        bad(f"PL access {at}: {value:#010x} written to the probes: more than the eight bits there are")
-                    held = value & (1 << st.PROBES) - 1
-                    loads += 1
-                else:
-                    probes_read.append(f"{value:#04x}")
-                    if value != held:
-                        bad(f"PL access {at}: the probes read {value:#04x}; by the log they hold {held:#04x}"
-                            + (f" (after {pulses} capture(s))" if pulses else " (before any capture)"))
-            elif addr == reg["STOP"]:
-                if write:
-                    if value >> 1:
-                        bad(f"PL access {at}: {value:#010x} written to the stop: more than the one bit it is")
-                    stop, before = value & 1, None
-                elif value != stop:
-                    bad(f"PL access {at}: the stop read {value:#x}; by the log it was last written {stop}")
-            elif addr == reg["CAPTURE"]:
-                if write:
-                    pulses += 1
-                    pulse_since = True
-                    captures.append({"access": at, "probes": f"{held:#04x}", "stop": stop})
-                    if not stop:
-                        bad(f"PL access {at}: a capture with the counter not stopped; no run of this step makes one")
-                elif value:
-                    bad(f"PL access {at}: CAPTURE read {value:#x}, not zero")
-            elif addr == reg["COUNTS"] and not write:
-                if value != (loads | pulses << 16):
-                    bad(f"PL access {at}: the design counted {value & 0xFFFF} load(s) and {value >> 16} pulse(s); the log has {loads} and {pulses}")
-            elif addr == reg["COUNT"] and not write:
-                if before is not None:
-                    if stop:
-                        counter["stood"].append(at)
-                        if value != before:
-                            bad(f"PL access {at}: the stopped counter read {before:#010x} and then {value:#010x}" + (", a capture between the two" if pulse_since else ""))
-                        elif pulse_since:
-                            counter["stood_across_a_capture"] += 1
-                    else:
-                        counter["ran"].append(at)
-                        if value == before:
-                            bad(f"PL access {at}: the counter read {value:#010x} twice with the stop clear: the design's clock did not go on")
-                before, pulse_since = value, False
-            else:
-                bad(f"PL access {at}: {'a write to' if write else 'a read of'} {addr:#010x}, which no run of this step makes")
+        # ---- the design from its own side: the log, access by access
+        seen = the_log(log, reg, held, bad)
+        loads, pulses, captures, counter, probes_read = seen["loads"], seen["pulses"], seen["captures"], seen["counter"], seen["probes_read"]
         pl.update(probes_read=probes_read, loads=loads, captures=captures, counter=counter)
         if whole:                                        # a run that went through: nothing of what it was to show is missing
             if pulses != len(st.CAPTURED) or [x["probes"] for x in captures] != [f"{p:#04x}" for p in st.CAPTURED]:

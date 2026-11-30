@@ -95,17 +95,21 @@
  * probes — a write loads them, a read gives them; before any write they hold 0x69, what the design gives them as
  * initial values; 0x14 nothing; 0x18 the capture — a write is one pulse on CAP and counted, a read gives zero; 0x1c
  * the count of loads (low half) and of pulses (high half). A write to 0x14 is logged as a VIOLATION.
- * What a capture does to configuration memory is modelled only as far as S3.1 needs it. SM_FFMAP=<file> says where a
- * probe's captured state shows: a line for each place — the probe, the frame address (hex), the word, the bit, and 1
- * if inverted. Before the first capture a frame reads as the file of frames has it; after a capture each such place
- * delivers what its probe held at the last capture that took. If COR0 has bit 23 set (SM_CREG), only the first
- * capture takes: nothing here sends RCAP. Where such cells lie on the device nobody here knows. Faults of this design:
+ * What a capture does to configuration memory is made up, as far as S3.1 and S3.2 need it. SM_FFMAP=<file> says
+ * where a flip-flop of the design shows: a line for each place — the flip-flop, the frame address (hex), the word, the
+ * bit, and 1 if inverted. The flip-flops: 0 to 7 the probes; 8 the stop; 9 to 15 one that holds one at every capture;
+ * 16 to 47 the counter's bits; 48 to 63 the bits of the count of loads; 64 to 79 those of the count of pulses. Before
+ * the first capture that takes, a place delivers its flip-flop's initial value — a probe's bit of 0x69, zero for every
+ * other; after it, what the flip-flop held at the last capture that took. If COR0 has bit 23 set (SM_CREG), only the
+ * first capture takes: nothing here sends RCAP. Where such cells lie on the device nobody here knows. Faults of this
+ * design:
  *   probesinit                       the probes hold 0x68 before anything is written
  *   capdisturbs capmoves             a capture changes probe 4 / moves the stopped counter
  *   capuncounted                     the design does not count a capture
  *   caperr capdrop                   a capture leaves an error bit in INT_STS / takes PCFG_DONE away
  *   capctl0                          after a capture CTL0 reads otherwise
  *   nostop                           the counter goes on although the stop is set
+ *   capnone caponce                  no capture takes / only the first does, whatever COR0 says
  *
  * SM_DIRTY=1 (review of 5936a8e): memory holds something when the prober starts, as on a board, where the result of
  * the run before lies where this run's will. Every word then holds a word of its own, and a result that takes in a
@@ -181,6 +185,8 @@ static struct bplace { uint32_t far, site, addr, mem, word, bit, inv; } b_place[
 #define C_COUNTS   0x1Cu
 #define MAX_FFPLACES 64u
 static int design_c; static uint32_t c_probes = C_PROBES_INIT, c_stop, c_loads, c_caps, c_taken, c_captured;
+static uint32_t c_cap_stop, c_cap_count, c_cap_loads, c_cap_caps;             /* what the other flip-flops held at the last capture that took */
+#define FF_KINDS 80u
 static struct { uint32_t probe, far, word, bit, inv; } ff_place[MAX_FFPLACES]; static unsigned n_ff_places;   /* SM_FFMAP */
 static int by_far(const void *x, const void *y)
 {
@@ -249,9 +255,17 @@ static const uint32_t *frame(uint32_t far)
             changed[b_place[i].word] = (changed[b_place[i].word] & ~(1u << b_place[i].bit)) | cell << b_place[i].bit;
         }
     }
-    for (i = 0; i < n_ff_places && c_taken; i++)                              /* s3a: what the last capture that took stored of a probe */
+    for (i = 0; i < n_ff_places; i++)                                         /* s3a: a flip-flop's initial value, or what the last capture that took stored of it */
         if (ff_place[i].far == far) {
-            uint32_t cell = ((c_captured >> ff_place[i].probe) & 1u) ^ ff_place[i].inv;
+            uint32_t k = ff_place[i].probe, v;
+            if (!c_taken)     v = k < 8u ? (C_PROBES_INIT >> k) & 1u : 0u;
+            else if (k < 8u)  v = (c_captured >> k) & 1u;
+            else if (k == 8u) v = c_cap_stop;
+            else if (k < 16u) v = 1u;
+            else if (k < 48u) v = (c_cap_count >> (k - 16u)) & 1u;
+            else if (k < 64u) v = (c_cap_loads >> (k - 48u)) & 1u;
+            else              v = (c_cap_caps >> (k - 64u)) & 1u;
+            uint32_t cell = v ^ ff_place[i].inv;
             if (!shown++) memcpy(changed, f, sizeof changed);
             changed[ff_place[i].word] = (changed[ff_place[i].word] & ~(1u << ff_place[i].bit)) | cell << ff_place[i].bit;
         }
@@ -394,7 +408,9 @@ static void c_wr(uint32_t a, uint32_t v)
     case C_STOP:     c_stop = v & 1u; break;
     case C_PROBES:   c_probes = v & 0xFFu; c_loads = (c_loads + 1u) & 0xFFFFu; break;
     case C_CAPTURE:  if (!fault_on("capuncounted")) c_caps = (c_caps + 1u) & 0xFFFFu;
-                     if (!(c_taken && (creg_cor0 >> 23 & 1u))) { c_captured = c_probes; c_taken = 1u; }   /* single-shot: only the first takes */
+                     if (!fault_on("capnone") && !(c_taken && ((creg_cor0 >> 23 & 1u) || fault_on("caponce")))) {   /* single-shot: only the first takes */
+                         c_captured = c_probes; c_cap_stop = c_stop; c_cap_count = pl_count; c_cap_loads = c_loads; c_cap_caps = c_caps; c_taken = 1u;
+                     }
                      if (fault_on("capdisturbs")) c_probes ^= 0x10u;
                      if (fault_on("capmoves"))    pl_count += 1u;
                      if (fault_on("caperr"))      reg_sts |= 0x00040000u;
@@ -648,7 +664,7 @@ int main(int argc, char **argv)
                 int r = fscanf(m, "%lu %lx %lu %lu %lu", &a, &c, &d, &e, &g);
                 if (r == EOF) break;                     /* the end of the file, with no place begun */
                 if (r != 5 || n_ff_places >= MAX_FFPLACES) { fclose(m); return 2; }   /* a line that is no place — one cut short too — or more places than there is room for */
-                if (a >= 8u || d >= FRAME_WORDS || e >= 32u || g > 1u) return 2;
+                if (a >= FF_KINDS || d >= FRAME_WORDS || e >= 32u || g > 1u) return 2;
                 ff_place[n_ff_places].probe = (uint32_t)a; ff_place[n_ff_places].far = (uint32_t)c; ff_place[n_ff_places].word = (uint32_t)d;
                 ff_place[n_ff_places].bit = (uint32_t)e; ff_place[n_ff_places].inv = (uint32_t)g; n_ff_places++;
             }

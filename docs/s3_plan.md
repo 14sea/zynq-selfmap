@@ -1480,3 +1480,135 @@ Two things are read off besides, and neither is a criterion:
 If this is agreed, the next thing built is the host side: the states and the shares, the judge, the chain, the twin's
 additions, tests and mutants; then its "as built" section here, the tool's run, the owner's review, and only then,
 on the owner's word, the board.
+
+## 27. Decisions on S3.2 (owner, 2026-11-30)
+
+The owner: all eight points of section 26 as recommended, and begin with the host side.
+
+1. **The states**: as loaded; then all zero, all zero, all one, all one, all zero, all zero, a capture after each of
+   the six; PROBES written before every capture; the counter stopped throughout.
+2. **What is read**: block type 0, whole. Block types 1 and 2 only as a proposal of their own, if nothing or nothing
+   that follows is seen.
+3. **The cut**: 19 runs with the image as it is.
+4. **The criterion**: exactly eight candidates, and no bit that changed between levels without following or being
+   restless; everything else counted and listed.
+5. **The reference frame** stays `0xb99`.
+6. **Released in two words**: the first run alone, read and reported; then the chain of the other eighteen.
+7. **Nothing of S2's result chooses anything**; the candidates may be held against S2's LUT RAM bits afterwards.
+8. **No grading in S3.2.**
+
+## 28. S3.2 as built (2026-11-30; host side, nothing on a board yet)
+
+What section 26 asked for, with the image untouched (19,260 bytes, sha256 `18cd254d…5557`) and the design as it is
+on the card (`s3a.bit`, sha256 `bd18bf9a…1ddc`).
+
+### What was built
+
+- **`host/s3_2_states.py`**: the seven states; the list of accesses (81 entries, 68 accesses with the prober's own:
+  state 0 is S3.1's state as loaded and a captured state S3.1's, entry for entry — a test holds both); the two rules
+  of section 21 as a function that is asked of the list itself, whatever made it (`held_to_the_rules`), and the plan
+  refuses a list that breaks one; how many reads a run holds, worked out from the result area (77, and 78 does not
+  fit); the shares: 19, of 68 to 72 reads and the last of 48, every address of block type 0 once, whole columns in
+  the census's order.
+- **`host/s3_2_judge.py`**: one run. The stage's judge for everything a stage-9 run is held to; the design's side
+  from the log; which share the run is of, found from its reads, and both lists held to that share's plan; CTL0
+  before and after; the reference frame first and last; and the finding — every bit of every frame of the share in
+  one of five classes by its seven readings. A bit of no class fails the run.
+- **`host/s3_2_chain.py`**: the runs in order, as the chain of S2.5's first part is made (the same functions for
+  what a stored run must show of the image, the design and the lists): each stored run taken again from its raw
+  words before it is relied on; the first run alone, and no second before the first is committed; a halt at the
+  first run that does not pass, and nothing run again. The closing names outcomes 1 to 5 of section 26. A complete
+  chain writes `candidates.json`.
+- **The run script**: the set `s3_2`, a share at a time (`--share`), both lists planned at run time by
+  `s3_2_states`. The set is S2.5's first part word for word but for the design's identification.
+- **The walk through the log is one function now**, `s3_1c_judge.the_log`, used by the judges of both steps, and it
+  asks two things more of every capture — the two rules, from the log: that the probes were written since the
+  capture before it, and that the last reading before it was of the counter. S3.1's stored capture run, judged again
+  by the audit with these, passes as it did.
+- **The twin**: a place of `SM_FFMAP` now delivers its flip-flop's initial value before the first capture that takes
+  (it read as the file of frames had it), and may be of other flip-flops than the probes: the stop, a flip-flop that
+  holds one at every capture, bits of the counter and of the two counts. Two faults more: no capture takes; only the
+  first does, whatever COR0 says. The image is the same file.
+
+### Where it is not section 26, or says more
+
+- **Section 26 gave the criterion as one sentence; it is two places in the programs.** A bit of no class fails *its
+  run*, and the chain halts there (outcome 6). How many candidates there are is said by the *closing*, when all 19
+  runs are stored: a run cannot know. Under outcomes 2 to 5 the chain is complete and says which; nothing is run
+  again either way.
+- **The first run is held to the CTL0 of S2.2's runs** (`0x00000501`), under which the census's shares were read,
+  and every later run to the first — S2.5's rule, not named in section 26. S3.1 read that word under this design.
+- **"The first run alone" is the chain's own rule**, as in S2.5: it makes no second run until the first is in git
+  as it stands. The owner's two words of point 6 are `--max-new 1`, and then the chain without it.
+- **A run's verdict writes out at most 512 places of a class** and counts all. A run with more candidates than it
+  lists halts the chain rather than lose one.
+- **A run whose list is not the plan's still gets a finding** (and fails). That is how a test shows what the first
+  rule is for: with PROBES written once a level the made-up device shows bit 0 of the count of loads as a ninth bit
+  that follows, inverted — and bit 1 of it as a bit of no class.
+- **The header is 216 words**, as counted in section 26; the judge has the number 68 for the log and a test holds it
+  to the plan. Nothing of the design or the census is read when the judge or the chain is loaded.
+- **`candidates.json` is labelled "closed-book in its programs"**, with the note section 7 requires: its author
+  was shown the database's flip-flop lines for sites of this kind in the grading of S2.
+- The run script's dry run calls a run of this step "part 1, share k", S2.5's words for a run of this kind. Left.
+
+### What the tests and the look at the mutants showed, and what was changed for it
+
+- **The made-up device hid a mistake it was there to show.** Its probes were shown inverted at the odd positions;
+  with initial values `69` that makes four ones among the eight places as loaded whether each is taken in its own
+  sense or not. Three inverted now, and the two numbers differ (five as they read, four in their sense).
+- **Two checks of a run that went through could not be reached by changing a result**: that the captures are the
+  step's, and that the counter was seen to run before the stop and after. The stage's judge holds the log to the
+  list first, and a log that says otherwise is no whole run. They are reached by a *list* that goes through and is
+  not the plan's (all one written as seven probes; the stop never cleared), which the prober takes and the judge
+  then names twice. S3.1's judge has the same two, which section 19 set down as held by no mutant.
+- **The twin's places read as the file had them until a capture took**: under that, "what a candidate read as
+  loaded" would have meant nothing. Changed as above; two expectations of S3.1's tests changed with it.
+- The first look at the mutants left 13 of 102 alive, every one for a test that did not ask enough; none for a fault
+  in a program.
+
+### Tests
+
+1,376 (42 new, in `tests/test_s3_2_host.py`). The states, the list entry by entry, the two rules and four lists that
+break them, the shares of the device's census, the set, the judge's numbers; the five classes over all 128 ways seven
+readings can go; a run of each share of the made-up device, with the probes, the stop, the counter and the counts
+shown in it; outcomes 2, 3, 4, 5, 6, 7, 9 and 10 a run at a time; lists and words that are not the plan's; what is
+known that is no record; the chain — three runs and the eight candidates, the first run alone, one run at a time,
+the outcomes the closing names, a run that does not pass, a stored result that was changed, CTL0, a record of
+another run, more candidates than a verdict lists, runs that do not cover the block, a chain that cannot be begun,
+and the chain over the device's census: nineteen runs.
+
+Not modelled, and so not tested here: bit 5 after a read of a frame a capture changed (outcome 8). The stage's judge
+records and clears it as since S2.2, and its tests are S2.2's.
+
+The whole suite, with `SELFMAP_NO_BOARD=1`, in this tree: 1,376 OK (2 skipped).
+
+### Mutants
+
+1,919 in the list, none stale by the tool's own rule. **86 are new**: 2 of the run script, 4 of the two rules in the
+walk through the log, 27 of `s3_2_states`, 30 of `s3_2_judge`, 23 of `s3_2_chain`. **16 older ones are anchored
+again**, of S3.1's judge: their lines moved into the function.
+
+As a look of mine and not the tool's verdict: each of the 102 applied in a scratch copy, three test files run there
+— 102 failed them, each with every test of those files run (89 at the first look).
+
+**The tool's run of the 102** follows this section's commit and is reported in the section after it. At eight at a
+time and about 24 minutes a round it is 13 rounds: over five hours. The other 1,817 the tool has judged before, as
+they stand, on earlier trees.
+
+The twin has no mutants in the list. What stands for its part is that every outcome above is a run through it.
+
+### For the board, when the owner says
+
+The card holds `s3a.bit` (crc32 `7ef4c63f`). 19 runs, about 2 hours 20 minutes. Before anything is sent: a rehearsal
+of storing (a twin run of the first share stored in a scratch copy as `evidence/<dir>/run00`, the audit's counts
+raised there, the whole suite), and a precheck. Then:
+
+- `python3 -B host/s3_2_chain.py --dir evidence/s3_2_17A6_<date> --go --max-new 1` — the first run; stored, the
+  audit's four counts raised by one (242, 236, 196 and 240 now), the whole suite, committed as it stands; then read
+  and reported;
+- on the owner's word of its own, the same without `--max-new`: the other eighteen, each after a reset the chain
+  makes itself; it stops at the first run that does not pass. The counts are raised by what was stored, the whole
+  suite run, and all of it committed before the closing is read.
+
+The chain's `--dir` without `--go` says where it stands and touches no serial port. What may come out is section
+26's list of eleven.

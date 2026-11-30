@@ -48,8 +48,10 @@ AS_THE_FILE_HAS_IT = [int(w, 16) for w in CARRIER["frames"]["0x00000b99"]["words
 
 def shown(p: int) -> list[dict]:
     """What a reading of the reference frame differs in from the first, on that device, once the probes were captured
-    at `p`: a place shows its probe, the odd ones inverted — listed where that is not what the file has there."""
-    return [{"word": 10 + k, "bit": 3, "reads": (p >> k & 1) ^ (k & 1)} for k in range(8) if (p >> k & 1) ^ (k & 1) != AS_THE_FILE_HAS_IT[10 + k] >> 3 & 1]
+    at `p`: a place shows its probe, the odd ones inverted — listed where the probe does not hold its initial value,
+    which is what the place showed in the first reading, before any capture (the twin since S3.2; before that a place
+    read as the file of frames has it until a capture took)."""
+    return [{"word": 10 + k, "bit": 3, "reads": (p >> k & 1) ^ (k & 1)} for k in range(8) if (p ^ 0x69) >> k & 1]
 
 
 def exp_of(stage: str) -> dict:

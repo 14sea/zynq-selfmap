@@ -74,7 +74,7 @@ class OverTheStoredRuns(unittest.TestCase):
     S2_4_PART_2 = [f"s2_4b_17A6_2026-11-23/run{k:02d}" for k in range(4)]       # and the four runs of S2.4, part 2 (2026-11-23); no run of part 1 has one
     S2_5_PART_1 = [f"s2_5_17A6/run{k:02d}" for k in (2, 3, 5, 6, 7)]            # and the five runs of S2.5, part 1 (2026-11-24) that read frames of the memories
     S2_5_SINGLES = [f"s2_5b_17A6/run{k:02d}" for k in range(1, 17)]             # and the sixteen runs of the singles of S2.5 (2026-11-24); its code run has none
-    S3_2 = [f"s3_2_17A6_2026-11-30/run{k:02d}" for k in (4, 9, 12, 13, 18)]      # and five of the nineteen runs of S3.2 (2026-11-30), under the design s3a
+    S3_2 = [f"s3_2_17A6_2026-11-30/run{k:02d}" for k in (4, 9, 12, 13, 18)]      # and the five of the nineteen runs of S3.2 (2026-11-30) that read a frame a capture changed; tests/test_board_evidence.py says where
 
     def test_no_other_stored_run_has_such_a_bit(self) -> None:
         files = sorted(p for p in (ROOT / "evidence").rglob("verdict.json") if not set(self.READ_COLUMNS_2_TO_4) & set(p.parts))

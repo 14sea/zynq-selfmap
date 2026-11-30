@@ -860,6 +860,120 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual([Path(r).name for r in listed["runs_with_such_a_bit"]], ["run02", "run03", "run05", "run06", "run07"])
         self.assertFalse((d / "grade.json").exists(), "nothing was graded")
 
+    def test_the_chain_that_finds_the_probes_captured_state(self) -> None:
+        """S3.2, 2026-11-30: nineteen runs, one of each share of block type 0, each in seven states of the design s3a —
+        as loaded, and after six captures with the eight probes all zero, all zero, all one, all one, all zero, all zero.
+        The chain is assessed again here from the raw words of its results, against the set and the image kept with
+        the runs: complete; eight bits follow the probes, as many as the design has probes, all inverted, in one frame;
+        141 bits read otherwise after the first capture than as loaded and the same at all six; six differ between two
+        captures of one level; no bit is of no class; every other bit of block type 0 read the same seven times.
+        Nothing was graded."""
+        import s1a_run, s3_2_chain, stage_designs, status_seen
+        d = ROOT / "evidence" / "s3_2_17A6_2026-11-30"
+        base = json.loads((d / "expected_s3_2.json").read_text())
+        self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest(), base["image_sha256"]},
+                         {"18cd254d4915518a369bccf4ed80cecb677b4c67bfc02abff2a224c8eccf5557"}, "the image of S3.0: S3.2 has no image of its own")
+        self.assertEqual([hashlib.sha256((d / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest() for k in range(19)],
+                         ["067b6695c9507b8f1e81f19d1d9a5b0485bae4e96f6e20d8653d4b86fc256eef", "aad775e08910b44f837db8e60f37eb3227858844e757bd7f35f85b1389e1faa7",
+                          "62650db70719320a7e121b0df9316449c213c1e2f3cd2ecdec1da084bd16ac55", "8db1d33ae47f3f446a688081564ce81842b179850e82990aaf745e4e57fec3e7",
+                          "bf6c1f2de8ba19ac190c452a8140b2bcbc27c886cca7284e96d3b25766375be6", "fb286147874b58da1b5af47d41832e6787de7bddcc008fcfc19bd800d360c74f",
+                          "e49936731b0dd8a98352d90ca3c0131d893472a6006e0a64aa9fa8ed9451894c", "d4d3f735e30625aa652194301afba3a10570a06ac41021e0869a1d5d84375e18",
+                          "4b16547a67424a5806c6b77e131167ba0020f70d5b7c043d48ea446150aaaf57", "1498d582827de9997dcc05ec73f076d169bcc9def7fade2867b45898d9bb241b",
+                          "083dd15b4a37389db6c7149135009bb0209910082383d1700f0967909a5b8750", "62d883b9d73e4d510e4935808bc51594ca3be9d91dbabfcd47af851e7402d2c1",
+                          "416a52ca71b9e65fb85c2ce8e70b2f21a3c2988a08dce721b1ab10950571a7a1", "2fa7746f363927cf58734b6e034e865a04846031b641b368177f8978d8ad6bd2",
+                          "b00d0a85ddbd36f1a4bee2d23c5ba069b8764b4138e6e641be2cde5f8d2e603b", "fe48114bf67f26d369c48f4853de8ffae1568198e0c360851d8ca5a423a22f55",
+                          "17f5865925ebfbcdd6538e76a1508a22203807c5d23f770eabcc38b89d95f46b", "8ddf3bc82e6e5e76c6ef5b3e2493687c7bf18ba27d4091c7f5fd9aa358bf62a1",
+                          "33549355c003f7c46b0a21837f4c72ada624dc2c8edd1f60531fb022bc188089"])
+        known = s1a_run.known_for("s3_2")
+        stage_designs.stage()
+        a = s3_2_chain.assess(d, base, known)
+        self.assertEqual((a["state"], len(a["runs"]), a["set_aside"]), ("complete", 19, []))
+        found = {4: (0, 8, 0, 0), 9: (0, 0, 50, 0), 12: (0, 0, 37, 3), 13: (0, 0, 4, 3), 18: (0, 0, 50, 0)}      # candidates, inverted candidates, changed, restless
+        self.assertEqual([(r["share"], r["decision"], r["reads"], r["frames"], r["bits"]["candidate"], r["bits"]["candidate_inverted"], r["bits"]["changed"], r["bits"]["restless"], r["bits"]["none"], r["ctl0"])
+                          for r in a["runs"]],
+                         [(k, "complete" if k == 18 else "go on", reads, frames, *found.get(k, (0, 0, 0, 0)), 0, "0x00000501")
+                          for k, (reads, frames) in enumerate(((72, 216), (68, 200), (68, 200), (70, 208), (70, 208), (70, 210), (70, 210), (68, 200), (70, 208), (72, 216), (68, 200), (70, 208),
+                                                                (70, 208), (68, 200), (72, 216), (68, 204), (70, 208), (68, 200), (48, 144)))])
+        c = a["closing"]
+        self.assertEqual((c["problems"], c["addresses_read"], c["probes_in_the_design"], c["candidates"], c["candidates_inverted"], c["outcome"][:2], c["ctl0"], c["ctl0_in_s2_2"]),
+                         ([], 3864, 8, 8, 8, "1:", ["0x00000501"], "0x00000501"))
+        self.assertEqual(c["bits"], {"untouched": 3864 * 101 * 32 - 155, "changed": 141, "candidate": 0, "candidate_inverted": 8, "restless": 6, "none": 0},
+                         "every bit of every frame of block type 0 has its class, and none is of no class")
+        self.assertEqual((c["candidates_read_one_as_loaded_in_their_sense"], c["ones_among_the_probes_initial_values"], c["changed_listed"], c["restless_listed"]), (4, 4, 141, 6))
+        # ---- what was written beside the runs when the chain closed is what the programs give now
+        self.assertEqual(json.loads(json.dumps(s3_2_chain.brief(a))), json.loads((d / "chain.json").read_text()))
+        f = json.loads(json.dumps(s3_2_chain.candidates_file(a, known)))
+        self.assertEqual(f, json.loads((d / "candidates.json").read_text()))
+        self.assertEqual((hashlib.sha256((d / "candidates.json").read_bytes()).hexdigest(), hashlib.sha256((d / "chain.json").read_bytes()).hexdigest()),
+                         ("2cdbee2ee176208df0ed845ee2d07278409a9eca52be098f802d8bbfa0722fe8", "054bc10762884e3bd9b7ac170e4ab59c1e0962df6e64ba2b0f257425d6e74653"))
+        # ---- the eight that follow the probes: one frame, two words of it, every one inverted; as loaded, four of them read one
+        self.assertEqual(c["frames_with_candidates"], {"0x00000d1f": 8})
+        self.assertEqual([(e["far"], e["word"], e["bit"], e["inverted"], e["as_loaded"], e["run"]) for e in f["places"]],
+                         [("0x00000d1f", w, b, True, one, "run04") for w, b, one in ((55, 3, 0), (55, 6, 1), (55, 22, 0), (55, 28, 1), (56, 1, 1), (56, 9, 0), (56, 19, 1), (56, 26, 0))])
+        # ---- held afterwards against what S2 measured, which chose nothing here (section 26, point 7): the words are those of the
+        # slice's row, and the frame is the one before the four in which that column of sites has its LUT RAM — so no candidate is a bit of one
+        rule = json.loads((ROOT / "evidence" / "s2_5b_17A6" / "rule.json").read_text())
+        sites = {s["name"]: s for s in rule["sites"]}
+        self.assertEqual(json.loads((ROOT / "pl" / "s3a" / "design.json").read_text())["probes"]["site"], "SLICE_X10Y77")
+        self.assertEqual((sites["SLICE_X16Y77"]["words"], sorted({e["word"] for e in f["places"]})), ([55, 56], [55, 56]))
+        self.assertEqual(([int(x, 16) for x in sites["SLICE_X10Y7"]["frames"]], rule["the_half"]["rows"]), ([0x00400D20 + i for i in range(4)], {"0 to 49": ["bottom"], "50 to 99": ["top"]}))
+        self.assertEqual(int("0x00000d1f", 16), (0x00400D20 & ~0x00400000) - 1)
+        # ---- the six that differ between two captures of one level: twice the same three bits eight words apart, and read
+        # inverted they count the states of the run, 0 to 6 — as the design's two counts do, of loads and of pulses
+        self.assertEqual([(e["far"], e["word"], e["bit"], e["readings"], e["run"]) for e in f["restless"]],
+                         [(far, w + k, b, readings, run) for far, w, run in (("0x00400a1f", 91, "run12"), ("0x00400b9f", 83, "run13"))
+                          for k, b, readings in ((0, 4, "1010101"), (0, 29, "1100110"), (1, 2, "1111000"))])
+        for far in ("0x00400a1f", "0x00400b9f"):
+            three = [e["readings"] for e in f["restless"] if e["far"] == far]
+            self.assertEqual([sum((1 - int(three[i][s])) << i for i in range(3)) for s in range(7)], list(range(7)))
+        # ---- the 141 that changed and stayed: 100 of them one bit every four words in two frames next to each other, in
+        # the upper half and in the lower alike, all read 0 as loaded; the other 41 in five frames, 40 of them read 1 as loaded
+        changed = f["changed_and_the_same_at_every_capture"]
+        by_frame: dict = {}
+        for e in changed:
+            by_frame.setdefault(e["far"], []).append((e["word"], e["bit"], e["as_loaded"]))
+        self.assertEqual({k: len(v) for k, v in by_frame.items()},
+                         {"0x00001b9c": 25, "0x00001b9d": 25, "0x0040099f": 9, "0x00400a1f": 7, "0x00400a9f": 21, "0x00400b9f": 3, "0x00400c1f": 1, "0x00401b9c": 25, "0x00401b9d": 25})
+        for half in ("0x0000", "0x0040"):
+            self.assertEqual(by_frame[half + "1b9c"], [(w, 10, 0) for w in list(range(1, 50, 4)) + list(range(54, 99, 4))])
+            self.assertEqual(by_frame[half + "1b9d"], [(w, 21, 0) for w in list(range(2, 47, 4)) + list(range(51, 100, 4))])
+        edge = {half + low for half in ("0x0000", "0x0040") for low in ("1b9c", "1b9d")}
+        others = [x for far, v in by_frame.items() if far not in edge for x in v]
+        self.assertEqual((len(others), sum(one for _, _, one in others), min(w for w, _, _ in others)), (41, 40, 81))
+        # ---- every frame with a bit that follows the probes, or differs between captures, or is one of the 41: the same lowest seven bits of its address
+        self.assertEqual({int(far, 16) & 0x7F for far in list(c["frames_with_candidates"]) + [e["far"] for e in f["restless"]] + [far for far in by_frame if far not in edge]}, {0x1F})
+        # ---- the nineteen runs: whole, saved, pulled; six captures in each, the counter standing across every one
+        not_as_loaded = {int(e["far"], 16) for e in f["places"] + f["restless"] + changed}
+        self.assertEqual(len(not_as_loaded), 10)
+        pieces_again, with_bit_5 = 0, {}
+        for k in range(19):
+            rec = json.loads((d / f"run{k:02d}" / "run.json").read_text())
+            v = json.loads((d / f"run{k:02d}" / "verdict.json").read_text())
+            self.assertEqual((rec["verdict"], rec["problems"], rec["replies_not_whole"], rec["card_verified"], rec["int_sts_afterwards"], rec["return_code"]),
+                             ("PASS", [], [], True, "50033004", "0x0"), k)
+            self.assertEqual(rec["board_crc32"], rec["host_crc32"], k)
+            self.assertEqual((v["header"]["anomalies"], {r["code"] for r in v["records"]}, v["reference_frame"]), (0, {"0x0"}, {"same_first_and_last": True, "bits_that_differ": 0}), k)
+            pl = v["pl"]
+            self.assertEqual((pl["code"], pl["states_gone_through"], pl["id"], pl["loads"], [(x["probes"], x["stop"]) for x in pl["captures"]], pl["counter"]["stood_across_a_capture"], len(pl["counter"]["stood"]), pl["counter"]["ran"]),
+                             ("0x0", 7, "0x53334131", 6, [(p, 1) for p in ("0x00", "0x00", "0xff", "0xff", "0x00", "0x00")], 6, 20, [4, 67]), k)
+            self.assertEqual(pl["probes_read"], ["0x69"] * 2 + ["0x00"] * 6 + ["0xff"] * 6 + ["0x00"] * 6, k)
+            self.assertEqual(int(v["header"]["ctrl"], 16) & 0x100, 0, "SEU_EN is clear")
+            pieces_again += len(rec["pull"]["repeated"])
+            # bit 5: after every read, in a state with a capture behind it, that delivers a frame with a bit in it that is not as loaded — and after no other record
+            shown = [r["index"] for r in v["records"] if any(int(w, 16) & 0x20 for w in r["int_sts"])]
+            self.assertEqual(shown, [r["index"] for r in v["records"] if r["kind"] == "target" and 1 <= r["state"] <= 6
+                                     and any(int(r["far"], 16) + i in not_as_loaded for i in range(r["frames"]))], k)   # the frames of one read lie in one column: next to each other
+            self.assertEqual(shown, c["bit_5"].get(f"run{k:02d}", []), k)
+            with_bit_5[k] = len(shown)
+        self.assertEqual((pieces_again, {k: n for k, n in with_bit_5.items() if n}, c["bit_5_still_set_after_clearing"]), (4, {4: 6, 9: 6, 12: 18, 13: 12, 18: 6}, {}))
+        self.assertEqual(sum(with_bit_5.values()), 6 * 8, "eight reads hold the ten frames, each in six states")
+        self.assertEqual((d / "resets_console.log").read_bytes().count(b"<<TX b'reset\\r'>>"), 19)
+        listed = json.loads((d / "status_seen.json").read_text())
+        seen = [status_seen.seen(json.loads(x.read_text())) for x in status_seen.verdicts(d)]
+        self.assertEqual(([{k: r[k] for k in ("status_words", "bits")} for r in listed["by_run"]], listed["bits"], sum(s["status_words"] for s in seen)), (seen, [5], 45918))
+        self.assertEqual([Path(r).name for r in listed["runs_with_such_a_bit"]], ["run04", "run09", "run12", "run13", "run18"])
+        self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+
     def test_the_chain_that_says_which_place_is_which_cell_at_110_sites(self) -> None:
         """S2.5, part 2, 2026-11-24: the code run and the sixteen runs of the singles, every write to every site at once.
         The chain is assessed again here from the raw words of its results, over what part 1's stored runs give:

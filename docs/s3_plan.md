@@ -1701,3 +1701,71 @@ read yet. A share with nothing in it is what most shares must be if the answer i
 The audit's counts are 243, 237, 197 and 241 now. The other eighteen runs are on the owner's word of their own:
 `host/s3_2_chain.py --dir evidence/s3_2_17A6_2026-11-30 --go`, about 2 hours 15 minutes; the counts raised by what
 is stored, the whole suite, and all of it committed before the closing is read.
+
+## 32. S3.2 on the board, the other eighteen runs and the closing (2026-11-30): eight candidates, all inverted, in one frame
+
+On the owner's word for the other eighteen. Stored as they came (`aab08c9`) before the closing was read. One thing
+was known before that commit: the suite's `tests/test_status_seen.py` lists every stored run with a status bit that
+is neither an error nor usual, failed, and so named five of these runs; their names went into its list, and what the
+bit was and where was read afterwards with the rest.
+
+**The runs.** A precheck again, then 18:23:04 to 20:27:18 UTC, `host/s3_2_chain.py --dir … --go`: eighteen runs, a
+reset before each, 2 hours 4 minutes; the chain returned 0 and wrote `candidates.json`. All nineteen: PASS, no
+problem, no anomaly, six captures each returned, the probes as written before and after each, the stopped counter
+standing across each, CTL0 `0x00000501`, the reference frame the same first and last, the board's checksum of every
+result the host's. The table of the runs is in `evidence/s3_2_17A6_2026-11-30/RESULT.md`.
+
+**The closing: outcome 1 of section 26's eleven, and outcome 8 with it.**
+
+| class | bits | where |
+|---|---|---|
+| candidates, direct | 0 | |
+| **candidates, inverted** | **8** | **`0x00000d1f`: word 55 bits 3, 6, 22, 28; word 56 bits 1, 9, 19, 26** (run 4) |
+| restless | 6 | `0x00400a1f` word 91 bits 4, 29 and word 92 bit 2 (run 12); `0x00400b9f` word 83 bits 4, 29 and word 84 bit 2 (run 13) |
+| changed, the same at every capture | 141 | 41 in `0x0040099f`, `0x00400a1f`, `0x00400a9f`, `0x00400b9f`, `0x00400c1f` (runs 12, 13); 100 in `0x00001b9c`, `0x00001b9d` (run 9) and `0x00401b9c`, `0x00401b9d` (run 18) |
+| of no class | **0** | |
+| untouched | 12,488,293 | |
+
+All 3,864 addresses read; 12,488,448 bits, each in one class. **The criterion said beforehand — exactly eight
+candidates, no bit of no class — is met.**
+
+What is read off besides, as section 26 said it would be:
+
+- **As loaded**, the eight read 0, 1, 0, 1, 1, 0, 1, 0 in the order of the table — in their inverted sense four
+  ones and four zeroes, as `69` has. What was expected if the state lies in the cell of the initial value.
+- **Something changed at all**: 155 bits in ten frames. This is the device's own word that a capture took place.
+
+**The restless six are the design's two counts.** Twice the same three bits eight words apart, with the readings
+`1010101`, `1100110`, `1111000` over the seven states: inverted, the numbers 0 to 6. The count of loads and the
+count of pulses are each s at the capture of state s. Section 21's first rule — PROBES written before every capture
+— is why the count of loads is here and not among the candidates: written once a level, its lowest bit would have
+been a ninth that follows.
+
+**The 41** are what the design's other flip-flops show that hold the same at all six captures and not their
+initial value. Their number is of these runs: a flip-flop that holds at the captures what it holds as loaded reads
+untouched.
+
+**The 100 are not explained by the design's record**: one bit every four words in two frames next to each other,
+the same in both halves, each 0 as loaded and 1 after every capture. Recorded where they are. (A guess from general
+knowledge, marked, in no program: storage of the part's 100 pins, 50 a half. Nothing rests on it, and this step does
+not ask.)
+
+**Where flip-flops show.** Every frame with one of the eight, the six or the 41 has `1f` as the lowest seven bits
+of its address — six frames in six columns; S2 found LUT RAM at `20` to `23` there. Held afterwards against S2
+(point 7 of section 26; it chose nothing here): the probes' slice is in row 77, whose LUT RAM S2.5 found in words 55
+and 56, and in the column of sites whose LUT RAM lies in `…0d20` to `…0d23`; the eight are in words 55 and 56 of
+`0x00000d1f`. No candidate is a bit of a LUT RAM.
+
+**Bit 5 of `INT_STS`** (outcome 8): after 48 records in five runs, and after no other — every read that delivers
+one of the ten frames, in each of the six states with a capture behind it, never as loaded. Cleared alone each
+time. Again exactly where the content read is not what was loaded.
+
+**Stored and held**: `RESULT.md`, `candidates.json`, `chain.json`, `status_seen.json` beside the runs;
+`tests/test_board_evidence.py` assesses the chain again from the raw results and holds it to all of the above
+(1,377 tests now). The audit's counts are 261, 255, 215 and 259. No program was changed; no mutant is new.
+
+**Not shown**: which candidate is which probe; that flip-flops at other sites show at the same place of their own
+column and row; what the 100 are; anything of block types 1 and 2. Nothing was graded.
+
+**Next, on the owner's word**: the proposal of S3.3 — which of the eight is which probe, with the probes one at a
+time and the reads cut down to the frame found.

@@ -1162,3 +1162,55 @@ sha256 `bd18bf9a…1ddc`; precheck `filesize=1fcc13`.
 What S3.1 asks is not changed by any of this: it reads the reference frame alone and never looked for the probes. The
 fault of point 1 would have shown first in S3.2. It is changed now so that the design whose COR0 the first run reads,
 and whose captures the second makes, is the design S3.2 and S3.3 run under.
+
+## 22. A judge that ends in an error: the run is recorded all the same (2026-11-30; host side, nothing on a board)
+
+Section 21, point 2, left one thing with the owner: a census that is JSON and not the census ends the judge of the
+capture run in a traceback, in the reading of the census that every judge since S2.2 has. Asked whether to close it,
+I advised against closing it there and for closing something else, and the owner agreed ("in the direction you
+advise; done before the board").
+
+**Why not there.** The census is a file of this repository that tests hold word for word, and the whole suite is run
+before every board step: to meet that traceback the file must change between the suite and the judging. The reading
+is shared by the judges and chains of closed steps. And a check there would stand against one cause of a judge's
+error and no other.
+
+**What a judge's error did.** `host/s1a_run.py` stores the pulled result, then calls the judge, then asks the board
+for its status and for the checksum of the image in RAM, and writes the record of the run last. It took `Stop` — its
+own word for a run that cannot go on — and nothing else. So any error of any judge ended the script after the result
+was stored: no `run.json`, the status afterwards and the image's checksum not read. The result itself was safe, and
+could be judged again from its raw words; the record of what was done on the board was not written. That is what
+was worth closing, and it does not depend on the cause.
+
+**Changed.** An error of the judge is taken where the judge is called. No verdict is written and none is put in its
+place; the record has `judge_error` — the error, and the file, line and function it was raised in — and one problem
+that says so; the run's verdict is FAIL, as for every run the judge did not pass. Everything asked of the board after
+the judging is asked as always, and the record is written. `Stop` is as it was: what stops a run is not taken for a
+judge's error.
+
+Not changed: the judges, the reading of the census, the chains of S2 (which call the same function and get the same
+record). The audit of stored evidence reads a verdict for every stored result: a run stored with a judge's error and
+no verdict would fail the audit until it is dealt with, which is as it should be — such a run is a stop, recorded
+and reported, and nothing is run again by itself.
+
+### Tests
+
+1,334 (4 new, in `tests/test_s3_1_host.py`): the capture run with a census that is an empty record, and with none —
+FAIL, the error and where (`s2_2_shares.py`, in `layout`), no verdict file, the record written and equal to what the
+script returned, the result stored with the board's checksum, the status and the image's checksum asked for after
+`go`, `version` last; and that result, judged again with the census as it is, passes. Both sets with a judge that
+raises something else. A clean run of each says nothing of a judge's error. A twin that does not start is a stop and
+no judge's error.
+
+### Mutants
+
+1,833 in the list, none stale. **Five are new**, of the run script: the error ends the script; it is no problem of
+the run; it is not put in the record; where it was is said to be where the judge was called; a verdict is written all
+the same. One older one is judged again with them, its line being inside the new `try`: "run: the judge is given the
+echoed parameters as the plan".
+
+As a look of mine and not the tool's verdict: each of the six applied in a scratch copy, the test files of its part
+run there — six failed them, each with every test of those files run.
+
+**The tool's runs** — of the 24 of section 21, started on its commit `556e476` before this section was begun, and of
+these six, on this section's commit — are reported together in the section after this one.

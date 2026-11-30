@@ -13,7 +13,9 @@ import re
 import struct
 import subprocess
 import sys
+import types
 import unittest
+import unittest.mock
 import zlib
 from pathlib import Path
 
@@ -55,13 +57,15 @@ def exp_of(stage: str) -> dict:
     return json.loads(s1a_run.STAGES[stage]["expected"].read_text())
 
 
-def run3(stage: str, fault: str = "", env: dict | None = None, ffmap=None, change=None, **quirks):
+def run3(stage: str, fault: str = "", env: dict | None = None, ffmap=None, change=None, given=None, **quirks):
     """A run of a set of S3.1 through the run script, on the pretend board, with the twin's model of s3a behind it.
-    `ffmap`: where captured state shows — (probe, frame address, word, bit, inverted). `change`: the set, altered."""
+    `ffmap`: where captured state shows — (probe, frame address, word, bit, inverted). `change`: the set, altered.
+    `given`: what the run script is handed as known, altered — the pretend board is made from what is known as it is."""
     exp = exp_of(stage)
     if change is not None:
         exp = change(exp)
     known = s1a_run.known_for(stage)
+    handed = known if given is None else given(json.loads(json.dumps(known)))
     out = Path(scratch_dirs.mkdtemp(prefix="smout3_")) / "run"
     out.mkdir()
     e = {"SM_DESIGN": "s3a", **(env or {})}
@@ -80,7 +84,7 @@ def run3(stage: str, fault: str = "", env: dict | None = None, ffmap=None, chang
     pl = s1a_run.pl_file(exp).read_bytes()
     if not quirks.get("card_is_empty"):
         u.card["s3a.bit"] = pl
-    rec = s1a_run.execute(u, exp, out, lambda con, cmd, path: con.load(cmd, path), known, len(pl), f"{zlib.crc32(pl) & 0xFFFFFFFF:08x}", "s3000001.bin", stage)
+    rec = s1a_run.execute(u, exp, out, lambda con, cmd, path: con.load(cmd, path), handed, len(pl), f"{zlib.crc32(pl) & 0xFFFFFFFF:08x}", "s3000001.bin", stage)
     return rec, u, out, exp
 
 
@@ -636,6 +640,69 @@ class TheJudgeOfTheCaptureRun(unittest.TestCase):
         v = verdict(out)
         self.assertEqual([p for p in v["problems"] if "the step makes" in p or "held across" in p or "not seen to run" in p or "was not read cleanly both" in p], [])
         self.assertEqual(v["run"]["went_through"], False)
+
+
+class AJudgeThatEndsInAnError(unittest.TestCase):
+    """docs/s3_plan.md, section 22. The run script stored the result and then called the judge; an error of the judge
+    ended the script there — the record of the run not written, the status afterwards not read. A run on the board is
+    recorded whatever the host's judge does with its result."""
+
+    def recorded(self, rec, u, out, error: str, where: str) -> None:
+        self.assertEqual(rec["verdict"], "FAIL")
+        self.assertNotIn("judge", rec, "no verdict was given, and none is put in its place")
+        self.assertNotIn("stop", rec, "nothing stopped the run: everything asked of the board afterwards was asked")
+        self.assertEqual(rec["judge_error"]["error"], error)
+        self.assertRegex(rec["judge_error"]["at"], where)
+        self.assertEqual([p for p in rec["problems"] if "the judge ended in an error" in p],
+                         [f"the judge ended in an error and gave no verdict ({error}); the result is stored and no verdict is"])
+        self.assertEqual(len(rec["problems"]), 1, rec["problems"])
+        self.assertFalse((out / "verdict.json").exists())
+        self.assertEqual(json.loads((out / "run.json").read_text()), json.loads(json.dumps(rec)), "the record is written, and is what was returned")
+        raw = (out / "result.bin").read_bytes()
+        self.assertEqual((f"{zlib.crc32(raw) & 0xFFFFFFFF:08x}", rec["host_crc32"]), (rec["board_crc32"], rec["board_crc32"]), "the result is stored, and is the board's")
+        # what is asked of the board after a result is judged is asked all the same
+        self.assertIsNotNone(rec["int_sts_afterwards"])
+        after = u.commands[max(i for i, c in enumerate(u.commands) if c.startswith("go ")):]
+        self.assertIn("md.l f800700c 1", after)
+        self.assertTrue(any(c.startswith("crc32 ") for c in after[after.index("md.l f800700c 1"):]), "the image in RAM after the run")
+        self.assertEqual(u.commands[-1], "version")
+
+    def test_a_census_that_is_not_the_census(self) -> None:
+        """What the review's second point led to: the reading of the census, which every judge since S2.2 has, ends in
+        an error on a census that is JSON and no census. The capture run's judge is handed the census."""
+        for name, census, error in (("an empty record", {}, "KeyError: 'rows'"), ("nothing", None, "TypeError: 'NoneType' object is not subscriptable")):
+            with self.subTest(name):
+                rec, u, out, exp = run3("s3_1c", given=lambda k: dict(k, census=census))
+                self.recorded(rec, u, out, error, r"^s2_2_shares\.py:\d+, in layout$")
+                # and the result is good: judged again from its raw words with the census as it is, it passes
+                now = s3_1c_judge.judge(words_of(out), s1a_run.known_for("s3_1c"), s1a_run.planned_words({k: v for k, v in exp.items() if k not in ("list_file", "acc_file")}))
+                self.assertEqual((now["verdict"], now["problems"]), ("PASS", []))
+
+    def test_any_error_of_any_judge(self) -> None:
+        def judge(words, known, planned):
+            raise RuntimeError("a judge that cannot go on")
+        for stage, module in (("s3_1r", s3_1r_judge), ("s3_1c", s3_1c_judge)):
+            with self.subTest(stage):
+                with unittest.mock.patch.dict(s1a_run.STAGES[stage], {"judge": types.SimpleNamespace(**dict(vars(module), judge=judge))}):
+                    rec, u, out, exp = run3(stage)
+                self.recorded(rec, u, out, "RuntimeError: a judge that cannot go on", r"^test_s3_1_host\.py:\d+, in judge$")
+
+    def test_a_run_that_is_judged_says_nothing_of_it(self) -> None:
+        for stage in ("s3_1r", "s3_1c"):
+            rec, u, out, exp = run3(stage)
+            self.assertNotIn("judge_error", rec)
+            self.assertEqual((rec["verdict"], rec["judge"], rec["problems"]), ("PASS", "PASS", []))
+            self.assertTrue((out / "verdict.json").exists())
+
+    def test_what_stops_a_run_is_still_a_stop(self) -> None:
+        """The errors taken are the judge's. What the run script itself stops for is not taken for one: a twin that
+        does not start is a stop, with no result and no word of the judge."""
+        cut = Path(scratch_dirs.mkdtemp(prefix="smmaps_")) / "ffmap.txt"
+        cut.write_text("0 b99 10 3\n")
+        rec, u, out, exp = run3("s3_1c", env={"SM_FFMAP": str(cut)})
+        self.assertIn("stop", rec)
+        self.assertNotIn("judge_error", rec)
+        self.assertFalse((out / "result.bin").exists())
 
 
 class TheTwin(unittest.TestCase):

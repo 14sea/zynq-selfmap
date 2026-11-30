@@ -1960,6 +1960,13 @@ MUTANTS = [
     ("host/s3_1r_judge.py", "judge s3.1 review: the first judge's command goes on with too much given", "    if len(argv) not in (2, 3):", "    if len(argv) < 2:"),
     (JUDGE31, "judge31 review: what is known may be something that is no record", "known if isinstance(known, dict) else None, planned, rest=design_side)", "known, planned, rest=design_side)"),
     (JUDGE_S2, "s2 judge s3.1 review: what is known may be something that is no record", 'if own_design and (stage != 6 or not isinstance(known, dict) or "frames" in known', 'if own_design and (stage != 6 or not known or "frames" in known'),
+
+    # ---- 2026-11-30: a judge that ends in an error (docs/s3_plan.md, section 22) — the run is recorded all the same
+    (RUN, "run s3.1 review: a judge's error ends the run script", "        except Exception as e:                                               # noqa: BLE001 — any error of a judge is this case", "        except Stop as e:"),
+    (RUN, "run s3.1 review: a judge's error is no problem of the run", '            problems.append(f"the judge ended in an error and gave no verdict ({type(e).__name__}: {e}); the result is stored and no verdict is")', "            pass"),
+    (RUN, "run s3.1 review: a judge's error is not put in the record", '            record["judge_error"] = {"error": f"{type(e).__name__}: {e}", "at": f"{Path(at.filename).name}:{at.lineno}, in {at.name}"}\n', ""),
+    (RUN, "run s3.1 review: a judge's error is said to be where the judge was called", "            at = traceback.extract_tb(e.__traceback__)[-1]", "            at = traceback.extract_tb(e.__traceback__)[0]"),
+    (RUN, "run s3.1 review: a judge's error leaves a verdict written", "        if verdict is not None:\n            (out / \"verdict.json\")", "        if True:\n            (out / \"verdict.json\")"),
 ]
 
 

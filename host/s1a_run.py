@@ -38,6 +38,7 @@ import subprocess
 import sys
 import termios
 import time
+import traceback
 import zlib
 from pathlib import Path
 
@@ -679,13 +680,24 @@ def execute(con, exp: dict, out: Path, send_file, known: dict, pl_bytes: int, pl
         if words[:len(hdr)] != hdr:
             problems.append("the header as it was read before the pull is not the header of the pulled result")
 
-        verdict = J.judge(words, known, planned_words(exp))
-        (out / "verdict.json").write_text(json.dumps(verdict, indent=1) + "\n")
-        record["judge"] = verdict["verdict"]
-        if record["return_code"] != verdict.get("expected_return_code"):
-            problems.append(f"the return code was {record['return_code']}, the result implies {verdict.get('expected_return_code')}")
-        if record["console"] != verdict.get("expected_console"):
-            problems.append(f"the console showed {record['console']}, the result implies {verdict.get('expected_console')}")
+        # The result is the board's and is stored. A judge that ends in an error instead of a verdict — whatever of
+        # the host's it was given that it could not read — is said, and the run is recorded as every run is: what
+        # follows is still asked of the board, and the record is written. The result can be judged again from its raw
+        # words. (Until 2026-11-30 the error ended the run script here, with no record: docs/s3_plan.md, section 22.)
+        try:
+            verdict = J.judge(words, known, planned_words(exp))
+        except Exception as e:                                               # noqa: BLE001 — any error of a judge is this case
+            verdict = None
+            at = traceback.extract_tb(e.__traceback__)[-1]
+            record["judge_error"] = {"error": f"{type(e).__name__}: {e}", "at": f"{Path(at.filename).name}:{at.lineno}, in {at.name}"}
+            problems.append(f"the judge ended in an error and gave no verdict ({type(e).__name__}: {e}); the result is stored and no verdict is")
+        if verdict is not None:
+            (out / "verdict.json").write_text(json.dumps(verdict, indent=1) + "\n")
+            record["judge"] = verdict["verdict"]
+            if record["return_code"] != verdict.get("expected_return_code"):
+                problems.append(f"the return code was {record['return_code']}, the result implies {verdict.get('expected_return_code')}")
+            if record["console"] != verdict.get("expected_console"):
+                problems.append(f"the console showed {record['console']}, the result implies {verdict.get('expected_console')}")
         live = read("md.l f800700c 1", "status afterwards")
         record["int_sts_afterwards"] = f"{live[0]:08x}" if live else None
         if not live or not live[0] & J.PCFG_DONE or live[0] & J.ERR_MASK:

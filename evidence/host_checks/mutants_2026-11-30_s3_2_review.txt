@@ -1,0 +1,11 @@
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=5 python3 -B <a wrapper>   (the five mutants of docs/s3_plan.md section 29, the external review of the host side of S3.2: "chain32 review: runs with a bit of no class close", "states s3.2 review: a design that is no record is asked for its reads a run", and the three whose names hold "a result that is not there". The tool takes one substring of a name and no substring gives these five: the wrapper loads tests/mutants.py, replaces its `taken` by one that gives the five by name, and runs its `main`; everything else is the tool's own)
+# started 2026-11-30T16:42:11Z on 8830cb81eb26f06eff78b4cabc21094f94fb6a36 with a working tree of nothing changed or new (the record of the run before this one, not yet committed, was kept outside the tree while this ran)
+# ended 2026-11-30T17:26:52Z, exit 0: 5 judged, 5 killed, none with a test fewer. 45 minutes
+unmutated: Ran 1376 OK (skipped=4); 0 test(s): 
+KILLED   chain32 review: runs with a bit of no class close              Ran 1376 FAILED (failures=1, skipped=4); 1 test(s): more_candidates_than_a_verdict_lists_and_ru
+KILLED   states s3.2 review: a design that is no record is asked for its reads a run Ran 1376 FAILED (errors=4, skipped=4); 1 test(s): what_is_no_run_of_the_step_has_no_plan
+KILLED   judge32 review: a result that is not there ends the command in a traceback Ran 1376 FAILED (failures=1, skipped=4); 1 test(s): the_command
+KILLED   judge31 review: a result that is not there ends the command in a traceback Ran 1376 FAILED (failures=1, skipped=4); 1 test(s): the_command
+KILLED   judge s3.1 review: a result that is not there ends the first judge's command in a traceback Ran 1376 FAILED (failures=1, skipped=4); 1 test(s): the_command
+restored: Ran 1376 OK (skipped=4); 0 test(s):  (5 copies)
+5 mutants, 0 survived

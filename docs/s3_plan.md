@@ -1637,3 +1637,28 @@ of mine and not the tool's verdict: each of the five applied in a scratch copy f
 The tool's run of section 28's 102 was begun on `38512cf` before this review came, and its copies of the tree were
 made before anything here was changed. It and the run of these five, on this section's commit, are reported together
 in the section after this one.
+
+## 30. The tool's runs of the mutants of sections 28 and 29 (2026-11-30; host side, nothing on a board)
+
+Both in the tool's own copies, with `SELFMAP_NO_BOARD=1`, each on its section's commit with nothing changed or new in
+the tree, the mutants given to the tool by name as in section 20 (the first line of each record names them).
+
+| the mutants | on | unmutated | judged | killed | took | the record |
+|---|---|---|---|---|---|---|
+| the 102 of section 28: 86 new, 16 of S3.1's second judge whose lines moved into `the_log` | `38512cf` | 1,376 OK (4 skipped) | 102 | **102** | 5 h 25 min | `evidence/host_checks/mutants_2026-11-30_s3_2.txt` |
+| the 5 of section 29 | `8830cb8` | 1,376 OK (4 skipped) | 5 | **5** | 45 min | `evidence/host_checks/mutants_2026-11-30_s3_2_review.txt` |
+
+None survived; every one was killed with all the tests of its tree run; the copies restored and passing after each.
+
+The first ran eight at a time. The review of section 29 came while it ran: the tree was changed for it only after
+the tool had made its eight copies, and for about half an hour the whole suite and a quick look at the five ran on
+this machine beside it. The second ran five at a time, alone. While the second ran, the record of the first — made,
+not yet committed — was kept outside the tree, so that the tree it ran on was the commit and nothing else.
+
+**Not run**: the other 1,817 of the list's 1,924. The tool has judged every one of them before, as they stand, on an
+earlier tree. They are run with the complete set before S4.
+
+**Where S3.2 stands.** Proposed (section 26), agreed (section 27), built on the host (section 28), reviewed and
+changed for the review (section 29); every mutant the tool had not judged, judged. Nothing of it has been on a
+board: the board stands as S3.1's second run left it. For the board, section 28's order, on the owner's two words:
+the first run alone, and the other eighteen on a word of their own.

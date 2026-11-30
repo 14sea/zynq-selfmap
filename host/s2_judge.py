@@ -155,7 +155,7 @@ def judge(words: list[int], known: dict | None, planned: list[int], stage: int =
     and a run under the carrier is not judged this way. Only the judge of such a set asks for this (s3_1r_judge)."""
     out: dict = {"problems": [], "records": []}
     bad = out["problems"].append
-    if own_design and (stage != 6 or not known or "frames" in known or "id" not in known):
+    if own_design and (stage != 6 or not isinstance(known, dict) or "frames" in known or "id" not in known):
         bad("judged as a run under a design of ours: that is stage 6 with the design's own record, which names no known frame")
         out["verdict"] = "INVALID"
         return out

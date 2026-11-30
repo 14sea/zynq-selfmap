@@ -108,6 +108,8 @@ def design_side(c: dict) -> dict:
                             + (f" (after {pulses} capture(s))" if pulses else " (before any capture)"))
             elif addr == reg["STOP"]:
                 if write:
+                    if value >> 1:
+                        bad(f"PL access {at}: {value:#010x} written to the stop: more than the one bit it is")
                     stop, before = value & 1, None
                 elif value != stop:
                     bad(f"PL access {at}: the stop read {value:#x}; by the log it was last written {stop}")
@@ -197,7 +199,9 @@ def design_side(c: dict) -> dict:
 
 
 def judge(words: list[int], known: dict | None, planned: list[int]) -> dict:
-    return s2_3_judge.judge(words, known, planned, rest=design_side)
+    """`known`: the design's record with the census under "census" (s1a_run.known_for). Something that is no record at
+    all — what a file that is JSON and holds `true` gives — is nothing known, and the verdict says what is missing."""
+    return s2_3_judge.judge(words, known if isinstance(known, dict) else None, planned, rest=design_side)
 
 
 def main(argv: list[str]) -> int:

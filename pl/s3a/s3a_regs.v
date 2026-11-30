@@ -15,6 +15,14 @@
 // reaches them (R is tied low) and nothing loads them but a write of PROBES: what they hold
 // after configuration is their INIT, bit k of PROBES_INIT for probe k.
 //
+// NOTHING ELSE HOLDS WHAT THE PROBES HOLD. A capture takes every flip-flop of the design, and a
+// flip-flop that held the same as a probe at every capture could not be told from the probe.
+// The word written to PROBES is in the design for one clock — the one at whose end the probes
+// take it — and is zero in every other, so at every capture. (Until 2026-11-30 it stayed; the
+// external review of S3.1 found it: docs/s3_plan.md, section 21.) What else of the design is
+// alike or not from one capture to the next is the lists' to keep: the last word read before a
+// capture stays in the read data register, and the counts of loads and of captures count.
+//
 // THE CAPTURE: one CAPTUREE2, ONESHOT "FALSE". A write of CAPTURE raises CAP for one clock —
 // the clock after the one that took the write, the same in which the write is answered. No
 // other thing in the design raises it.
@@ -98,6 +106,7 @@ module s3a_regs #(
             if (!stop) count <= count + 32'd1;
             probe_ce <= 1'b0;                            // one clock each, and only when asked
             cap      <= 1'b0;
+            probe_d  <= 8'd0;                            // what was written: for the clock the probes take it in, and no longer
 
             if (s_bvalid && s_bready) s_bvalid <= 1'b0;
             if (wr) begin

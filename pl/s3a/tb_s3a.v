@@ -145,6 +145,16 @@ module tb_s3a;
         cap_before = regs.cap;
     end
 
+    // the word written to the probes: in the design only in the clock in which the probes take it, and never at a capture
+    integer data_clocks = 0; reg data_stayed = 0, data_at_a_capture = 0;
+    always @(posedge clk) begin
+        if (rst_n && regs.probe_d !== 8'h00) begin               // from the release of the reset on
+            data_clocks = data_clocks + 1;
+            if (!regs.probe_ce) data_stayed = 1;
+            if (regs.cap) data_at_a_capture = 1;
+        end
+    end
+
     integer k, was_caps;
     reg [31:0] c0, c1;
     reg [7:0]  p;
@@ -227,6 +237,13 @@ module tb_s3a;
         axi_read(R_COUNTS, 1);  check(got === 32'h0004_0101, "and counted once");
         repeat (50) @(negedge clk);
         check(cap_clocks == 4, "and CAP stays low while nothing is asked");
+
+        // nothing but the probes holds what the probes hold: 256 words were written that are not zero (the 255 of the
+        // loop, and a5 once), each in the design for one clock
+        check(data_clocks == 256, "a word written to the probes is in the data register for one clock");
+        check(!data_stayed, "the data register is zero in every clock but the one the probes take it in");
+        check(!data_at_a_capture, "the data register is zero at every capture");
+        check(regs.probe_d === 8'h00 && held === 8'hA5, "the data register is zero now, and the probes are not");
 
         // the offset that is nothing, and what is no register: reads zero, takes a write and does nothing — and answers
         was_caps = cap_clocks;

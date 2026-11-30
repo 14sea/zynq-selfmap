@@ -44,7 +44,7 @@ class TheCopiesInGit(unittest.TestCase):
             self.assertEqual(s1a_run.pl_file({"pl_design": declared}), d["staged"], stage)
 
     def test_the_copies_are_tracked_and_the_staged_files_are_not(self) -> None:
-        asked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", "imported", "evidence/s2_1_17A6_2026-11-20", "evidence/s2_5_build_2026-11-23", "evidence/s3_1_build_2026-11-29", "build"],
+        asked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", "imported", "evidence/s2_1_17A6_2026-11-20", "evidence/s2_5_build_2026-11-23", "evidence/s3_1_build_2026-11-30", "build"],
                                capture_output=True, text=True)
         tracked = asked.stdout.split()
         if asked.returncode or not tracked:
@@ -52,7 +52,7 @@ class TheCopiesInGit(unittest.TestCase):
         self.assertIn("imported/fabricmap/carrier.bit", tracked)
         self.assertIn("evidence/s2_1_17A6_2026-11-20/s2a.bit", tracked)
         self.assertIn("evidence/s2_5_build_2026-11-23/s2b.bit", tracked)
-        self.assertIn("evidence/s3_1_build_2026-11-29/s3a.bit", tracked)
+        self.assertIn("evidence/s3_1_build_2026-11-30/s3a.bit", tracked)
         self.assertFalse([f for f in tracked if f.startswith("build/")])
 
     def test_what_is_staged_here_is_what_the_copies_hold(self) -> None:
@@ -93,8 +93,8 @@ class Staging(unittest.TestCase):
         (self.root / "evidence" / "s2_1_17A6_2026-11-20").mkdir(parents=True)
         (self.root / "evidence" / "s2_5_build_2026-11-23").mkdir(parents=True)
         (self.root / "evidence" / "s2_5_build_2026-11-23" / "s2b.bit").write_bytes(self.files["s2b.bit"])
-        (self.root / "evidence" / "s3_1_build_2026-11-29").mkdir(parents=True)
-        (self.root / "evidence" / "s3_1_build_2026-11-29" / "s3a.bit").write_bytes(self.files["s3a.bit"])
+        (self.root / "evidence" / "s3_1_build_2026-11-30").mkdir(parents=True)
+        (self.root / "evidence" / "s3_1_build_2026-11-30" / "s3a.bit").write_bytes(self.files["s3a.bit"])
         (self.root / "imported" / "fabricmap" / "carrier.bit").write_bytes(self.files["carrier.bit"])
         (self.root / "evidence" / "s2_1_17A6_2026-11-20" / "s2a.bit").write_bytes(self.files["s2a.bit"])
         record = lambda data: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}   # noqa: E731

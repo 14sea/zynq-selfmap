@@ -16,15 +16,15 @@
     "regs/probe7": {"site": "SLICE_X10Y77", "bel": "D5FF", "primitive": "FDRE", "init": 0}
  },
  "capture": {"cell": "regs/capture", "primitive": "CAPTUREE2", "oneshot": "FALSE"},
- "setup_slack_ns": 2.529,
- "hold_slack_ns": 0.179,
+ "setup_slack_ns": 2.618,
+ "hold_slack_ns": 0.212,
  "clock_period_ns": 10.000,
- "bitstream": {"file": "s3a.bit", "sha256": "1974b6a30dc6e63cdf4b09b72cbf68cd7a45a374b1b53891a78947deeae1e691", "bytes": 2083859},
+ "bitstream": {"file": "s3a.bit", "sha256": "bd18bf9a313fbe1005dbad90c6669818646098f489d25a74ec7bcff30b321ddc", "bytes": 2083859},
  "sources": {
     "pl/s3a/s3a_top.v": "23fd2adea375b36afad2d55332aee094d7af26a44996dc411da0917bb889463d",
-    "pl/s3a/s3a_regs.v": "88dea9feae7dcce9944468b7229d9bb5e93c4164ace9539e66ade940c2801fc2",
+    "pl/s3a/s3a_regs.v": "184ad2497962aa56abd5d435e4dd48160749138ccde749ba0030be69adcad21e",
     "imported/fabricmap/carrier_axi3_lite.v": "4a6c3bb8a13693ed3d6a1d5382aff83aa3b74ebedeae99df262343ce32448fdf",
     "pl/s3a/s3a.xdc": "f9270edb79592bb173bc4cf5e20d0c2bf90b14e3db3686b1c0fe0cab39c8c76c",
-    "pl/s3a/build_s3a.tcl": "0bc166dc49b268df56ca1d6a016ff18e0fecd87f0016c7cc77544fdad29cb411"
+    "pl/s3a/build_s3a.tcl": "06ae2050bf934ef1171aadbd33628243ae78518c695dba857ff23627d16a30f9"
  }
 }

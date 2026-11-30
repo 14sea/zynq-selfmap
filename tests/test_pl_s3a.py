@@ -71,7 +71,9 @@ class TheBench(unittest.TestCase):
         """The bench is what stands between a design that is wrong and a board run. Tried on copies of the register
         file, each with one thing wrong: no write response; no read data; the probes never loaded; a probe taking its
         neighbour's bit; other initial values; a capture that is never raised; one that is never lowered; one that a
-        load of the probes raises too; a stop that does not stop; a capture that is not counted.
+        load of the probes raises too; a stop that does not stop; a capture that is not counted; the word written to
+        the probes left in its register (the design as it was until 2026-11-30: eight flip-flops more that hold what
+        the probes hold at every capture — the review of 9310b37, point 1; docs/s3_plan.md, section 21).
 
         Not among them, because behind this front it is the same design: a capture lowered when the write's response
         is taken instead of in the next clock. The copied front takes the register file's response in the clock after
@@ -93,7 +95,10 @@ class TheBench(unittest.TestCase):
                 ("a load of the probes raises the capture", "probe_ce <= 1'b1; loads <= loads + 16'd1;", "probe_ce <= 1'b1; cap <= 1'b1; loads <= loads + 16'd1;",
                  "CAP was not raised by any of it"),
                 ("the stop does not stop", "            if (!stop) count <= count + 32'd1;", "            count <= count + 32'd1;", "the counter stands while the stop is set"),
-                ("a capture is not counted", "cap <= 1'b1; captures <= captures + 16'd1;", "cap <= 1'b1;", "the design counted the capture")):
+                ("a capture is not counted", "cap <= 1'b1; captures <= captures + 16'd1;", "cap <= 1'b1;", "the design counted the capture"),
+                ("the word written to the probes stays in its register",
+                 "            probe_d  <= 8'd0;                            // what was written: for the clock the probes take it in, and no longer\n", "",
+                 "the data register is zero at every capture")):
             with self.subTest(name):
                 self.assertEqual(src.count(old), 1, name)
                 (tmp / "regs.v").write_text(src.replace(old, new))
@@ -146,6 +151,10 @@ class OneDescription(unittest.TestCase):
         self.assertEqual(re.findall(r"cap\s*<=\s*1'b1", regs), ["cap <= 1'b1"])
         self.assertIn("R_CAPTURE: begin cap <= 1'b1; captures <= captures + 16'd1; end", regs)
         self.assertEqual(len(re.findall(r"^            cap      <= 1'b0;", regs, re.M)), 2, "lowered by the reset, and in every clock that no write of CAPTURE is taken")
+        # the word written to the probes: set in one place, and zero by the reset and in every clock that no write of PROBES is taken
+        self.assertEqual(re.findall(r"probe_d\s*<=\s*[^;]+;", regs), ["probe_d  <= 8'd0;", "probe_d  <= 8'd0;", "probe_d <= s_wdata[7:0];"])
+        self.assertEqual(len(re.findall(r"^            probe_d  <= 8'd0;", regs, re.M)), 2)
+        self.assertLess(regs.index("            probe_d  <= 8'd0;", regs.index("end else begin")), regs.index("probe_d <= s_wdata[7:0];"), "the write comes after it, and wins")
 
     def test_the_design_has_no_memory_but_flip_flops(self) -> None:
         regs = code((PLD / "s3a_regs.v").read_text())
@@ -195,10 +204,14 @@ class OneDescription(unittest.TestCase):
         tcl = (PLD / "build_s3a.tcl").read_text()
         for must in ('error "the design has memory primitives', 'error "the capture primitives of the design are not the one that was instantiated',
                      'error "$cell is a [get_property REF_NAME $c], not an FDRE"', 'error "the flip-flop positions of $site are',
-                     'error "not as the constraints and the source have them', "net(s) not routed", 'error "timing is not met'):
+                     'error "not as the constraints and the source have them', "net(s) not routed", 'error "timing is not met',
+                     'if {$oneshot ne "FALSE"} { error "the capture primitive has ONESHOT $oneshot, not FALSE" }'):
             self.assertIn(must, tcl)
         self.assertEqual(tcl.count("check_made_of $placed"), 2, "before placement and again after routing")
         self.assertIn("if {[llength $positions] != 8 || $positions ne [lsort $wanted]}", tcl)
+        self.assertLess(tcl.index('error "the capture primitive has ONESHOT'), tcl.index("write_bitstream"), "asked before the bitstream is written")
+        self.assertEqual(tcl.count("get_property ONESHOT"), 1, "asked once, and what the record says is that answer")
+        self.assertIn('\\"oneshot\\": \\"$oneshot\\"}', tcl)
 
     def test_the_twin_models_the_same_design(self) -> None:
         twin = (ROOT / "prober" / "twin_hal.c").read_text()
@@ -226,7 +239,7 @@ class TheRecordOfTheBuild(unittest.TestCase):
         d = next(x for x in stage_designs.designs() if x["name"] == "s3a.bit")
         self.assertEqual((d["sha256"], d["bytes"], d["record"]), (BUILT["bitstream"]["sha256"], BUILT["bitstream"]["bytes"], "pl/s3a/build.json"))
         self.assertEqual((sha(d["copy"]), d["copy"].stat().st_size), (d["sha256"], d["bytes"]), "the copy in git")
-        self.assertEqual(d["copy"], ROOT / "evidence" / "s3_1_build_2026-11-29" / "s3a.bit")
+        self.assertEqual(d["copy"], ROOT / "evidence" / "s3_1_build_2026-11-30" / "s3a.bit")
         stage_designs.stage()
         self.assertEqual((sha(d["staged"]), d["staged"].stat().st_size), (d["sha256"], d["bytes"]), "what is staged")
 

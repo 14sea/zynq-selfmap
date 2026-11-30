@@ -861,7 +861,8 @@ step as by S3.0's.
   `ONESHOT` `"FALSE"`; setup slack 2.5 ns against the 10 ns the design is held to. Nothing was changed in the sources
   afterwards, so its record is the record (`pl/s3a/build.json`) and its bitstream the design: 2,083,859 bytes, sha256
   `1974b6a3…e691`, crc32 `3c17337f`; the copy in git is `evidence/s3_1_build_2026-11-29/s3a.bit`, and
-  `host/stage_designs.py` stages it as the other three. Vivado warned at synthesis that the capture primitive has no
+  `host/stage_designs.py` stages it as the other three. (**No longer the design**: the review of section 21 found a
+  fault in it, and the design was built again on 2026-11-30. The numbers that hold are there.) Vivado warned at synthesis that the capture primitive has no
   output and may be removed; the script requires it after routing, and it is there.
 - **What the build script asks of Vivado**, beyond building: the positions of that one site whose names end in `FF`
   (there must be eight, the eight the constraints name); of each probe its site, its position, what it is and its
@@ -971,10 +972,13 @@ judge, and a mutant of the list is what tests them: 27 do, and each fails the te
 
 ### For the board, when the owner says
 
-The card first: `s3a.bit` by YMODEM into RAM, crc32 `3c17337f`, `fatwrite`, read back; `carrier.bit`, `s2a.bit` and
+(The design's crc32 and the wording of the audit's counts here were corrected on 2026-11-30: section 21.)
+
+The card first: `s3a.bit` by YMODEM into RAM, crc32 `7ef4c63f`, `fatwrite`, read back; `carrier.bit`, `s2a.bit` and
 `s2b.bit` read back as they were (`evidence/card_2026-11-20/` is the pattern). Then, each with a rehearsal of storing
 before it (the pretend board of `tests/test_s3_1_host.py`, `run3`; the audit's counts are 240 runs, 234 with a result
-of their own, 194 PASS, 238 unchanged now, and each stored run adds one) and a precheck (`fatsize` of `s3a.bit`,
+of their own, 194 PASS, and 238 results judged of which 197 are unchanged in form — the test's `238 - 41`; each
+stored run adds one to each) and a precheck (`fatsize` of `s3a.bit`,
 `filesize=1fcc13`):
 
 - `python3 -B host/s1a_run.py --stage s3_1r --go --out evidence/s3_1r_17A6_<date>/run` — stored, committed as it
@@ -1008,3 +1012,153 @@ mine ran beside it, and nothing was sent to the board while it ran.
 
 Nothing in the tree changed for this section but this section and the record. What section 19 says for the board
 stands as written, and waits for the owner's word.
+
+## 21. The external review of S3.1, and what was changed for it (2026-11-30; host side, nothing on a board)
+
+A review of `9310b37` came from the owner on 2026-11-30, six points. Each was tried against the source before
+anything was changed. **All six hold.** The first is a fault in the design that S3.2 would have met and S3.3 could not
+have got round; the design was changed and built again. `s3a.bit` had not been on a card or a board, and nothing was
+run with it.
+
+### 1. Eight more flip-flops that held what the probes hold — the design is changed and rebuilt
+
+`s3a_regs.v` kept the word written to PROBES in a register of its own (`probe_d`) and loaded the probes from it in the
+next clock. Nothing ever cleared it. So from the first write of PROBES on, eight flip-flops that Vivado places where
+it likes held, at every capture, exactly what the eight probes held. A capture takes every flip-flop of the design
+(section 4, point 5):
+
+- S3.2 (all zero, all one, all zero, each captured twice) would have found sixteen bits that follow the states, where
+  section 4 says the count must be the number of probes: a stop, with no way from the frames to say which eight are
+  the probes.
+- S3.3 could not have told probe k from bit k of that register by any state: they were equal in all of them.
+
+I had written in section 17 that what differs among the design's other flip-flops from one capture to the next "is
+what the lists of S3.2 will have to keep alike" — and did not ask which of them are alike *with the probes*. No list
+can part two things the design makes equal.
+
+**Changed**: the register is cleared in every clock in which no write of PROBES is taken. A write of PROBES sets it
+at one clock edge, the probes take it at the next, and at that same edge it is cleared; a second write cannot be
+taken in between (the register file takes no write while a response waits). It is zero at every capture.
+
+- **The bench**: 559 checks (555). A monitor counts the clocks, from the release of the reset on, in which the
+  register is not zero: 256 — one for each of the 256 words written that are not zero — each of them the clock in
+  which the probes take it, none of them at a capture. The design as it was fails four of the new checks.
+- **The tests of the design**: the variant "the word written to the probes stays in its register" is among the
+  register files that are not the design and must fail the bench (eleven now); the source is held to setting the
+  register in one place and clearing it in two (the reset, and every clock).
+- **Built again** on 2026-11-30 (Vivado 2025.2, the same script but for point 5 below): every check of the script
+  passed; setup slack 2.618 ns, hold 0.212 ns. **`s3a.bit` is now 2,083,859 bytes (as before: `filesize=1fcc13`),
+  sha256 `bd18bf9a313fbe1005dbad90c6669818646098f489d25a74ec7bcff30b321ddc`, crc32 `7ef4c63f`.** The copy in git is
+  `evidence/s3_1_build_2026-11-30/s3a.bit`; the directory of the first build was moved to that name and its file
+  replaced (the first build is in the history at `9310b37`). `pl/s3a/build.json` is the new build's record.
+  `host/stage_designs.py` leaves a design that is already staged as it is, by its own rule; the old one was removed
+  from `build/pl/` by hand and the new one staged — a test holds what is staged to the record, and failed until then.
+- **The image is untouched**: 19,260 bytes, `18cd254d…5557`. Both sets of S3.1 were made again by their test and name
+  the new bitstream.
+
+**What else of the design is alike with the probes at a capture.** I went through every register of `s3a_regs.v` and
+of the copied front for this, by reading; nothing of it is in a program.
+
+- *The read data register* keeps the last word read. A list that reads PROBES last before a capture would put the
+  probes' content there. S3.1's list reads COUNT (stopped) between the reading of PROBES and the write of CAPTURE, so
+  it holds a constant at every capture. **For the lists of S3.2 and S3.3: the last read before a capture is of a
+  register that holds the same at every capture of the run.**
+- *The count of loads.* With one write of PROBES a state and two captures a state, bit 0 of the count would be the
+  same at both captures of a state and alternate from state to state: it would follow all zero, all one, all zero
+  inverted, a ninth candidate, and would not be restless. **For the lists of S3.2 and S3.3: PROBES is written before
+  every capture, not once a state.** Then the count goes from odd to even between the two captures of a state, every
+  carry falls between them, and every bit of it that changes at all changes between two captures of one state: restless
+  or constant. The count of captures is so already. (The reviewer's note, and the arithmetic is mine: at the two
+  captures of state s the count is 2s+1 and 2s+2.)
+- *The scratch register* is not written by any list of S3; *the stop* is set and *the counter* stands at every
+  capture of S3.1; the front's registers hold the address, the kind and the identification of the transfer in hand,
+  which at every capture is the write of CAPTURE.
+
+These two rules for the lists are not yet in a program: S3.2's lists are not written. They go into its proposal, with
+a test that holds a list to them.
+
+### 2. A design's record that is JSON and no record ended the judge in a traceback — fixed, and looked for further
+
+`s3_1c_judge` takes `ValueError`, `KeyError` and `TypeError` from the reading of the design's record for "not this
+design's record" and says so in a verdict. `"0": null` among the probes raised `AttributeError`; `"init": true` was
+taken for an initial value of one. Both seen as the reviewer said.
+
+- `s3_1_states.initial` and `s3_1_states.registers` now hold the record to its shape before they read it — the probes
+  a record, each cell a record, each initial value a number that is 0 or 1 and not `true`, the initial word a text;
+  the registers a record, each register a record with a text for its offset, the base a text — and refuse with
+  `ValueError` and nothing else.
+- **Looked for further**: both judges, on the raw words of a clean twin run, with every node of the design's record
+  replaced in turn by twelve things (nothing, a list, a record, texts, `true`, numbers), and the whole of what is
+  known replaced by six: 1,086 damaged records for the first judge, 1,092 for the second (the census replaced
+  whole, not gone into). Before: of 900 damaged records, 81 ended the making of the plan in an `AttributeError`; and
+  `true` or a number in place of everything known ended either judge in a `TypeError`. After: **no traceback from any damaged design's record in either judge.** `s2_judge` (the case of a
+  design of ours) and `s3_1c_judge.judge` now take what is known and is no record at all for nothing known.
+- **Not changed, and said**: a *census* that is not the census (nothing, a list, an empty record) still ends the
+  judge of the capture run in a traceback, in `s2_2_shares.layout` — the reading of the census that every judge since
+  S2.2 has. The census is `data/`'s file, held word for word by tests; this is the judges of closed steps, and I left
+  it. It is the owner's to say if it should be closed too.
+- That the first judge passes 1,080 of the 1,086 is as it is meant: under a design of ours it asks of the record that
+  it is one, that it has an identification and no known frames, and nothing else — the prober touches nothing of the
+  design in that run.
+
+### 3. `s3_1r_judge.py` with nothing given ended in an `IndexError` — fixed
+
+It prints what it is and its usage and returns 2, with one or two arguments only.
+
+### 4. The twin took a map of places cut short, and refused one that filled its room — fixed, in all four maps
+
+Both as the reviewer said, seen on the twin: `0 b99 10 3 0` and then `1 b99 11 3` ran with the first place alone, and
+64 whole lines were refused. The same reading was in the map of S2.5 (`SM_BMAP`). The two older maps (`SM_RAMMAP`,
+`SM_SRLMAP`) asked nothing at all and stopped at the first line that did not fit. All four now: every line a place,
+or the twin returns 2 before the prober runs; as many places as there is room for are taken, one more is not. The
+twin is not the image: `prober.bin` is the same file.
+
+### 5. Two things not asked alike — both asked now
+
+- `build_s3a.tcl` wrote the capture primitive's `ONESHOT` into the record and left it to a test. It now stops before
+  the bitstream is written unless it is `FALSE`, as it stops for a probe that is no `FDRE`.
+- The judge of the capture run held a write of PROBES to eight bits and a write of STOP to nothing. A write of STOP of
+  more than its one bit is said now. Section 19 had both under "held by no mutant": no list of the step writes such a
+  word, and the list is held first. They are tested now on a log that says otherwise, and each has a mutant.
+
+### 6. Two things in the documents and the tests — corrected
+
+- Section 19 said of the audit's counts "238 unchanged now". 238 is the results judged (194 PASS and 44 FAIL); the
+  unchanged in form are 197, the test's `238 - 41`. Corrected there, with a note.
+- The first run had a test of its judge's command and none of the path the audit takes a stored run by; the capture
+  run had. It has one now: the stage's judge, what is known for the stage, the set as built, the checksum.
+
+### Tests
+
+1,330 (6 new, in `tests/test_s3_1_host.py`: the first run taken again from its raw words; a damaged record a verdict
+and not a traceback; what is known that is no record; what the log says was written; a map of places whole or not at
+all, in all four maps; a run with a map cut short not made). Others were extended: the damaged records that make no
+plan (19 cases, 6 before), the first judge's refusals (9, 4 before), its command, the bench's variants, the source
+and the build script.
+
+### Mutants
+
+1,828 in the list, none stale by the tool's own rule. **15 are new**: nine of `s3_1_states` (each check of the
+record's shape left out, one at a time), three of the judge of the capture run (the stop's bits, the probes' ninth
+bit, what is known that is no record), one of `s2_judge` (the same), two of the first judge's command. **Nine older
+ones are anchored again**, their lines changed here: the staging of `s3a` (the directory's name), three of `s2_judge`
+and four of `s3_1_states` (the lines the checks were added to), one of the judge of the capture run.
+
+As a look of mine and not the tool's verdict: each of the 24 applied in a scratch copy, six test files of its part
+run there — 24 failed them, each with every test of those files run.
+
+**The tool's run of the 24** follows this section's commit and is reported in the section after it. The other 1,804
+the tool has judged before, as they stand, on earlier trees.
+
+The twin, the bench, the build script and the Verilog have no mutants in the list: the tool mutates the host's
+programs. What stands for them is the tests named above — for the design, the register files that are not the design
+and must fail the bench.
+
+### For the board, when the owner says
+
+As section 19 has it, with the design's numbers of this section: `s3a.bit` 2,083,859 bytes, crc32 `7ef4c63f`,
+sha256 `bd18bf9a…1ddc`; precheck `filesize=1fcc13`.
+
+What S3.1 asks is not changed by any of this: it reads the reference frame alone and never looked for the probes. The
+fault of point 1 would have shown first in S3.2. It is changed now so that the design whose COR0 the first run reads,
+and whose captures the second makes, is the design S3.2 and S3.3 run under.

@@ -44,6 +44,9 @@ WRITTEN = ("STOP", "PROBES", "CAPTURE")                # the registers a run of 
 def registers(design: dict) -> dict:
     """The design's registers by name, as addresses: from the design's own record. A record that is not of a design
     with these eight registers is refused."""
+    if (not isinstance(design, dict) or not isinstance(design.get("base"), str) or not isinstance(design.get("registers"), dict)
+            or any(not isinstance(r, dict) or not isinstance(r.get("offset"), str) for r in design["registers"].values())):
+        raise ValueError("the design's record does not give a base and registers with an offset each")
     reg = st9.registers(design)
     if tuple(reg) != REGISTERS:
         raise ValueError(f"the design's registers are {tuple(reg)}, not {REGISTERS}")
@@ -52,11 +55,14 @@ def registers(design: dict) -> dict:
 
 def initial(design: dict) -> int:
     """What the eight probes hold after configuration: bit k the initial value of probe k."""
-    cells = design["probes"]["cells"]
-    if design["probes"]["count"] != PROBES or sorted(cells) != [str(k) for k in range(PROBES)] or any(cells[str(k)].get("init") not in (0, 1) for k in range(PROBES)):
+    probes = design.get("probes") if isinstance(design, dict) else None
+    cells = probes.get("cells") if isinstance(probes, dict) else None
+    # a number, 0 or 1, and not `true`, which a record may say and which is no initial value
+    if (not isinstance(cells, dict) or probes.get("count") != PROBES or sorted(cells) != [str(k) for k in range(PROBES)]
+            or any(not isinstance(c, dict) or type(c.get("init")) is not int or c["init"] not in (0, 1) for c in cells.values())):
         raise ValueError("the design's record does not give eight probes one initial value each")
     word = sum(cells[str(k)]["init"] << k for k in range(PROBES))
-    if word != int(design["probes"]["init"], 16):
+    if not isinstance(probes.get("init"), str) or word != int(probes["init"], 16):
         raise ValueError("the initial values of the eight probes do not make up the word the design's record gives")
     return word
 

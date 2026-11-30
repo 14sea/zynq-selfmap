@@ -590,7 +590,10 @@ int main(int argc, char **argv)
         if (getenv("SM_RAMMAP")) {
             FILE *m = fopen(getenv("SM_RAMMAP"), "r"); unsigned long a, b, c, d, e, g;
             if (!m) return 2;
-            while (n_places < MAX_PLACES && fscanf(m, "%lu %lu %lx %lu %lu %lu", &a, &b, &c, &d, &e, &g) == 6) {
+            for (;;) {
+                int r = fscanf(m, "%lu %lu %lx %lu %lu %lu", &a, &b, &c, &d, &e, &g);
+                if (r == EOF) break;                     /* the end of the file, with no place begun */
+                if (r != 6 || n_places >= MAX_PLACES) { fclose(m); return 2; }   /* a line that is no place — one cut short too — or more places than there is room for */
                 if (a >= RAM_DEPTH || b >= 4u || d >= FRAME_WORDS || e >= 32u || g > 1u) return 2;
                 place[n_places].addr = (uint32_t)a; place[n_places].mem = (uint32_t)b; place[n_places].far = (uint32_t)c;
                 place[n_places].word = (uint32_t)d; place[n_places].bit = (uint32_t)e; place[n_places].inv = (uint32_t)g; n_places++;
@@ -600,7 +603,10 @@ int main(int argc, char **argv)
         if (getenv("SM_SRLMAP")) {
             FILE *m = fopen(getenv("SM_SRLMAP"), "r"); unsigned long a, b, c, d, e, g;
             if (!m) return 2;
-            while (n_srl_places < MAX_PLACES && fscanf(m, "%lu %lu %lx %lu %lu %lu", &a, &b, &c, &d, &e, &g) == 6) {
+            for (;;) {
+                int r = fscanf(m, "%lu %lu %lx %lu %lu %lu", &a, &b, &c, &d, &e, &g);
+                if (r == EOF) break;                     /* the end of the file, with no place begun */
+                if (r != 6 || n_srl_places >= MAX_PLACES) { fclose(m); return 2; }   /* a line that is no place — one cut short too — or more places than there is room for */
                 if (a >= SRL_DEPTH || b >= 8u || d >= FRAME_WORDS || e >= 32u || g > 1u) return 2;
                 srl_place[n_srl_places].addr = (uint32_t)a; srl_place[n_srl_places].mem = (uint32_t)b; srl_place[n_srl_places].far = (uint32_t)c;
                 srl_place[n_srl_places].word = (uint32_t)d; srl_place[n_srl_places].bit = (uint32_t)e; srl_place[n_srl_places].inv = (uint32_t)g; n_srl_places++;
@@ -621,13 +627,15 @@ int main(int argc, char **argv)
         if (design_b && getenv("SM_BMAP")) {
             FILE *m = fopen(getenv("SM_BMAP"), "r"); unsigned long s, a, b, c, d, e, g;
             if (!m) return 2;
-            while (n_bplaces < MAX_BPLACES && fscanf(m, "%lu %lu %lu %lx %lu %lu %lu", &s, &a, &b, &c, &d, &e, &g) == 7) {
+            for (;;) {
+                int r = fscanf(m, "%lu %lu %lu %lx %lu %lu %lu", &s, &a, &b, &c, &d, &e, &g);
+                if (r == EOF) break;                     /* the end of the file, with no place begun */
+                if (r != 7 || n_bplaces >= MAX_BPLACES) { fclose(m); return 2; }   /* a line that is no place — one cut short too — or more places than there is room for */
                 if (s >= B_SITES || a >= RAM_DEPTH || b >= 4u || d >= FRAME_WORDS || e >= 32u || g > 1u) return 2;
                 b_place[n_bplaces].site = (uint32_t)s; b_place[n_bplaces].addr = (uint32_t)a; b_place[n_bplaces].mem = (uint32_t)b;
                 b_place[n_bplaces].far = (uint32_t)c; b_place[n_bplaces].word = (uint32_t)d; b_place[n_bplaces].bit = (uint32_t)e;
                 b_place[n_bplaces].inv = (uint32_t)g; n_bplaces++;
             }
-            if (!feof(m)) { fclose(m); return 2; }       /* a line that is no place, or more places than there is room for */
             fclose(m);
             qsort(b_place, n_bplaces, sizeof b_place[0], by_far);
         }
@@ -636,12 +644,14 @@ int main(int argc, char **argv)
         if (design_c && getenv("SM_FFMAP")) {
             FILE *m = fopen(getenv("SM_FFMAP"), "r"); unsigned long a, c, d, e, g;
             if (!m) return 2;
-            while (n_ff_places < MAX_FFPLACES && fscanf(m, "%lu %lx %lu %lu %lu", &a, &c, &d, &e, &g) == 5) {
+            for (;;) {
+                int r = fscanf(m, "%lu %lx %lu %lu %lu", &a, &c, &d, &e, &g);
+                if (r == EOF) break;                     /* the end of the file, with no place begun */
+                if (r != 5 || n_ff_places >= MAX_FFPLACES) { fclose(m); return 2; }   /* a line that is no place — one cut short too — or more places than there is room for */
                 if (a >= 8u || d >= FRAME_WORDS || e >= 32u || g > 1u) return 2;
                 ff_place[n_ff_places].probe = (uint32_t)a; ff_place[n_ff_places].far = (uint32_t)c; ff_place[n_ff_places].word = (uint32_t)d;
                 ff_place[n_ff_places].bit = (uint32_t)e; ff_place[n_ff_places].inv = (uint32_t)g; n_ff_places++;
             }
-            if (!feof(m)) { fclose(m); return 2; }       /* a line that is no place, or more places than there is room for */
             fclose(m);
         }
         if (fault_on("ctrl"))   reg_ctrl &= ~0x08000000u;

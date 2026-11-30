@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import struct
 import subprocess
@@ -191,12 +192,30 @@ class TheSets(unittest.TestCase):
                 ("an initial value that is no bit", lambda d: d["probes"]["cells"]["3"].update(init=2), "does not give eight probes one initial value each"),
                 ("a word that is not the cells'", lambda d: d["probes"].update(init="0x68"), "do not make up the word the design's record gives"),
                 ("an initial word that is one of the captured states",
-                 lambda d: (d["probes"].update(init="0xa5"), [d["probes"]["cells"][str(k)].update(init=0xA5 >> k & 1) for k in range(8)]), "two states hold the same in the probes")):
+                 lambda d: (d["probes"].update(init="0xa5"), [d["probes"]["cells"][str(k)].update(init=0xA5 >> k & 1) for k in range(8)]), "two states hold the same in the probes"),
+                # the review of 9310b37, point 2: a record that is JSON and not of the record's shape. Each of these raised
+                # something else than a ValueError, or — `true` for an initial value — was taken for a one.
+                ("a probe that is nothing", lambda d: d["probes"]["cells"].update({"0": None}), "does not give eight probes one initial value each"),
+                ("a probe that is a list", lambda d: d["probes"]["cells"].update({"5": [1]}), "does not give eight probes one initial value each"),
+                ("an initial value that is `true`", lambda d: d["probes"]["cells"]["0"].update(init=True), "does not give eight probes one initial value each"),
+                ("an initial value that is `false`", lambda d: d["probes"]["cells"]["1"].update(init=False), "does not give eight probes one initial value each"),
+                ("a count that is `true`", lambda d: d["probes"].update(count=True), "does not give eight probes one initial value each"),
+                ("probes that are a list", lambda d: d["probes"].update(cells=[1] * 8), "does not give eight probes one initial value each"),
+                ("probes that are nothing", lambda d: d["probes"].update(cells=None), "does not give eight probes one initial value each"),
+                ("no probes but a word", lambda d: d.update(probes="0x69"), "does not give eight probes one initial value each"),
+                ("an initial word that is a number", lambda d: d["probes"].update(init=0x69), "do not make up the word the design's record gives"),
+                ("registers that are a list", lambda d: d.update(registers=list(d["registers"])), "does not give a base and registers with an offset each"),
+                ("a register that is nothing", lambda d: d["registers"].update(STOP=None), "does not give a base and registers with an offset each"),
+                ("an offset that is a number", lambda d: d["registers"]["STOP"].update(offset=12), "does not give a base and registers with an offset each"),
+                ("a base that is a number", lambda d: d.update(base=0x40000000), "does not give a base and registers with an offset each")):
             d = json.loads(json.dumps(DESIGN))
             change(d)
             with self.subTest(name):
                 with self.assertRaisesRegex(ValueError, says):
                     st.plan(d, REF)
+                if "does not give" in says:                  # and so does the one function that reads that part of the record
+                    with self.assertRaisesRegex(ValueError, says):
+                        st.registers(d) if "registers" in says else st.initial(d)
 
     def test_the_dry_run_of_each(self) -> None:
         for name, stage, lists in (("s3_1r", 6, False), ("s3_1c", 9, True)):
@@ -292,7 +311,10 @@ class TheRegistersUnderTheDesign(unittest.TestCase):
         words, par = words_of(out), [int(w, 16) for w in exp["params"]]
         self.assertEqual(s3_1r_judge.judge(words, DESIGN, par)["verdict"], "PASS")
         for name, known in (("the carrier's known frames", CARRIER), ("nothing", None), ("a record with frames and an identification", dict(DESIGN, frames=CARRIER["frames"])),
-                            ("a record without an identification", {k: v for k, v in DESIGN.items() if k != "id"})):
+                            ("a record without an identification", {k: v for k, v in DESIGN.items() if k != "id"}),
+                            # what a file that is JSON and no record gives: `true` and a number ended the judge in a TypeError (seen 2026-11-30,
+                            # trying every damaged form of the record after the review of 9310b37, point 2)
+                            ("`true`", True), ("a number", 5), ("a text", "s3a"), ("a list", ["id"]), ("an empty record", {})):
             with self.subTest(name):
                 v = s3_1r_judge.judge(words, known, par)
                 self.assertEqual(v["verdict"], "INVALID")
@@ -312,6 +334,26 @@ class TheRegistersUnderTheDesign(unittest.TestCase):
         rec, u, out, exp = run3("s3_1r")
         p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s3_1r_judge.py"), str(out / "result.bin")], capture_output=True, text=True)
         self.assertEqual((p.returncode, json.loads(p.stdout)), (0, verdict(out)), p.stderr)
+        # the review of 9310b37, point 3: with nothing given it ended in a traceback
+        for args in ([], ["a", "b", "c"]):
+            p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s3_1r_judge.py"), *args], capture_output=True, text=True)
+            self.assertEqual((p.returncode, p.stderr), (2, ""), args)
+            self.assertIn("usage: s3_1r_judge.py <result.bin> [expected_s3_1r.json]", p.stdout)
+
+    def test_it_is_judged_again_from_its_raw_words_as_it_was(self) -> None:
+        """A rehearsal of storing, as the capture run has one (the review of 9310b37, point 6): the result taken again
+        as the audit of stored evidence takes every stored run — the stage's judge, what is known for the stage, the
+        set as it is built now."""
+        rec, u, out, exp = run3("s3_1r")
+        stored = json.loads((out / "run.json").read_text())
+        self.assertEqual(stored["stage"], "s3_1r")
+        raw = (out / "result.bin").read_bytes()
+        again = json.loads(s1a_run.STAGES[stored["stage"]]["expected"].read_text())
+        self.assertIs(s1a_run.STAGES[stored["stage"]]["judge"], s3_1r_judge)
+        now = s1a_run.STAGES[stored["stage"]]["judge"].judge(list(struct.unpack("<%dI" % (len(raw) // 4), raw)), s1a_run.known_for(stored["stage"]), s1a_run.planned_words(again))
+        self.assertEqual(json.loads(json.dumps(now)), verdict(out))
+        self.assertEqual(now["verdict"], "PASS")
+        self.assertEqual(f"{zlib.crc32(raw) & 0xFFFFFFFF:08x}", stored["board_crc32"])
 
 
 class TheCaptureRun(unittest.TestCase):
@@ -549,6 +591,46 @@ class TheJudgeOfTheCaptureRun(unittest.TestCase):
         s2a = dict(json.loads((ROOT / "pl" / "s2a" / "design.json").read_text()), census=known["census"], probes=known["probes"])
         self.assertTrue(has(self.judged(known=s2a), "the design's record is not one of a design with eight probes behind these registers"))
 
+    def test_a_record_that_is_not_of_the_record_s_shape_is_a_verdict_and_not_a_traceback(self) -> None:
+        """The review of 9310b37, point 2: `"0": null` among the probes ended the judge in an AttributeError."""
+        known = s1a_run.known_for("s3_1c")
+        for name, change in (("a probe that is nothing", lambda d: d["probes"]["cells"].update({"0": None})),
+                             ("an initial value that is `true`", lambda d: d["probes"]["cells"]["0"].update(init=True)),
+                             ("probes that are a list", lambda d: d.update(probes=[])),
+                             ("registers that are a list", lambda d: d.update(registers=list(d["registers"]))),
+                             ("a register that is nothing", lambda d: d["registers"].update(PROBES=None)),
+                             ("a base that is a number", lambda d: d.update(base=0x40000000))):
+            d = json.loads(json.dumps(known))
+            change(d)
+            with self.subTest(name):
+                v = self.judged(known=d)
+                self.assertEqual(v["verdict"], "FAIL")
+                self.assertTrue(has(v, "the design's record is not one of a design with eight probes behind these registers: ValueError"), v["problems"][:3])
+
+    def test_what_is_known_that_is_no_record_at_all_is_nothing_known(self) -> None:
+        """Seen 2026-11-30, trying every damaged form of the record: `true` and a number in place of the whole record
+        ended the judge in a TypeError; nothing, a list and a text did not."""
+        for known in (True, 5, 1.5, "s3a", ["registers", "probes", "census"], None):
+            with self.subTest(repr(known)):
+                v = s3_1c_judge.judge(self.clean()[0], known, self.clean()[1])
+                self.assertEqual(v["verdict"], "FAIL")
+                self.assertTrue(has(v, "the census was not given"))
+                self.assertTrue(has(v, "the design's registers and the probes' initial values were not given"))
+
+    def test_what_the_log_says_was_written_is_no_more_than_the_register_is(self) -> None:
+        """No list of the step writes such a word, and the list is held first; these are for a log that says otherwise
+        (the review of 9310b37, point 5: the stop was not asked what the probes were)."""
+        w, _ = self.clean()
+        self.assertEqual((w[self.log_at(w, 5) - 1], w[self.log_at(w, 5)]), (PL | STOP | 1, 1))
+        w[self.log_at(w, 5)] = 3                              # STOP written 3: bit 0 is the stop, and the design takes no other
+        v = self.judged(words=w)
+        self.assertTrue(has(v, "PL access 5: 0x00000003 written to the stop: more than the one bit it is"))
+        self.assertFalse(has(v, "the stop read"), "bit 0 of it is what the stop was written")
+        w, _ = self.clean()
+        self.assertEqual((w[self.log_at(w, 11) - 1], w[self.log_at(w, 11)]), (PL | PROBES | 1, 0))
+        w[self.log_at(w, 11)] = 0x100                         # PROBES written a ninth bit
+        self.assertTrue(has(self.judged(words=w), "PL access 11: 0x00000100 written to the probes: more than the eight bits there are"))
+
     def test_a_run_that_stopped_is_not_held_to_what_only_a_whole_run_shows(self) -> None:
         rec, u, out, exp = run3("s3_1c", "probesinit")
         v = verdict(out)
@@ -557,6 +639,48 @@ class TheJudgeOfTheCaptureRun(unittest.TestCase):
 
 
 class TheTwin(unittest.TestCase):
+    def test_a_map_of_places_is_taken_whole_or_not_at_all(self) -> None:
+        """The review of 9310b37, point 4. The twin read a map of places until a line did not fit, and then asked only
+        whether the file had ended: a last line cut short was left out without a word, and a map that filled the room
+        exactly was refused. It was so in the two maps of S2.5 and S3.1; the two of S2.2 and S2.4 asked nothing at
+        all and stopped at the first line that did not fit. All four now: every line a place, or the twin does not
+        start (it returns 2 before the prober runs)."""
+        subprocess.run(["make", "-s", "-C", str(ROOT / "prober"), "twin"], check=True)
+        tmp = Path(scratch_dirs.mkdtemp(prefix="smmaps_"))
+        (tmp / "nothing.txt").write_text("")
+
+        def twin(name: str, design: str | None, text: str) -> int:
+            (tmp / "map.txt").write_text(text)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("SM_")}
+            env[name] = str(tmp / "map.txt")
+            if design:
+                env["SM_DESIGN"] = design
+            return subprocess.run([str(BUILD / "twin"), "run", str(tmp / "nothing.txt"), str(tmp / "nothing.txt"), str(tmp / "r.bin")],
+                                  capture_output=True, text=True, env=env, timeout=120).returncode
+
+        for name, design, line, room in (("SM_RAMMAP", None, "1 2 b99 10 3 0", 1024), ("SM_SRLMAP", None, "1 2 b99 10 3 0", 1024),
+                                         ("SM_BMAP", "s2b", "1 1 2 b99 10 3 0", 40000), ("SM_FFMAP", "s3a", "1 b99 10 3 0", 64)):
+            cut = " ".join(line.split()[:-1])
+            with self.subTest(name):
+                self.assertEqual(twin(name, design, line + "\n"), 0, "one place")
+                self.assertEqual(twin(name, design, line), 0, "one place, the file ending without a newline")
+                self.assertEqual(twin(name, design, ""), 0, "no place")
+                self.assertEqual(twin(name, design, line + "\n" + cut + "\n"), 2, "a last line cut short")
+                self.assertEqual(twin(name, design, cut + "\n"), 2, "the only line cut short")
+                self.assertEqual(twin(name, design, line + "\nx\n"), 2, "a line that is no place")
+                self.assertEqual(twin(name, design, (line + "\n") * room), 0, "as many places as there is room for")
+                self.assertEqual(twin(name, design, (line + "\n") * (room + 1)), 2, "one more than there is room for")
+        m = re.search(r"#define MAX_PLACES (\d+)\b.*?#define MAX_BPLACES (\d+)u.*?#define MAX_FFPLACES (\d+)u", (ROOT / "prober" / "twin_hal.c").read_text(), re.S)
+        self.assertEqual(m.groups(), ("1024", "40000", "64"), "the room the cases above fill")
+
+    def test_a_run_with_a_map_cut_short_is_not_made(self) -> None:
+        cut = Path(scratch_dirs.mkdtemp(prefix="smmaps_")) / "ffmap.txt"
+        cut.write_text("0 b99 10 3 0\n1 b99 11 3\n")
+        rec, u, out, exp = run3("s3_1c", env={"SM_FFMAP": str(cut)})
+        self.assertEqual(rec["verdict"], "FAIL")
+        self.assertTrue(any("returned non-zero exit status 2" in p for p in rec["problems"]), rec["problems"])
+        self.assertFalse((out / "verdict.json").exists())
+
     def test_a_write_to_the_offset_that_is_nothing_is_a_violation(self) -> None:
         def with_a_write_to_nothing(exp: dict) -> dict:
             acc = [int(w, 16) for w in exp["acc"]]

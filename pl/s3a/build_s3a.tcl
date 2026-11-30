@@ -9,7 +9,8 @@
 #   2. the site the constraints name has exactly eight flip-flop positions, by Vivado's own list of
 #      that site's positions, and each probe sits on the one the constraints give it;
 #   3. each probe has the initial value the source gives it;
-#   4. every net is routed, and setup and hold timing are met.
+#   4. every net is routed, and setup and hold timing are met;
+#   5. the capture primitive has ONESHOT "FALSE", as Vivado has it after implementation.
 # It writes the bitstream and the record, and nothing else that describes the design: no logic
 # location file, no mask file, no readback file, no report. The bitstream is an opaque file to
 # everything in this repository; its hash says which design was loaded.
@@ -109,6 +110,10 @@ set wns [get_property SLACK $setup]
 set whs [get_property SLACK $hold]
 if {$wns < 0 || $whs < 0} { error "timing is not met: setup slack $wns ns, hold slack $whs ns" }
 
+# ---- 5. the capture primitive, as Vivado has it after implementation: every capture, not the first only
+set oneshot [get_property ONESHOT [get_cells regs/capture]]
+if {$oneshot ne "FALSE"} { error "the capture primitive has ONESHOT $oneshot, not FALSE" }
+
 write_bitstream -force $outdir/s3a.bit
 
 # ---- the record
@@ -128,7 +133,7 @@ puts $fh " \"flip_flop_positions_of_the_site\": \[\"[join $positions {", "}]\"\]
 puts $fh " \"probes\": {"
 puts $fh [join $where_json ",\n"]
 puts $fh " },"
-puts $fh " \"capture\": {\"cell\": \"regs/capture\", \"primitive\": \"CAPTUREE2\", \"oneshot\": \"[get_property ONESHOT [get_cells regs/capture]]\"},"
+puts $fh " \"capture\": {\"cell\": \"regs/capture\", \"primitive\": \"CAPTUREE2\", \"oneshot\": \"$oneshot\"},"
 puts $fh " \"setup_slack_ns\": $wns,"
 puts $fh " \"hold_slack_ns\": $whs,"
 puts $fh " \"clock_period_ns\": [get_property PERIOD [get_clocks fclk0]],"

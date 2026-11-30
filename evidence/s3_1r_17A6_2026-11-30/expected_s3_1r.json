@@ -1,0 +1,68 @@
+{
+ "stage": "S3.1, run 1: the configuration registers read through PCAP, the design s3a loaded",
+ "image": "prober.bin",
+ "image_bytes": 19260,
+ "image_sha256": "18cd254d4915518a369bccf4ed80cecb677b4c67bfc02abff2a224c8eccf5557",
+ "image_crc32": "ec805203",
+ "load_address": "0x02000000",
+ "result_address": "0x10000000",
+ "param_address": "0x10100000",
+ "params": [
+  "31504d53",
+  "00000001",
+  "00000006",
+  "00000b98",
+  "00000b9a",
+  "00000b99",
+  "00000005",
+  "00000003",
+  "00000000",
+  "00200000",
+  "000ffff1",
+  "00000000",
+  "00043210",
+  "00000000",
+  "00000000",
+  "00000200",
+  "00000b99",
+  "00000b99",
+  "00000b99",
+  "00000b99",
+  "00000b99",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000",
+  "00000000"
+ ],
+ "return_code": 0,
+ "pl_design": {
+  "sha256": "bd18bf9a313fbe1005dbad90c6669818646098f489d25a74ec7bcff30b321ddc",
+  "bytes": 2083859,
+  "file": "build/pl/s3a.bit",
+  "card_name": "s3a.bit",
+  "note": "the probe design s3a (pl/s3a), built here and loaded as an opaque file"
+ },
+ "at_the_prompt": {
+  "slcr": [
+   "0000000f",
+   "00000000",
+   "00400800",
+   "0000003f"
+  ],
+  "id": "53334131",
+  "address": "40000000"
+ },
+ "records": 17,
+ "result_words": 8224,
+ "console": [
+  "SM6 start",
+  "SM6 end status=00000001 records=00000011 anomalies=00000000 words=00002020"
+ ]
+}

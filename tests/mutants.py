@@ -2056,6 +2056,13 @@ MUTANTS = [
     (CHAIN32, "chain32: a candidates file that no longer stands is left", '            (root / "candidates.json").unlink()', '            pass'),
     (CHAIN32, "chain32: it goes on after the runs it was to add", '        if a["state"] != "go on" or (max_new is not None and added >= max_new):', '        if a["state"] != "go on":'),
     (CHAIN32, "chain32: the places are written with the chain's file", 'if k not in ("found", "changed", "restless")}', 'if k not in ("changed", "restless")}'),
+
+    # ---- 2026-11-30: the external review of S3.2's host side (docs/s3_plan.md, section 29)
+    (CHAIN32, "chain32 review: runs with a bit of no class close", '    if total["none"]:', '    if total["none"] > 1:'),
+    (STATES32, "states s3.2 review: a design that is no record is asked for its reads a run", "    if not isinstance(design, dict):\n        raise ValueError(\"the design's record is no record: the shares cannot be made\")", "    if design is None:\n        raise ValueError(\"the design's record is no record: the shares cannot be made\")"),
+    (JUDGE32, "judge32 review: a result that is not there ends the command in a traceback", "    except OSError as e:\n        print(f\"the result cannot be read: {e}\"); return 2", "    except ZeroDivisionError as e:\n        print(f\"the result cannot be read: {e}\"); return 2"),
+    (JUDGE31, "judge31 review: a result that is not there ends the command in a traceback", "    except OSError as e:\n        print(f\"the result cannot be read: {e}\"); return 2", "    except ZeroDivisionError as e:\n        print(f\"the result cannot be read: {e}\"); return 2"),
+    ("host/s3_1r_judge.py", "judge s3.1 review: a result that is not there ends the first judge's command in a traceback", "    except OSError as e:\n        print(f\"the result cannot be read: {e}\"); return 2", "    except ZeroDivisionError as e:\n        print(f\"the result cannot be read: {e}\"); return 2"),
 ]
 
 

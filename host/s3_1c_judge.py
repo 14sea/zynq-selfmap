@@ -231,7 +231,10 @@ def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__); return 2
     import s1a_run
-    words = s2_3_judge.load(Path(argv[1]))
+    try:
+        words = s2_3_judge.load(Path(argv[1]))
+    except OSError as e:
+        print(f"the result cannot be read: {e}"); return 2
     if words is None:
         print("the result is not a whole number of words"); return 2
     exp = json.loads(s1a_run.STAGES["s3_1c"]["expected"].read_text())

@@ -188,6 +188,12 @@ class TheStatesAndTheLists(unittest.TestCase):
             st.plan("find", 0, dict(DESIGN, probes=dict(DESIGN["probes"], count=7)), CENSUS)
         with self.assertRaisesRegex(ValueError, "a column of 30 frames needs 10 reads; a run's list holds 9"):
             st.shares(KNOWN["census"], dict(KNOWN, reads_a_run=9))
+        for design in (None, True, [], "s3a", 5):                           # the review of 38512cf, point 2: these raised AttributeError
+            with self.subTest(repr(design)):
+                with self.assertRaisesRegex(ValueError, "the design's record is no record: the shares cannot be made"):
+                    st.shares(KNOWN["census"], design)
+                with self.assertRaises(ValueError):
+                    st.plan("find", 0, design, CENSUS)
         with self.assertRaisesRegex(ValueError, "the result would have 586776 words; its area holds 262144"):
             st.plan("find", 0, dict(DESIGN, reads_a_run=178), CENSUS)      # S2.2's shares, which three states fitted and seven do not
         with self.assertRaisesRegex(ValueError, "the result would have 317976 words; its area holds 262144"):
@@ -334,7 +340,6 @@ class ARun(unittest.TestCase):
         v = verdict(out)
         self.assertEqual((v["verdict"], v["problems"], v["run"]["share"]), ("PASS", [], 0))
         f = v["finding"]
-        stopped = int(next(x for x in reversed(pl_accesses(u)) if x[:2] == ("R", 0x08))[2]) if False else None   # (the counter's value is taken from the result below)
         log = [(w[80 + 2 * i], w[81 + 2 * i]) for i in range(68)]
         count_at_the_captures = {value for i, (addr, value) in enumerate(log) if addr == (PL | 0x08) and i + 1 < 68 and log[i + 1][0] == (PL | CAPTURE | 1)}
         self.assertEqual(len(count_at_the_captures), 1, "the stopped counter is one word at every capture")
@@ -370,6 +375,12 @@ class ARun(unittest.TestCase):
             self.assertEqual((p.returncode, p.stderr), (2, ""), args)
         p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s3_2_judge.py"), "x.bin", "19"], capture_output=True, text=True)
         self.assertEqual((p.returncode, p.stdout.strip()), (2, "no plan for that run: a run of S3.2 is of one share of 19: which?"))
+        # the review of 38512cf, point 3: a file that is not there ended this command, and those of S3.1's two judges, in a traceback
+        nowhere = Path(scratch_dirs.mkdtemp(prefix="smnone_")) / "result.bin"
+        for command in (["s3_2_judge.py", str(nowhere), "0"], ["s3_1c_judge.py", str(nowhere)], ["s3_1r_judge.py", str(nowhere)], ["s3_2_judge.py", str(nowhere.parent), "0"]):
+            p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / command[0]), *command[1:]], capture_output=True, text=True)
+            self.assertEqual((p.returncode, p.stderr), (2, ""), command)
+            self.assertTrue(p.stdout.startswith("the result cannot be read: "), p.stdout)
 
     # ---- what may come out (section 26), a run at a time
     def test_outcome_2_no_capture_takes(self) -> None:
@@ -722,6 +733,11 @@ class TheChain(unittest.TestCase):
         self.assertEqual(c["problems"], ["the runs read 47 addresses; block type 0 has 55 in the census"])
         c = s3_2_chain.close(runs + runs[1:2], KNOWN)
         self.assertIn("a place is a candidate in two runs: the shares are not apart", c["problems"])
+        # the review of 38512cf, point 1: runs given with a bit of no class closed as "nothing of a capture is seen"
+        odd = [dict(r, bits=dict(r["bits"], none=int(k == 0), changed=0, restless=0, candidate=0, candidate_inverted=0), candidates=[], changed=[], restless=[])
+               for k, r in enumerate(runs)]
+        c = s3_2_chain.close(odd, KNOWN)
+        self.assertEqual(c["problems"], ["the runs have 1 bit(s) of no class: no run with one passes, and these are taken for runs that passed"])
         self.assertEqual(s3_2_chain.close(runs, KNOWN)["problems"], [])
 
     def test_a_chain_that_cannot_be_planned_or_begun(self) -> None:

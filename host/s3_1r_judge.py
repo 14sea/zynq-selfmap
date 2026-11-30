@@ -30,7 +30,10 @@ def main(argv: list[str]) -> int:
     if len(argv) not in (2, 3):
         print(__doc__ + "\nusage: s3_1r_judge.py <result.bin> [expected_s3_1r.json]")
         return 2
-    words = s2_judge.load(Path(argv[1]))
+    try:
+        words = s2_judge.load(Path(argv[1]))
+    except OSError as e:
+        print(f"the result cannot be read: {e}"); return 2
     if words is None:
         print(json.dumps({"verdict": "INVALID", "problems": ["the file is not a whole number of 32-bit words"]}, indent=1))
         return 1

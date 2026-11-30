@@ -248,7 +248,10 @@ def main(argv: list[str]) -> int:
         exp = s1a_run.with_plan(SET, json.loads(s1a_run.STAGES[SET]["expected"].read_text()), int(argv[2]))
     except ValueError as e:
         print(f"no plan for that run: {e}"); return 2
-    words = s2_3_judge.load(Path(argv[1]))
+    try:
+        words = s2_3_judge.load(Path(argv[1]))
+    except OSError as e:
+        print(f"the result cannot be read: {e}"); return 2
     if words is None:
         print("the result is not a whole number of words"); return 2
     verdict = judge(words, s1a_run.known_for(SET), s1a_run.planned_words(exp))

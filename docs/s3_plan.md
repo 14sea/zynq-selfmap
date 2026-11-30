@@ -1612,3 +1612,28 @@ raised there, the whole suite), and a precheck. Then:
 
 The chain's `--dir` without `--go` says where it stands and touches no serial port. What may come out is section
 26's list of eleven.
+
+## 29. The external review of S3.2's host side, and what was changed for it (2026-11-30; nothing on a board)
+
+A review of `38512cf` came from the owner the same day: four points, all called low and none a hindrance. Each was
+tried against the source. **All four hold**, and each is changed.
+
+1. **`s3_2_chain.close` did not ask whether a run has a bit of no class.** Through the chain it cannot be given one:
+   the judge fails such a run and the chain halts at it. Called by itself with such runs it gave no problem and named
+   the outcome "2: no bit changed at any capture" — seen as the reviewer said. It asks now, and says so as a problem,
+   which halts the chain.
+2. **`s3_2_states.shares` raised `AttributeError` for a design that is no record** (nothing, `true`, a list), where
+   section 21 had made every reading of the design's record refuse with `ValueError` and nothing else. The judge and
+   the chain took it before it got there; a caller of its own would not have. It refuses with `ValueError`.
+3. **`s3_2_judge.py` with a file that is not there ended in a traceback** and returned 1. So did the commands of
+   S3.1's two judges. All three say that the result cannot be read and return 2. (The judges of the steps before
+   S3.1 do the same thing and are left as they are.)
+4. **A line of the tests that did nothing**, left from writing them. Taken out.
+
+Tests: 1,376 still (the cases added are in tests that were there). Mutants: 1,924 in the list, none stale; **five are
+new** — the closing with a bit of no class, the shares of a design that is no record, the three commands. As a look
+of mine and not the tool's verdict: each of the five applied in a scratch copy fails the step's test file.
+
+The tool's run of section 28's 102 was begun on `38512cf` before this review came, and its copies of the tree were
+made before anything here was changed. It and the run of these five, on this section's commit, are reported together
+in the section after this one.

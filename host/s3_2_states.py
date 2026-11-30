@@ -131,6 +131,8 @@ def shares(census: dict, design: dict) -> list[list[tuple[int, int]]]:
     """The shares of the census's addresses of block type 0, a run for each: whole columns, in the census's order, as
     many as a run's list may hold. A test gives its made-up device, which is small, fewer reads a run
     ("reads_a_run")."""
+    if not isinstance(design, dict):
+        raise ValueError("the design's record is no record: the shares cannot be made")
     return s2_2_shares.shares(census, design.get("reads_a_run", reads_a_run(design)))
 
 

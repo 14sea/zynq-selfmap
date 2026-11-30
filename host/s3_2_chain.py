@@ -153,6 +153,8 @@ def close(runs: list[dict], known: dict) -> dict:
     n = total["candidate"] + total["candidate_inverted"]
     if n != len(found):
         problems.append(f"the runs count {n} candidates and write out {len(found)}")
+    if total["none"]:                                    # the judge fails such a run and the chain halts at it: asked here too, of whatever is given
+        problems.append(f"the runs have {total['none']} bit(s) of no class: no run with one passes, and these are taken for runs that passed")
     listed = {name: [dict(e, run=r["dir"]) for r in runs for e in r[name]] for name in ("changed", "restless")}
     # what the candidates read as loaded, each taken in its own sense: by UG470's sentence, the initial value of the
     # flip-flop it follows. Set down; the design's probes have `ones` ones among their initial values.

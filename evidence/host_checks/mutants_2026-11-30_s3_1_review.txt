@@ -1,0 +1,30 @@
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=8 python3 -B <a wrapper>   (the 24 mutants of the review of S3.1, docs/s3_plan.md section 21: the 15 new ones — every mutant whose name contains " review: " and "s3.1" or begins "judge31" — and the nine older ones whose anchors moved: "designs s3.1: s3a is staged from the copy of s2b", "s2 judge s3.1: a record that brings known frames is judged as a design of ours", "s2 judge s3.1: a record without an identification is judged as a design of ours", "s2 judge s3.1: stage 7 is judged as a design of ours under stage 6", "states s3.1: seven probes are taken", "states s3.1: a count of probes that is not eight is taken", "states s3.1: an initial value that is no bit is taken", "states s3.1: the initial word is not held to the cells", "judge31: the design's side is not judged". The tool takes one substring of a name and no substring gives these 24: the wrapper loads tests/mutants.py, replaces its `taken` by one that gives the 24 by name, and runs its `main`; everything else is the tool's own)
+# started 2026-11-30T06:07:45Z on 556e4761a7078dc7f5395f08a0e66e97c83cb607 with a working tree of nothing changed or new
+# ended 2026-11-30T07:53:43Z, exit 0: 24 judged, 24 killed, none with a test fewer. 1 hour 46 minutes; for about an hour of it the work of section 22 ran beside it on this machine (a quick look at six mutants, and the whole suite once)
+unmutated: Ran 1330 OK (skipped=4); 0 test(s): 
+KILLED   designs s3.1: s3a is staged from the copy of s2b               Ran 1330 FAILED (failures=3, errors=2, skipped=4); 5 test(s): a_design_that_is_there_is_left_as_it_is_wha, each_copy_is_the_file_its_record_names_and_
+KILLED   s2 judge s3.1: a record that brings known frames is judged as a design of ours Ran 1330 FAILED (failures=1, skipped=4); 1 test(s): the_judge_is_not_the_carrier_s_and_the_carr
+KILLED   s2 judge s3.1: a record without an identification is judged as a design of ours Ran 1330 FAILED (failures=2, skipped=4); 1 test(s): the_judge_is_not_the_carrier_s_and_the_carr
+KILLED   s2 judge s3.1: stage 7 is judged as a design of ours under stage 6 Ran 1330 FAILED (failures=1, skipped=4); 1 test(s): the_judge_is_not_the_carrier_s_and_the_carr
+KILLED   states s3.1: seven probes are taken                            Ran 1330 FAILED (errors=1, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1: a count of probes that is not eight is taken      Ran 1330 FAILED (failures=2, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1: an initial value that is no bit is taken          Ran 1330 FAILED (failures=1, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1: the initial word is not held to the cells         Ran 1330 FAILED (failures=2, skipped=4); 2 test(s): a_design_s_record_that_is_not_of_this_desig, the_design_s_record_is_needed_and_must_be_t
+KILLED   judge31: the design's side is not judged                       Ran 1330 FAILED (failures=1, errors=36, skipped=4); 26 test(s): a_capture_with_the_counter_running_is_said, a_card_without_the_design_gets_it_by_ymodem
+KILLED   states s3.1 review: a probe that is no record is asked for its initial value Ran 1330 FAILED (errors=3, skipped=4); 2 test(s): a_design_s_record_that_is_not_of_this_desig, a_record_that_is_not_of_the_record_s_shape_
+KILLED   states s3.1 review: `true` is taken for an initial value       Ran 1330 FAILED (failures=3, skipped=4); 2 test(s): a_design_s_record_that_is_not_of_this_desig, a_record_that_is_not_of_the_record_s_shape_
+KILLED   states s3.1 review: cells that are no record are sorted        Ran 1330 FAILED (errors=3, skipped=4); 2 test(s): a_design_s_record_that_is_not_of_this_desig, a_record_that_is_not_of_the_record_s_shape_
+KILLED   states s3.1 review: probes that are no record are asked for their cells Ran 1330 FAILED (errors=2, skipped=4); 2 test(s): a_design_s_record_that_is_not_of_this_desig, a_record_that_is_not_of_the_record_s_shape_
+KILLED   states s3.1 review: an initial word that is no text is parsed  Ran 1330 FAILED (errors=1, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1 review: registers that are no record are read      Ran 1330 FAILED (errors=2, skipped=4); 2 test(s): a_design_s_record_that_is_not_of_this_desig, a_record_that_is_not_of_the_record_s_shape_
+KILLED   states s3.1 review: a register that is no record is asked for its offset Ran 1330 FAILED (errors=2, skipped=4); 2 test(s): a_design_s_record_that_is_not_of_this_desig, a_record_that_is_not_of_the_record_s_shape_
+KILLED   states s3.1 review: an offset that is no text is parsed        Ran 1330 FAILED (errors=1, skipped=4); 1 test(s): a_design_s_record_that_is_not_of_this_desig
+KILLED   states s3.1 review: a base that is no text is parsed           Ran 1330 FAILED (failures=1, errors=1, skipped=4); 2 test(s): a_design_s_record_that_is_not_of_this_desig, a_record_that_is_not_of_the_record_s_shape_
+KILLED   judge31 review: a stop written more than its one bit is not said Ran 1330 FAILED (failures=1, skipped=4); 1 test(s): what_the_log_says_was_written_is_no_more_th
+KILLED   judge31 review: a ninth bit written to the probes is not said  Ran 1330 FAILED (failures=1, skipped=4); 1 test(s): what_the_log_says_was_written_is_no_more_th
+KILLED   judge s3.1 review: the first judge's command goes on with nothing given Ran 1330 FAILED (failures=1, skipped=4); 1 test(s): the_command
+KILLED   judge s3.1 review: the first judge's command goes on with too much given Ran 1330 FAILED (failures=1, skipped=4); 1 test(s): the_command
+KILLED   judge31 review: what is known may be something that is no record Ran 1330 FAILED (errors=4, skipped=4); 1 test(s): what_is_known_that_is_no_record_at_all_is_n
+KILLED   s2 judge s3.1 review: what is known may be something that is no record Ran 1330 FAILED (failures=1, errors=2, skipped=4); 1 test(s): the_judge_is_not_the_carrier_s_and_the_carr
+restored: Ran 1330 OK (skipped=4); 0 test(s):  (8 copies)
+24 mutants, 0 survived

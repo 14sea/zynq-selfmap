@@ -1214,3 +1214,29 @@ run there — six failed them, each with every test of those files run.
 
 **The tool's runs** — of the 24 of section 21, started on its commit `556e476` before this section was begun, and of
 these six, on this section's commit — are reported together in the section after this one.
+
+## 23. The tool's runs of the mutants of sections 21 and 22 (2026-11-30; host side, nothing on a board)
+
+Both in the tool's own copies, with `SELFMAP_NO_BOARD=1`, each on its section's commit with nothing changed or new in
+the tree, the mutants given to the tool by name as in section 20 (the first line of each record names them).
+
+| the mutants | on | unmutated | judged | killed | took | the record |
+|---|---|---|---|---|---|---|
+| the 24 of section 21: 15 new, 9 anchored again | `556e476` | 1,330 OK (4 skipped) | 24 | **24** | 1 h 46 min | `evidence/host_checks/mutants_2026-11-30_s3_1_review.txt` |
+| the 6 of section 22: 5 new, 1 whose line is inside the new `try` | `40eb107` | 1,334 OK (4 skipped) | 6 | **6** | 48 min | `evidence/host_checks/mutants_2026-11-30_judge_error.txt` |
+
+None survived; every one was killed with all the tests of its tree run; the copies restored and passing after each.
+
+The first ran eight at a time, and for about an hour of it the work of section 22 ran on this machine beside it (a
+quick look at six mutants, the whole suite once). The second ran six at a time, alone. While the second ran, the
+record of the first — made, not yet committed — was kept outside the tree, so that the tree it ran on was the commit
+and nothing else.
+
+**Not run**: the other 1,803 of the list's 1,833. The tool has judged every one of them before, as they stand, on an
+earlier tree. They are run with the complete set before S4.
+
+**Where S3.1 stands.** Built on the host (section 19), reviewed, changed for the review and its design built again
+(section 21), the run script made to record a run whose judge ends in an error (section 22); every mutant the tool
+had not judged, judged. Nothing of it has been on a card or a board. For the board, section 19's order with section
+21's numbers: `s3a.bit` 2,083,859 bytes, crc32 `7ef4c63f`; the image as it is, `18cd254d…5557`; the card and the
+first run on the owner's word, the capture run on a word of its own.

@@ -1,0 +1,12 @@
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=6 python3 -B <a wrapper>   (the six mutants of docs/s3_plan.md section 22: the five whose names begin "run s3.1 review: a judge's error", and the older "run: the judge is given the echoed parameters as the plan", whose line is inside the new `try`. The tool takes one substring of a name and no substring gives these six: the wrapper loads tests/mutants.py, replaces its `taken` by one that gives the six by name, and runs its `main`; everything else is the tool's own)
+# started 2026-11-30T07:54:22Z on 40eb107a580bd588e6f535fb6d2ffe716696872d with a working tree of nothing changed or new (the record of the run before this one, not yet committed, was kept outside the tree while this ran)
+# ended 2026-11-30T08:41:58Z, exit 0: 6 judged, 6 killed, none with a test fewer. 48 minutes
+unmutated: Ran 1334 OK (skipped=4); 0 test(s): 
+KILLED   run: the judge is given the echoed parameters as the plan      Ran 1334 FAILED (failures=2, skipped=4); 2 test(s): a_run_that_did_not_do_what_was_planned_fail, the_walk_with_the_quiet_wait_is_the_same_wa
+KILLED   run s3.1 review: a judge's error ends the run script           Ran 1334 FAILED (errors=4, skipped=4); 2 test(s): a_census_that_is_not_the_census, any_error_of_any_judge
+KILLED   run s3.1 review: a judge's error is no problem of the run      Ran 1334 FAILED (failures=4, skipped=4); 2 test(s): a_census_that_is_not_the_census, any_error_of_any_judge
+KILLED   run s3.1 review: a judge's error is not put in the record      Ran 1334 FAILED (errors=4, skipped=4); 2 test(s): a_census_that_is_not_the_census, any_error_of_any_judge
+KILLED   run s3.1 review: a judge's error is said to be where the judge was called Ran 1334 FAILED (failures=4, skipped=4); 2 test(s): a_census_that_is_not_the_census, any_error_of_any_judge
+KILLED   run s3.1 review: a judge's error leaves a verdict written      Ran 1334 FAILED (errors=4, skipped=4); 2 test(s): a_census_that_is_not_the_census, any_error_of_any_judge
+restored: Ran 1334 OK (skipped=4); 0 test(s):  (6 copies)
+6 mutants, 0 survived

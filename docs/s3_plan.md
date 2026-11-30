@@ -1305,3 +1305,178 @@ any capture (section 5).
 21 found — the last read before a capture is of a register that is the same at every capture; PROBES is written
 before every capture — each with a test, and the question of how much of block type 0 one run reads. Nothing of it is
 built. The board stands at the U-Boot prompt with `s3a` loaded; nothing was sent after the run.
+
+## 26. S3.2 — is flip-flop state seen in readback, and where (proposal, 2026-11-30; not yet agreed)
+
+The owner, after section 25 was reported: push, and begin the proposal of S3.2. This is it. Nothing of it is built.
+The points for the owner are at the end, each with a recommendation.
+
+Every number below about the image was checked against `prober/sm.h` at `aa81e52`, every number about the census
+against `census/frame_census_17A6.json` through `host/s2_2_shares.py`.
+
+### The question
+
+S3.1 made four captures and nothing moved — in the design, and in the one frame it read. Nothing yet is the device's
+word that a capture took place. S3.2 asks it of the frames (section 4, points 2, 3 and 5; section 5):
+
+- does a capture change what configuration memory reads back at all;
+- do bits follow the state of the eight probes, how many, and in which frames;
+- what else changes, and is anything changed that should not be.
+
+Its output is a list of *candidates* — bits of block type 0 that follow the probes — for S3.3 to tell apart. Which
+candidate is which probe is S3.3's.
+
+### What a run does
+
+The image as it is (stage 9; `18cd254d…5557`), the design `s3a` as built (`bd18bf9a…1ddc`), a list of reads made
+from the census as in S2.2, and a list of accesses of seven states:
+
+| state | the probes | capture | then |
+|---|---|---|---|
+| 0, as loaded | not written: `69` | none | the list of reads |
+| 1 | `00` written | one | the list of reads |
+| 2 | `00` written again | one | the list of reads |
+| 3 | `ff` written | one | the list of reads |
+| 4 | `ff` written again | one | the list of reads |
+| 5 | `00` written | one | the list of reads |
+| 6 | `00` written again | one | the list of reads |
+
+So every frame of the list is read seven times in a run: once as loaded, and after each of six captures — all zero,
+all one, all zero, each captured twice (section 4, points 2, 3 and 5; point 8 of section 12).
+
+The accesses of a state are S3.1's, which the board has run: the probes held to what they should hold before the
+capture, after it and after the frames; the stopped counter read before and after; the design's counts held. With
+the two rules section 21 found, each held by a test of the list:
+
+- **PROBES is written before every capture**, also the second of a state, so that the count of loads differs between
+  the two captures of a state and every bit of it is restless or constant. (The list above does: six writes, six
+  captures.)
+- **The last read before a capture is of the stopped counter**, which holds one value from the stop to the end of
+  the run.
+
+The counter is stopped in state 0 and stays stopped until after the last frame is read, as in S3.1.
+
+### What is read, and in how many runs
+
+**Block type 0, all of it: 3,864 addresses in 112 columns**, the addresses the device named in the census, in the
+census's order — because nothing says where a flip-flop's cell is, and nothing S2 found is used to choose. Read in
+reads of three frames, whole columns to a run, as S2.2 cut it (`s2_2_shares`).
+
+The image holds a result of 1 MiB. A run of seven states with N reads writes 7N + 4 records of 480 words and a
+header of a little over 200 (it grows with the list of accesses, which is not written yet; by my count 216): N can be
+77. Cut into whole columns that is **19 runs** (68 to 72 reads each, the last 48), each but the last with a result
+of about 0.9 MiB. S2.2's eight runs were of that size and took about seven and a half minutes each, most of
+it the pull over the serial line: **about two hours and twenty minutes of board time.** Section 5 said "eight shares
+... of the order of an hour"; that was before the states were counted — seven passes, where S2.2 had three.
+
+Every run loads the design afresh (a reset, `fpga loadb`), makes its own six captures and reads its own share. No
+run uses what another found.
+
+Block type 1 (1,280 addresses) and block type 2 (112) are not read. See point 2.
+
+### What is made of it: the chain's verdict
+
+Each run is judged by itself as S3.1's capture run was (the design from its own side, the lists the step's, CTL0
+before and after, no error bit), and its list of reads as S2.2's were (made from the census, every address once).
+The reference frame stays `0xb99`: S3.1 read it through four captures and it did not change, so the image's own
+check of it at the end of a run still means what it meant.
+
+Then, over all the runs, every bit of every frame read has seven readings: `L` as loaded, and `c1` to `c6` after the
+six captures. Each bit is exactly one of:
+
+| class | the rule | what it would be |
+|---|---|---|
+| untouched | `c1` to `c6` all equal `L` | a cell no capture changes, or a flip-flop whose state at every capture is its initial value |
+| changed, and the same at every capture | `c1` to `c6` equal, and not `L` | a flip-flop whose state at every capture is the same and is not its initial value |
+| **candidate** | `c1` = `c2`, `c3` = `c4`, `c5` = `c6`, and `c1` = `c5` ≠ `c3` | a bit that follows all zero, all one, all zero — as it is, or inverted |
+| restless | the two captures of one state differ in it | a flip-flop that is not the same at the two captures of a state |
+| none of these | | a bit that changed between states, did not go back, and is not restless |
+
+**The criterion, said beforehand: exactly eight candidates, none of them restless (by the rule they cannot be), and
+no bit in the last class.** The count of each class, and for the candidates and the restless bits where they are
+(frame address, word, bit, direct or inverted), is the result. The numbers of untouched, changed and restless bits
+are recorded and are not a criterion: I do not know how many flip-flops the build made of the design, and do not
+ask Vivado.
+
+Two things are read off besides, and neither is a criterion:
+
+- **What the candidates read as loaded.** By UG470's sentence (section 2) a flip-flop's state is stored in the cell
+  that programs its initial state. If so, the eight candidates read as loaded, each taken with its own sense, are
+  the probes' initial values: four ones and four zeroes, `69` in some order. Said beforehand as what is expected;
+  the order is S3.3's.
+- **Whether anything changed at all** — the second class and the candidates together. That is the first thing in
+  this project that would be the device's own word that a capture took place.
+
+### What may come out, said beforehand
+
+1. **Eight candidates, nothing in the last class.** S3.3 is proposed: which is which.
+2. **No bit changed at any capture**, anywhere in block type 0: nothing of a capture is seen. Either none takes
+   place — the pulse does not reach the configuration logic, or not as the design makes it — or what it stores is
+   not read back this way, or not in block type 0. Not told apart by this step. A finding of weight; what next is
+   the owner's (block types 1 and 2; the length or the clock of the pulse; GCAPTURE, which point 3 of section 12
+   decided against).
+3. **Bits changed, and none follows.** Something is captured and the probes are not seen to follow: every changed
+   bit the same at all six captures. That is what a device would show that captured once and never again —
+   single-shot, whatever COR0 says — and also what one would show that captures every time and not the probes. This
+   step does not tell the two apart. Reported as it is; what next is the owner's, and RCAP as a proposal of its own
+   (point 5 of section 12) is one of the things it could be.
+4. **Fewer than eight candidates.** Some positions of the slice are seen and some not. A finding; S3.3 would say
+   which.
+5. **More than eight.** Something else in the design holds what the probes hold at every capture — what the review
+   of section 21 found once. The design goes back to the bench; nothing is concluded from which eight are "the"
+   probes.
+6. **A bit in the last class.** The rule of section 4 is broken: something changed between states that is neither a
+   probe's nor restless. Reported with where it is; the lists and the design are looked at before anything else is
+   run.
+7. **The design is disturbed** — after a capture the probes, the stopped counter or the counts are not what was
+   done, in a run that reads hundreds of frames where S3.1 read one. The prober stops there (S3.1's outcome 7).
+8. **Bit 5 of `INT_STS` after reads of frames a capture changed.** Recorded and cleared alone, as since S2.2; S2
+   saw it after reads of frames whose content is not what was loaded, and a capture makes such frames. Where it
+   shows is part of the result and nothing rests on it.
+9. **An error bit, or PCFG_DONE gone**: the run ends there, the chain stops, nothing is run again by itself.
+10. **The reference frame reads otherwise at the end of a run**: a health stop, as in every stage. S3.1 does not
+    lead me to expect it.
+11. **The runs do not agree where they should**: a class of bits that depends on which run read it in a way the
+    design does not explain. Nothing is read twice by two runs, so this could only show as a pattern across
+    columns; named so that it is not explained away afterwards.
+
+### What is built for it
+
+- `host/s3_2_states.py`: the seven states and the list of accesses, from the design's record; the shares, from the
+  census by `s2_2_shares` with the limit that seven passes leave. `host/s3_2_judge.py`: one run. `host/s3_2_chain.py`:
+  the runs in order, a stop at the first that does not pass, and the verdict over all of them — the classes above,
+  from the raw words of the stored runs and nothing else. The set, made by run as S2.2's.
+- The twin: where captured state shows is a file the tests write (`SM_FFMAP`, as now, for the probes). It gets what
+  the outcomes above need and it does not have: other flip-flops of the design that show somewhere (the stop, the
+  counter, the two counts), a ninth place that follows the probes, a device that captures once only, one that
+  captures nothing. Made up, as everything in the twin.
+- Tests for each outcome and each rule; mutants; the tool's run of the new ones; then the owner's review, and only
+  then the board.
+- **No new image and no new design**, unless a test finds that stage 9 cannot do this as it stands — in which case
+  I come back before changing the prober.
+
+### For the owner
+
+1. **The states**: as loaded, then `00`, `00`, `ff`, `ff`, `00`, `00`, a capture after each of the six, PROBES written
+   before every capture, the counter stopped throughout. *Recommended as it stands* — it is section 4 with the two
+   rules of section 21.
+2. **What is read: block type 0, whole.** *Recommended.* Block types 1 and 2 only if outcome 2 or 3 comes about,
+   and then as a proposal of its own. (That the logic's configuration is in block type 0 is general knowledge of the
+   family, in no program; the census names the block types and says nothing of what they are.)
+3. **The cut: 19 runs with the image as it is, about 2 hours 20 minutes of board time.** *Recommended.* The other
+   ways: fewer passes in a run (the pass as loaded made a chain of its own: 8 short runs and 16 long ones — more
+   time, not less); or a new image with a larger result area, which is a change to the prober for the sake of an
+   hour. Neither is worth it.
+4. **The criterion**: exactly eight candidates and no bit that changed between states without following or being
+   restless; everything else counted and listed. *Recommended.*
+5. **The reference frame stays `0xb99`.** *Recommended*, on what S3.1 showed.
+6. **How it is released.** I recommend two words: the first run alone — its result read and reported, since it is
+   the first time frames are read in number after captures — and then the chain of the other 18, which stops at the
+   first run that does not pass and runs nothing again by itself. The other way is one word for all 19.
+7. **Nothing of S2's result chooses anything here**; afterwards the candidates may be held against where S2 found
+   LUT RAM bits (a candidate must not be one: the design has no LUT RAM), which is our own measurement. *Recommended.*
+8. **Grading**: none in S3.2. Once, at the end of S3, on the owner's word (point 9 of section 12).
+
+If this is agreed, the next thing built is the host side: the states and the shares, the judge, the chain, the twin's
+additions, tests and mutants; then its "as built" section here, the tool's run, the owner's review, and only then,
+on the owner's word, the board.

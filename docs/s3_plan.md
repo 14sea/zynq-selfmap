@@ -1240,3 +1240,34 @@ earlier tree. They are run with the complete set before S4.
 had not judged, judged. Nothing of it has been on a card or a board. For the board, section 19's order with section
 21's numbers: `s3a.bit` 2,083,859 bytes, crc32 `7ef4c63f`; the image as it is, `18cd254d…5557`; the card and the
 first run on the owner's word, the capture run on a word of its own.
+
+## 24. S3.1 on the board, the first run (2026-11-30): PASS; COR0 under `s3a` is `0x02003fe5`, SINGLE clear
+
+The owner's word, after section 23 was reported: what is committed may be pushed, then the card and `s3_1r`. Pushed
+(`c501cb0`), and then, in this order: a rehearsal of storing (a twin run of the set stored in a scratch copy, the
+audit's counts raised there, the whole suite 1,334 OK); the card checked read-only; `s3a.bit` saved to it and read
+back (`evidence/card_2026-11-30/`); a precheck with one reset; the one run. The account is
+`evidence/s3_1r_17A6_2026-11-30/RESULT.md`. The result was committed as stored (`073590c`) before it was read.
+
+- **The card**: `s3a.bit` of the second build — crc32 `7ef4c63f` in RAM after YMODEM, written, read back the same;
+  `carrier.bit`, `s2a.bit` and `s2b.bit` read back as they were. The board had been started afresh since 2026-11-29,
+  not by anything of ours (status `a802000b` at the first question, where the run of 2026-11-29 had left
+  `50033004`); no design was in the PL.
+- **The design answers.** At the prompt, the four SLCR words as wanted and then the first access to a design never on
+  a board before: `53334131`, with a prompt after it. Outcome 2 of section 17 did not come about.
+- **COR0 under `s3a` is `0x02003fe5`, the same three times — the word read under the carrier and under `s2a`.**
+  SINGLE clear, no bit the table does not name. Outcomes 3 and 4 did not come about.
+- **IDCODE, CTL0 and STAT are what they were under both designs**: `0x13722093`, `0x00000501`, `0x46107ffc`.
+- The reference frame the same all five times (and the content it had under `s2a`); the address register `0xb9b`
+  after each; no error bit, no status bit that is not usual, bit 5 not seen; the PL configured afterwards. The prober
+  made no access to the design. Nothing was written to a configuration register or to configuration memory.
+
+**What section 5 hung on COR0 is answered for the design that makes the captures**: by the register's word they are
+not single-shot, and RCAP is not proposed. Whether that word is borne out is the second run's to begin to show — from
+the design's side and at the reference frame — and S3.2's to show in the frames.
+
+**Next, on the owner's word of its own** (point 6 of section 18): `s3_1c` — five states, four captures, the
+reference frame read in each — with a rehearsal and a precheck before it, as here. It is the first capture this
+project makes, and the first run in which a 4-byte list goes to the board by YMODEM (section 19); the run script
+holds its size and checksum before `go`. The board stands at the U-Boot prompt with `s3a` loaded; nothing was sent
+after the run.

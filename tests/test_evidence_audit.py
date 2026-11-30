@@ -104,7 +104,7 @@ def audit() -> dict:
 class EveryStoredRun(unittest.TestCase):
     def test_how_many_there_are_and_which_have_no_result(self) -> None:
         a = audit()
-        self.assertEqual(len(a), 241)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a
+        self.assertEqual(len(a), 241)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a; the first run of S3.1, under s3a
         self.assertEqual({k for k, v in a.items() if v["result"] is None}, NEVER_PULLED)
         self.assertEqual({k for k, v in a.items() if v["result"] is not None and not v["own_result"]}, RECOVERED)
         for k in RECOVERED | NEVER_PULLED:

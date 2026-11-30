@@ -1271,3 +1271,37 @@ reference frame read in each — with a rehearsal and a precheck before it, as h
 project makes, and the first run in which a 4-byte list goes to the board by YMODEM (section 19); the run script
 holds its size and checksum before `go`. The board stands at the U-Boot prompt with `s3a` loaded; nothing was sent
 after the run.
+
+## 25. S3.1 on the board, the second run (2026-11-30): PASS; four captures, and the design undisturbed
+
+The owner's word of its own came after section 24 was reported: what is committed may be pushed, and `s3_1c` may run.
+Pushed (`851ea5a`); a rehearsal of storing (the whole suite in the scratch copy 1,334 OK); a precheck with one reset;
+the one run of the set `s3_1c` on `17A6`, `s3a` loaded from the card, the same image. The account is
+`evidence/s3_1c_17A6_2026-11-30/RESULT.md`. The result was committed as stored (`83b96fb`) before it was read.
+
+- **The board came back from every write of CAPTURE.** Four were made. Outcome 6 of section 17 — the one that would
+  have stopped S3 as planned — did not come about.
+- **The probes read `69` as loaded**, the initial values of the source; and after each capture what had been written
+  before it — `00`, `ff`, `a5`, `5a` — before the capture, after it, and after the frame read that followed.
+- **The design counted what was done**: one load and one pulse more after every capture, four of each at the end.
+- **The stopped counter stood** at `6d38d5bb` through fourteen readings, across the four captures and the five frame
+  reads; it ran before the stop and ran again after it.
+- **CTL0 `0x00000501` before and after**, the first run's word. **The reference frame the same all seven times.** No
+  error bit, no status bit that is not usual, bit 5 not seen; the PL configured afterwards.
+- **The 4-byte list went by YMODEM whole** (section 19 had named it as never done): 4 bytes reported, the file's
+  checksum in RAM.
+
+**S3.1 is done: outcome 1, both runs pass.** What it set out to show, it shows: a design of ours with a `CAPTUREE2`
+loads and answers; COR0 under it says captures are not single-shot; a pulse of `CAP` — as far as the design can say,
+and four times — does not stall the processor, does not move the probes, the counter or the counts, does not raise
+an error bit, does not change CTL0 or the one frame that is read.
+
+**What it does not show, and S3.2 is for**: that anything was captured. Nothing in either run is the device's word
+that a capture took place; one frame was read and it did not change, which a frame that holds none of the cells
+would do and a device that captured nothing would do. S3.2 reads block type 0 in captured states, and once before
+any capture (section 5).
+
+**Next**: S3.2 begins with a proposal (point 1 of section 12). Into it go the two rules for its lists that section
+21 found — the last read before a capture is of a register that is the same at every capture; PROBES is written
+before every capture — each with a test, and the question of how much of block type 0 one run reads. Nothing of it is
+built. The board stands at the U-Boot prompt with `s3a` loaded; nothing was sent after the run.

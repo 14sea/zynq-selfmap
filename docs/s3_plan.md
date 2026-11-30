@@ -1662,3 +1662,42 @@ earlier tree. They are run with the complete set before S4.
 changed for the review (section 29); every mutant the tool had not judged, judged. Nothing of it has been on a
 board: the board stands as S3.1's second run left it. For the board, section 28's order, on the owner's two words:
 the first run alone, and the other eighteen on a word of their own.
+
+## 31. S3.2 on the board, the first run (2026-11-30): PASS; share 0, no bit of it changed at any capture
+
+On the owner's word for the first run alone. Stored as it came (`b6417b4`) before anything of it was read:
+`evidence/s3_2_17A6_2026-11-30/`.
+
+**Before it.** The rehearsal of storing, in a scratch copy: the chain driven for one run of share 0 of the real
+census on the pretend board, stored as `run00`, the audit's four counts raised, the whole suite — 1,376 tests, OK.
+The precheck (`precheck_console.log`): the prompt `Zynq> `, the U-Boot of `17A6`, `s3a.bit` on the card with
+`filesize=1fcc13`, a reset, `INT_STS` `a802000a` after it.
+
+**The run**, 17:51:28 to 17:58:47 UTC, `host/s3_2_chain.py --dir … --go --max-new 1`; the chain returned 0.
+
+| | |
+|---|---|
+| the share | 0 of 19: 72 reads, 216 addresses, `0x00000000` to `0x000002a3` |
+| the result | 244,056 words (976,224 bytes), 508 records, status 1, no anomaly; return code 0; crc32 `a8a5068e`, the board's and the host's the same |
+| the pull | 120 pieces; two (3 and 21) came short the first time (2,043 and 2,044 words of 2,048) and were pulled again, as the run script does |
+| the design | ID `0x53334131`; the probes read `69` as loaded, then what was written — `00`, `ff`, `00` — before and after each capture and after the frames |
+| the captures | six, each returned, each with the stop set and a write of PROBES before it; COUNTS as the list asks, to 6 loads and 6 pulses |
+| the counter | ran before the stop and after it was taken away; stood in the 20 readings between, across each of the six captures |
+| CTL0 | `0x00000501` in every record — the value of S2.2, which the chain holds the first run to |
+| the reference frame | `0x00000b99` the same first and last, sha256 `0441772f…8de9` — as in S3.1's second run |
+| bit 5 of `INT_STS` | never shown; `INT_STS` `50033004` at the end |
+| **the finding** | **698,112 bits (216 frames of 101 words), every one the same in all seven readings: 0 changed, 0 candidates, 0 restless, 0 of no class** |
+
+The verdict is PASS and the chain stands at "go on": next is run 1, share 1.
+
+**What this shows.** The run as built goes through on the board: seven states, six captures, 504 reads of the share
+and the result inside its area, in a little over seven minutes with the reset. In these 216 addresses nothing
+follows the probes and nothing else moved either — not the counter's flip-flops, which hold another value at every
+capture than as loaded, nor the design's counts.
+
+**What it does not show.** Whether a capture stores anything anywhere: eighteen shares, 3,648 addresses, are not
+read yet. A share with nothing in it is what most shares must be if the answer is yes, and what all are if it is no.
+
+The audit's counts are 243, 237, 197 and 241 now. The other eighteen runs are on the owner's word of their own:
+`host/s3_2_chain.py --dir evidence/s3_2_17A6_2026-11-30 --go`, about 2 hours 15 minutes; the counts raised by what
+is stored, the whole suite, and all of it committed before the closing is read.

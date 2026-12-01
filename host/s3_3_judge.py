@@ -74,8 +74,8 @@ MAP_NOTE = ("No program that made this reads a database or a number of the part.
 
 def captured_words(states: list[dict]) -> list[tuple[int, list[int]]]:
     """The words of the probes a run's states capture, in order: (what the probes hold, the states it is captured
-    in). The state as loaded must be the first and the only one without a capture, and every word must be captured
-    at least twice, in states that stand together: a bit is known for restless by nothing else."""
+    in). The state as loaded must be the first and the only one without a capture, there must be a word, and every
+    word must be captured at least twice, in states that stand together: a bit is known for restless by nothing else."""
     if not states or states[0]["capture"] or any(not s["capture"] for s in states[1:]):
         raise ValueError("the states are not one as loaded and then captures only")
     out: list[tuple[int, list[int]]] = []
@@ -85,6 +85,8 @@ def captured_words(states: list[dict]) -> list[tuple[int, list[int]]]:
         if s["word"] != len(out) - 1 or s["probes"] != out[-1][0]:
             raise ValueError("the captures of a word of the probes do not stand together")
         out[-1][1].append(i)
+    if not out:
+        raise ValueError("no word of the probes is captured: no bit could follow one")
     if any(len(its) < 2 for _, its in out):
         raise ValueError("a word of the probes is captured once only: no bit could be known for restless in it")
     return out
@@ -122,8 +124,8 @@ def answers(bits: list[int], states: list[dict]) -> dict:
     """What one bit says of which probe it is, three times over and each by itself, from its reading at the first
     capture of every word. Its sense is taken from the levels — inverted, if it reads one where all probes held zero
     and zero where all held one; a bit that does not tell the levels apart has no sense and gives no answer. By the
-    codes: its readings in the codes, in its sense, are the bits of a number, if in every complement it reads the
-    opposite. By one alone: the probe in whose state it read one, in its sense, if there is exactly one such. By
+    codes: its readings in the codes, in its sense, are the bits of a number, if every code of the number is among
+    the states and in every complement it reads the opposite. By one alone: the probe in whose state it read one, in its sense, if there is exactly one such. By
     zero alone: the probe in whose state it read zero, if there is exactly one."""
     first: dict[int, int] = {}
     for i, s in enumerate(states):
@@ -141,7 +143,7 @@ def answers(bits: list[int], states: list[dict]) -> dict:
     for s, b in at:
         if s["kind"] == "code":
             digits.setdefault(s["bit"], {})[s["complement"]] = b ^ z
-    if digits and all(set(d) == {False, True} and d[False] != d[True] for d in digits.values()):
+    if set(digits) == set(range(st.CODE_BITS)) and all(set(d) == {False, True} and d[False] != d[True] for d in digits.values()):
         out["by_the_codes"] = sum(d[False] << j for j, d in digits.items())
     ones = [s["probe"] for s, b in at if s["kind"] == "one alone" and b ^ z]
     zeroes = [s["probe"] for s, b in at if s["kind"] == "zero alone" and not b ^ z]
@@ -370,6 +372,8 @@ def design_side(c: dict) -> dict:
         bad(f"the run did not complete: status {status:#x}" + (f" ({PL_CODES[status & 0xFF]})" if status & 0xF00 == 0xA00 and status & 0xFF in PL_CODES else ""))
     if anomalies:
         bad(f"{anomalies} anomalous read(s)")
+    if not criterion["met"] and not out["problems"]:     # the criterion says against a run where it is asked; a run of which it
+        bad("the criterion is not met, and nothing above says why: the run shows nothing")   # was not asked has not met it
     out["verdict"] = "PASS" if not out["problems"] else "FAIL"
     return out
 

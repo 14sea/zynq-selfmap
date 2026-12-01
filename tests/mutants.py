@@ -2188,6 +2188,15 @@ MUTANTS = [
     (RUN, "run s3.3: the set is run though S3.2's chain is not stored", "for what in (\"candidates\", \"chain_of_part_1\", \"chain_of_s3_2\"):", "for what in (\"candidates\", \"chain_of_part_1\"):"),
     (RUN, "run s3.3: S3.3 reads over what S2.2 found", "\"candidates\": s3_3_states.CANDIDATES, \"chain_of_s3_2\"", "\"candidates\": s2_3_states.CANDIDATES, \"chain_of_s3_2\""),
     (RUN, "run s3.3: what CTL0 read is taken from the chain of S2.2", "\"chain_of_s3_2\": s3_3_states.CHAIN_OF_S3_2},", "\"chain_of_s3_2\": s2_3_states.CHAIN_OF_S2_2},"),
+    # ---- the review of S3.3's host side (docs/s3_plan.md, section 36)
+    (JUDGE33, "judge s3.3 review: states that capture nothing make words, none of them", "    if not out:\n        raise ValueError(\"no word of the probes is captured", "    if False:\n        raise ValueError(\"no word of the probes is captured"),
+    (JUDGE33, "judge s3.3 review: a run of which the criterion was not asked passes", "    if not criterion[\"met\"] and not out[\"problems\"]:", "    if False:"),
+    (JUDGE33, "judge s3.3 review: a number is made of the codes that are there", "    if set(digits) == set(range(st.CODE_BITS)) and all(", "    if digits and all("),
+    (STATES33, "states s3.3 review: a design without a name has what was found under none", "not isinstance(design.get(\"name\"), str) or ", ""),
+    (STATES33, "states s3.3 review: the count of places need be no number", "    if type(candidates.get(\"candidates\")) is not int or any(", "    if any("),
+    (STATES33, "states s3.3 review: a frame's count need be no number", " or any(type(n) is not int for n in frames.values()):", ":"),
+    (STATES33, "states s3.3 review: `true` is a count of places", "type(candidates.get(\"candidates\")) is not int", "not isinstance(candidates.get(\"candidates\"), int)"),
+    (STATES33, "states s3.3 review: `true` is a frame's count", "any(type(n) is not int for n in frames.values())", "any(not isinstance(n, int) for n in frames.values())"),
 ]
 
 

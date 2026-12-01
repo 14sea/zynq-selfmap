@@ -136,7 +136,7 @@ def found_by_s3_2(candidates, design: dict) -> list[tuple[int, int, int, bool, i
         return ValueError(f"what S3.2 found is not given as its chain writes it: {why}")
     if not isinstance(candidates, dict) or candidates.get("schema") != FOUND_BY:
         raise no("it is no document of that name")
-    if not isinstance(design, dict) or candidates.get("design") != design.get("name"):
+    if not isinstance(design, dict) or not isinstance(design.get("name"), str) or candidates.get("design") != design.get("name"):
         raise no("it is of another design than the run's")
     listed, frames = candidates.get("places"), candidates.get("frames_with_candidates")
     if not isinstance(listed, list) or not listed or not isinstance(frames, dict):
@@ -153,6 +153,8 @@ def found_by_s3_2(candidates, design: dict) -> list[tuple[int, int, int, bool, i
     by_frame: dict[str, int] = {}
     for far, *_ in out:
         by_frame[f"{far:#010x}"] = by_frame.get(f"{far:#010x}", 0) + 1
+    if type(candidates.get("candidates")) is not int or any(type(n) is not int for n in frames.values()):
+        raise no("its counts are not numbers")           # `true` is equal to one and is no count
     if frames != by_frame or candidates.get("candidates") != len(out):
         raise no("its counts are not those of its places")
     return sorted(out)

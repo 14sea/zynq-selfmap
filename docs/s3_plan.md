@@ -2093,3 +2093,83 @@ Not before the tool's run and the owner's review. Then, on one word: the rehears
 the precheck (`s3a.bit` on the card, `filesize=1fcc13`); `host/s1a_run.py --stage s3_3 --go --out
 evidence/s3_3_17A6_<date>/run`; the audit's four counts each raised by one; the suite; the run committed as it
 came; then read, and `host/s3_3_judge.py <result.bin> --map <dir>/ff_map.json` if it passed.
+
+## 36. Review of S3.3's host side (2026-12-01): four small faults, and what lay under the first
+
+An external review of sections 33 to 35 and of commit `2420366`, given by the owner. It names four things, all of
+them small. Each was reproduced against the source before anything was changed; all four are as the review says.
+None could have made the run of S3.3 pass wrongly as the programs stood: the first three need states or files the
+plan does not make. Under the first lay something the review did not name, and that is corrected with it.
+
+### What was found, and what was done
+
+1. **`captured_words` took states that capture nothing.** Given the state as loaded alone it returned no words and
+   said nothing; `sorted_word` handed no words ends in an `IndexError`. (S3.2's `levels_of` refuses the same
+   states.) The plan cannot make such states — `told_apart` refuses them first. It now refuses them itself: "no word
+   of the probes is captured".
+
+   **Under it: a run could pass with its criterion not met.** The verdict is PASS where no problem is written, and
+   the criterion writes its problems point by point where it is asked. With no words the judge passed over the whole
+   finding, asked the criterion nothing, and wrote no problem: a run that went through was PASS with
+   `criterion.met` false and no table. (`the_map` asks for `met` by itself and would have written no description of
+   it.) The verdict no longer rests on every path to the criterion writing a problem of its own: a run whose
+   criterion is not met and of which nothing else is said fails of that — "the criterion is not met, and nothing
+   above says why: the run shows nothing".
+2. **`found_by_s3_2` took two things that are not what S3.2's chain writes.**
+   - A count that is `true`: in a file of one place, `"candidates": true` and a frame's count `true` were taken,
+     `True` being equal to 1 (and `1.0` likewise). The same function already refused `true` for a word, a bit and a
+     reading as loaded. The counts must now be numbers: "its counts are not numbers".
+   - A design without a name: where the file named no design and the design given had no name, nothing was equal to
+     nothing and the file was taken for that design's. A design whose name is no text is now of no file.
+
+   Neither changed what is read on the device: the file names the frames to read and is held against the run's own
+   classes afterwards (section 35, point 2).
+3. **`answers` made a number of the codes that were there.** With states that lack one of the three codes, a bit
+   that follows probe 5 said `by_the_codes: 1`. The number is now made only where every code of it is among the
+   states; else there is none. The three answers are read off and are no part of the criterion (section 33), and
+   the plan's 53 states hold all three codes.
+4. **`README.md` was behind.** It gave 1,377 tests (the count before S3.3's 38 were added), lacked a comma in the
+   line on S3.2, gave its status for 2026-11-27 and counted two PL designs where `pl/` has held three since
+   2026-11-29. All four are corrected. No test holds the README's count of tests to the suite; it is corrected by
+   hand, as before.
+
+### Tests
+
+`tests/test_s3_3_host.py` has 39 tests, the suite 1,416. One test is new (no run passes whose criterion is not met:
+the judge is given a `captured_words` that returns no words, as the old one did, and the run fails of that alone;
+runs that fail of something else are not told it over), three are longer: the state as loaded alone; a design
+without a name, in four forms, and counts that are `true`, `1.0` or missing; states that lack each of the three
+codes in turn, for every probe, and states with no code at all.
+
+The tests were written first and run against the programs as they stood: these four failed and the other 35
+passed. Then the programs were changed, and all 39 pass.
+
+### Mutants
+
+Eight new, each with `s3.3 review` in its name: three of the judge, five of the states. The list has 2,055, none
+stale by the tool's rule; 131 have `s3.3` in their name. The five older mutants anchored on the lines changed here
+still have their anchors once each.
+
+**None of the eight has been run, by the tool or in a screen**, and the tool has not judged the other 123 either.
+What stands in their place for now is the order of the work above: each of the eight undoes one of the changes, or
+part of one, and the tests that were seen to fail before the changes are the tests that should kill them. That is
+an expectation and no verdict.
+
+Section 35 said the tool's run would be started after it was committed, and gave it six and a half hours. It was
+started on 2026-12-01 at 10:22 UTC with four jobs, on a machine on which another program was training on 16 of 20
+cores. The unmutated suite passed (1,415 tests) in 40 minutes; each four mutants then took about an hour, which
+makes about thirty hours for the 123. It was stopped by hand at 13:13 UTC, on the owner's word, with 8 of 123
+judged (all killed): the two programs most of the 123 change were about to be changed by this review, and the
+machine is in use. Its record is of the programs as they were and is not stored as evidence.
+
+**The tool's run of the 131 is still to be made**, when the owner says the machine is free for it; its record goes
+into `evidence/host_checks/` and a section here. The other 1,924 are run before S4, as before.
+
+### What is left as it is
+
+- `sorted_word` still cannot be handed no words; `captured_words`, which alone makes them, gives none now.
+- The judge of the stage still ends in a traceback on a census that is no census (section 35, point 6).
+
+### On the board, when the owner says so
+
+As section 35 says, and not before the tool's run of the 131.

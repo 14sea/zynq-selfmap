@@ -257,6 +257,22 @@ class TheStatesAndTheLists(unittest.TestCase):
         for design in (None, True, [], "s3a"):
             with self.assertRaisesRegex(ValueError, "it is of another design than the run's"):
                 st.found_by_s3_2(good, design)
+        # a design that has no name is no design a file could be of: nothing equal to nothing is not agreement (review, section 36)
+        nameless = {k: v for k, v in good.items() if k != "design"}
+        for doc, design in ((nameless, {}), (nameless, {"name": None}), (dict(good, design=5), {"name": 5}), (dict(good, design=["s3a"]), {"name": ["s3a"]})):
+            with self.assertRaisesRegex(ValueError, "it is of another design than the run's"):
+                st.found_by_s3_2(doc, design)
+        # a count is a number: `true` is equal to one, and 1.0 is, and neither is a count
+        one = found(PROBE_PLACES[:1])
+        far = one["places"][0]["far"]
+        self.assertEqual((one["candidates"], one["frames_with_candidates"], len(st.found_by_s3_2(one, DESIGN))), (1, {far: 1}, 1))
+        for name, doc in (("a count that is `true`", dict(one, candidates=True)), ("a count that is 1.0", dict(one, candidates=1.0)),
+                          ("no count", {k: v for k, v in one.items() if k != "candidates"}),
+                          ("a frame's count that is `true`", dict(one, frames_with_candidates={far: True})),
+                          ("a frame's count that is 1.0", dict(one, frames_with_candidates={far: 1.0}))):
+            with self.subTest(name):
+                with self.assertRaisesRegex(ValueError, "what S3.2 found is not given as its chain writes it: its counts are not numbers"):
+                    st.found_by_s3_2(doc, DESIGN)
 
     def test_what_is_no_run_of_the_step_has_no_plan(self) -> None:
         for kind, share, says in (("find", None, "no run of the kind 'find': the run of S3.3 is one, of the kind 'which'"), ("code", None, "no run of the kind 'code'"),
@@ -425,6 +441,7 @@ class TheClassesOfBits(unittest.TestCase):
         for name, states, says in (("no state as loaded", s[1:], "not one as loaded and then captures only"),
                                    ("a second state without a capture", s[:3] + [s[0]] + s[3:], "not one as loaded and then captures only"),
                                    ("no states", [], "not one as loaded and then captures only"),
+                                   ("the state as loaded and no capture", s[:1], "no word of the probes is captured"),
                                    ("a word captured once", s[:2] + s[3:], "captured once only"),
                                    ("the last word captured once", s[:-1], "captured once only"),
                                    ("two words whose captures are mixed", s[:2] + [s[3], s[2]] + s[4:], "do not stand together"),
@@ -454,6 +471,15 @@ class TheClassesOfBits(unittest.TestCase):
         # a code whose complement reads the same gives no number
         stuck = [x ^ int(i in (5, 6)) for i, x in enumerate(series(6))]
         self.assertEqual(s3_3_judge.answers(stuck, self.STATES)["by_the_codes"], None)
+        # the number is made of all its digits or it is no number: states that lack a code give none (review, section 36)
+        for j in range(st.CODE_BITS):
+            keep = [i for i, s in enumerate(self.STATES) if not (s["kind"] == "code" and s["bit"] == j)]
+            self.assertEqual(len(keep), 53 - 4)
+            for k in range(8):
+                got = s3_3_judge.answers([series(k)[i] for i in keep], [self.STATES[i] for i in keep])
+                self.assertEqual(got, {"inverted": False, "by_the_codes": None, "by_one_alone": k, "by_zero_alone": k}, (j, k))
+        keep = [i for i, s in enumerate(self.STATES) if s["kind"] != "code"]
+        self.assertEqual(s3_3_judge.answers([series(5)[i] for i in keep], [self.STATES[i] for i in keep])["by_the_codes"], None)
         # the answers are taken from the first capture of a word: a second that differs is the class's to say
         self.assertEqual(s3_3_judge.answers([x ^ int(i == 4) for i, x in enumerate(series(6))], self.STATES)["by_the_codes"], 6)
         # the levels must agree with each other: all zero and all zero again
@@ -836,6 +862,26 @@ class TheRun(unittest.TestCase):
         self.assertEqual([p for p in v["problems"] if "the step makes" in p or "held across" in p or "not seen to run" in p or "was not read cleanly both" in p
                           or "follow" in p or "in the runs of S3.2" in p], [])
         self.assertEqual((v["criterion"], v["table"]), ({"met": False, "follow": None, "probes_followed": None, "places_are_those_of_s3_2": None, "initial_values_as_loaded": None}, None))
+
+    def test_no_run_passes_whose_criterion_is_not_met(self) -> None:
+        """A run passes where nothing is said against it, and the criterion says against a run point by point — where
+        it is asked. That it was asked at all is held here: were the finding ever passed over (as it was for states
+        that made no words, review, section 36), the run fails of that by itself."""
+        v = self.judged()
+        self.assertEqual((v["verdict"], v["criterion"]["met"], v["problems"]), ("PASS", True, []))
+        with unittest.mock.patch.object(s3_3_judge, "captured_words", lambda states: []):
+            v = self.judged()
+        self.assertEqual((v["run"]["went_through"], v["finding"]["frames"], v["criterion"]["met"], v["table"]), (True, 0, False, None))
+        self.assertEqual((v["verdict"], v["problems"]), ("FAIL", ["the criterion is not met, and nothing above says why: the run shows nothing"]))
+        with self.assertRaisesRegex(ValueError, "no description is written of a run that did not pass"):
+            s3_3_judge.the_map(v, KNOWN, "0" * 64)
+        # where something is said already, it is not said over
+        rec, u, out, exp = run33(fault="probesinit")
+        self.assertFalse(has(verdict(out), "the criterion is not met, and nothing above says why"))
+        rec, u, out, exp = run33(places=PROBE_PLACES[:7] + [(7, 0xB85, 27, 5, 1)], known=dict(KNOWN, candidates=found(PROBE_PLACES)))
+        v = verdict(out)
+        self.assertEqual((v["verdict"], v["criterion"]["met"]), ("FAIL", False))
+        self.assertFalse(has(v, "the criterion is not met, and nothing above says why"))
 
     def test_what_a_run_that_went_through_is_held_to(self) -> None:
         rec, u, out, exp = run33(fault="countstuck")                         # a counter that does not go on with the stop clear

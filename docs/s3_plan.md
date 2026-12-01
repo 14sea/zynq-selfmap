@@ -1969,3 +1969,127 @@ saw (the 41 and the six); the 100 bits the design's record does not explain; blo
 If this is agreed, the next thing built is the host side: the states and the read, the judge with the table, the
 set, the twin's one addition, tests and mutants; then its "as built" section here, the tool's run, the owner's
 review, and only then, on the owner's word, the board.
+
+## 34. Decisions on S3.3 (owner, 2026-12-01)
+
+The owner: all eight points of section 33 as recommended; build the host side, and the owner reviews it when it is
+done.
+
+1. **The states**: the 53 of section 33's table, every word of the probes captured twice, PROBES written before
+   every capture, the counter stopped throughout.
+2. **What is read**: the one read that delivers `0x00000d1f`, three frames. Not the rest of the column.
+3. **One run**, the codes and the singles together.
+4. **The criterion**: exactly eight bits follow a probe, one for each probe, and no bit of no class; the eight
+   places are S3.2's, each in the sense found there; as loaded each reads, in its sense, the initial value of the
+   probe it follows.
+5. **States 49 and 50**, the initial values written back, are in.
+6. **The description**: `ff_map.json`, a schema of our own, the positions named as the build's record names them;
+   one site and no rule beyond it.
+7. **Released in one word**, for the one run.
+8. **Nothing of S2's result, of the database or of general knowledge chooses anything; no grading in S3.3.**
+
+## 35. S3.3 as built (2026-12-01; host side, nothing on a board yet)
+
+Built as sections 33 and 34 say. No new image, no new design, nothing for the card. What follows is what there is,
+where it differs from section 33, and what is not done yet.
+
+### What there is
+
+- **`host/s3_3_states.py`** — the states, the two lists and the plan. The words of the probes in the order they are
+  captured (`captured`): all zero; code 0 and its complement, code 1, code 2 (`aa 55 cc 33 f0 0f`); probe k one
+  alone, k = 0 to 7; probe k zero alone; all one; the initial values; all zero again — 26 words, each in two states
+  that follow each other, after the state as loaded: **53 states, 52 captures**. The accesses of a state are S3.2's,
+  entry for entry (a test holds the first three states to S3.2's list, which the board has run). The plan refuses a
+  list that breaks S3.2's two rules (`s3_2_states.held_to_the_rules`) and states that do not tell the probes apart
+  (`told_apart`: over the captures eight different series, none the opposite of another, none the same throughout).
+  The read: `s2_3_states.candidate_reads` over the census and S3.2's `candidates.json`, which is first asked whether
+  it is what S3.2's chain writes (`found_by_s3_2`: its name, its design, every place a place, none twice, its counts
+  those of its places).
+- **The numbers on the device**, from the plan: one read, `0x00000d1e`, three frames; 587 entries; 482 accesses in
+  the log; the records begin at word 1,044; 57 records; a result of **28,404 words** (113,616 bytes). They are the
+  numbers section 33 gave.
+- **`host/s3_3_judge.py`** — the run. The stage's judge first (`s2_3_judge.judge`), then: the design from its own
+  side by S3.1's walk of the log (`the_log`); both lists and the word of what may be written held to the plan; CTL0
+  the same before and after **and the word S3.2's chain closed with**; the reference frame; then the classes of
+  section 33 for every bit of every frame read (`sorted_word`), and the criterion.
+- **The criterion as the judge holds it.** (1) As many bits follow a probe as there are probes, one for each, and no
+  bit is of no class. (2) The places that follow are S3.2's places, each in S3.2's sense. (3) As loaded, each reads
+  in its sense the initial value of the probe it follows. Each point failing is said by itself, with the place. The
+  verdict has the table — probe, cell, position, initial value, frame address, word, bit, sense, reading as loaded —
+  only where the criterion is met.
+- **Read off, no criterion** (in the verdict): for each of S3.2's places and each bit that follows, what it says of
+  "which probe" by the codes alone, by one alone and by zero alone (`answers`), from the first capture of each word;
+  how many bits differ from the reading as loaded after the captures at the initial values; after the reads of
+  which states bit 5 showed.
+- **The description**: `s3_3_judge.py <result.bin> --map <file>` writes `ff_map.json` of a run that passed, and of
+  no other, to a file that must not exist yet. Its form is `schemas/ff_map_v1.schema.json`: the design, the site and
+  the primitive as the design's record names them, the run it is from (the result's hash, states, captures, frames
+  read, CTL0), and an entry for each probe. Labelled as S3.2's file is, with the same note.
+- **The set `s3_3`** in the run script: S3.2's set word for word (a test holds it so), both lists made at run time
+  from the design, the census, S3.2's `candidates.json` and, for CTL0, S3.2's `chain.json`. It is one run and takes
+  no `--share`. There is no chain.
+- **The twin**: one more made-up flip-flop for its map of places, number 80, which holds one where probes 0 and 1
+  both do. It is what outcome 2 needs: a place that follows the levels, as S3.2 would have seen it, and no one
+  probe. Nothing else of the twin changed; the image is the same.
+
+### Where it differs from section 33, and what was decided in building
+
+1. **Point 2 of the criterion also holds each place's reading as loaded to what S3.2 read there.** Section 33 said
+   "each in the sense S3.2 found". Both runs load the same design afresh; a place that reads otherwise as loaded is
+   this run and S3.2 not agreeing (outcome 4), and is said so.
+2. **S3.2's two files are read as they are stored; they are not made again from S3.2's nineteen stored results at
+   run time**, as S2.5's part 2 did with part 1. There, part 1 said whose memory a place was and part 2 could not
+   test it. Here nothing the file says can make a run pass that its own readings would not: the file says which
+   frames to read, and after the classes are made it is held against them — a file with other places fails point 2.
+   That the stored files are what the stored runs give is held by `tests/test_board_evidence.py`, in the suite.
+3. **The pairing rests on `told_apart` as a rule of the plan**, refused where it does not hold, and not on a test
+   alone as section 33 put it.
+4. **A place of S3.2's that the run did not read** — in a frame not delivered, or beyond a frame's last word — is
+   said to be "not read", and fails point 2.
+5. **The three answers are reported for every place of S3.2's whatever its class**, so that a place that follows
+   nothing still says what each group of words made of it.
+6. **Not changed, and still as section 21 left it**: the stage's judge ends in a traceback on a census that is no
+   census (`s2_2_shares.layout`). The run script records a judge's error since section 22; nothing here adds to
+   either.
+
+### Tests
+
+`tests/test_s3_3_host.py`, 38 tests, on the made-up device of the stage-8 tests with the probes in two frames of one
+read, three of them inverted:
+
+- the states, the list state by state, S3.2's two rules, `told_apart` and six sets of states it refuses; the read
+  on the device and what section 33 wrote down beforehand (the four places that can only be probes 0, 3, 5, 6);
+  eighteen forms of a file that is not S3.2's; what has no plan; CTL0 from S3.2's chain and ten things that are no
+  such chain; the set and the judge's numbers; the run script's dry run;
+- the classes: every probe, both senses, both readings as loaded; what follows nothing; 6,400 made-up bits each in
+  exactly one class; the three answers, also where they contradict each other;
+- the run on the pretend board: the table and the description (held to the schema); judged again from its raw
+  words; the command; and **every outcome of section 33** — a place that follows two probes together (2), two
+  places on one probe (3), a bit S3.2 did not list, a place untouched, another sense, another reading as loaded, a
+  place more or beyond the frame (4), a place that did not read its probe's initial value (5), restless and changed
+  bits in the frames and a restless place (6), a capture that disturbs the design (7), bit 5 by state (8), an error
+  bit (9), the reference frame (10) — and: seven places that agree with an S3.2 that found seven; a bit of no class
+  that is no place; a device on which no capture takes, or only the first; CTL0 another, or not that of S3.2.
+
+The suite has 1,415 tests.
+
+### Mutants
+
+123 new, the list 2,047, none stale by the tool's rule: 49 of the states, 68 of the judge, 6 of the run script.
+Every name has `s3.3` in it and no older name has.
+
+**Screened, which is not the tool's verdict**: each applied in a scratch copy made as the tool makes its own, the
+new test file alone run on it — 123 killed. The first screen left three: two ended with no test run, because a test
+class worked out the states' words when the file was loaded (moved into `setUp`: the same fault as section 14's F6,
+in a new place); one survived, a word other than `--map` taken for it (the test now asks for the usage text).
+
+**The tool's run of these 123 is not made yet.** By S3.2's 102 in 5 hours 25 minutes it is about six and a half
+hours at 8 jobs. It is started after this section is committed; its record goes into `evidence/host_checks/` and a
+section here. The other 1,924 are run before S4 (`docs/s2_plan.md`, sections 35 and 55).
+
+### On the board, when the owner says so
+
+Not before the tool's run and the owner's review. Then, on one word: the rehearsal of storing in a scratch copy;
+the precheck (`s3a.bit` on the card, `filesize=1fcc13`); `host/s1a_run.py --stage s3_3 --go --out
+evidence/s3_3_17A6_<date>/run`; the audit's four counts each raised by one; the suite; the run committed as it
+came; then read, and `host/s3_3_judge.py <result.bin> --map <dir>/ff_map.json` if it passed.

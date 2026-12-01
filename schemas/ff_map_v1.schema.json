@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ff_map 1 — which bit of configuration memory shows the captured state of which flip-flop of a probe design's one slice",
+  "description": "zynq-selfmap, S3.3 (docs/s3_plan.md, section 33). Written by host/s3_3_judge.py from the verdict of one stored run that passed. A schema of our own, as ram_map_v1 and srl_map_v1 are: an entry is a flip-flop of the design, named from the design's side (its number among the probes, its cell, the position of the site the design's record puts it on), with the one place at which its captured state read. Closed-book in its programs: nothing in a document of this form comes from a database or from a bitstream. It describes one site and gives no rule for any other.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "label",
+    "note",
+    "what",
+    "design",
+    "site",
+    "run",
+    "held_against",
+    "says_nothing_of",
+    "entries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ff_map"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "label": {
+      "const": "closed-book in its programs"
+    },
+    "note": {
+      "type": "string",
+      "description": "what the author of the programs was shown of a database, said as docs/s2_plan.md, section 58, requires"
+    },
+    "what": {
+      "type": "string"
+    },
+    "design": {
+      "type": "string",
+      "description": "the probe design whose flip-flops these are (its name in its own record, pl/<name>/design.json)"
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "primitive",
+        "named_by"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "the site as the design's record names it; the name is the build tool's"
+        },
+        "primitive": {
+          "type": "string"
+        },
+        "named_by": {
+          "type": "string"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result_sha256",
+        "states",
+        "captures",
+        "frames_read",
+        "ctl0"
+      ],
+      "properties": {
+        "result_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "states": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "captures": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frames_read": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{8}$"
+          }
+        },
+        "ctl0": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{8}$"
+        }
+      }
+    },
+    "held_against": {
+      "type": "string"
+    },
+    "says_nothing_of": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "probe",
+          "cell",
+          "position",
+          "initial_value",
+          "far",
+          "word",
+          "bit",
+          "inverted",
+          "as_loaded"
+        ],
+        "properties": {
+          "probe": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "the flip-flop's number from the design's side: the bit of the register it is written and read by"
+          },
+          "cell": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "its cell in the design, by the design's record"
+          },
+          "position": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the position of the site the design's record puts it on; the name is the build tool's and says nothing of where the place lies"
+          },
+          "initial_value": {
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "far": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{8}$",
+            "description": "the frame address, as the device named it"
+          },
+          "word": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "the word of the frame, 0 the first"
+          },
+          "bit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31,
+            "description": "the bit of the word, 0 the least significant"
+          },
+          "inverted": {
+            "type": "boolean",
+            "description": "true: the bit reads one where the flip-flop held zero"
+          },
+          "as_loaded": {
+            "enum": [
+              0,
+              1
+            ],
+            "description": "what the bit read before any capture"
+          }
+        }
+      }
+    }
+  }
+}

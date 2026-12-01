@@ -474,6 +474,11 @@ class Image(unittest.TestCase):
         (BUILD / "expected_s3_2.json").write_text(json.dumps(dict(
             e22, stage="S3.2: one share of block type 0 as loaded and after six captures — all zero, all one, all zero, each twice",
             params=[f"{w:08x}" for w in p32], pl_design=pl_3), indent=1) + "\n")
+        # S3.3 (docs/s3_plan.md, section 33): the one run that tells the probes apart — the set of S3.2 word for word.
+        # Both lists and the words that count them are the plan's, made at run time from what S3.2 found.
+        (BUILD / "expected_s3_3.json").write_text(json.dumps(dict(
+            e22, stage="S3.3: the frames in which S3.2 found its places, as loaded and after 52 captures — every word of the probes twice",
+            params=[f"{w:08x}" for w in p32], pl_design=pl_3), indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

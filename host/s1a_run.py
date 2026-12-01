@@ -71,6 +71,8 @@ import s3_1c_judge  # noqa: E402
 import s3_1r_judge  # noqa: E402
 import s3_2_judge  # noqa: E402
 import s3_2_states  # noqa: E402
+import s3_3_judge  # noqa: E402
+import s3_3_states  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
@@ -144,6 +146,12 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # Its chain holds the first run to the CTL0 of S2.2's runs, under which the census's shares were read.
           "s3_2": {"judge": s3_2_judge, "expected": ROOT / "build" / "prober" / "expected_s3_2.json", "known": ROOT / "pl" / "s3a" / "design.json",
                    "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2},
+          # S3.3 (docs/s3_plan.md, section 33): which of the eight is which probe — stage 9, the design s3a, the image
+          # as it is, one run: as loaded, and every word of the probes captured twice, over the reads that deliver the
+          # frames in which S3.2 found its places. Both lists are made at run time (with_plan below; s3_3_states.plan)
+          # from the design, the census and what S3.2's chain wrote; the judge holds the run to the CTL0 of S3.2's runs.
+          "s3_3": {"judge": s3_3_judge, "expected": ROOT / "build" / "prober" / "expected_s3_3.json", "known": ROOT / "pl" / "s3a" / "design.json",
+                   "census": s2_2_shares.CENSUS, "candidates": s3_3_states.CANDIDATES, "chain_of_s3_2": s3_3_states.CHAIN_OF_S3_2},
           # S2.2 (section 19): one run of the chain that reads block type 0 in three states of the design's RAM. The set
           # has no list of reads of its own: a run is of one share of the census's addresses, given at run time
           # (--share), see with_share() below. What the judge holds the run to is the design's facts and the census.
@@ -232,9 +240,11 @@ PLANS_AT_RUN_TIME.update(s2_5f="find", s2_5c="code", s2_5s="singles")    # S2.5:
 PLANNED_BY.update({name: s2_5_states for name in ("s2_5f", "s2_5c", "s2_5s")})
 PLANS_AT_RUN_TIME["s3_2"] = s3_2_states.KIND                 # S3.2: a run is of one share of the census's addresses (--share)
 PLANNED_BY["s3_2"] = s3_2_states
+PLANS_AT_RUN_TIME["s3_3"] = s3_3_states.KIND                 # S3.3: one run, over what S3.2 found
+PLANNED_BY["s3_3"] = s3_3_states
 SINGLES_OF = {"s2_4s": "two", "s2_5s": "sixteen"}        # how many runs of the singles a step has, where it is not S2.3's four
 ONE_OF_SEVERAL = {"find": "a run of part 1 is of one share of the census's addresses (--share)", "singles": "a run of the singles is one of four (--share)"}
-ONE_RUN = {"code": "the code run is one run", "pairs": "the run of the pairs is one run"}
+ONE_RUN = {"code": "the code run is one run", "pairs": "the run of the pairs is one run", s3_3_states.KIND: "the run of S3.3 is one run"}
 P_ACC_N, P_PL_WRITE = 18, 19                         # stage 9: how many entries the list of accesses has; which registers the run may write
 P_STATES_N, P_LIST_N = 7, 16                         # stage 8: how many states, how many reads the list has
 SLCR_GATES = ((0xF8000900, "LVL_SHFTR_EN"), (0xF8000240, "FPGA_RST_CTRL"), (0xF8000170, "FPGA0_CLK_CTRL"), (0xF800010C, "PLL_STATUS"))
@@ -252,7 +262,7 @@ def pl_card_name(exp: dict) -> str:
 def known_for(stage: str) -> dict:
     """What the judge of a set holds its result to: the known frames, unless the set has facts of its own — and with
     them the census, for a set whose reads are made from it."""
-    for what in ("candidates", "chain_of_part_1"):     # a set that reads over what the part before found has no run until that is stored
+    for what in ("candidates", "chain_of_part_1", "chain_of_s3_2"):   # a set that reads over what the part before found has no run until that is stored
         if what in STAGES[stage] and not STAGES[stage][what].is_file():
             raise ValueError(f"{stage} is run over what the part before it found, and that is not stored ({STAGES[stage][what].relative_to(ROOT)})")
     part_1 = None
@@ -270,6 +280,8 @@ def known_for(stage: str) -> dict:
         known = dict(known, ctl0_in_s2_2=s2_3_states.ctl0_in_s2_2(json.loads(STAGES[stage]["chain_before"].read_text())))
     if "chain_of_part_1" in STAGES[stage]:           # S2.4, part 2: what CTL0 read in the runs of part 1, to which its chain holds the code run
         known = dict(known, ctl0_in_part_1=s2_3_states.ctl0_in_s2_2(part_1["chain"] if part_1 else json.loads(STAGES[stage]["chain_of_part_1"].read_text())))
+    if "chain_of_s3_2" in STAGES[stage]:             # S3.3: what CTL0 read in the runs of S3.2, to which its judge holds the run
+        known = dict(known, ctl0_in_s3_2=s3_3_states.ctl0_in_s3_2(json.loads(STAGES[stage]["chain_of_s3_2"].read_text())))
     if "ram_places" in STAGES[stage]:                # S2.4: where the RAM's cells are, which no bit of the shift registers may be
         known = dict(known, ram_places=json.loads(STAGES[stage]["ram_places"].read_text()))
     return known

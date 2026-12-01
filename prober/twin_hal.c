@@ -95,10 +95,11 @@
  * probes — a write loads them, a read gives them; before any write they hold 0x69, what the design gives them as
  * initial values; 0x14 nothing; 0x18 the capture — a write is one pulse on CAP and counted, a read gives zero; 0x1c
  * the count of loads (low half) and of pulses (high half). A write to 0x14 is logged as a VIOLATION.
- * What a capture does to configuration memory is made up, as far as S3.1 and S3.2 need it. SM_FFMAP=<file> says
+ * What a capture does to configuration memory is made up, as far as S3.1 to S3.3 need it. SM_FFMAP=<file> says
  * where a flip-flop of the design shows: a line for each place — the flip-flop, the frame address (hex), the word, the
  * bit, and 1 if inverted. The flip-flops: 0 to 7 the probes; 8 the stop; 9 to 15 one that holds one at every capture;
- * 16 to 47 the counter's bits; 48 to 63 the bits of the count of loads; 64 to 79 those of the count of pulses. Before
+ * 16 to 47 the counter's bits; 48 to 63 the bits of the count of loads; 64 to 79 those of the count of pulses; 80 one
+ * that holds one where probes 0 and 1 both do, and belongs to neither (S3.3). Before
  * the first capture that takes, a place delivers its flip-flop's initial value — a probe's bit of 0x69, zero for every
  * other; after it, what the flip-flop held at the last capture that took. If COR0 has bit 23 set (SM_CREG), only the
  * first capture takes: nothing here sends RCAP. Where such cells lie on the device nobody here knows. Faults of this
@@ -186,7 +187,7 @@ static struct bplace { uint32_t far, site, addr, mem, word, bit, inv; } b_place[
 #define MAX_FFPLACES 64u
 static int design_c; static uint32_t c_probes = C_PROBES_INIT, c_stop, c_loads, c_caps, c_taken, c_captured;
 static uint32_t c_cap_stop, c_cap_count, c_cap_loads, c_cap_caps;             /* what the other flip-flops held at the last capture that took */
-#define FF_KINDS 80u
+#define FF_KINDS 81u
 static struct { uint32_t probe, far, word, bit, inv; } ff_place[MAX_FFPLACES]; static unsigned n_ff_places;   /* SM_FFMAP */
 static int by_far(const void *x, const void *y)
 {
@@ -264,7 +265,8 @@ static const uint32_t *frame(uint32_t far)
             else if (k < 16u) v = 1u;
             else if (k < 48u) v = (c_cap_count >> (k - 16u)) & 1u;
             else if (k < 64u) v = (c_cap_loads >> (k - 48u)) & 1u;
-            else              v = (c_cap_caps >> (k - 64u)) & 1u;
+            else if (k < 80u) v = (c_cap_caps >> (k - 64u)) & 1u;
+            else              v = (c_captured & 3u) == 3u;
             uint32_t cell = v ^ ff_place[i].inv;
             if (!shown++) memcpy(changed, f, sizeof changed);
             changed[ff_place[i].word] = (changed[ff_place[i].word] & ~(1u << ff_place[i].bit)) | cell << ff_place[i].bit;

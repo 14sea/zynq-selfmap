@@ -7,10 +7,16 @@
     SM_MUTANT_FROM=818 python3 tests/mutants.py     pass by the first 818 of the list: a run that was stopped goes on
                                                     from where its record ends (the lines are in the list's order)
 
+    SM_MUTANT_WHOLE=1 python3 tests/mutants.py      the whole suite for every mutant, as it was until 2026-12-01
+
 Works on scratch copies of the tree (SM_MUTANT_JOBS of them, 8 by default, one mutant at a time in each),
 so the working tree is never dirtied. A mutant counts as killed
-only if the suite ran (Ran N > 0) and reported FAILED. Mutants are written so that they still compile:
-a build error is not a test.
+only if tests ran (Ran N > 0), as many of them as run without it, and reported FAILED. Mutants are written so
+that they still compile: a build error is not a test.
+
+A mutant is killed if one test fails with it, so the tests nearest to it are run first and alone (NEAREST, below);
+only what those let live is given the whole suite, and only the whole suite calls a mutant SURVIVED
+(docs/s3_plan.md, section 37).
 """
 from __future__ import annotations
 
@@ -2223,22 +2229,48 @@ COMPILER = compiler()                                # asked once, when the tool
 NEEDS_FREE = 8 << 30                                 # bytes free where the scratch copies go, or nothing is started
 
 
-def suite(tree: Path) -> tuple[bool, str]:
+# ---- the tests nearest to a mutant (docs/s3_plan.md, section 37)
+# A rule: (what the mutant's name contains, the file it changes — None for any —, the test files run for it). The first
+# rule that fits is taken; a mutant that no rule fits has no nearest tests and is given the whole suite at once. A rule
+# that names the wrong tests costs time and nothing else: what they let live is given the whole suite all the same.
+NEAREST: list[tuple[str, str | None, tuple[str, ...]]] = [
+    ("s3.3", None, ("test_s3_3_host.py",)),            # the states, the judge and the run script's set of S3.3
+]
+
+
+def nearest(mutant) -> tuple[str, ...]:
+    """The test files run first for a mutant, and alone; none if no rule fits it."""
+    path, name = mutant[0], mutant[1]
+    for in_name, of_file, files in NEAREST:
+        if in_name in name and of_file in (None, path):
+            return tuple(files)
+    return ()
+
+
+def suite(tree: Path, files: tuple[str, ...] = ()) -> tuple[bool, str]:
+    """A run of the suite in a tree: the whole of it, or the test files named and no others (each found as the whole
+    suite finds it)."""
     tmp = tree.parent / "tmp"                            # whatever a run of the suite leaves behind goes with it, also if it was cut short
     shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()
+    outs: list[str] = []
     try:
-        r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], cwd=tree, capture_output=True, text=True, env={**os.environ, **NO_BOARD, **COMPILER, "TMPDIR": str(tmp)})
+        for file in files or (None,):
+            r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"] + (["-p", file] if file else []),
+                               cwd=tree, capture_output=True, text=True, env={**os.environ, **NO_BOARD, **COMPILER, "TMPDIR": str(tmp)})
+            outs.append(r.stdout + r.stderr)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    return read(r.stdout + r.stderr)
+    return read(outs[0]) if len(outs) == 1 else several(outs)
 
 
 def read(out: str) -> tuple[bool, str]:
     """What a run of the suite said: whether it ran and failed, and a line of it. unittest's last line is "OK",
     "OK (skipped=1)" and the like, or "FAILED (...)". (2026-11-21: a test that is skipped where there is no git — as
     in the scratch copies here — made the line "OK (skipped=1)", which was read as no result at all: a mutant that
-    survived was still called SURVIVED, but the unmutated tree and the restored copies were not seen to pass.)"""
-    ran = re.findall(r"^Ran (\d+) tests", out, re.M)     # the last of them, as of the result's lines: a test that runs a suite of
+    survived was still called SURVIVED, but the unmutated tree and the restored copies were not seen to pass.)
+    (2026-12-01: where one test ran the line is "Ran 1 test", which was read as none run. The whole suite never
+    says so; a test file that cannot be loaded does, and such files are now run alone.)"""
+    ran = re.findall(r"^Ran (\d+) tests?\b", out, re.M)  # the last of them, as of the result's lines: a test that runs a suite of
     res = re.findall(r"^(OK(?: \(.*\))?|FAILED.*)$", out, re.M)   # its own and shows what it said has such lines before the suite's own
     failed = sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", out, re.M)))
     n = int(ran[-1]) if ran else 0
@@ -2246,9 +2278,50 @@ def read(out: str) -> tuple[bool, str]:
     return n > 0 and bool(res) and res[-1].startswith("FAILED"), summary
 
 
+def several(outs: list[str]) -> tuple[bool, str]:
+    """What the runs of several test files said, as of one run: as many tests as they ran between them, failed if one
+    of them failed — and no result at all if one of them ran no test or gave no result: a file that did not run is
+    not made up for by another that did."""
+    each = [(re.findall(r"^Ran (\d+) tests?\b", out, re.M), re.findall(r"^(OK(?: \(.*\))?|FAILED.*)$", out, re.M)) for out in outs]
+    failed = sorted({f for out in outs for f in re.findall(r"^(?:FAIL|ERROR): (\w+)", out, re.M)})
+    n = sum(int(ran[-1]) for ran, _ in each if ran)
+    whole = all(ran and int(ran[-1]) > 0 and res for ran, res in each)
+    res = next((res[-1] for _, res in each if res[-1].startswith("FAILED")), each[0][1][-1]) if whole else "no result"
+    return whole and res.startswith("FAILED"), f"Ran {n} {res}; {len(failed)} test(s): {', '.join(f[5:48] for f in failed[:2])}"
+
+
 def passed(summary: str) -> bool:
     """Whether a summary is of a suite that ran and passed: not failed is not enough, a run with no result is neither."""
     return re.match(r"Ran [1-9]\d* OK", summary) is not None
+
+
+def count(summary: str) -> int:
+    return int(re.match(r"Ran (\d+)", summary).group(1))
+
+
+def judged(name: str, files: tuple[str, ...], near: tuple[bool, str] | None, n_near: int, whole, baseline: int) -> tuple[bool, str, str]:
+    """What is said of one mutant: (killed?, the line of the record, by which tests — "nearest" or "whole").
+
+    `near`: what its nearest tests (`files`) said with the mutant in, None if it has none; `n_near`: how many tests
+    those files run without it. `whole`: called for what the whole suite says with the mutant in — and only if it is
+    needed; `baseline`: how many tests the whole suite runs without it.
+
+    - The nearest tests failed, as many run as without the mutant: KILLED. One failing test kills, wherever it is.
+    - They passed, as many as without it: they do not judge it, and the whole suite is asked. It alone says SURVIVED.
+    - Anything else — another count, or no result — is BROKEN and is not taken to the whole suite: the mutant kept
+      tests from running, and no later run makes those tests have judged it.
+    Of the whole suite, as before: failed with the count of the unmutated tree is KILLED, failed with another count
+    BROKEN, and what did not fail SURVIVED."""
+    if near is not None:
+        killed, summary = near
+        if killed and count(summary) == n_near:
+            return True, f"KILLED   {name:62s} {summary} [{' '.join(files)}]", "nearest"
+        if killed or not passed(summary) or count(summary) != n_near:
+            return False, f"BROKEN   {name:62s} {summary} [{' '.join(files)}: {n_near} without it]", "nearest"
+    killed, summary = whole()
+    if killed and count(summary) != baseline:             # the mutant did not build or import: no test judged its behaviour
+        return False, f"BROKEN   {name:62s} {summary}", "whole"
+    return killed, f"{'KILLED  ' if killed else 'SURVIVED'} {name:62s} {summary}", "whole"
 
 
 def taken(only: str, start: int) -> list:
@@ -2278,47 +2351,56 @@ def main() -> int:
         print(f"only {free >> 20} MB free in {tempfile.gettempdir()}; {NEEDS_FREE >> 20} MB wanted before the mutants are run"); return 2
     first = scratch()
     killed, summary = suite(first)
-    print(f"unmutated: {summary}")
+    print(f"unmutated: {summary}", flush=True)
     if killed or not passed(summary):
         shutil.rmtree(first.parent, ignore_errors=True)  # the one copy made so far is not left behind
         print("the unmutated tree does not pass; nothing below would mean anything"); return 2
-    baseline = int(re.search(r"Ran (\d+)", summary).group(1))
+    baseline = count(summary)
+    near_of = (lambda mutant: ()) if os.environ.get("SM_MUTANT_WHOLE") else nearest
+    n_near: dict[tuple[str, ...], int] = {}               # how many tests each set of nearest tests runs, unmutated: counted here, written nowhere
+    for files in sorted({near_of(m) for m in chosen} - {()}):
+        killed, summary = suite(first, files)
+        print(f"unmutated, {' '.join(files)}: {summary}", flush=True)
+        if killed or not passed(summary):
+            shutil.rmtree(first.parent, ignore_errors=True)
+            print("tests that are to be the nearest to a mutant do not pass without one; nothing below would mean anything"); return 2
+        n_near[files] = count(summary)
     trees: queue.Queue = queue.Queue()                    # one scratch copy per worker; a mutant has a tree to itself while it runs
     all_trees = [first] + [scratch() for _ in range(jobs - 1)]
     for tree in all_trees:
         trees.put(tree)
 
-    def one(mutant) -> tuple[bool, str]:
+    def one(mutant) -> tuple[bool, str, str]:
         path, name, old, new, *which = mutant
         tree = trees.get()
         try:
             f = tree / path; original = f.read_text()
             want = which[0] + 1 if which else 1          # an optional fifth element picks one occurrence of several
             if original.count(old) < want or (not which and original.count(old) != 1):
-                return False, f"STALE    {name}: its anchor occurs {original.count(old)} times in {path}"
+                return False, f"STALE    {name}: its anchor occurs {original.count(old)} times in {path}", "none"
             at = -1
             for _ in range(want):
                 at = original.index(old, at + 1)
             f.write_text(original[:at] + new + original[at + len(old):])
             try:
-                killed, summary = suite(tree)
+                files = near_of(mutant)
+                return judged(name, files, suite(tree, files) if files else None, n_near.get(files, 0), lambda: suite(tree), baseline)
             finally:
                 f.write_text(original)
-            ran = int(re.search(r"Ran (\d+)", summary).group(1))
-            if killed and ran != baseline:                # the mutant did not build or import: no test judged its behaviour
-                return False, f"BROKEN   {name:62s} {summary}"
-            return killed, f"{'KILLED  ' if killed else 'SURVIVED'} {name:62s} {summary}"
         finally:
             trees.put(tree)
 
     survivors = 0
+    by = {"nearest": 0, "whole": 0, "none": 0}
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        for ok, line in pool.map(one, chosen):            # in the order of the list, whatever order they finish in
+        for ok, line, which_tests in pool.map(one, chosen):   # in the order of the list, whatever order they finish in
             survivors += not ok
+            by[which_tests] += 1
             print(line, flush=True)
         after = list(pool.map(suite, all_trees))          # every scratch copy, restored, passes again
     dirty = [s for k, s in after if k or not passed(s) or not s.startswith(f"Ran {baseline} ")]
     print(f"restored: {after[0][1]}" + (f" ({len(all_trees)} copies)" if not dirty else f" BUT {len(dirty)} cop(ies) differ: {dirty[0]}"))
+    print(f"judged by their nearest tests alone: {by['nearest']}; by the whole suite: {by['whole']}")
     print(f"{len(chosen)} mutants, {survivors} survived")
     for tree in all_trees:
         shutil.rmtree(tree.parent, ignore_errors=True)

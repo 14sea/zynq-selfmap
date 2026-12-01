@@ -1,8 +1,10 @@
-"""How the mutant tool reads a run of the suite (tests/mutants.py: `read`, `passed`).
+"""How the mutant tool reads a run of the suite, and what it says of a mutant (tests/mutants.py).
 
-The tool is not run here, and nothing here looks at a mutant or at where it is anchored: a test of that kind would be
-changed by the mutants themselves. Only the reading of unittest's last lines is held — found wanting on 2026-11-21,
-when a skipped test made the line "OK (skipped=1)" and the tool took the unmutated tree for one with no result.
+The tool is not run on this repository here, and nothing here looks at where a mutant of the list is anchored: a
+test of that kind would be changed by the mutants themselves. Held are the reading of unittest's last lines — found
+wanting on 2026-11-21, when a skipped test made the line "OK (skipped=1)" and the tool took the unmutated tree for
+one with no result — and, since 2026-12-01, which tests a mutant is given and what is said of it by them
+(docs/s3_plan.md, section 37): there the tool is run whole, on a made-up tree of three small files.
 """
 from __future__ import annotations
 
@@ -51,6 +53,13 @@ class WhatTheToolReads(unittest.TestCase):
             with self.subTest(out[-24:]):
                 killed, summary = self.m.read(out)
                 self.assertEqual((killed, self.m.passed(summary)), (False, False), summary)
+
+    def test_one_test_run_is_one_and_not_none(self) -> None:
+        """A test file that cannot be loaded is one test that ends in an error, and unittest then writes "Ran 1 test"."""
+        out = f"E\n======\nERROR: test_near (unittest.loader._FailedTest.test_near)\n{BAR}\nImportError: no\n\n{BAR}\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
+        self.assertEqual(self.m.read(out), (True, "Ran 1 FAILED (errors=1); 1 test(s): near"))
+        self.assertEqual(self.m.read(f".\n{BAR}\nRan 1 test in 0.1s\n\nOK\n"), (False, "Ran 1 OK; 0 test(s): "))
+        self.assertEqual(self.m.read(f"{BAR}\nRan 12 testsuites in 0.1s\n\nOK\n")[1][:6], "Ran 0 ")
 
     def test_a_word_in_the_middle_of_a_line_is_not_the_result(self) -> None:
         killed, summary = self.m.read(f"it said OK and then FAILED somewhere\n{BAR}\nRan 5 tests in 0.1s\n\nOK\n")
@@ -201,6 +210,236 @@ class NoSuiteOfTheToolReachesABoard(unittest.TestCase):
                 self.assertIn("    con.s = serial.Serial(DEV, 115200, timeout=0.1)", text)
             else:
                 self.assertFalse(re.search(r"serial\.Serial\(|open\(DEV|/dev/", text), f.name)
+
+
+class TheTestsNearestToAMutant(unittest.TestCase):
+    """Section 37 of the S3 plan: a mutant is given the tests nearest to it first, and the whole suite only if those
+    let it live."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.m = tool()
+
+    def test_the_rules_name_test_files_that_are_there(self) -> None:
+        self.assertTrue(self.m.NEAREST)
+        for in_name, of_file, files in self.m.NEAREST:
+            with self.subTest(in_name):
+                self.assertTrue(in_name and files and isinstance(files, tuple))
+                for f in files:
+                    self.assertRegex(f, r"^test_\w+\.py$")
+                    self.assertTrue((ROOT / "tests" / f).is_file(), f)
+                self.assertTrue(of_file is None or (ROOT / of_file).is_file(), of_file)
+                self.assertTrue(any(in_name in m[1] and of_file in (None, m[0]) for m in self.m.MUTANTS), "a rule that fits no mutant")
+
+    def test_the_mutants_of_s3_3_have_its_tests_and_those_of_no_rule_have_none(self) -> None:
+        of_s3_3 = [m for m in self.m.MUTANTS if "s3.3" in m[1]]
+        self.assertGreaterEqual(len(of_s3_3), 131)
+        self.assertEqual({self.m.nearest(m) for m in of_s3_3}, {("test_s3_3_host.py",)})
+        self.assertEqual({m[0] for m in of_s3_3}, {"host/s3_3_states.py", "host/s3_3_judge.py", "host/s1a_run.py"}, "the rule is by the name, whatever file is changed")
+        self.assertEqual(self.m.nearest(self.m.MUTANTS[0]), (), "the first of the list is of the prober, and no rule is written for it")
+        self.assertEqual(self.m.nearest(("host/s1a_run.py", "the checksum is not asked", "a", "b")), ())
+
+    def test_the_first_rule_that_fits_is_taken_and_a_rule_may_be_of_one_file(self) -> None:
+        from unittest import mock
+        rules = [("alpha", "host/a.py", ("test_a.py", "test_b.py")), ("alpha", None, ("test_c.py",)), ("al", None, ("test_d.py",))]
+        with mock.patch.object(self.m, "NEAREST", rules):
+            self.assertEqual(self.m.nearest(("host/a.py", "an alpha thing", "x", "y")), ("test_a.py", "test_b.py"))
+            self.assertEqual(self.m.nearest(("host/b.py", "an alpha thing", "x", "y")), ("test_c.py",))
+            self.assertEqual(self.m.nearest(("host/b.py", "a pale thing", "x", "y", 1)), ("test_d.py",))
+            self.assertEqual(self.m.nearest(("host/a.py", "a beta thing", "x", "y")), ())
+
+
+class WhatIsSaidOfAMutant(unittest.TestCase):
+    """`judged`, with what the suites said given to it. One failing test kills; only the whole suite says SURVIVED;
+    tests that did not all run have judged nothing, in the nearest files as in the whole suite."""
+
+    FILES = ("test_a.py", "test_b.py")
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.m = tool()
+
+    def say(self, near, whole=None, n_near=39, baseline=1416):
+        asked: list[int] = []
+
+        def the_whole():
+            asked.append(1)
+            self.assertIsNotNone(whole, "the whole suite was asked and should not have been")
+            return whole
+        ok, line, by = self.m.judged("a mutant", self.FILES if near is not None else (), near, n_near, the_whole, baseline)
+        return ok, line.split()[0], by, len(asked), line
+
+    def test_killed_by_its_nearest_tests_and_the_whole_suite_is_not_asked(self) -> None:
+        ok, word, by, asked, line = self.say((True, "Ran 39 FAILED (failures=1); 1 test(s): one"))
+        self.assertEqual((ok, word, by, asked), (True, "KILLED", "nearest", 0))
+        self.assertTrue(line.endswith("Ran 39 FAILED (failures=1); 1 test(s): one [test_a.py test_b.py]"), line)
+
+    def test_what_its_nearest_tests_let_live_is_given_the_whole_suite_which_alone_says_survived(self) -> None:
+        near = (False, "Ran 39 OK; 0 test(s): ")
+        self.assertEqual(self.say(near, (True, "Ran 1416 FAILED (failures=2); 2 test(s): a, b"))[:4], (True, "KILLED", "whole", 1))
+        ok, word, by, asked, line = self.say(near, (False, "Ran 1416 OK (skipped=4); 0 test(s): "))
+        self.assertEqual((ok, word, by, asked), (False, "SURVIVED", "whole", 1))
+        self.assertNotIn("[", line, "a line of the whole suite is as it always was")
+        self.assertEqual(self.say(near, (True, "Ran 1407 FAILED (errors=1); 1 test(s): x"))[:4], (False, "BROKEN", "whole", 1))
+        self.assertEqual(self.say((False, "Ran 39 OK (skipped=1); 0 test(s): "), (True, "Ran 1416 FAILED (failures=1); 1 test(s): a"))[:4], (True, "KILLED", "whole", 1))
+
+    def test_nearest_tests_that_did_not_all_run_have_judged_nothing_and_no_other_run_is_asked(self) -> None:
+        for name, near in (("failed, fewer run", (True, "Ran 1 FAILED (errors=1); 1 test(s): x")),
+                           ("failed, more run", (True, "Ran 40 FAILED (failures=1); 1 test(s): x")),
+                           ("passed, fewer run", (False, "Ran 30 OK; 0 test(s): ")),
+                           ("no test run", (False, "Ran 0 OK; 0 test(s): ")),
+                           ("no result", (False, "Ran 39 no result; 0 test(s): ")),
+                           ("nothing at all", (False, "Ran 0 no result; 0 test(s): "))):
+            with self.subTest(name):
+                ok, word, by, asked, line = self.say(near)
+                self.assertEqual((ok, word, by, asked), (False, "BROKEN", "nearest", 0))
+                self.assertTrue(line.endswith("[test_a.py test_b.py: 39 without it]"), line)
+
+    def test_a_mutant_with_no_nearest_tests_is_given_the_whole_suite_as_before(self) -> None:
+        self.assertEqual(self.say(None, (True, "Ran 1416 FAILED (failures=1); 1 test(s): a"))[:4], (True, "KILLED", "whole", 1))
+        self.assertEqual(self.say(None, (False, "Ran 1416 OK; 0 test(s): "))[:4], (False, "SURVIVED", "whole", 1))
+        self.assertEqual(self.say(None, (True, "Ran 9 FAILED (errors=1); 1 test(s): a"))[:4], (False, "BROKEN", "whole", 1))
+        self.assertEqual(self.say(None, (False, "Ran 0 no result; 0 test(s): "))[:4], (False, "SURVIVED", "whole", 1), "not killed is never called killed")
+
+
+SRC = "def f(x):\n    return x + 1\n\n\ndef g(x):\n    return x * 2\n\n\ndef h(x):\n    return x - 3\n"
+NEAR = ("import sys, unittest\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nimport src\n\n\n"
+        "class Near(unittest.TestCase):\n    def test_f(self):\n        self.assertEqual(src.f(1), 2)\n\n    def test_f_again(self):\n        self.assertEqual(src.f(2), 3)\n")
+FAR = NEAR.replace("class Near", "class Far").replace("test_f_again", "test_g2").replace("test_f", "test_g").replace("src.f(1), 2", "src.g(1), 2").replace("src.f(2), 3", "src.g(2), 4")
+EMPTY = "import unittest\n"
+
+
+class TheToolRunOnAMadeUpTree(unittest.TestCase):
+    """The tool itself, from its command to its last line, on a tree of one source file and three test files: `f` is
+    tested by the near file, `g` by the far one, `h` by none."""
+
+    MUTANTS = [("src.py", "near: f adds two", "x + 1", "x + 2"),                     # killed by its nearest tests
+               ("src.py", "near: g takes three times", "x * 2", "x * 3"),            # they let it live; the whole suite kills it
+               ("src.py", "near: h takes four", "x - 3", "x - 4"),                   # no test asks: SURVIVED, said by the whole suite
+               ("src.py", "near: the file is no program", "def f(x):", "def f(x:"),  # the near tests cannot be loaded: BROKEN there
+               ("src.py", "g takes four times", "x * 2", "x * 4"),                   # no rule: the whole suite at once
+               ("src.py", "near: gone", "x + 7", "x + 8")]                           # its anchor is not there: STALE
+
+    def tree(self) -> Path:
+        sys.path.insert(0, str(ROOT / "tests"))
+        import scratch_dirs
+        root = Path(scratch_dirs.mkdtemp(prefix="smtool_")) / "root"
+        (root / "tests").mkdir(parents=True)
+        (root / "src.py").write_text(SRC)
+        for name, text in (("test_near.py", NEAR), ("test_far.py", FAR), ("test_empty.py", EMPTY)):
+            (root / "tests" / name).write_text(text)
+        return root
+
+    def run_tool(self, mutants=None, rules=None, env=None, only="", root=None):
+        import contextlib
+        import io
+        import shutil
+        from unittest import mock
+        import scratch_dirs
+        m = tool()
+        root = root or self.tree()
+        copies: list[Path] = []
+
+        def scratch() -> Path:
+            copy = Path(scratch_dirs.mkdtemp(prefix="smtool_copy_")) / "tree"
+            shutil.copytree(root, copy)
+            copies.append(copy)
+            return copy
+        said = io.StringIO()
+        with mock.patch.object(m, "MUTANTS", self.MUTANTS if mutants is None else mutants), mock.patch.object(m, "scratch", scratch), \
+                mock.patch.object(m, "NEAREST", [("near:", None, ("test_near.py",))] if rules is None else rules), \
+                mock.patch.object(m.sys, "argv", ["mutants.py"] + ([only] if only else [])), \
+                mock.patch.dict("os.environ", dict({"SM_MUTANT_JOBS": "2", "SM_MUTANT_FROM": "0", "SM_MUTANT_WHOLE": ""}, **(env or {}))), \
+                contextlib.redirect_stdout(said):
+            rc = m.main()
+        return rc, said.getvalue().splitlines(), copies, m
+
+    def test_each_mutant_is_given_its_nearest_tests_first_and_the_whole_suite_only_where_they_let_it_live(self) -> None:
+        rc, lines, copies, m = self.run_tool()
+        self.assertEqual(lines[:2], ["unmutated: Ran 4 OK; 0 test(s): ", "unmutated, test_near.py: Ran 2 OK; 0 test(s): "])
+        said = [(line.split()[0], line[9:71].rstrip(), line[72:]) for line in lines[2:8]]
+        self.assertEqual(said, [
+            ("KILLED", "near: f adds two", "Ran 2 FAILED (failures=2); 2 test(s): f, f_again [test_near.py]"),
+            ("KILLED", "near: g takes three times", "Ran 4 FAILED (failures=2); 2 test(s): g, g2"),
+            ("SURVIVED", "near: h takes four", "Ran 4 OK; 0 test(s): "),
+            ("BROKEN", "near: the file is no program", "Ran 1 FAILED (errors=1); 1 test(s): near [test_near.py: 2 without it]"),
+            ("KILLED", "g takes four times", "Ran 4 FAILED (failures=2); 2 test(s): g, g2"),
+            ("STALE", "near: gone: its anchor occurs 0 times in src.py", "")])
+        self.assertEqual(lines[8:], ["restored: Ran 4 OK; 0 test(s):  (2 copies)", "judged by their nearest tests alone: 2; by the whole suite: 3", "6 mutants, 3 survived"])
+        self.assertEqual(rc, 1)
+        self.assertEqual(len(copies), 2)
+        self.assertEqual([c for c in copies if c.parent.exists()], [], "the scratch copies are removed")
+
+    def run_tool_keeping(self, **kw):
+        """As `run_tool`, with the tool kept from removing its copies, so that they can be looked at."""
+        import shutil
+        from unittest import mock
+        real = shutil.rmtree
+
+        def rmtree(path, **k):
+            if Path(path).name == "tmp":                                    # what a run of a suite leaves is removed as ever
+                real(path, **k)
+        with mock.patch("shutil.rmtree", rmtree):
+            return self.run_tool(**kw)
+
+    def test_every_copy_is_as_it_was_after_the_run(self) -> None:
+        rc, lines, copies, m = self.run_tool_keeping()
+        self.assertEqual(len(copies), 2)
+        for copy in copies:
+            self.assertEqual((copy / "src.py").read_text(), SRC)
+
+    def test_all_killed_is_exit_zero_and_no_whole_suite_is_run_for_a_mutant(self) -> None:
+        from unittest import mock
+        runs: list[tuple] = []
+        m0 = tool()
+        real = m0.subprocess.run
+
+        def run(cmd, **kw):
+            if "discover" in cmd:                                           # and not what the tool asks of make when it is loaded
+                runs.append(tuple(cmd[cmd.index("discover"):]))
+            return real(cmd, **kw)
+        with mock.patch("subprocess.run", run):
+            rc, lines, copies, m = self.run_tool(mutants=self.MUTANTS[:1] + [("src.py", "near: f adds three", "x + 1", "x + 3")])
+        self.assertEqual((rc, lines[-2:]), (0, ["judged by their nearest tests alone: 2; by the whole suite: 0", "2 mutants, 0 survived"]))
+        whole, near = ("discover", "-s", "tests"), ("discover", "-s", "tests", "-p", "test_near.py")
+        self.assertEqual(sorted(runs), sorted([whole] + [near] + [near] * 2 + [whole] * 2), "unmutated twice over, a mutant's nearest tests each, the copies restored")
+
+    def test_the_whole_suite_for_every_mutant_where_that_is_asked(self) -> None:
+        rc, lines, copies, m = self.run_tool(env={"SM_MUTANT_WHOLE": "1"})
+        self.assertEqual(lines[1].split()[0], "KILLED", "no nearest tests are counted beforehand")
+        self.assertEqual([line.split()[0] for line in lines[1:7]], ["KILLED", "KILLED", "SURVIVED", "BROKEN", "KILLED", "STALE"])
+        self.assertEqual([line for line in lines if "[" in line], [])
+        self.assertEqual(lines[-2:], ["judged by their nearest tests alone: 0; by the whole suite: 5", "6 mutants, 3 survived"])
+
+    def test_nearest_tests_that_do_not_pass_unmutated_stop_the_run_before_any_mutant(self) -> None:
+        for name, rules, says in (("a file that runs no test", [("near:", None, ("test_empty.py",))], "unmutated, test_empty.py: Ran 0 "),
+                                  ("a file that is not there", [("near:", None, ("test_near.py", "test_gone.py"))], "unmutated, test_near.py test_gone.py: Ran 2 no result")):
+            with self.subTest(name):
+                rc, lines, copies, m = self.run_tool(rules=rules)
+                self.assertEqual((rc, len(lines)), (2, 3))
+                self.assertTrue(lines[1].startswith(says), lines[1])
+                self.assertEqual(lines[2], "tests that are to be the nearest to a mutant do not pass without one; nothing below would mean anything")
+
+    def test_several_test_files_are_run_as_one(self) -> None:
+        root = self.tree()
+        m = tool()
+        self.assertEqual(m.suite(root, ("test_near.py",)), (False, "Ran 2 OK; 0 test(s): "))
+        self.assertEqual(m.suite(root, ("test_near.py", "test_far.py")), (False, "Ran 4 OK; 0 test(s): "))
+        self.assertEqual(m.suite(root), (False, "Ran 4 OK; 0 test(s): "))
+        (root / "src.py").write_text(SRC.replace("x * 2", "x * 5"))
+        self.assertEqual(m.suite(root, ("test_near.py",)), (False, "Ran 2 OK; 0 test(s): "), "the far file is not run")
+        self.assertEqual(m.suite(root, ("test_near.py", "test_far.py")), (True, "Ran 4 FAILED (failures=2); 2 test(s): g, g2"))
+        self.assertEqual(m.suite(root, ("test_far.py", "test_near.py"))[0], True)
+        # a file that ran nothing is not made up for by one that did: neither passed nor killed
+        for files in (("test_far.py", "test_empty.py"), ("test_empty.py", "test_far.py"), ("test_far.py", "test_gone.py")):
+            killed, summary = m.suite(root, files)
+            self.assertEqual((killed, m.passed(summary), summary), (False, False, "Ran 2 no result; 2 test(s): g, g2"), files)
+        bar = "-" * 70
+        ok, failed, none = f"..\n{bar}\nRan 2 tests in 0.1s\n\nOK (skipped=1)\n", f"F\nFAIL: test_x (a.B.test_x)\n{bar}\nRan 3 tests in 0.1s\n\nFAILED (failures=1)\n", "Traceback\n"
+        self.assertEqual(m.several([ok, ok]), (False, "Ran 4 OK (skipped=1); 0 test(s): "))
+        self.assertEqual(m.several([ok, failed]), (True, "Ran 5 FAILED (failures=1); 1 test(s): x"))
+        self.assertEqual(m.several([failed, none]), (False, "Ran 3 no result; 1 test(s): x"))
+        self.assertEqual(m.several([f"{bar}\nRan 0 tests in 0.0s\n\nOK\n", failed]), (False, "Ran 3 no result; 1 test(s): x"))
 
 
 if __name__ == "__main__":

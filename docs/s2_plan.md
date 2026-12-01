@@ -2962,6 +2962,9 @@ there would be. What I answered, and what was decided.
    what the status bits do) rests on the judges alone.
    *(Changed by the owner on 2026-11-25, section 55: before a stage is graded, the mutants
    the tool has never judged; the others before S4.)*
+   *(How the tool judges one mutant was changed on 2026-12-01 — the tests nearest to it
+   first, the whole suite only for what those let live: `docs/s3_plan.md`, section 37.
+   When which mutants are run is as written here.)*
 4. **Before the first write to configuration memory (S4)**: the complete set, or at the
    least every mutant of the prober and of what guards a write. What a wrong write does,
    it does before anything is graded.

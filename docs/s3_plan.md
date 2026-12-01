@@ -2173,3 +2173,101 @@ into `evidence/host_checks/` and a section here. The other 1,924 are run before 
 ### On the board, when the owner says so
 
 As section 35 says, and not before the tool's run of the 131.
+
+## 37. How the tool judges a mutant: the tests nearest to it first (owner, 2026-12-01)
+
+Until now the tool ran the whole suite for every mutant: about 25 mutants an hour at eight jobs on a free machine,
+six and a half hours for S3.3's, some four days for the list. A second external review, given by the owner, asked
+whether that is worth what it costs. The owner asked what I made of it; I answered, proposed the change below, and
+the owner agreed to it — and added three smaller points of the reviewer's, to be taken or not.
+
+### What the review said, held against this project's own record
+
+- *A mutant is killed if one test fails; running the other 1,400 tells nothing more of it.* So it is, and the tool
+  did run them all.
+- *What the mutants found, the quick looks found.* So the record says: S3.2's 13 of 102 (section 28) were left alive
+  by "the first look", against the step's own test file; so were S3.3's three (section 35). Section 35 of
+  `docs/s2_plan.md` had already set down that the complete set, run again over mutants once killed, ended "none
+  survived" ten times over.
+- *Faults of the programs were found by review.* Also in that section: "No mutant finds a check that was never
+  written." Section 36 here is the latest case.
+- *Stop at the first failure (`unittest -f`).* **Not taken.** The tool calls a mutant BROKEN where fewer tests ran
+  than without it: the mutant kept tests from running and nothing judged it. That rule found real faults — a class
+  that left the count in S2.3 (`docs/s2_plan.md`, section 33), two test classes that could not be loaded in S3.3's
+  first screen. A run that stops at the first failure has run fewer tests always, and the rule would say nothing.
+  One test file takes seconds and needs no such thing.
+- *The 1,924 need not be run before S4, their files being unchanged.* **Not taken.** It is the owner's rule
+  (`docs/s2_plan.md`, section 35, point 4) and its reason stands: what a wrong write does, it does before anything
+  is graded. Nor are the files unchanged — the run script is changed with every step, and tests are. What is asked
+  is whether the tests as they now are still kill them. With the change below that costs hours and not days, and
+  the rule is kept as it is.
+
+### What is changed
+
+`tests/mutants.py`:
+
+1. **A mutant is given the tests nearest to it first, and alone** — the test files a rule names for it (`NEAREST`).
+   They are run without stopping at a failure.
+2. **Killed, as before, only with the count held**: the nearest tests failed *and* as many ran as run without the
+   mutant. That number is counted in the run itself — each set of nearest tests is run once on the unmutated copy
+   and must pass there, or nothing is started — and is written nowhere.
+3. **What the nearest tests let live is given the whole suite**, and judged by it exactly as before. Only the whole
+   suite calls a mutant SURVIVED.
+4. **Nearest tests that did not all run are BROKEN at once** — another count, or no result — and that mutant is not
+   taken to the whole suite: no later run makes those tests have judged it. (The reviewer's first point.)
+5. **The unmutated tree is given the whole suite once at the start, and every scratch copy once at the end**, as
+   before.
+
+A rule is: what the mutant's name contains; the file it changes, or any; the test files — one or several. The first
+rule that fits is taken. So the mutants of a step that lie in a file many steps share (the run script) go to that
+step's tests by their name. (The reviewer's second point.) A mutant no rule fits is given the whole suite at once, as
+before. **A rule that names the wrong tests costs time and nothing else**: what they let live is given the whole
+suite all the same.
+
+One rule is written now: a name with `s3.3` in it, `tests/test_s3_3_host.py` — S3.3's 131, in three files. The rules
+for the other 1,924 are to be written, and their rate measured, before the complete set is run for S4.
+
+`SM_MUTANT_WHOLE=1` runs the whole suite for every mutant, as it was.
+
+### What the two ways say of one mutant
+
+- KILLED by its nearest tests is KILLED by the whole suite: the same tests fail there.
+- SURVIVED is said by the whole suite in both.
+- They differ in one case. A mutant that fails its nearest tests, all of them run, *and* keeps tests of some other
+  file from running was BROKEN by the old way and is KILLED by the new. (The reviewer's third point.) The new is
+  the better word for it: tests ran with it in, all that run without it in those files, and one failed.
+
+### Found in passing
+
+Where one test ran, unittest writes "Ran 1 test", and the tool read that as none run. The whole suite never says so.
+A test file that cannot be loaded does — it is one test that ends in an error — and such files are now run alone:
+the mutant was BROKEN either way, with a count of 0 written where 1 was meant. Read rightly now, and held by a test.
+The tool's first lines ("unmutated: …") are now written as they come; on 2026-12-01 a record stayed empty for an
+hour for want of that.
+
+### Tests
+
+`tests/test_mutants_tool.py`, 26 tests (12 before); the suite 1,430.
+
+- the rules: every file a rule names is there, every rule fits a mutant; S3.3's 131 go to its tests whatever file
+  they change; the first rule that fits; a rule of one file;
+- `judged`, with what the suites said given to it: killed by the nearest and the whole suite not asked; what they
+  let live taken to the whole suite, each of its three verdicts; six ways the nearest tests did not all run, each
+  BROKEN with no other run asked; a mutant with no rule;
+- **the tool itself, from its command to its last line, on a made-up tree** of one source file and three test files
+  — the first test of the tool as a whole. Six mutants, one of each kind: killed by its nearest tests; let live by
+  them and killed by the whole suite; tested by nothing and SURVIVED; one that keeps its nearest tests from loading,
+  BROKEN; one with no rule; one whose anchor is gone. The copies as they were afterwards, and removed; which
+  commands were run for mutants that their nearest tests kill (no whole suite for either); `SM_MUTANT_WHOLE`;
+  nearest tests that do not pass unmutated, or name a file that is not there, end the run before any mutant;
+- several test files read as one run: a file that ran nothing is not made up for by one that did.
+
+The tool has no mutants in its own list (a mutant of the tool would be judged by the tool). In their place eight
+faults were put into it by hand, one at a time, and the tool's tests run on each: every one failed them — killed
+whatever the count; nearest tests that did not all run taken on to the whole suite; `SM_MUTANT_WHOLE` not heard; a
+file that ran nothing made up for; nearest tests not asked to pass unmutated; the files named not what is run; not
+the first rule; "Ran 1 test" read as none.
+
+### Not yet
+
+The tool's run of S3.3's 131, by the new way: next, and its time measured (section 38).

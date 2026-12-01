@@ -2315,3 +2315,72 @@ thirty hours at four jobs on this machine as it was today (section 36, measured 
 ### On the board, when the owner says so
 
 As section 35 says. What it asked for first is done: the tool's run, and one review (section 36).
+
+## 39. S3.3 on the board (2026-12-01): PASS — each of the eight places is one probe's
+
+On the owner's word of 2026-12-01 ("it may be pushed; check the device; it may go on the board"). Pushed
+(`deff1e1`); a rehearsal of storing in a scratch copy (a run on the pretend board with what the run script itself is
+told, the audit's counts raised, the whole suite: 1,430 OK); a precheck with one reset; then the one run, 19:42:45
+to 19:44:13 UTC, 88 seconds. Stored as it came with the audit's four counts (262, 256, 216 and 260 now) and the
+run's name among those that show bit 5, the suite 1,430 OK, committed (`36c5eeb`), and only then read. The record
+is `evidence/s3_3_17A6_2026-12-01/` (`RESULT.md` there).
+
+### What it found
+
+**Outcome 1 of section 33.** The criterion is met in all three points:
+
+1. Eight bits follow, one for each probe, and no bit of the three frames is of no class.
+2. They are the eight places of S3.2, each in the same sense — inverted — and each read as loaded what it read
+   then.
+3. As loaded each read, in its sense, the initial value of the probe it follows.
+
+| probe | position | word | bit |
+|---|---|---|---|
+| 0 | AFF | 55 | 3 |
+| 1 | BFF | 55 | 28 |
+| 2 | CFF | 56 | 1 |
+| 3 | DFF | 56 | 26 |
+| 4 | A5FF | 55 | 6 |
+| 5 | B5FF | 55 | 22 |
+| 6 | C5FF | 56 | 9 |
+| 7 | D5FF | 56 | 19 |
+
+All in frame `0x00000d1f`, all inverted. The other 9,688 bits of the three frames read the same in all 53 states:
+none changed, none restless. The three answers read off for each place — by the codes, by one alone, by zero alone
+— name the same probe for every place. Of the 576 pairings section 33 said S3.2 had left, it is the one with word
+55 bits 3 and 22 and word 56 bits 9 and 26 for probes 0, 5, 6 and 3.
+
+The description is `ff_map.json` beside the run, of the schema `ff_map_v1`.
+
+### Read off, and no part of the criterion
+
+- Along the frame the eight lie in the order AFF, A5FF, B5FF, BFF, CFF, C5FF, D5FF, DFF. No rule is made of it:
+  it is one slice.
+- At the two captures at which the probes held their initial values again (states 49 and 50) the three frames read
+  as loaded, bit for bit.
+- **Bit 5 of `INT_STS` showed after the read of every state in which the frame was not as loaded, and not after
+  states 49 and 50** — where a capture had just been made, the 49th and the 50th of the run, and the frame read as
+  loaded all the same. Section 33 (outcome 8) had said this was not known. The bit goes with what the frame holds
+  when it is read, and not with a capture having been made. Cleared alone each time, it did not stay.
+- From the design's side nothing moved: 52 captures, the probes as written before and after each, the counter
+  standing across every one. These were the first captures of words in which the probes differ from one another.
+- CTL0 `0x00000501` before and after; the reference frame the same first and last; no error bit.
+
+### What it does not show
+
+One slice, one kind of flip-flop (`FDRE`), one row and one column of sites. Nothing of any other site; nothing of
+how a position's name relates to where its place lies; nothing of the 141 bits S3.2 found changed elsewhere, which
+this run did not read. Nothing was graded: S3 is graded once, at its end (section 12).
+
+### Tests
+
+`tests/test_board_evidence.py` has one test more (the suite 1,431): the stored result judged again from its raw
+words is the stored verdict; the lists sent are the plan's; the table probe by probe, against the design's record;
+the description is what the programs give now and is of its schema; the design's side; where bit 5 showed; the run
+whole, saved and pulled.
+
+### For the owner
+
+By section 33, outcome 1: **the proposal of S3.4 — more sites, other kinds of flip-flop, a second design — or the
+close of S3.** Section 5 left S3.4's breadth open, and the README calls S3 not mandatory. Nothing of either is
+begun.

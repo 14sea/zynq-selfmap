@@ -1,0 +1,116 @@
+{
+ "schema": "ff_map",
+ "schema_version": 1,
+ "label": "closed-book in its programs",
+ "note": "No program that made this reads a database or a number of the part. Its author was shown the database's lines for the flip-flops of sites of this kind in the grading of S2 (docs/s2_plan.md, section 58) and did not keep them; that is said here as that section requires.",
+ "what": "where the captured state of each of the eight flip-flops of the probe design's one slice reads in configuration memory, in block type 0, through PCAP (docs/s3_plan.md, section 33). A place is an address the device named, a word of the frame read there (0 the first), and a bit of that word (0 the least significant). Inverted: the bit reads one where the flip-flop held zero. Each place read at every one of the run's captures what its flip-flop held then, in that sense, and as loaded the flip-flop's initial value.",
+ "design": "s3a",
+ "site": {
+  "name": "SLICE_X10Y77",
+  "primitive": "FDRE",
+  "named_by": "the design's record; the names of the site and of its positions are Vivado's, and the build fails unless each probe is on its position"
+ },
+ "run": {
+  "result_sha256": "151f45bec42eaafe8e567a2983a5575b811c762585b377777af24d2630395458",
+  "states": 53,
+  "captures": 52,
+  "frames_read": [
+   "0x00000d1e",
+   "0x00000d1f",
+   "0x00000d20"
+  ],
+  "ctl0": "0x00000501"
+ },
+ "held_against": "the places S3.2 found (docs/s3_plan.md, section 32): the same places, each in the same sense",
+ "says_nothing_of": "any other site, row or column; any other kind of flip-flop; how a position's name relates to where its place lies",
+ "entries": [
+  {
+   "probe": 0,
+   "cell": "regs/probe0",
+   "position": "AFF",
+   "initial_value": 1,
+   "far": "0x00000d1f",
+   "word": 55,
+   "bit": 3,
+   "inverted": true,
+   "as_loaded": 0
+  },
+  {
+   "probe": 1,
+   "cell": "regs/probe1",
+   "position": "BFF",
+   "initial_value": 0,
+   "far": "0x00000d1f",
+   "word": 55,
+   "bit": 28,
+   "inverted": true,
+   "as_loaded": 1
+  },
+  {
+   "probe": 2,
+   "cell": "regs/probe2",
+   "position": "CFF",
+   "initial_value": 0,
+   "far": "0x00000d1f",
+   "word": 56,
+   "bit": 1,
+   "inverted": true,
+   "as_loaded": 1
+  },
+  {
+   "probe": 3,
+   "cell": "regs/probe3",
+   "position": "DFF",
+   "initial_value": 1,
+   "far": "0x00000d1f",
+   "word": 56,
+   "bit": 26,
+   "inverted": true,
+   "as_loaded": 0
+  },
+  {
+   "probe": 4,
+   "cell": "regs/probe4",
+   "position": "A5FF",
+   "initial_value": 0,
+   "far": "0x00000d1f",
+   "word": 55,
+   "bit": 6,
+   "inverted": true,
+   "as_loaded": 1
+  },
+  {
+   "probe": 5,
+   "cell": "regs/probe5",
+   "position": "B5FF",
+   "initial_value": 1,
+   "far": "0x00000d1f",
+   "word": 55,
+   "bit": 22,
+   "inverted": true,
+   "as_loaded": 0
+  },
+  {
+   "probe": 6,
+   "cell": "regs/probe6",
+   "position": "C5FF",
+   "initial_value": 1,
+   "far": "0x00000d1f",
+   "word": 56,
+   "bit": 9,
+   "inverted": true,
+   "as_loaded": 0
+  },
+  {
+   "probe": 7,
+   "cell": "regs/probe7",
+   "position": "D5FF",
+   "initial_value": 0,
+   "far": "0x00000d1f",
+   "word": 56,
+   "bit": 19,
+   "inverted": true,
+   "as_loaded": 1
+  }
+ ]
+}

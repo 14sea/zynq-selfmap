@@ -2384,3 +2384,53 @@ whole, saved and pulled.
 By section 33, outcome 1: **the proposal of S3.4 — more sites, other kinds of flip-flop, a second design — or the
 close of S3.** Section 5 left S3.4's breadth open, and the README calls S3 not mandatory. Nothing of either is
 begun.
+
+## 40. Rules for the nearest tests of the older steps (2026-12-01): written, not yet run
+
+Section 37 left the other 1,924 mutants with no rule: each would still be given the whole suite at once. The owner
+said the rules may be written while S3.3 was on the board. They are written now (`NEAREST` in `tests/mutants.py`,
+118 rules with S3.3's); **no mutant was run for them**.
+
+### How they were made
+
+- **From the tool's own records.** Every one of the 2,055 mutants is in a stored record
+  (`evidence/host_checks/mutants_*.txt`), and a record names, for a mutant it killed, two of the tests that failed
+  with it. A test's name leads to the file that holds it — where several files have a test of that name, to those
+  of them that use the mutant's module.
+- **A rule for each file and each beginning of a name** (`judge9:`, `run s2.3:`, `stage 4:`): 117 groups. For the
+  prober's file there is besides a rule for the names with no such beginning.
+- **By what a test file costs.** Each of the 59 test files was run once alone and timed (2,190 seconds together, on
+  the machine as busy as it was today). A file is named in a rule where running it for the whole group costs less
+  than the whole suite would for the mutants that only it is known to kill.
+- `tests/test_evidence_audit.py` and `tests/test_board_evidence.py` are named in no rule: they judge every stored
+  run again, take eight minutes together, and are near to nothing.
+- Within a file the rule with the longer name stands first. One mutant is so taken by a rule other than that of
+  its own beginning (`s8: quiet wait: …`, by the rule for `quiet wait:`): that costs at most time.
+
+### What is known of them, and what is not
+
+- By the records, 1,902 of the 1,924 have among their nearest tests one of the two tests named as having killed
+  them. For the other 22 the records name only tests that are not worth running for their whole group; they will
+  be let live by their nearest tests, or killed by a test of those files that the record did not name, and in the
+  first case are given the whole suite as section 37 says.
+- **How many the nearest tests let live is not known until the mutants are run.** The records are of the tests as
+  they were when each record was made, and name two failing tests of what may have been hundreds.
+- A wrong rule costs time and nothing else (section 37): no verdict rests on a rule.
+
+### What the complete set should cost, as an estimate
+
+Summed over the mutants, the nearest tests take about 71 hours of one job on the machine as it was today, against
+about 1,170 hours for the whole suite each — a sixteenth. On a free machine at eight jobs I expect five to six
+hours, against about four days by the old way. It is an estimate from times taken on a busy machine; the run
+itself will say.
+
+### Tests
+
+`tests/test_mutants_tool.py`, 27 tests (the suite 1,432): every rule is the first to fit some mutant, so none is
+hidden by the rules before it, and no two are of the same name and file; no rule names the two files that judge
+the stored runs; a rule for every name is a rule of one file; today every mutant of the list has nearest tests.
+
+### Not yet
+
+The run of the 1,924, with the count of those their nearest tests let live. It is due before S4 as before
+(`docs/s2_plan.md`, section 35), or sooner if the owner says the machine is free for it.

@@ -224,20 +224,38 @@ class TheTestsNearestToAMutant(unittest.TestCase):
         self.assertTrue(self.m.NEAREST)
         for in_name, of_file, files in self.m.NEAREST:
             with self.subTest(in_name):
-                self.assertTrue(in_name and files and isinstance(files, tuple))
+                self.assertTrue(files and isinstance(files, tuple) and len(set(files)) == len(files))
+                self.assertTrue(in_name or of_file, "a rule for every name is a rule of one file")
+                self.assertFalse({"test_evidence_audit.py", "test_board_evidence.py"} & set(files), "they judge every stored run again and are near to nothing")
                 for f in files:
                     self.assertRegex(f, r"^test_\w+\.py$")
                     self.assertTrue((ROOT / "tests" / f).is_file(), f)
                 self.assertTrue(of_file is None or (ROOT / of_file).is_file(), of_file)
                 self.assertTrue(any(in_name in m[1] and of_file in (None, m[0]) for m in self.m.MUTANTS), "a rule that fits no mutant")
 
+    def test_every_rule_is_the_first_to_fit_some_mutant(self) -> None:
+        """A rule that the rules before it hide would be written and never used: within a file the longer name stands
+        first. And no two rules are of the same name and file."""
+        rules = self.m.NEAREST
+        self.assertEqual(len({(r[0], r[1]) for r in rules}), len(rules))
+        first = {next((i for i, (in_name, of_file, _) in enumerate(rules) if in_name in m[1] and of_file in (None, m[0])), None) for m in self.m.MUTANTS}
+        self.assertEqual(sorted(first - {None}), list(range(len(rules))))
+        for m in self.m.MUTANTS:                                             # and `nearest` gives what the first such rule names
+            i = next((i for i, (in_name, of_file, _) in enumerate(rules) if in_name in m[1] and of_file in (None, m[0])), None)
+            self.assertEqual(self.m.nearest(m), rules[i][2] if i is not None else ())
+
     def test_the_mutants_of_s3_3_have_its_tests_and_those_of_no_rule_have_none(self) -> None:
         of_s3_3 = [m for m in self.m.MUTANTS if "s3.3" in m[1]]
         self.assertGreaterEqual(len(of_s3_3), 131)
         self.assertEqual({self.m.nearest(m) for m in of_s3_3}, {("test_s3_3_host.py",)})
         self.assertEqual({m[0] for m in of_s3_3}, {"host/s3_3_states.py", "host/s3_3_judge.py", "host/s1a_run.py"}, "the rule is by the name, whatever file is changed")
-        self.assertEqual(self.m.nearest(self.m.MUTANTS[0]), (), "the first of the list is of the prober, and no rule is written for it")
-        self.assertEqual(self.m.nearest(("host/s1a_run.py", "the checksum is not asked", "a", "b")), ())
+        self.assertEqual(self.m.nearest(("host/s1a_run.py", "the checksum is not asked", "a", "b")), (), "a name of no rule, in a file that has no rule for every name")
+        self.assertEqual(self.m.nearest(("host/new_thing.py", "judge9: of a file no rule knows", "a", "b")), ())
+        # the older steps: a mutant goes to the tests of its own step by the beginning of its name, in a file many steps share too
+        self.assertEqual(self.m.nearest(("host/s1a_run.py", "run s2.3: anything", "a", "b")), ("test_s2_3_host.py",))
+        self.assertEqual(self.m.nearest(("host/s2_3_judge.py", "judge9: anything", "a", "b")), ("test_s2_3_host.py",))
+        self.assertIn("test_prober_twin.py", self.m.nearest(("prober/sm_core.c", "a name with no beginning of its own", "a", "b")), "the prober's file has a rule for every name")
+        self.assertEqual(sum(1 for m in self.m.MUTANTS if not self.m.nearest(m)), 0, "today every mutant of the list has nearest tests; one that has none is given the whole suite at once")
 
     def test_the_first_rule_that_fits_is_taken_and_a_rule_may_be_of_one_file(self) -> None:
         from unittest import mock

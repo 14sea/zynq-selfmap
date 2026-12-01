@@ -2235,6 +2235,183 @@ NEEDS_FREE = 8 << 30                                 # bytes free where the scra
 # that names the wrong tests costs time and nothing else: what they let live is given the whole suite all the same.
 NEAREST: list[tuple[str, str | None, tuple[str, ...]]] = [
     ("s3.3", None, ("test_s3_3_host.py",)),            # the states, the judge and the run script's set of S3.3
+    # ---- the older steps (docs/s3_plan.md, section 40): a rule for each file and each beginning of a name ("judge9:",
+    # "run s2.3:"), drafted from the tool's stored records — which name, for every mutant, two of the tests that
+    # failed with it — and from how long each test file takes: a file is named where running it for the whole group
+    # costs less than the whole suite for the mutants only it is known to kill. Within a file the longer name stands
+    # first, and the rule for names with no such beginning last. test_evidence_audit.py and test_board_evidence.py
+    # are named nowhere: they judge every stored run again and are near to nothing.
+    # host/grade_s1b1.py
+    ("grade:", "host/grade_s1b1.py", ("test_grade_s1b1.py",)),
+    # host/grade_s1b2.py
+    ("s1b2 grade2:", "host/grade_s1b2.py", ("test_s1b3.py", "test_s1b2.py", "test_s1b2_closed.py",)),
+    # host/grade_s1b3.py
+    ("s1b3 grade:", "host/grade_s1b3.py", ("test_s1b3.py",)),
+    # host/grade_s2.py
+    ("grade s2:", "host/grade_s2.py", ("test_grade_s2.py",)),
+    # host/packets.py
+    ("reader s3.0:", "host/packets.py", ("test_prober_packets.py",)),
+    ("reader:", "host/packets.py", ("test_prober_packets.py", "test_s2_2_host.py",)),
+    # host/ps_look.py
+    ("restart:", "host/ps_look.py", ("test_ps_look.py",)),
+    ("look:", "host/ps_look.py", ("test_ps_look.py",)),
+    # host/s1_census.py
+    ("census:", "host/s1_census.py", ("test_s1_census.py",)),
+    # host/s1a_judge.py
+    ("judge:", "host/s1a_judge.py", ("test_s1a_host.py",)),
+    # host/s1a_run.py
+    ("run s3.1 review:", "host/s1a_run.py", ("test_s3_1_host.py",)),
+    ("s1b2e run:", "host/s1a_run.py", ("test_s1b2_end.py",)),
+    ("s1b3a run:", "host/s1a_run.py", ("test_s1b3a.py",)),
+    ("s1b4a run:", "host/s1a_run.py", ("test_s1b4a.py",)),
+    ("s1b5a run:", "host/s1a_run.py", ("test_s1b5a.py",)),
+    ("s1b6a run:", "host/s1a_run.py", ("test_s1b6a.py",)),
+    ("run s2.2:", "host/s1a_run.py", ("test_s2_2_host.py",)),
+    ("run s2.3:", "host/s1a_run.py", ("test_s2_3_host.py",)),
+    ("run s2.4:", "host/s1a_run.py", ("test_s2_4_host.py", "test_s2_4_part2.py",)),
+    ("run s2.5:", "host/s1a_run.py", ("test_s2_5_part2.py", "test_s2_5_host.py",)),
+    ("run s3.0:", "host/s1a_run.py", ("test_prober_s3_0.py",)),
+    ("run s3.1:", "host/s1a_run.py", ("test_s3_1_host.py",)),
+    ("run s3.2:", "host/s1a_run.py", ("test_s3_2_host.py",)),
+    ("s1b2 run:", "host/s1a_run.py", ("test_s1b2.py", "test_s1b4a.py",)),
+    ("s1b3 run:", "host/s1a_run.py", ("test_s1b3.py",)),
+    ("s1b4 run:", "host/s1a_run.py", ("test_s1_census.py",)),
+    ("s1b5 run:", "host/s1a_run.py", ("test_s1_census.py",)),
+    ("restart:", "host/s1a_run.py", ("test_s1a_run.py",)),
+    ("run s2:", "host/s1a_run.py", ("test_s2_host.py", "test_s2_4_host.py", "test_s2_2_host.py",)),
+    ("dump:", "host/s1a_run.py", ("test_s1a_run.py",)),
+    ("run:", "host/s1a_run.py", ("test_s1a_run.py", "test_s1b5a.py", "test_s1b0_host.py", "test_s1b2_end.py", "test_s1b0b_host.py", "test_s1b1_host.py", "test_s2_2_host.py",)),
+    # host/s1b0_judge.py
+    ("s1b2e judge2:", "host/s1b0_judge.py", ("test_s1b2_end.py",)),
+    ("judge2/3/5:", "host/s1b0_judge.py", ("test_diag.py",)),
+    ("judge2/3:", "host/s1b0_judge.py", ("test_s1b0b_host.py", "test_diag.py",)),
+    ("judge2:", "host/s1b0_judge.py", ("test_s1b0_host.py", "test_s1b2_end.py",)),
+    ("judge3:", "host/s1b0_judge.py", ("test_s1b0b_host.py",)),
+    ("judge5:", "host/s1b0_judge.py", ("test_diag.py",)),
+    ("judges:", "host/s1b0_judge.py", ("test_s1b5a.py", "test_diag.py",)),
+    # host/s1b1_judge.py
+    ("s1b2 judge4:", "host/s1b1_judge.py", ("test_s1b2.py",)),
+    ("s1b3a judge:", "host/s1b1_judge.py", ("test_s1_census.py", "test_s1b3a.py", "test_s1b1_host.py", "test_s1b5a.py",)),
+    ("judge4:", "host/s1b1_judge.py", ("test_s1b1_host.py", "test_s1b2.py", "test_s1b2_closed.py", "test_diag.py", "test_s1b4a.py", "test_s1_census.py",)),
+    ("judges:", "host/s1b1_judge.py", ("test_diag.py",)),
+    # host/s1b2_chain.py
+    ("s1b2 chain:", "host/s1b2_chain.py", ("test_s1b4.py", "test_s1_census.py",)),
+    ("s1b3 chain:", "host/s1b2_chain.py", ("test_s1b3.py",)),
+    ("s1b4 chain:", "host/s1b2_chain.py", ("test_s1b4.py", "test_s1_census.py",)),
+    ("s1b5 chain:", "host/s1b2_chain.py", ("test_s1b5.py",)),
+    ("s1b2:", "host/s1b2_chain.py", ("test_s1b2.py", "test_s1b3.py",)),
+    # host/s1b2_closed.py
+    ("s1b2 closed:", "host/s1b2_closed.py", ("test_s1b2_closed.py",)),
+    # host/s1b2_end.py
+    ("s1b2 column:", "host/s1b2_end.py", ("test_s1b2_end.py",)),
+    ("s1b2 end:", "host/s1b2_end.py", ("test_s1b2_end.py",)),
+    # host/s1b2_judge.py
+    ("s1b2 judge of a run:", "host/s1b2_judge.py", ("test_s1b5a.py",)),
+    # host/s1b2_row.py
+    ("s1b2 row:", "host/s1b2_row.py", ("test_s1b2.py", "test_s1b4.py",)),
+    # host/s1b2e_judge.py
+    ("s1b2e judge:", "host/s1b2e_judge.py", ("test_s1b2_end.py",)),
+    # host/s1b3_rows.py
+    ("s1b3 rows:", "host/s1b3_rows.py", ("test_s1b3.py", "test_s1b4a.py",)),
+    ("s1b4 rows:", "host/s1b3_rows.py", ("test_s1b4.py",)),
+    # host/s1b3_top.py
+    ("s1b3 top:", "host/s1b3_top.py", ("test_s1b3.py",)),
+    # host/s1b3a_seam.py
+    ("s1b3a seam:", "host/s1b3a_seam.py", ("test_s1b3a.py",)),
+    # host/s1b4_first.py
+    ("s1b4 first:", "host/s1b4_first.py", ("test_s1b4.py",)),
+    # host/s1b4a_layout.py
+    ("s1b4a layout:", "host/s1b4a_layout.py", ("test_s1b4a.py",)),
+    # host/s2_2_chain.py
+    ("chain8:", "host/s2_2_chain.py", ("test_s2_2_host.py",)),
+    # host/s2_2_judge.py
+    ("judge8:", "host/s2_2_judge.py", ("test_s2_2_host.py",)),
+    # host/s2_2_shares.py
+    ("shares:", "host/s2_2_shares.py", ("test_s2_2_host.py",)),
+    # host/s2_3_chain.py
+    ("chain9:", "host/s2_3_chain.py", ("test_s2_3_host.py",)),
+    # host/s2_3_judge.py
+    ("judge9:", "host/s2_3_judge.py", ("test_s2_3_host.py",)),
+    # host/s2_3_states.py
+    ("states9:", "host/s2_3_states.py", ("test_s2_3_host.py",)),
+    # host/s2_3_table.py
+    ("table9:", "host/s2_3_table.py", ("test_s2_3_host.py",)),
+    # host/s2_4_chain.py
+    ("chain s2.4:", "host/s2_4_chain.py", ("test_s2_4_host.py",)),
+    # host/s2_4_chain2.py
+    ("chain2 s2.4:", "host/s2_4_chain2.py", ("test_s2_4_part2.py",)),
+    # host/s2_4_judge.py
+    ("judge s2.4:", "host/s2_4_judge.py", ("test_s2_4_host.py", "test_s2_4_part2.py",)),
+    # host/s2_4_predict.py
+    ("predict4:", "host/s2_4_predict.py", ("test_s2_4_predict.py", "test_s2_4_host.py",)),
+    # host/s2_4_states.py
+    ("states4:", "host/s2_4_states.py", ("test_s2_4_part2.py", "test_s2_4_states.py", "test_s2_4_host.py",)),
+    # host/s2_4_table.py
+    ("table s2.4:", "host/s2_4_table.py", ("test_s2_4_part2.py",)),
+    # host/s2_5_chain.py
+    ("chain s2.5 s3.0:", "host/s2_5_chain.py", ("test_s2_5_part2.py",)),
+    ("chain s2.5:", "host/s2_5_chain.py", ("test_s2_5_host.py", "test_s2_5_part2.py",)),
+    # host/s2_5_chain2.py
+    ("chain2 s2.5:", "host/s2_5_chain2.py", ("test_s2_5_part2.py",)),
+    # host/s2_5_find.py
+    ("find s2.5:", "host/s2_5_find.py", ("test_s2_5_host.py", "test_s2_5_part2.py",)),
+    # host/s2_5_judge.py
+    ("judge s2.5:", "host/s2_5_judge.py", ("test_s2_5_host.py",)),
+    # host/s2_5_predict.py
+    ("predict5:", "host/s2_5_predict.py", ("test_s2_5_predict.py",)),
+    # host/s2_5_rule.py
+    ("rule s2.5:", "host/s2_5_rule.py", ("test_s2_5_part2.py",)),
+    # host/s2_5_states.py
+    ("states s2.5:", "host/s2_5_states.py", ("test_s2_5_host.py",)),
+    # host/s2_5_table.py
+    ("table s2.5:", "host/s2_5_table.py", ("test_s2_5_part2.py",)),
+    # host/s2_judge.py
+    ("s2 judge s3.1 review:", "host/s2_judge.py", ("test_s3_1_host.py",)),
+    ("s2 judge s3.0:", "host/s2_judge.py", ("test_prober_s3_0.py",)),
+    ("s2 judge s3.1:", "host/s2_judge.py", ("test_s3_1_host.py",)),
+    ("s2 judge:", "host/s2_judge.py", ("test_s2_host.py",)),
+    # host/s3_1_states.py
+    ("states s3.1 review:", "host/s3_1_states.py", ("test_s3_1_host.py",)),
+    ("states s3.1:", "host/s3_1_states.py", ("test_s3_1_host.py", "test_s1b5a.py",)),
+    # host/s3_1c_judge.py
+    ("judge31 review:", "host/s3_1c_judge.py", ("test_s3_1_host.py",)),
+    ("judge31 s3.2:", "host/s3_1c_judge.py", ("test_s3_2_host.py",)),
+    ("judge31:", "host/s3_1c_judge.py", ("test_s3_1_host.py",)),
+    # host/s3_1r_judge.py
+    ("judge s3.1 review:", "host/s3_1r_judge.py", ("test_s3_1_host.py",)),
+    # host/s3_2_chain.py
+    ("chain32 review:", "host/s3_2_chain.py", ("test_s3_2_host.py",)),
+    ("chain32:", "host/s3_2_chain.py", ("test_s3_2_host.py",)),
+    # host/s3_2_judge.py
+    ("judge32 review:", "host/s3_2_judge.py", ("test_s3_2_host.py",)),
+    ("judge32:", "host/s3_2_judge.py", ("test_s3_2_host.py",)),
+    # host/s3_2_states.py
+    ("states s3.2 review:", "host/s3_2_states.py", ("test_s3_3_host.py",)),
+    ("states s3.2 rules:", "host/s3_2_states.py", ("test_s3_2_host.py",)),
+    ("states s3.2:", "host/s3_2_states.py", ("test_s3_2_host.py",)),
+    # host/stage_designs.py
+    ("designs s3.1:", "host/stage_designs.py", ("test_stage_designs.py",)),
+    ("designs:", "host/stage_designs.py", ("test_stage_designs.py",)),
+    # host/status_seen.py
+    ("seen:", "host/status_seen.py", ("test_status_seen.py",)),
+    # prober/sm.h
+    ("s3.0:", "prober/sm.h", ("test_prober_s3_0.py", "test_s1b5a.py",)),
+    ("s2:", "prober/sm.h", ("test_s1b5a.py",)),
+    ("s8:", "prober/sm.h", ("test_s1b5a.py",)),
+    # prober/sm_core.c
+    ("the choice of the wait is ignored:", "prober/sm_core.c", ("test_prober_s2.py",)),
+    ("quiet wait:", "prober/sm_core.c", ("test_s1b5a.py", "test_diag.py", "test_prober_s2_2.py", "test_prober_s2.py",)),
+    ("s1b3a core:", "prober/sm_core.c", ("test_s1_census.py", "test_s1b5.py", "test_prober_s1b1.py", "test_s1b3a.py",)),
+    ("the walk:", "prober/sm_core.c", ("test_s1b5a.py", "test_diag.py",)),
+    ("stage 2:", "prober/sm_core.c", ("test_prober_s1b0.py", "test_prober_s2.py", "test_prober_s1b1.py", "test_prober_s2_2.py",)),
+    ("stage 3:", "prober/sm_core.c", ("test_prober_s2_2.py", "test_prober_s1b1.py", "test_s1b0b_host.py",)),
+    ("stage 4:", "prober/sm_core.c", ("test_prober_s1b1.py", "test_s1b2.py", "test_s1b4a.py", "test_diag.py", "test_s1_census.py",)),
+    ("stage 5:", "prober/sm_core.c", ("test_diag.py", "test_s1b2_end.py",)),
+    ("s3.0:", "prober/sm_core.c", ("test_prober_s3_0.py",)),
+    ("s2:", "prober/sm_core.c", ("test_prober_s2.py", "test_s2_host.py", "test_prober_s2_2.py", "test_prober_s3_0.py", "test_s2_2_host.py",)),
+    ("s8:", "prober/sm_core.c", ("test_prober_s2_2.py", "test_s2_2_host.py", "test_prober_twin.py",)),
+    ("s9:", "prober/sm_core.c", ("test_prober_s2_3.py", "test_s2_3_host.py", "test_s1b5a.py",)),
+    ("", "prober/sm_core.c", ("test_prober_twin.py", "test_prober_packets.py", "test_diag.py", "test_s1b5a.py", "test_prober_s1b0.py", "test_s1a_host.py", "test_s1b2.py", "test_prober_s2_2.py", "test_s1b1_host.py",)),
 ]
 
 

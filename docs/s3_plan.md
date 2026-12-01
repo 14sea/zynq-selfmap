@@ -1769,3 +1769,203 @@ column and row; what the 100 are; anything of block types 1 and 2. Nothing was g
 
 **Next, on the owner's word**: the proposal of S3.3 — which of the eight is which probe, with the probes one at a
 time and the reads cut down to the frame found.
+
+## 33. S3.3 — which of the eight is which probe (proposal, 2026-12-01; not yet agreed)
+
+The owner, on 2026-12-01: begin the proposal of S3.3. This is it. Nothing of it is built. The points for the owner
+are at the end, each with a recommendation.
+
+Every number below about the image was checked against `prober/sm.h` at `4b58a59`; the numbers of the list and of
+the result were computed with the programs as they are (`s2_3_states.result_words`, `s2_3_states.candidate_reads`
+on S3.2's `candidates.json`, `s3_2_states.held_to_the_rules` on the list written out by hand) — a trial at the
+prompt, not yet a program.
+
+### The question
+
+S3.2 found eight bits that follow the probes, in one frame, and could not say which is which: every probe held the
+same at every capture. S3.3 asks:
+
+- which of the eight places follows which probe;
+- does each place follow its own probe alone, whatever the other seven hold.
+
+Its output is the description section 5 names: for the one slice, probe by probe, the place in configuration
+memory where its captured state reads, and in which sense.
+
+### What a run does
+
+**One run.** The image as it is (stage 9; `18cd254d…5557`), the design `s3a` as built (`bd18bf9a…1ddc`), on the card
+since 2026-11-30. Nothing is stored on the card for this step.
+
+The list of reads is one read: `0x00000d1e`, three frames — the read of S3.2's lists that delivers `0x00000d1f`,
+taken from the census and from S3.2's `candidates.json` as S2.3's singles took theirs from S2.2's
+(`candidate_reads`). Three frames, 9,696 bits, eight of them S3.2's.
+
+The list of accesses is of 53 states:
+
+| states | the probes | what they are | captures |
+|---|---|---|---|
+| 0 | `69`, not written | as loaded | none |
+| 1, 2 | `00` | all zero | one each |
+| 3 to 14 | `aa`, `55`, `cc`, `33`, `f0`, `0f` | code 0 and its complement, code 1, code 2: in code j probe k holds bit j of k | one each, every word twice |
+| 15 to 30 | `01`, `02`, `04`, `08`, `10`, `20`, `40`, `80` | one alone: probe k one, the other seven zero | one each, every word twice |
+| 31 to 46 | `fe`, `fd`, `fb`, `f7`, `ef`, `df`, `bf`, `7f` | zero alone: probe k zero, the other seven one | one each, every word twice |
+| 47, 48 | `ff` | all one | one each |
+| 49, 50 | `69` | the initial values, written back | one each |
+| 51, 52 | `00` | all zero | one each |
+
+So the three frames are read 53 times: once as loaded and after each of 52 captures, every word of the probes
+captured twice in a row.
+
+The accesses of a state are S3.2's, entry for entry, which the board has run nineteen times: PROBES written and
+held to what was written, the stopped counter read, CAPTURE written, PROBES held again, the counter, COUNTS held to
+s loads and s pulses in state s, the frames, PROBES held again, the counter. Both rules of section 21 are kept and
+the list is held to them by the function S3.2's is (`held_to_the_rules`): PROBES is written before every capture,
+also the second of a word; the last read before a capture is of the stopped counter. The counter is stopped in
+state 0 and stays stopped to the end.
+
+What each group is for:
+
+- **The codes and their complements.** Three bits name a probe. A place's readings in the three codes are a number
+  from 0 to 7 (or its opposite, for an inverted place); the complements show that the place follows and does not
+  merely stand.
+- **One alone, and zero alone.** Each probe told from the other seven by itself, against both backgrounds. A second
+  and a third answer to "which", neither using the codes; and what shows that a place depends on its own probe and
+  on no other.
+- **All zero, all one, all zero.** S3.2's levels once more, in this run: the eight by S3.2's own rule, on a design
+  loaded afresh. S3.2 saw them in one run of its nineteen.
+- **The initial values written back.** A capture while every probe holds what it was loaded with. If the state
+  lies in the cell of the initial value, the three frames then read as loaded, word for word. (And S3.2 saw bit 5
+  of `INT_STS` exactly after reads of content that was not as loaded: here is a read after a capture whose content
+  should be. Recorded; nothing rests on it.)
+
+The numbers, by the trial: 587 entries (a list holds 32,768), 482 accesses in the log, 53 states (the stage takes
+80), a result of 28,404 words — 113,616 bytes of the area's 1,048,576. S3.1's capture run, with a result of 18,000
+bytes, took 50 seconds; **this one should take under two minutes.**
+
+The design's two counts are s at the capture of state s. With every word captured twice, every bit of them that
+changes at all differs between the two captures of some word — bit 0 between the two of every word; a bit j above
+it is first set at the count 2^j, an even count and so the second capture of a word, and was clear at the first —
+and so is restless by the rule. They do not lie in the frames read here; said because the rule should hold for the
+list and not by where the list is read.
+
+### What is made of it
+
+The run is judged as a run of S3.2 was: the design from its own side, the lists the step's, CTL0 the same before
+and after and the word S3.2's chain closed with, no error bit, the reference frame `0xb99` the same first and last.
+
+Then every bit of the three frames has 53 readings: `L` as loaded and `c1` to `c52`. Each bit is exactly one of:
+
+| class | the rule |
+|---|---|
+| untouched | `c1` to `c52` all equal `L` |
+| changed, and the same at every capture | `c1` to `c52` equal, and not `L` |
+| restless | the two captures of one word differ in it |
+| **follows probe k** — direct, or inverted | not restless, and at every one of the 52 captures it reads what probe k held then — or at every one the opposite |
+| none of these | |
+
+A bit can follow one probe at most: over the 52 captures the eight probes hold eight different series, none the
+opposite of another and none constant. A test holds the list to that.
+
+**The criterion, said beforehand:**
+
+1. exactly eight bits follow a probe, one for each of the eight probes; no bit of the three frames is of no class;
+2. the eight places are the eight of S3.2's `candidates.json`, each in the sense S3.2 found;
+3. as loaded, each of the eight reads — in its own sense — the initial value of the probe it follows, by the
+   design's record.
+
+The classes are made from the raw words of the stored run and nothing else; S3.2's file is held against them
+afterwards and chooses no bit.
+
+**What S3.2 already says about the answer**, written here before the run. As loaded, taken inverted, the places
+word 55 bits 3 and 22 and word 56 bits 9 and 26 held one, and word 55 bits 6 and 28 and word 56 bits 1 and 19 held
+zero. The probes with initial value one are 0, 3, 5 and 6. So if point 3 holds, the first four places are the
+probes 0, 3, 5, 6 in some order and the other four the probes 1, 2, 4, 7: 576 of the 40,320 ways of pairing them.
+Which of the 576 is not known to anything written here.
+
+Read off besides, and no criterion:
+
+- the three answers to "which" — by the codes, by one alone, by zero alone — each by itself, so that a run that
+  fails says where;
+- whether the frames read as loaded at the captures of states 49 and 50 (they must, if the criterion holds and no
+  bit is of the class "changed");
+- where bit 5 showed.
+
+**The description**: `ff_map.json`, beside the run, in a schema of our own (`ff_map_v1`, in `schemas/`, as
+`ram_map_v1` and `srl_map_v1`): for the site as the design's record names it, each probe with the name the build's
+record gives its position, the frame address, the word, the bit, the sense, and what it read as loaded. Labelled as
+S3.2's file is. It says nothing of any other site.
+
+### What may come out, said beforehand
+
+1. **The criterion is met.** The table of the slice is written. Next, on the owner's word, the proposal of S3.4 —
+   or the close of S3; section 5 left S3.4's breadth open and the README calls S3 not mandatory.
+2. **A place of S3.2's follows no one probe**: it follows the levels and not the mixed words — it depends on more
+   than one probe, or on something that went with the levels. A finding, and the criterion not met; no table for
+   that place.
+3. **Two places follow one probe, and a probe has none.** Reported as found; the table is not whole. What next is
+   the owner's.
+4. **This run and S3.2 do not agree**: a bit follows here that S3.2 did not list, or a place of S3.2's is untouched
+   here, or follows in the other sense. Nothing is run again by itself; both results are looked at before anything
+   else.
+5. **A place follows probe k and did not read k's initial value as loaded.** Either the state does not lie in the
+   cell of the initial value, for that place, or the design's record of the initial values is not what was built.
+   A finding; the pairing by the 52 captures stands by itself and is reported with it.
+6. **A restless or a changed bit in the three frames.** S3.2 saw none there in six captures; listed, with its
+   readings. Among the eight it is a stop.
+7. **The design is disturbed**: after a capture, or after the frames, the probes do not read what was written, or
+   the counter or the counts are not as the list says. The prober stops there. These are the first captures of
+   words in which the probes differ from one another.
+8. **Bit 5 of `INT_STS`**: recorded and cleared alone, as since S2.2. By what S3.2 saw I expect it after the read in
+   every state with a capture behind it, and do not know for states 49 and 50. Nothing rests on it.
+9. **An error bit, or PCFG_DONE gone**: the run ends there; nothing is run again by itself.
+10. **The reference frame reads otherwise at the end**: a health stop, as in every stage.
+
+### What is built for it
+
+- `host/s3_3_states.py`: the 53 states and the list of accesses, from the design's record; the one read, from the
+  census and S3.2's file. `host/s3_3_judge.py`: the run, the classes, the criterion, the table. A set `s3_3` for the
+  run script. **No chain**: it is one run, made by the run script as S3.1's capture run was.
+- The twin has what this needs, nearly: its map of places already says which source a place shows and in which
+  sense, so the tests can make up places that are paired otherwise, two on one probe, one in the other sense, one
+  that is no probe's. To be added: a made-up source that depends on two probes, for outcome 2.
+- Tests for each outcome and each rule; mutants; the tool's run of the new ones; then the owner's review, and only
+  then the board.
+- **No new image and no new design**, unless a test finds that stage 9 cannot do this as it stands — in which case
+  I come back before changing the prober.
+
+### What S3.3 leaves alone
+
+Any other site, row or column; a SLICEL site; the other kinds of flip-flop; the design's own flip-flops that S3.2
+saw (the 41 and the six); the 100 bits the design's record does not explain; block types 1 and 2. Nothing is graded.
+
+### For the owner
+
+1. **The states**: the 53 of the table — as loaded; all zero; the three codes with their complements; one alone;
+   zero alone; all one; the initial values; all zero — every word captured twice, PROBES written before every
+   capture, the counter stopped throughout. *Recommended.* The least that would answer "which" is all zero and one
+   alone, 21 states; it is the same one run either way, and the 32 more states are what makes the answer three
+   answers that must agree.
+2. **What is read: the one read with `0x00000d1f`, three frames.** *Recommended* — and it is less than section 5
+   outlined ("where S3.2 found candidates and the rest of their columns"). Why less: S3.2 read every address of
+   block type 0 through six captures, and a bit that held a probe's state would have followed the levels there;
+   what the rest of the column could add is a bit that depends on probes *differing*, which nothing suggests and
+   for which that column is no likelier a place than any other. The other way: a second run of the codes alone
+   over the column's 36 frames (all 53 states over the column do not fit the result area: 308,244 words of
+   262,144) — about four minutes of board time, and a second kind of run to build, test and review.
+3. **One run, with the codes and the singles together.** *Recommended.* The other way is S2.3's: a run of codes, its
+   answer committed, then a run of singles to confirm it. Here both answers are in one stored result, the
+   criterion and the 576 are committed before it, and the judge is fixed before the board; a second run would add
+   a second load of the design, which the levels in this run already are with respect to S3.2.
+4. **The criterion**, its three points. *Recommended.*
+5. **States 49 and 50, the initial values written back.** *Recommended*; two states, and the only captures in S3
+   after which the three frames should read as loaded.
+6. **The description**: `ff_map.json` in a schema of our own, the positions named as the build's record names them
+   (Vivado's names, as point 4 of section 17 meant them to be used), one site and no rule beyond it. *Recommended.*
+7. **How it is released**: one word for the one run — the rehearsal of storing, the precheck, the run, stored as it
+   came and committed, then read and reported. *Recommended.*
+8. **Nothing of S2's result, of the database, or of general knowledge chooses anything here; no grading in S3.3.**
+   *Recommended.* Whether S3.4 is proposed afterwards or S3 is closed is asked when S3.3 is in.
+
+If this is agreed, the next thing built is the host side: the states and the read, the judge with the table, the
+set, the twin's one addition, tests and mutants; then its "as built" section here, the tool's run, the owner's
+review, and only then, on the owner's word, the board.

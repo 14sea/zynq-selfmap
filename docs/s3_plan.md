@@ -2271,3 +2271,47 @@ the first rule; "Ran 1 test" read as none.
 ### Not yet
 
 The tool's run of S3.3's 131, by the new way: next, and its time measured (section 38).
+
+## 38. The mutants of S3.3, run by the tool (2026-12-01): 131 of 131 killed, in 24 minutes
+
+`SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=2 python3 -B tests/mutants.py 's3.3'` on `6fa3e67`, the tree clean; the record is
+`evidence/host_checks/mutants_2026-12-01_s3_3.txt`. It is the first run by the way of section 37.
+
+- The unmutated tree: 1,430 tests, OK. The nearest tests unmutated (`tests/test_s3_3_host.py`): 39, OK.
+- **131 judged, 131 killed, none survived, none BROKEN, none stale** — the 123 of section 35 and the 8 of section
+  36. Every one was killed by its nearest tests, with all 39 of them run; **none was taken to the whole suite**.
+- Both scratch copies restored: 1,430 tests, OK. Exit 0; no copy left behind.
+
+That closes what sections 35 and 36 left open: the eight of the review are killed by the tests written for them,
+which until now was an expectation.
+
+### What it cost
+
+Two jobs, on a machine on which another program was training on about 16 of its 20 cores:
+
+| part | by the clock (UTC) | time |
+|---|---|---|
+| the unmutated tree, the whole suite | 14:52:45 to 15:28:55 | 36 min |
+| the nearest tests, unmutated | to 15:29:15 | 20 s |
+| **the 131 mutants** | 15:29:55 to 15:53:36 | **23 min 41 s** — about 22 s for each of two at a time |
+| the two copies restored, the whole suite on each | 15:53:36 to 18:18:42 | about 19 min of running |
+
+The machine slept from 16:02 to 18:08 by its clock, in the last part (the samples taken every 20 seconds stop and
+begin again there, and its uptime went on by minutes only); the run went on where it was and nothing of it is
+changed by that. The 3 hours 26 minutes from start to end are therefore not what the run cost: about 80 minutes
+were, and 55 of them are the whole suite, at the start and at the end — a fixed cost that does not grow with the
+number of mutants.
+
+The same 131 by the old way: about six and a half hours at eight jobs on a free machine (section 35), and about
+thirty hours at four jobs on this machine as it was today (section 36, measured over the first eight).
+
+### What it does not show
+
+- Nothing of the rate at which nearest tests let a mutant live: here it was none of 131, with tests written for
+  these very mutants. The older steps' rules are not written; their rate is to be measured before the complete set
+  is run for S4 (section 37).
+- The other 1,924 were not run. They are due before S4, as before.
+
+### On the board, when the owner says so
+
+As section 35 says. What it asked for first is done: the tool's run, and one review (section 36).

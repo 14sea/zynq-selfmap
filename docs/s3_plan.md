@@ -2627,3 +2627,123 @@ If this is agreed, the next thing built is the design: its script, sources, benc
 Vivado first says whether 222 sites of eight, in four kinds, can be placed — then the host side, the twin, tests and
 mutants; then its "as built" section here, the tool's run, the owner's review, and only then, on the owner's word,
 the board.
+
+## 42. The proposal of S3.4 checked against the source, and what is added to it (2026-12-02; nothing built, nothing on a board)
+
+The owner asked on 2026-12-02 for section 41 to be checked before anything is decided. It was held, number by number,
+to the source at `bef2e49`; the reckonings it had marked as made "at the prompt" were made again with the programs
+that exist (`s2_3_states.result_words`, `pl/s2b/make_s2b.py`, `pl/s2a/slicem_sites.txt`), reading only. Nothing was
+built and no file but this one, the README and the proposal was changed. The owner, the same day: the additions
+below are made. **Point 5 is an option and waits for the owner's word; the twelve points of section 41 are decided
+in a section of their own, with these additions in them.**
+
+### What holds
+
+| section 41 says | held to | |
+|---|---|---|
+| the image's bound for writes is `04`, `0c`, `10`, `14`, `18`; a stage takes 80 states; a record is 480 words; the area holds 262,144 | `prober/sm.h` | as said |
+| 110 sites of `s2b`, and `SLICE_X10Y77` the next term of its rule | `make_s2b.py`: (7 + 37 · 10) mod 100 = 77; the first of the ten other columns comes round again | as said; all 111 are in `slicem_sites.txt` |
+| the site of the next X is a SLICEL site | `slicem_sites.txt` | none of the 111 is in the list of SLICEM sites. That each exists and is a SLICEL site is still Vivado's to say, as section 41 has it |
+| 69 states, 7 reads a run | `result_words(69, 7, 626)` = 235,092 words; with 8 reads 268,212 | as said |
+| no new image | `sm.h`, `sm_core.c`: what a read must give and what a write carries are both words of the host's list, whatever they are; the offsets are in the bound | as said, by reading. The trial with the twin comes with the host side |
+| S3.3's place obeys S2.5's rule | `ff_map.json`, `rule.json` | as said: `0x00000d1f` is column 26, minor `1f`; row 77 gives words 55 and 56 |
+| the codes name every probe | reckoned here: 11 bits for 1,776; over the table of states the 1,776 series are all different and none is the opposite of another | as said — and see point 4 |
+
+### Two numbers corrected
+
+- The header of a run of part 2 is **1,332 words**, not "about 3,800": 64, the fixed block of 16, and two words for
+  each of 626 accesses (the prober's own one; ten in the state as loaded; nine in each of 68 states with a capture;
+  three at the end — S3.3's list, entry for entry).
+- Its records are **487**, not 483: 69 states of 7 reads, and the stage's four of its own.
+
+Seven reads a run stands either way.
+
+### What is added
+
+**1. The read of `10` gives the parity too.** Section 41 has it give, by position, the AND and the OR over all
+sites, and the flag. For most of part 2's states those two say nothing of any one probe:
+
+- in code j and its complement, for j of 3 and above, a position holds bit j − 3 of its site's number: zero at some
+  sites and one at others, at every position. The AND reads `00` and the OR `ff` whatever any single probe holds.
+  That is 16 of the 22 code words, 32 of the 68 captures;
+- the same where the probes hold their initial values, which differ from site to site: the two captures of the
+  initial values written back, and the state as loaded — the one state in which no operation has been made and so
+  the flag has nothing to say either.
+
+The flag is set by what the probes hold after an operation. Nothing in section 41 looks at them again after the
+capture or after the frames, where S3.2's and S3.3's lists do ("PROBES must read the same").
+
+So the read gives, for each position, a third thing: **the parity of what the 222 sites hold there** — as `s2b`'s
+CHECK register gave it for the memories (`docs/s2_plan.md`, section 46), where the state as loaded was held by it. The host knows it for every state from the
+design's record. One probe changed, or any odd number at a position, then shows at every reading of every state:
+before the capture, after it, after the frames. An even number of changes at one position is not shown by it; that
+is said in the description of the step. Where the three and the flag lie in the word is the design's record's to
+say.
+
+**2. The numbers of the sites are fixed here**, because the kind of a site and the code of a probe both come from
+them and section 41 did not say how the SLICEL sites are numbered:
+
+- sites 0 to 109: `s2b`'s, in its order; site 110: `SLICE_X10Y77`;
+- site 111 + s: the SLICEL site at the next X of site s. So site 221 is `SLICE_X11Y77`;
+- probe p = 8 s + k, as said; the kind of site s is s mod 4 — 0 `FDRE`, 1 `FDSE`, 2 `FDCE`, 3 `FDPE` — but for
+  site 110, which stays `FDRE`. Site 221 takes its kind by the rule: `FDSE`.
+
+Numbered so, the SLICEM sites are 29 `FDRE`, 28 `FDSE`, 27 `FDCE`, 27 `FDPE` and the SLICEL sites 28, 28, 27, 28;
+no SLICEL site is of the kind of the SLICEM site beside it. **Numbered in turn — 2 s the SLICEM site and 2 s + 1
+its neighbour — every SLICEM site would be `FDRE` or `FDCE` and every SLICEL site `FDSE` or `FDPE`:** the kind
+could not be told from the kind of site. That numbering is not used.
+
+What stays tied together, and is said in the description: in the column X16 the kind is the row's remainder by
+four (in X17 that remainder less one). A difference between kinds found in that column alone could be a period
+of four rows. The ten other SLICEM sites stand against it in part: there the kind is the row's remainder plus one
+(`SLICE_X12Y44` is `FDSE` at a row of remainder 0; in X16 the `FDSE` are at remainder 1), one site a column.
+
+**3. No register in what the read of `10` is made from, and the build counts the flip-flops.** A register put
+into the trees of the AND, the OR or the parity — by me for timing, or by the tools — would hold, at a capture of
+all zero and of all one, what the probes hold: a candidate more in part 1, section 41's outcome 3. So:
+
+- the three are made from the probes in the clock of the read and go nowhere but into the read data register, which
+  the lists already keep the same at every capture (section 21); the flag is one flip-flop; what an operation
+  carries is in the design for the clocks in which the probes take it and the flag is made, and is zero in every
+  other — the bench counts those clocks and holds that none is a capture's, as `s3a`'s bench does for its register;
+- **the build script fails unless the built design has exactly as many flip-flops as the source declares** — the
+  1,776 probes and those of the register file and the front, by name in the record;
+- if the trees do not meet the clock's constraint as built, the build stops and I come back; they are not cut with
+  registers.
+
+**4. `told_apart` is carried over**, asked of part 2's states themselves as S3.3's plan asks it. It is not a
+formality at this size: by the codes and their complements alone, probe p inverted reads as probe 2047 − p as it
+is, and for 1,504 of the 1,776 probes that other one exists. The captures of all zero and all one are what part
+them. The table of section 41 has both, and with them no series is another's opposite; the plan refuses states
+that lose that.
+
+**5. An option, the owner's to say: the kinds driven, once.** In section 41 the set, reset, clear and preset inputs
+are tied to their inactive level. The four kinds then differ in their attributes and in nothing a capture can show;
+"the kind moves neither place nor sense" would be said of flip-flops that were never set or reset. The other way:
+one more operation of the write of `10` raises, for one clock, the R of every `FDRE`, the S of every `FDSE`, the
+CLR of every `FDCE` and the PRE of every `FDPE`. After it the probes of the first and third kind hold zero and
+those of the second and fourth hold one — read through the design, and in the frames at a capture, site by site as
+the record says its kind is.
+
+- It costs one net to every probed site, one operation, and one word captured twice: 71 states (the stage takes
+  80), `result_words(71, 7, 644)` = 241,848 — still seven reads a run. The pulse is in the design for one clock and
+  zero at every capture.
+- It gives part 2 one more thing held beforehand: after that operation every place reads what its site's kind
+  makes it, in the sense the other states gave the place.
+- *Recommended: take it.* Without it point 3 of section 41 can still be taken as it stands.
+
+**6. On point 11 of section 41, the older mutants.**
+
+- The rules of section 40 were written and never run. Before the 1,924 are started, **a first batch of one older
+  step** is run by the tool, to see that the rules lead where they should (a rule that leads to the wrong file shows
+  as a mutant sent on to the whole suite, or as BROKEN). The cost of the whole run, and what it can show, is said
+  before it is started, as the owner asks of every long run.
+- **They are run on the tree as it stands after the review of S3.4's host side**, not before: what S3.4 takes from
+  S3.2 and S2.5 it takes by new programs (`host/s3_4_*.py`) that call theirs. Where a program of a closed step has
+  to be changed all the same, that is said in "as built", and its mutants are anchored again before any is run.
+- Not beside the tool's run of S3.4's own mutants, and not while the board is in use — as always.
+
+### What this section does not do
+
+It decides none of the twelve points. With the additions above, nothing found in the check speaks against any of
+them as recommended. Nothing is built until the owner has said so.

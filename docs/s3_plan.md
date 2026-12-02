@@ -2434,3 +2434,196 @@ the stored runs; a rule for every name is a rule of one file; today every mutant
 
 The run of the 1,924, with the count of those their nearest tests let live. It is due before S4 as before
 (`docs/s2_plan.md`, section 35), or sooner if the owner says the machine is free for it.
+
+## 41. S3.4 — other sites, the other slice, other kinds of flip-flop (proposal, 2026-12-02; not yet agreed)
+
+The owner, on 2026-12-01, after section 39 was reported: the next session proposes S3.4. This is it. Nothing of it is
+built. The points for the owner are at the end, each with a recommendation; the first of them is whether to do S3.4 at
+all or to close S3.
+
+Every number below about the image was checked against `prober/sm.h` at `7a0f91c` (`PL_WRITABLE9`, `MAX9_STATES`,
+`REC2_WORDS`, `RESULT_MAX_WORDS`); the sites against `pl/s2b/make_s2b.py`; S2.5's rule against `docs/s2_plan.md`,
+section 53; S3.3's table against `evidence/s3_3_17A6_2026-12-01/ff_map.json`. The counts of states and records are
+my reckoning at the prompt, not yet a trial with the programs.
+
+### The question
+
+S3.3 wrote the table of one slice: eight `FDRE` of `SLICE_X10Y77`, eight places in frame `0x00000d1f`, all inverted.
+Section 39 said what it does not show. S3.4 asks it:
+
+- **does the slice's table carry from site to site** — at the other SLICEM sites, in the other half of the device, in
+  other columns of sites;
+- **where do the flip-flops of the other kind of site lie** — a SLICEL site, of which this project has measured
+  nothing, neither LUT nor flip-flop;
+- **does the kind of flip-flop move its place or its sense** — `FDSE`, `FDCE` and `FDPE` beside `FDRE`.
+
+Its output is a description for every probed site and, beside it, the rule the probed sites obey — or the statement
+that they obey none — as S2.5 wrote `rule.json` for LUT RAM.
+
+### What is already known, and what of it is used
+
+| | from | what it says |
+|---|---|---|
+| LUT RAM at 110 SLICEM sites | S2.5 (`rule.json`) | the half by the row (0–49, 50–99); two words a row (2 r and 2 r + 1 up to row 24 of the half, 2 r + 1 and 2 r + 2 above); the column of 36 frames for each of the eleven columns of sites X10 to X42 — measured, and not one line (X10 and X12 off by six) |
+| one slice of flip-flops | S3.3 (`ff_map.json`) | at X10 row 77: frame `0x00000d1f`, words 55 and 56, the eight positions at eight bits, all inverted; as loaded each reads its initial value |
+| the two together | | S3.3's place obeys S2.5's rule in column (X10: column 26 of the census), half (row 77: the half without bit 22) and word (row 27 of the half: 55 and 56). The flip-flops lie in the frame before the four of the LUT RAM (minor `1f`; the RAM's are `20` to `23`) |
+
+All of this is this project's own measurement. It is used for one thing only: the prediction of part 0, committed
+before the design is on the card. It chooses no site and no read; part 1 searches the whole of block type 0 again.
+
+### The design `s3b`
+
+A fourth design, ours, built as `s2b` and `s3a` were (Vivado 2025.2; the build's record; the bitstream an opaque file
+known by its hash), with its sites and initial values written by a script, as `make_s2b.py` writes `s2b`'s.
+
+- **The SLICEM sites: `s2b`'s 110, and `SLICE_X10Y77`** — every site of the column X16 (rows 0 to 99) and one site in
+  each of the ten other columns S2.5 probed, at row (7 + 37 i) mod 100; and S3.3's site, the next term of that rule.
+  So every SLICEM probe is at a site whose LUT RAM S2.5 measured (or, for X10Y77, S3.3's flip-flops), and in a column
+  of sites whose column of frames S2.5 measured.
+- **The SLICEL sites: for each of the 111, the site of the next number of X at the same row** — `SLICE_X17Y0` to
+  `SLICE_X17Y99`, `SLICE_X11Y7`, …, `SLICE_X43Y40`, `SLICE_X11Y77`. A rule of names, chosen so that the choice is not
+  mine. That they are SLICEL sites, and exist, is asked of Vivado's model of the part as the SLICEM sites were
+  (`pl/s2a/list_sites.tcl`): names only. If any is not a SLICEL site of Vivado's list, the build stops and I come back.
+- **222 sites, eight flip-flops each: 1,776 probes**, each on a position of its own, by name as in `s3a`.
+- **The kind, by site**: all eight of a site are of one kind — `FDRE`, `FDSE`, `FDCE`, `FDPE` in turn by the site's
+  number (site s takes kind s mod 4), except `SLICE_X10Y77`, which stays eight `FDRE` as in S3.3. The set, reset,
+  clear and preset inputs are tied to their inactive level; a kind is what the primitive and its attributes are, and
+  nothing drives it. One kind to a site so that no two kinds have to share a slice's control inputs; whether Vivado
+  takes even that I do not know beforehand, and if it refuses, the build stops and I come back.
+- **The initial values**: each probe's by a rule from its number (`init_of`, the arithmetic of `s2b`, which is already
+  in this project), not all alike in any site; `SLICE_X10Y77` keeps `69`.
+- **The registers, on `s3a`'s eight offsets**, the writes on `0c` (stop), `10` (the probes) and `18` (capture) as in
+  `s3a`, inside the image's bound `PL_WRITABLE9` (`04`, `0c`, `10`, `14`, `18`): **no new image**. A write of `10`
+  names an operation in its data, done in the clock of the write at every site at once: a byte to every site's eight
+  (bit k to position k); code j — probe p (= 8 s + k) takes bit j of p — or its complement; every probe its own
+  initial value. **The design keeps no copy of what was written** — the fault section 21 found in `s3a` — so that
+  nothing but the probes holds what the probes hold. What a read of `10` gives is made from the probes when it is
+  read: over all sites, the AND and the OR of the eight; and a flag, set once and never cleared, if after an
+  operation any probe did not hold what the operation named.
+- **The build script** fails unless the 1,776 probes are each on their site and position, each of its site's kind;
+  exactly one `CAPTUREE2`; no RAM, shift register, block RAM or pin. A bench under iverilog, with the models Vivado
+  ships of the four kinds (point 9).
+
+### The step in three parts, as S2.5 was cut
+
+**Part 0 — the prediction, on the host alone, committed before the design goes onto the card.** For every SLICEM
+probe: its frame (S2.5's column of frames for its X, the half by its row, minor `1f`), its word (S2.5's row rule) and
+its bit and sense (S3.3's table by position, the same in both halves). For the SLICEL probes: one form only — the
+column of frames of the SLICEM site of the X before it — and nothing of minor, word or bit. For the kinds: the same
+place as `FDRE`; the sense is not predicted. It decides nothing; part 1 and part 2 score it, form by form.
+
+**Part 1 — where: all of block type 0, S3.2's seven states.** The states of section 26 exactly — as loaded; then
+`00`, `00`, `ff`, `ff`, `00`, `00` written to every site at once, a capture after each, PROBES written before every
+capture, the counter stopped throughout — over the 3,864 addresses in S3.2's 19 shares. S3.2's classes and its rule
+for them. **Criterion, said beforehand: exactly 1,776 candidates, and no bit of no class.** About two hours and twenty
+minutes of board time: S3.2's 19 runs took two hours and eleven.
+
+**Part 2 — which: the states of S3.3, widened, over the reads that deliver part 1's candidates.** Every word captured
+twice, PROBES written before every capture, the counter stopped:
+
+| states | what | count |
+|---|---|---|
+| 0 | as loaded | 1 |
+| | all zero | 2 |
+| | code 0 to code 10 and the complement of each — probe p holds bit j of p | 44 |
+| | one alone, at every site at once: position k one, the other seven zero | 16 |
+| | all one | 2 |
+| | the initial values written back | 2 |
+| | all zero | 2 |
+
+69 states, inside the stage's 80. "Zero alone", which S3.3 had, is left out for room; the codes and their complements
+name each of the 1,776 by itself, and "one alone" names its position a second way. By the prediction the candidates
+lie in 13 frames of the SLICEM sites and as many again of the SLICEL sites at most, so 13 to 26 reads; with 69 states a
+run holds 7 of them (483 records of 480 words and a header of about 3,800, of the area's 262,144): **2 to 4 runs, a
+quarter to half an hour.** The plan is made from what part 1 finds, not from the prediction.
+
+**Criterion, said beforehand:** every candidate of part 1 follows exactly one probe, through all 68 captures, as it
+is or inverted; every probe has exactly one; the probe its codes name is at the position "one alone" names; as loaded
+each reads, in its sense, its probe's initial value; no bit of the frames read is of no class. Restless and changed
+bits elsewhere in those frames are listed, and among the candidates are a stop.
+
+Read off, and no part of either criterion: the sense of each kind; whether the 1,776 are one table moved; how each
+place stands to S2.5's rule; the order of the positions along a frame at every site; whether the frames read as
+loaded at the captures of the initial values written back; where bit 5 showed — which by section 39 should be after
+every read whose frame is not as loaded.
+
+**The description** in a schema of our own, `ff_map_v2` (`ff_map_v1` with the site and the kind added to an entry),
+and beside it the rule the probed sites obey, part by part, as `rule.json` was: measured where it was measured, "the
+rule says" for no other site, and `one_rule` false if they obey none.
+
+### What may come out, said beforehand
+
+Part 1:
+
+1. **1,776 candidates, nothing of no class.** Part 2 is run on the owner's word.
+2. **Fewer than 1,776.** Some kind, or some kind of site, is not seen. Which, part 2 says over what was found; the
+   rest is a finding.
+3. **More than 1,776.** Something of the design holds what the probes hold. The design goes back to the bench, as
+   section 26's outcome 5 said.
+4. **The prediction misses** — a SLICEM site not where S2.5's rule and S3.3's table say, or the bottom half laid out
+   otherwise than the top. Not a failure; the miss is stored as it was written and is the finding.
+5. **A bit of no class; the design disturbed; an error bit or PCFG_DONE gone; the reference frame otherwise**: as in
+   S3.2, the run ends or the chain stops, and nothing is run again by itself.
+6. **The 100 bits** of S3.2 that the design's record did not explain (`…1b9c`, `…1b9d`): seen again, or other
+   ones, or none, under a design with as few pins. Read off and recorded; no criterion and no stop.
+
+Part 2:
+
+7. **Every probe has its one place.** The descriptions and the rule are written.
+8. **Codes and "one alone" disagree for a place, a probe has no place or two.** No entry for that site; the chain
+   says which and stops.
+9. **A kind lies elsewhere than `FDRE`, or in the other sense.** A finding; the table of that kind is written as it
+   came.
+10. **A place does not read its probe's initial value as loaded.** As S3.3's outcome 5: the pairing by the captures
+    stands by itself and is reported with it.
+
+### What has to be built
+
+- `pl/s3b/`: the script that writes the sites, kinds and initial values; the design; its bench; the build, with the
+  SLICEL names asked of Vivado; the record. The bitstream stored on the card, as `evidence/card_2026-11-30/` did.
+- The host: part 0's prediction; part 1 as S3.2's states and chain with the design as a parameter; part 2's states,
+  judge and chain; the two descriptions; the rule.
+- The twin: 1,776 places a test chooses, a sense per place, the operations of the design's write, its flag.
+- Tests for each outcome and rule; the mutants of what is new, run by the tool; a review; then the board on the
+  owner's word. More than S3.3, of the size of S2.5.
+- **No new image**, if the operations fit in a write of `10` as above. If a test finds stage 9 cannot do it, I come
+  back before changing the prober.
+
+### What S3.4 leaves alone
+
+Latches; the flip-flops of I/O, block RAM and other tiles; where the bits lie that make a flip-flop one kind or
+another (that is configuration, not captured state); the columns of sites below X10; SLICEL sites in columns that
+have no SLICEM site; block types 1 and 2; the 100 bits beyond reading them off; another die.
+
+### For the owner
+
+1. **S3.4 or the close of S3.** *Recommended: S3.4.* The cost on the board is set by part 1, which reads all of block
+   type 0 whatever the number of sites: one site or 222 is the same two hours and twenty minutes. A table of one
+   slice says nothing of the next; S2.5 showed a rule can fail at the first column it is carried to. The other way:
+   close S3 now, grade it once, and propose S4 — with one slice of `FDRE` as all S3 has to say.
+2. **How far: the 111 SLICEM sites of `s2b` and S3.3, and the 111 SLICEL sites at the next X.** *Recommended.* Other
+   ways: the SLICEM sites alone (the question of the SLICEL sites left open, and nothing saved on the board); or
+   eleven single sites and their SLICEL neighbours, without the column X16 (fewer probes, and the row rule for flip-
+   flops then rests on eleven points where it could rest on a hundred).
+3. **Four kinds, by site.** *Recommended.* The other way: `FDRE` alone, and the kinds as a later question.
+4. **No stored copy in the design; one operation a write; no new image.** *Recommended.*
+5. **Part 0, the prediction, committed before the card**, from S2.5's rule and S3.3's table. *Recommended.*
+6. **Part 1 as S3.2, whole block type 0, 19 runs.** *Recommended.* Reading only where part 0 points would be cheaper
+   and would be no search; the SLICEL sites have no prediction to read by.
+7. **Part 2: the 69 states** of the table, "zero alone" left out. *Recommended.*
+8. **The criteria** of parts 1 and 2 as written above. *Recommended.*
+9. **Documents**: those of section 12, point 10, and Vivado's simulation models of `FDSE`, `FDCE` and `FDPE`, for the
+   bench. *Recommended* (needed only if point 3 is taken).
+10. **How it is released**: the design onto the card, one word; part 1 as S3.2 was, the first run alone and then the
+    other eighteen, two words; part 2, one word. *Recommended.*
+11. **The 1,924 mutants of the older steps under the rules of section 40.** Due before S4. *Recommended: run them
+    while the host side of S3.4 is under review and before its first board run* — the machine is otherwise idle
+    then, and S3.4 leans on S3.2's chain and S2.5's machinery, whose tests they test. The other way: before S4, as
+    the rule says.
+12. **Grading**: none in S3.4. S3 is graded once at its close, on the owner's word (section 12, point 9), with what
+    is held against the database said beforehand in a section of its own, as S2's section 57 did.
+
+If this is agreed, the next thing built is the design: its script, sources, bench and build — the build is where
+Vivado first says whether 222 sites of eight, in four kinds, can be placed — then the host side, the twin, tests and
+mutants; then its "as built" section here, the tool's run, the owner's review, and only then, on the owner's word,
+the board.

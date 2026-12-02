@@ -181,6 +181,23 @@ class TheWordsAndTheClasses(unittest.TestCase):
         self.assertEqual(s3_4_judge.answers([0] * 71, self.states, DESIGN), nothing)
         half = self.follows(5); half[3] ^= 1; half[4] ^= 1                 # code 0 and its opposite read alike: no number
         self.assertEqual(s3_4_judge.answers(half, self.states, DESIGN)["by_the_codes"], None)
+        # states without code 10 and its opposite (words 21 and 22): the ten codes there make no number, though they
+        # read as probe 5's, which bit 10 does not tell from probe 1029 (the mutants of 59c249a)
+        keep = [i for i in range(71) if not (i and WORDS[(i - 1) // 2] in (("code", 10), ("opposite", 10)))]
+        self.assertEqual(len(keep), 67)
+        fewer = s3_4_judge.answers([self.follows(5)[i] for i in keep], [self.states[i] for i in keep], DESIGN)
+        self.assertEqual((fewer["inverted"], fewer["by_the_codes"], fewer["by_one_alone"]), (False, None, 5))
+        # one alone, read at two positions: no position (and at all eight none either)
+        two = self.follows(5)
+        for s in (1 + 2 * 29, 2 + 2 * 29):                                 # the word "alone 6"
+            two[s] = 1
+        self.assertEqual(WORDS[29], ("alone", 6))
+        said = s3_4_judge.answers(two, self.states, DESIGN)
+        self.assertEqual((said["by_the_codes"], said["by_one_alone"]), (5, None))
+        every = self.follows(5)
+        for i in range(23, 31):
+            every[1 + 2 * i] = every[2 + 2 * i] = 1
+        self.assertEqual(s3_4_judge.answers(every, self.states, DESIGN)["by_one_alone"], None)
 
 
 class ARun(unittest.TestCase):
@@ -333,6 +350,7 @@ class ARun(unittest.TestCase):
                 e["as_loaded"] ^= 1
         v = self.judged(words=w, known=told)
         self.assertEqual((v["verdict"], v["criterion"]["initial_values_as_loaded"], v["criterion"]["places_are_those_of_part_1"], v["criterion"]["one_bit_a_probe"]), ("FAIL", False, True, True))
+        self.assertEqual((v["criterion"]["met"], v["finding"]["bits"]["none"]), (False, 0), "the third point alone keeps the criterion from being met")
         self.assertEqual(len(v["problems"]), 1)
         self.assertEqual(v["finding"]["as_loaded_again"]["bits_that_differ"], 2, "and written back, that place read in neither capture what it read as loaded")
 
@@ -358,6 +376,25 @@ class ARun(unittest.TestCase):
         self.assertEqual((v["verdict"], v["problems"], v["criterion"]["places_are_those_of_part_1"]),
                          ("FAIL", ["1 bit(s) changed between the words, follow no probe and are not restless"], True))
         self.assertEqual(v["finding"]["none"][0]["says"]["inverted"], None)
+        self.assertEqual(v["criterion"], {"met": False, "places_of_part_1_in_the_frames_read": 832, "follow": 832, "places_are_those_of_part_1": True,
+                                          "one_bit_a_probe": True, "initial_values_as_loaded": True}, "the bit of no class alone keeps the criterion from being met")
+
+    def test_no_run_passes_whose_criterion_is_not_met(self) -> None:
+        """As S3.3's (its review, section 36): the criterion says against a run point by point where it is asked; were
+        the finding ever passed over, the run fails of that by itself (the mutants of 59c249a: S3.4 did not hold it)."""
+        v = self.judged()
+        self.assertEqual((v["verdict"], v["criterion"]["met"], v["problems"]), ("PASS", True, []))
+        with unittest.mock.patch.object(s3_4_judge, "captured_words", lambda states: []), unittest.mock.patch.object(s3_4_judge, "series", lambda words: {}):
+            v = self.judged()
+        self.assertEqual((v["run"]["went_through"], v["finding"]["frames"], v["criterion"]["met"], v["criterion"]["follow"]), (True, 0, False, None))
+        self.assertEqual((v["verdict"], v["problems"]), ("FAIL", ["the criterion is not met, and nothing above says why: the run shows nothing"]))
+        # where something is said already, it is not said over
+        rec, u, out, exp = run34(st.WHICH, 1, known_with(), fault="dkind")
+        self.assertFalse(has(verdict(out), "the criterion is not met, and nothing above says why"))
+        rec, u, out, exp = run34(st.WHICH, 0, known_with(), cells=d_map(probes=[p for p in range(st.PROBES) if p != 880]))
+        v = verdict(out)
+        self.assertEqual((v["verdict"], v["criterion"]["met"]), ("FAIL", False))
+        self.assertFalse(has(v, "the criterion is not met, and nothing above says why"))
 
     # ---- the design from its own side
     def test_a_site_that_is_not_driven_as_its_kind_is(self) -> None:
@@ -421,6 +458,12 @@ class ARun(unittest.TestCase):
             self.assertNotIn("ctl0_in_s2_2", known)
             (d / "chain.json").write_text(json.dumps({"step": "s3_4, part 1", "state": "halted", "closing": {"ctl0": ["0x00000d01"]}}))
             with self.assertRaisesRegex(ValueError, "the chain of part 1 is not given as a complete chain of that part"):
+                s1a_run.known_for("s3_4w")
+        # the places stored and part 1's chain not (the mutants of 59c249a); named in the repository, as the set names its files
+        nowhere = ROOT / "evidence" / "no_such_directory_of_a_test" / "chain.json"
+        self.assertFalse(nowhere.exists())
+        with unittest.mock.patch.dict(s1a_run.STAGES, {"s3_4w": dict(stored, chain_of_s3_4_part_1=nowhere)}):
+            with self.assertRaisesRegex(ValueError, r"s3_4w is run over what the part before it found, and that is not stored \(evidence/no_such_directory_of_a_test/chain\.json\)"):
                 s1a_run.known_for("s3_4w")
         self.assertIn("ctl0_in_s2_2", s1a_run.known_for("s3_4f"))
         self.assertNotIn("candidates", s1a_run.known_for("s3_4f"))
@@ -598,6 +641,21 @@ class TheChain(unittest.TestCase):
         self.assertEqual((a["state"], self.calls), ("halted", [0, 1]))
         far, word, bit = M.at(IN[1][0])
         self.assertIn(f"run01: the judge says FAIL: [\"part 1's place {far:#010x} word {word} bit {bit} follows no probe here: it is untouched\"]", a["why"])
+
+    def test_a_later_run_whose_ctl0_is_not_the_first_s_halts_the_chain_at_it(self) -> None:
+        """Every run's judge holds its CTL0 to part 1's, so through real runs this is asked twice; the chain asks it of
+        what it is given all the same, and halts at that run, not at the closing (the mutants of 59c249a)."""
+        w = self.complete()
+        real = s3_4_chain2.read_run
+
+        def another(d, kind_, k, exp, known, held):
+            r = real(d, kind_, k, exp, known, held)
+            return dict(r, ctl0="0x00000d01") if k == 1 else r
+        with unittest.mock.patch.object(s3_4_chain2, "read_run", another):
+            a = s3_4_chain2.assess(w["root"], self.base, w["known"])
+        self.assertEqual((a["state"], [r["decision"] for r in a["runs"]], "closing" in a), ("halted", ["go on", "halt"], False))
+        self.assertEqual(a["why"], [f"run01: CTL0 read 0x00000d01 in this run and {CTL0} in the first run",
+                                    "run01: the run directories after it were not looked at: ['run02']"])
 
     def test_ctl0_that_is_another_in_a_later_run(self) -> None:
         a = self.drive(per_run={1: {"env": {"SM_CREG": "ctl0:00000d01"}}})
@@ -866,6 +924,9 @@ class TheRule(unittest.TestCase):
     def test_sites_that_are_not_whole_are_left_out_and_counted(self) -> None:
         table = {p: e for p, e in self.table.items() if p != 16 and p // 8 != 7}
         self.assertEqual(s3_4_rule.whole_sites(table), [s for s in range(222) if s not in (2, 7)])
+        for k in range(8):                                                  # whichever of the eight has no place (the mutants of 59c249a: the last was not asked)
+            with self.subTest(position=k):
+                self.assertEqual(s3_4_rule.whole_sites({p: e for p, e in self.table.items() if p != 8 * 3 + k}), [s for s in range(222) if s != 3])
         r = self.rule(table)
         self.assertEqual((r["sites_measured"], r["sites_of_the_design_not_measured"], r["one_rule"], len(r["sites"])), (220, 2, True, 220))
         r = self.rule({})

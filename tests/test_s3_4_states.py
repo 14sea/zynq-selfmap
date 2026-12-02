@@ -11,6 +11,7 @@ import json
 import re
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -240,6 +241,33 @@ class TheStatesAndTheLists(unittest.TestCase):
             st.told_apart(levels[:1] * 3)
         with self.assertRaisesRegex(ValueError, "the states do not tell the probes apart"):
             st.told_apart(st.states(st.FIND, DESIGN))    # part 1's states tell no probe from another, and are not asked to
+
+    def test_a_plan_of_part_2_asks_its_states_whether_they_tell_the_probes_apart(self) -> None:
+        """Asked of `told_apart` above; held here that a plan asks it (the mutants of 59c249a, run on the owner's
+        server: a plan that did not ask lived)."""
+        doc = found([(far, 10, 0, True, 0) for far, _ in st.shares(st.FIND, DESIGN, CENSUS)[0][:3]])
+        small = dict(DESIGN, reads_a_run={st.WHICH: 7, st.FIND: 77})
+        st.plan(st.WHICH, 0, small, CENSUS, doc)
+        real = st.states
+        without_code_7 = lambda kind_, design: [s for s in real(kind_, design) if not (s.get("kind") == "code" and s.get("bit") == 7)]
+        with unittest.mock.patch.object(st, "states", without_code_7):
+            with self.assertRaisesRegex(ValueError, "the states do not tell the probes apart: two probes hold the same at every capture"):
+                st.plan(st.WHICH, 0, small, CENSUS, doc)
+            st.plan(st.FIND, 0, small, CENSUS)           # part 1's are not asked
+
+    def test_a_plan_whose_result_would_be_beyond_its_area_is_refused(self) -> None:
+        """`reads_a_run` keeps a run's result inside its area; the plan asks it again of what it is given, and a design
+        that names its own reads a run (as a test's made-up device does) is held to it too."""
+        doc = found([(far, 10, 0, True, 0) for far, _ in st.shares(st.FIND, DESIGN, CENSUS)[0][:7]])
+        small = dict(DESIGN, reads_a_run={st.WHICH: 7, st.FIND: 77})
+        for kind_, d in ((st.WHICH, doc), (st.FIND, None)):
+            with self.subTest(kind_):
+                words = st.plan(kind_, 0, small, CENSUS, d)["result_words"]
+                with unittest.mock.patch.object(st, "RESULT_MAX_WORDS", words):
+                    self.assertEqual(st.plan(kind_, 0, small, CENSUS, d)["result_words"], words, "a result that just fills its area is made")
+                with unittest.mock.patch.object(st, "RESULT_MAX_WORDS", words - 1):
+                    with self.assertRaisesRegex(ValueError, f"the result would have {words} words; its area holds {words - 1}"):
+                        st.plan(kind_, 0, small, CENSUS, d)
 
     def test_how_many_reads_a_run_holds_and_how_many_runs(self) -> None:
         self.assertEqual((st.reads_a_run(st.FIND, DESIGN), st.reads_a_run(st.WHICH, DESIGN)), (77, 7))

@@ -7,6 +7,8 @@ twin's SM_DMAP); nothing here says where one lies on the device."""
 from __future__ import annotations
 
 import ast
+import contextlib
+import io
 import json
 import re
 import struct
@@ -117,6 +119,16 @@ class TheSetsAndTheRunScript(unittest.TestCase):
         self.assertEqual((x["plan"]["kind"], x["plan"]["share"], x["plan"]["states"], x["plan"]["accesses"], x["plan"]["reads"]), ("tell", 1, 71, 644, 3))
         with self.assertRaisesRegex(ValueError, r"a run of part 2 is of one share of the reads of part 1's places \(--share\)"):
             s1a_run.with_plan("s3_4w", json.loads(s1a_run.STAGES["s3_4w"]["expected"].read_text()), None, dict(KNOWN, candidates=M.candidates()))
+        # and the dry run of part 2 says which run it is (the mutants of 59c249a: it was said to be one of the singles), on the made-up device
+        buf = io.StringIO()
+        with unittest.mock.patch.object(s1a_run, "known_for", lambda stage: dict(KNOWN, candidates=M.candidates(), ctl0_in_part_1=CTL0)), \
+                unittest.mock.patch.object(sys, "argv", ["s1a_run.py", "--stage", "s3_4w", "--share", "1", "--out", str(out), "--dry-run"]), contextlib.redirect_stdout(buf):
+            rc = s1a_run.main()
+        self.assertEqual(rc, 0, buf.getvalue())
+        self.assertIn("stage s3_4w, part 2, share 1: 71 states, 785 entries in the list of accesses, 3 reads a state, 0x00000b89 .. 0x00000b91", buf.getvalue())
+        self.assertEqual((x["plan"]["entries"], x["plan"]["first"], x["plan"]["last"]), (785, "0x00000b89", "0x00000b91"), "what the plan of that run has")
+        self.assertNotIn("singles", buf.getvalue())
+        self.assertFalse(out.exists(), "a dry run makes nothing")
 
     def test_what_ctl0_read_in_part_1_is_taken_from_its_chain_s_own_file(self) -> None:
         good = {"step": "s3_4, part 1", "state": "complete", "closing": {"ctl0": ["0x00000501"]}}
@@ -638,6 +650,14 @@ class TheChain(unittest.TestCase):
                 self.assertTrue(c["problems"][0].startswith("the prediction of part 0 cannot be held against what was found: ValueError: the prediction is not made as part 0 "
                                                             "writes it"), c["problems"])
                 self.assertNotIn("prediction", c)
+        # and through the chain: a closing with a problem halts it, though every run passed (the mutants of 59c249a)
+        said: list[str] = []
+        a = self.drive(dict(KNOWN, prediction={"sites": None}), say=said.append)
+        self.assertEqual((a["state"], self.calls, [r["decision"] for r in a["runs"]]), ("halted", [0, 1, 2], ["go on", "go on", "complete"]))
+        self.assertEqual(len(a["why"]), 1)
+        self.assertTrue(a["why"][0].startswith("the prediction of part 0 cannot be held against what was found"), a["why"])
+        self.assertFalse((self.root / "candidates.json").exists(), "no candidates are written of a chain that is not complete")
+        self.assertEqual(json.loads((self.root / "chain.json").read_text())["state"], "halted")
 
     def test_a_run_that_does_not_pass_halts_the_chain_and_nothing_is_run_again(self) -> None:
         a = self.drive(runner=self.runner(per_run={1: {"fault": "capdisturbs"}}))

@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -125,6 +126,17 @@ class ThePrediction(unittest.TestCase):
         self.assertEqual([(q["far"], q["word"], q["bit"], q["inverted"]) for q in site["probes"]], [(e["far"], e["word"], e["bit"], e["inverted"]) for e in FF_MAP["entries"]])
         self.assertIn("That is no test of it", (STORED / "README.md").read_text())
 
+    def test_forms_that_do_not_give_the_site_measured_its_places_make_no_prediction(self) -> None:
+        """The forms are read off S2.5's rule and S3.3's table, so they give SLICE_X10Y77 what S3.3 found; the program
+        asks it all the same, of whatever the forms give (the mutants of 59c249a)."""
+        real = P.forms
+        for name, change in (("a sense that is the other", lambda t: dict(t, inverted=not t["inverted"])), ("another bit", lambda t: dict(t, bit=t["bit"] ^ 1))):
+            with self.subTest(name):
+                other = lambda *a, change=change: (lambda f: dict(f, the_table=[change(f["the_table"][0])] + f["the_table"][1:]))(real(*a))   # noqa: E731
+                with unittest.mock.patch.object(P, "forms", other):
+                    with self.assertRaisesRegex(ValueError, "for the one site already measured the forms do not give the places S3.3 found"):
+                        P.predict()
+
     def test_forms_that_do_not_carry_are_refused(self) -> None:
         def changed(doc: dict, path: list, value) -> dict:
             d = copy.deepcopy(doc)
@@ -224,6 +236,22 @@ class HeldAgainstWhatWasFound(unittest.TestCase):
         self.assertEqual(said["says"], "miss: 0 of 888 places said for the SLICEM probes are no candidates, 0 are in the other sense, and 0 of the 887 other candidates lie outside "
                                        "the columns said for the SLICEL probes; the columns said do not each have as many as their probes")
 
+    def test_each_miss_of_part_1_by_itself(self) -> None:
+        """Each way part 1 can miss, alone: one of them is enough for no hit (the mutants of 59c249a; above, the misses
+        come together). A candidate outside the columns said cannot come alone: the columns said then do not each have
+        as many as their probes, and that by itself is no hit."""
+        fdre = next(8 * a["site"] for a in AT if a["kind_of_site"] == "SLICEM" and a["primitive"] == "FDRE")
+        sense = copy.deepcopy(self.table)
+        sense[fdre]["inverted"] = False                                     # a sense that was said, and is the other
+        said = P.held_by_part_1(self.doc, list(sense.values()), CENSUS)
+        self.assertEqual(said["says"], "miss: 0 of 888 places said for the SLICEM probes are no candidates, 1 are in the other sense, and 0 of the 888 other candidates lie outside "
+                                       "the columns said for the SLICEL probes")
+        gone = [e for p, e in self.table.items() if p != fdre]               # a place said that is no candidate, and nothing else
+        said = P.held_by_part_1(self.doc, gone, CENSUS)
+        self.assertEqual((said["slicem"]["not_candidates"], said["slicel"]["outside_them"], all(c["said"] == c["found"] for c in said["slicel"]["by_column"])), (1, 0, True))
+        self.assertEqual(said["says"], "miss: 1 of 888 places said for the SLICEM probes are no candidates, 0 are in the other sense, and 0 of the 888 other candidates lie outside "
+                                       "the columns said for the SLICEL probes")
+
     def test_a_prediction_that_is_not_made_as_part_0_writes_one_holds_nothing(self) -> None:
         """The review of 59c249a, point 6: `{"sites": [None]}` came out of part 1's side as an AttributeError, which no
         chain took. What is held against anything is first asked whether it is a prediction."""
@@ -280,6 +308,10 @@ class HeldAgainstWhatWasFound(unittest.TestCase):
         self.assertEqual((said["slicel"]["found"], said["not_where_it_said"], [e["probe"] for e in said["not_where_it_said_listed"]]), (887, 3, [fdre + 1, fdre + 2, 8 * 111]))
         self.assertEqual(said["not_where_it_said_listed"][2]["said"], f"column {self.doc['sites'][111]['census_column']} of the half {self.doc['sites'][111]['half']}")
         self.assertEqual(P.held_by_part_1(self.doc, list(table.values()), CENSUS)["slicem"]["not_candidates"], 0, "the two the other way round are a hit for part 1")
+        sense = copy.deepcopy(self.table)                                   # a sense missed, and nothing else (the mutants of 59c249a)
+        sense[fdre]["inverted"] = False
+        said = P.held_by_part_2(self.doc, sense, CENSUS)
+        self.assertEqual(said["says"], "miss: 888 of 888 SLICEM probes are at the place said, 231 of 232 in the sense said, and 888 of 888 SLICEL probes are in the column said")
 
 
 if __name__ == "__main__":

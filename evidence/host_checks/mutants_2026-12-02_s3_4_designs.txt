@@ -1,0 +1,15 @@
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=2 TMPDIR=$HOME/selfmap/tmp python3 -B tests/mutants.py 'designs s3.4:'   (the 3 mutants of the staging program written with the design s3b, docs/s3_plan.md section 44)
+# started 2026-12-02T11:30:23Z on 0345d3aa99c9cfe29e53034a5a68f935fb5548b3 with a working tree of nothing changed or new; two jobs
+# ended 2026-12-02T12:38:05Z, exit 0: 3 judged, 3 killed, every one by its nearest tests with all 31 of them run; none taken to the whole suite; both copies restored and passing
+# the first run of the tool on another machine than the one the work is done on: the owner's server, aarch64, 2 cores (Neoverse-N1), Ubuntu 26.04, Python 3.14.4, gcc 15.2.0,
+#   Icarus Verilog 12.0, the same release of the ARM compiler built for that host — which makes the image byte for byte (prober.bin sha256 18cd254d...5557, as here). The tree was
+#   brought there as a git bundle of this repository's commits. /tmp there is in memory and smaller than the room the tool asks for, so the copies went to a directory on disk (TMPDIR).
+# by the clock: 67 min 42 s in all — the unmutated whole suite about 23 min, the three mutants about 17 min, the two restored copies, both at once on two cores, the rest
+unmutated: Ran 1455 OK (skipped=4); 0 test(s): 
+unmutated, test_stage_designs.py test_pl_s3b.py: Ran 31 OK (skipped=1); 0 test(s): 
+KILLED   designs s3.4: s3b is staged from the copy of s3a               Ran 31 FAILED (failures=2, errors=2, skipped=1); 5 test(s): a_design_that_is_there_is_left_as_it_is_wha, each_copy_is_the_file_its_record_names_and_ [test_stage_designs.py test_pl_s3b.py]
+KILLED   designs s3.4: s3b is held to the record of s3a                 Ran 31 FAILED (failures=2, errors=3, skipped=1); 6 test(s): a_design_that_is_there_is_left_as_it_is_wha, each_copy_is_the_file_its_record_names_and_ [test_stage_designs.py test_pl_s3b.py]
+KILLED   designs s3.4: s3b is not staged                                Ran 31 FAILED (failures=1, errors=2, skipped=1); 4 test(s): each_copy_is_the_file_its_record_names_and_, the_command [test_stage_designs.py test_pl_s3b.py]
+restored: Ran 1455 OK (skipped=4); 0 test(s):  (2 copies)
+judged by their nearest tests alone: 3; by the whole suite: 0
+3 mutants, 0 survived

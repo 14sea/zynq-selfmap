@@ -2747,3 +2747,35 @@ the record says its kind is.
 
 It decides none of the twelve points. With the additions above, nothing found in the check speaks against any of
 them as recommended. Nothing is built until the owner has said so.
+
+## 43. Decisions on S3.4 (owner, 2026-12-02)
+
+The owner: all twelve points of section 41 as recommended, with what section 42 added; and the option of section
+42, point 5, is taken.
+
+1. **S3.4 is done**; S3 is not closed before it.
+2. **The sites**: the 111 SLICEM sites — `s2b`'s 110 and `SLICE_X10Y77` — and the 111 SLICEL sites at the next X.
+   Numbered as section 42, point 2, has it: 0 to 109, 110, and 111 + s.
+3. **Four kinds, by site** — the kind of site s is s mod 4 (`FDRE`, `FDSE`, `FDCE`, `FDPE`), site 110 stays `FDRE`
+   — **and the kinds are driven once** (section 42, point 5): one operation raises for one clock the R, S, CLR or
+   PRE of every probe, and its word is captured twice. Part 2 has 71 states.
+4. **The design `s3b`**: no stored copy; one operation a write of `10`; no new image. The read of `10` gives, by
+   position, the AND, the OR and the parity over all sites, and the flag (section 42, point 1). No register in what
+   that read is made from, and the build fails unless the design has as many flip-flops as its source declares
+   (section 42, point 3).
+5. **Part 0, the prediction**, committed before the design goes onto the card. With point 3 it has one form more:
+   after the operation that drives the kinds, every place reads what its site's kind makes it.
+6. **Part 1** as S3.2: the whole of block type 0, seven states, 19 runs.
+7. **Part 2**: the states of section 41's table, "zero alone" left out, and the two of point 3. The plan holds its
+   states to telling the probes apart (section 42, point 4).
+8. **The criteria** of parts 1 and 2 as section 41 has them.
+9. **Documents**: those of section 12, point 10, and Vivado's simulation models of `FDSE`, `FDCE` and `FDPE`.
+10. **Released** in four words: the design onto the card; the first run of part 1; its other eighteen; part 2.
+11. **The 1,924 older mutants** are run while the host side of S3.4 is under review and before its first board run,
+    in the order of section 42, point 6: a first batch of one older step; then the rest, on the tree as the review
+    leaves it, the cost said before it is started.
+12. **No grading in S3.4.** S3 is graded once at its close, on the owner's word.
+
+The design is built next: its script, its sources, its bench and its build. Its account follows here as a section
+"as built" before anything is put to the owner for review. Nothing goes onto a card or a board without the owner's
+word for that step.

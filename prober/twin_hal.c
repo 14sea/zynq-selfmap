@@ -112,6 +112,27 @@
  *   nostop                           the counter goes on although the stop is set
  *   capnone caponce                  no capture takes / only the first does, whatever COR0 says
  *
+ * S3.4 (docs/s3_plan.md, sections 41 to 44). SM_DESIGN=s3b puts the fourth probe design behind the eight offsets:
+ * 222 sites of eight flip-flops. 0x04, 0x08 and 0x0c as in s3a. A write of 0x10 is one operation — bits 10 to 8
+ * which, bits 7 to 0 its argument, the bits above zero: 0 every site takes the byte; 1 each probe takes bit j of its
+ * number, 8 s + k, and 2 the opposite of it (j below 11); 3 each site takes its initial value again; 4 the kinds are
+ * driven: a site of kind 0 or 2 (FDRE, FDCE) holds zero after it and one of kind 1 or 3 (FDSE, FDPE) 0xff. The kind
+ * of site s is s mod 4, and site 110 is of kind 0. Any other word is no operation: nothing moves, nothing is
+ * counted, and bit 30 of the read stays set. A read of 0x10: bits 7 to 0 the OR over all sites by position, 15 to 8
+ * the AND, 23 to 16 the parity, bit 31 that a probe did not hold what an operation named for it. 0x18 the capture,
+ * 0x1c the count of operations (low half) and of pulses (high half). Before any write site s holds the low byte of
+ * the word s2b loads memory s + 1 with, and site 110 holds 0x69.
+ * SM_DMAP=<file> says where a flip-flop of that design shows, a line a place as SM_FFMAP's. The flip-flops: 0 to
+ * 1775 the probes, 8 s + k; 1776 the stop; 1777 to 1783 one that holds one at every capture; 1784 to 1815 the
+ * counter's bits; 1816 to 1831 the bits of the count of operations; 1832 to 1847 those of the count of pulses; 1848
+ * and 1849 bits 31 and 30 of the read; 1850 one that holds zero at every capture (the design has 222 of them); 1851
+ * one that holds one where probes 0 and 1 both do, and belongs to neither. Before the first capture that takes, a
+ * place delivers its flip-flop's initial value; after it, what the flip-flop held at the last capture that took.
+ * Faults of this design, with those of a capture above (capdisturbs changes probe 4 of site 0):
+ *   probesinit                       site 0 holds another byte before anything is written
+ *   dstuck                           probe 2 of site 77 takes nothing that is written, and the design says so (bit 31)
+ *   dkind                            driven, the sites of kind 2 stay as they were
+ *
  * SM_DIRTY=1 (review of 5936a8e): memory holds something when the prober starts, as on a board, where the result of
  * the run before lies where this run's will. Every word then holds a word of its own, and a result that takes in a
  * word neither the prober nor the engine wrote in this run is not written out: the twin says STALE and ends with 4.
@@ -189,6 +210,24 @@ static int design_c; static uint32_t c_probes = C_PROBES_INIT, c_stop, c_loads, 
 static uint32_t c_cap_stop, c_cap_count, c_cap_loads, c_cap_caps;             /* what the other flip-flops held at the last capture that took */
 #define FF_KINDS 81u
 static struct { uint32_t probe, far, word, bit, inv; } ff_place[MAX_FFPLACES]; static unsigned n_ff_places;   /* SM_FFMAP */
+/* the fourth probe design, s3b (SM_DESIGN=s3b): 222 sites of eight flip-flops, of four kinds, behind the same offsets */
+#define D_ID_WORD  0x53334231u                         /* "S3B1" */
+#define D_SITES    222u
+#define D_AS_S3A   110u                                /* the site s3a had: kind 0, initial values 0x69 */
+#define D_CODE_BITS 11u                                /* a probe's number has eleven bits */
+#define D_PROBES   (8u * D_SITES)
+#define D_FF_KINDS (D_PROBES + 76u)
+#define MAX_DPLACES 8192u
+static int design_d; static uint32_t d_probes[D_SITES], d_init[D_SITES], d_captured[D_SITES];
+static uint32_t d_differed, d_no_operation, d_ops, d_caps, d_taken;
+static uint32_t d_cap_stop, d_cap_count, d_cap_ops, d_cap_caps, d_cap_differed, d_cap_no_operation;
+static struct dplace { uint32_t far, ff, word, bit, inv; } d_place[MAX_DPLACES]; static unsigned n_dplaces;       /* SM_DMAP, in the order of their frames */
+static int d_by_far(const void *x, const void *y)
+{
+    const struct dplace *a = x, *b = y;
+    return a->far < b->far ? -1 : a->far > b->far;
+}
+static uint32_t d_kind(uint32_t s) { return s == D_AS_S3A ? 0u : s & 3u; }
 static int by_far(const void *x, const void *y)
 {
     const struct bplace *a = x, *b = y;
@@ -271,6 +310,27 @@ static const uint32_t *frame(uint32_t far)
             if (!shown++) memcpy(changed, f, sizeof changed);
             changed[ff_place[i].word] = (changed[ff_place[i].word] & ~(1u << ff_place[i].bit)) | cell << ff_place[i].bit;
         }
+    if (n_dplaces) {                                                          /* s3b: its places are kept in the order of their frames */
+        unsigned lo = 0, hi = n_dplaces;
+        while (lo < hi) { unsigned mid = (lo + hi) / 2u; if (d_place[mid].far < far) lo = mid + 1u; else hi = mid; }
+        for (i = lo; i < n_dplaces && d_place[i].far == far; i++) {
+            uint32_t k = d_place[i].ff, v;
+            if (k < D_PROBES)              v = ((d_taken ? d_captured[k >> 3] : d_init[k >> 3]) >> (k & 7u)) & 1u;
+            else if (!d_taken)             v = 0u;
+            else if (k == D_PROBES)        v = d_cap_stop;
+            else if (k < D_PROBES + 8u)    v = 1u;
+            else if (k < D_PROBES + 40u)   v = (d_cap_count >> (k - D_PROBES - 8u)) & 1u;
+            else if (k < D_PROBES + 56u)   v = (d_cap_ops >> (k - D_PROBES - 40u)) & 1u;
+            else if (k < D_PROBES + 72u)   v = (d_cap_caps >> (k - D_PROBES - 56u)) & 1u;
+            else if (k == D_PROBES + 72u)  v = d_cap_differed;
+            else if (k == D_PROBES + 73u)  v = d_cap_no_operation;
+            else if (k == D_PROBES + 74u)  v = 0u;
+            else                           v = (d_captured[0] & 3u) == 3u;
+            uint32_t cell = v ^ d_place[i].inv;
+            if (!shown++) memcpy(changed, f, sizeof changed);
+            changed[d_place[i].word] = (changed[d_place[i].word] & ~(1u << d_place[i].bit)) | cell << d_place[i].bit;
+        }
+    }
     if (!disturbed) return shown ? changed : f;
     if (!shown) memcpy(changed, f, sizeof changed);
     changed[3] ^= 0x00010000u;
@@ -423,9 +483,70 @@ static void c_wr(uint32_t a, uint32_t v)
     }
 }
 
+/* s3b: a read of one of its eight registers */
+static uint32_t d_rd(uint32_t off)
+{
+    uint32_t v, s, any = 0u, every = 0xFFu, parity = 0u;
+    switch (off) {
+    case PL_ID:      return fault_on("plid") ? D_ID_WORD + 1u : D_ID_WORD;
+    case PL_SCRATCH: return pl_scratch;
+    case PL_COUNT:   v = pl_count; if (!fault_on("countstuck") && (!c_stop || fault_on("nostop"))) pl_count += 37u; return v;
+    case C_STOP:     return c_stop;
+    case C_PROBES:   for (s = 0; s < D_SITES; s++) { any |= d_probes[s]; every &= d_probes[s]; parity ^= d_probes[s]; }
+                     return d_differed << 31 | d_no_operation << 30 | parity << 16 | every << 8 | any;
+    case C_COUNTS:   return d_ops | d_caps << 16;
+    default:         return 0u;                         /* 0x14 and the capture read zero */
+    }
+}
+
+/* s3b: a write. A write of 0x10 is one operation, or none; the capture stores what every site holds now. */
+static void d_wr(uint32_t a, uint32_t v)
+{
+    uint32_t s, k, op = (v >> 8) & 7u, arg = v & 0xFFu;
+    switch (a - PL_BASE) {
+    case PL_SCRATCH: pl_scratch = v; break;
+    case C_STOP:     c_stop = v & 1u; break;
+    case C_PROBES:
+        if (v >> 11 || op > 4u || ((op == 1u || op == 2u) && arg >= D_CODE_BITS) || (op >= 3u && arg)) { d_no_operation = 1u; break; }
+        d_ops = (d_ops + 1u) & 0xFFFFu;
+        for (s = 0; s < D_SITES; s++) {
+            uint32_t named = 0u, now;                    /* what the operation names for the eight of this site, and what they take */
+            if (op == 0u)      named = arg;
+            else if (op <= 2u) { for (k = 0; k < 8u; k++) named |= (((8u * s + k) >> arg) & 1u) << k; if (op == 2u) named ^= 0xFFu; }
+            else if (op == 3u) named = d_init[s];
+            else               named = (d_kind(s) & 1u) ? 0xFFu : 0u;
+            now = named;
+            if (op == 4u && d_kind(s) == 2u && fault_on("dkind")) now = d_probes[s];
+            if (s == 77u && fault_on("dstuck")) now = (now & ~4u) | (d_probes[s] & 4u);
+            if (now != named) d_differed = 1u;           /* the design holds every probe to what the operation names, and says so */
+            d_probes[s] = now;
+        }
+        break;
+    case C_CAPTURE:  if (!fault_on("capuncounted")) d_caps = (d_caps + 1u) & 0xFFFFu;
+                     if (!fault_on("capnone") && !(d_taken && ((creg_cor0 >> 23 & 1u) || fault_on("caponce")))) {   /* single-shot: only the first takes */
+                         memcpy(d_captured, d_probes, sizeof d_captured);
+                         d_cap_stop = c_stop; d_cap_count = pl_count; d_cap_ops = d_ops; d_cap_caps = d_caps;
+                         d_cap_differed = d_differed; d_cap_no_operation = d_no_operation; d_taken = 1u;
+                     }
+                     if (fault_on("capdisturbs")) d_probes[0] ^= 0x10u;
+                     if (fault_on("capmoves"))    pl_count += 1u;
+                     if (fault_on("caperr"))      reg_sts |= 0x00040000u;
+                     if (fault_on("capdrop"))     reg_sts &= ~STS_PCFG_DONE;
+                     if (fault_on("capctl0"))     creg_ctl0 |= 0x00000010u;
+                     break;
+    default: printf("VIOLATION write %08x: no register of s3b that is written\n", a); wild(); break;
+    }
+}
+
 uint32_t hal_rd(uint32_t a)
 {
     uint32_t v;
+    if (design_d && a >= PL_BASE && a < PL_BASE + PL_SPAN && !(a & 3u)) {
+        v = d_rd(a - PL_BASE);
+        wait_over();
+        printf("R %08x %08x\n", a, v);
+        return v;
+    }
     if (design_c && a >= PL_BASE && a < PL_BASE + PL_SPAN && !(a & 3u)) {
         v = c_rd(a - PL_BASE);
         wait_over();
@@ -473,6 +594,7 @@ void hal_wr(uint32_t a, uint32_t v)
     wait_over();
     printf("W %08x %08x\n", a, v);
     if (design_c && a >= PL_BASE && a < PL_BASE + PL_SPAN) { c_wr(a, v); return; }
+    if (design_d && a >= PL_BASE && a < PL_BASE + PL_SPAN) { d_wr(a, v); return; }
     switch (a) {
     case DEVCFG_INT_STS:  if (v != STS_SEU_ERR && fault_at("preclear", n_dma + 1u)) reg_sts |= 0x00040000u;
                           if (!fault_on("stale")) reg_sts &= ~(fault_on("donestays") ? v & ~0x00001000u : v); else reg_sts |= 0x00000800u;
@@ -671,6 +793,31 @@ int main(int argc, char **argv)
                 ff_place[n_ff_places].bit = (uint32_t)e; ff_place[n_ff_places].inv = (uint32_t)g; n_ff_places++;
             }
             fclose(m);
+        }
+        design_d = getenv("SM_DESIGN") && !strcmp(getenv("SM_DESIGN"), "s3b");
+        if (design_d) {
+            uint32_t s;
+            for (s = 0; s < D_SITES; s++) {              /* the arithmetic of s2b's initial values (docs/s2_plan.md, section 46), of memory s + 1 */
+                unsigned long long x = 0x9E3779B97F4A7C15ull * (s + 1u);
+                x ^= x >> 29; x *= 0xBF58476D1CE4E5B9ull; x ^= x >> 32;
+                d_init[s] = s == D_AS_S3A ? 0x69u : (uint32_t)(x & 0xFFu);
+            }
+            if (fault_on("probesinit")) d_init[0] ^= 1u;
+            memcpy(d_probes, d_init, sizeof d_probes);
+        }
+        if (design_d && getenv("SM_DMAP")) {
+            FILE *m = fopen(getenv("SM_DMAP"), "r"); unsigned long a, c, d, e, g;
+            if (!m) return 2;
+            for (;;) {
+                int r = fscanf(m, "%lu %lx %lu %lu %lu", &a, &c, &d, &e, &g);
+                if (r == EOF) break;                     /* the end of the file, with no place begun */
+                if (r != 5 || n_dplaces >= MAX_DPLACES) { fclose(m); return 2; }   /* a line that is no place — one cut short too — or more places than there is room for */
+                if (a >= D_FF_KINDS || d >= FRAME_WORDS || e >= 32u || g > 1u) return 2;
+                d_place[n_dplaces].ff = (uint32_t)a; d_place[n_dplaces].far = (uint32_t)c; d_place[n_dplaces].word = (uint32_t)d;
+                d_place[n_dplaces].bit = (uint32_t)e; d_place[n_dplaces].inv = (uint32_t)g; n_dplaces++;
+            }
+            fclose(m);
+            qsort(d_place, n_dplaces, sizeof d_place[0], d_by_far);
         }
         if (fault_on("ctrl"))   reg_ctrl &= ~0x08000000u;
         if (fault_on("lpbk"))   reg_mctrl |= MCTRL_PCAP_LPBK;

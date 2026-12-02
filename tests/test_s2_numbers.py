@@ -45,6 +45,8 @@ LISTED = {
     ("s2_3_judge.py", 1280): "0x500: a status code of the prober's PL stage, not a count",
     ("s2_2_shares.py", 28): "the list's format: the address in the low 28 bits",
     ("s2_4_chain2.py", 28): "the list's format: the address in the low 28 bits",
+    ("s3_4_states.py", 30): "READ: bit 30 of what the design s3b's register PROBES reads — a word was written that names no operation; a bit of "
+                            "this project's own design (pl/s3b/design.json, read_of_probes), held to it by tests/test_s3_4_states.py",
     ("s3_1c_judge.py", 50): "LOG_ACCESSES: how many accesses the capture run's own list makes, the prober's first among them — a count of this "
                             "project's list, held to the plan by tests/test_s3_1_host.py; that a half has as many rows is chance",
 }

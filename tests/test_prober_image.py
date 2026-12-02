@@ -479,6 +479,19 @@ class Image(unittest.TestCase):
         (BUILD / "expected_s3_3.json").write_text(json.dumps(dict(
             e22, stage="S3.3: the frames in which S3.2 found its places, as loaded and after 52 captures — every word of the probes twice",
             params=[f"{w:08x}" for w in p32], pl_design=pl_3), indent=1) + "\n")
+        # S3.4 (docs/s3_plan.md, sections 41 to 45): the fourth probe design, s3b, and the image as it is — the set of
+        # S3.2 word for word but for the design, for both parts. Both lists and the words that count them are the
+        # plan's, made at run time: part 1's from the census, part 2's from what part 1 finds.
+        design_3b = json.loads((ROOT / "pl" / "s3b" / "design.json").read_text())
+        built_3b = json.loads((ROOT / "pl" / "s3b" / "build.json").read_text())
+        pl_3b = {"sha256": built_3b["bitstream"]["sha256"], "bytes": built_3b["bitstream"]["bytes"], "file": "build/pl/s3b.bit", "card_name": "s3b.bit",
+                 "note": "the probe design s3b (pl/s3b), built here and loaded as an opaque file"}
+        p34 = list(p23)
+        p34[26] = int(design_3b["id"], 16)
+        for name, what in (("s3_4f", "S3.4, part 1: one share of block type 0 as loaded and after six captures — every probe zero, one, zero, each twice"),
+                           ("s3_4w", "S3.4, part 2: reads of the frames in which part 1 found its places, as loaded and after 70 captures — every word of the probes twice")):
+            (BUILD / f"expected_{name}.json").write_text(json.dumps(dict(
+                e22, stage=what, params=[f"{w:08x}" for w in p34], pl_design=pl_3b), indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

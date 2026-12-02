@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """A board run of one stage: exactly what the host types into U-Boot, in order.
 
-    s1a_run.py [--stage s1a|s1b0|s1b0b|s1b1|s1b1r|s1b2|rate*|dx*|s2_*|s3_0|s3_0b|s3_1r|s3_1c] --dry-run          print the whole plan and exit; touches no serial port
-    s1a_run.py [--stage s1a|s1b0|s1b0b|s1b1|s1b1r|s1b2|rate*|dx*|s2_*|s3_0|s3_0b|s3_1r|s3_1c] --go --out DIR     run it (refuses unless the image on disk is the one tests fixed)
+    s1a_run.py [--stage s1a|s1b0|s1b0b|s1b1|s1b1r|s1b2|rate*|dx*|s2_*|s3_*] --dry-run          print the whole plan and exit; touches no serial port
+    s1a_run.py [--stage s1a|s1b0|s1b0b|s1b1|s1b1r|s1b2|rate*|dx*|s2_*|s3_*] --go --out DIR     run it (refuses unless the image on disk is the one tests fixed)
 
 The stages share everything but the parameter block, the judge and the size of a record; the prober
 image is the same and picks the stage from the parameter block.
@@ -73,6 +73,9 @@ import s3_2_judge  # noqa: E402
 import s3_2_states  # noqa: E402
 import s3_3_judge  # noqa: E402
 import s3_3_states  # noqa: E402
+import s3_4_states  # noqa: E402
+import s3_4f_judge  # noqa: E402
+import s3_4w_judge  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
@@ -152,6 +155,18 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # from the design, the census and what S3.2's chain wrote; the judge holds the run to the CTL0 of S3.2's runs.
           "s3_3": {"judge": s3_3_judge, "expected": ROOT / "build" / "prober" / "expected_s3_3.json", "known": ROOT / "pl" / "s3a" / "design.json",
                    "census": s2_2_shares.CENSUS, "candidates": s3_3_states.CANDIDATES, "chain_of_s3_2": s3_3_states.CHAIN_OF_S3_2},
+          # S3.4 (docs/s3_plan.md, sections 41 to 45): other sites, the other slice, other kinds of flip-flop — stage 9
+          # and the image as it is, with the fourth probe design, s3b: 222 sites of eight probes. s3_4f: a run of part 1,
+          # one share of the census's addresses of block type 0 (--share) in S3.2's seven states. Its chain holds the
+          # first run to the CTL0 of S2.2's runs, under which the census's shares were read.
+          "s3_4f": {"judge": s3_4f_judge, "expected": ROOT / "build" / "prober" / "expected_s3_4f.json", "known": ROOT / "pl" / "s3b" / "design.json",
+                    "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2},
+          # s3_4w: a run of part 2 (--share), 71 states — as loaded, and every word of the probes captured twice — over
+          # some of the reads that deliver the frames in which part 1 found its places, as many as the result has room
+          # for. It reads over what part 1 found, as its chain writes it — until part 1 is stored there is no such run —
+          # and its judge holds the run to the CTL0 of part 1's runs.
+          "s3_4w": {"judge": s3_4w_judge, "expected": ROOT / "build" / "prober" / "expected_s3_4w.json", "known": ROOT / "pl" / "s3b" / "design.json",
+                    "census": s2_2_shares.CENSUS, "candidates": s3_4_states.CANDIDATES, "chain_of_s3_4_part_1": s3_4_states.CHAIN_OF_PART_1},
           # S2.2 (section 19): one run of the chain that reads block type 0 in three states of the design's RAM. The set
           # has no list of reads of its own: a run is of one share of the census's addresses, given at run time
           # (--share), see with_share() below. What the judge holds the run to is the design's facts and the census.
@@ -242,8 +257,11 @@ PLANS_AT_RUN_TIME["s3_2"] = s3_2_states.KIND                 # S3.2: a run is of
 PLANNED_BY["s3_2"] = s3_2_states
 PLANS_AT_RUN_TIME["s3_3"] = s3_3_states.KIND                 # S3.3: one run, over what S3.2 found
 PLANNED_BY["s3_3"] = s3_3_states
+PLANS_AT_RUN_TIME.update(s3_4f=s3_4_states.FIND, s3_4w=s3_4_states.WHICH)   # S3.4: a run of either part is one of several (--share)
+PLANNED_BY.update(s3_4f=s3_4_states, s3_4w=s3_4_states)
 SINGLES_OF = {"s2_4s": "two", "s2_5s": "sixteen"}        # how many runs of the singles a step has, where it is not S2.3's four
-ONE_OF_SEVERAL = {"find": "a run of part 1 is of one share of the census's addresses (--share)", "singles": "a run of the singles is one of four (--share)"}
+ONE_OF_SEVERAL = {"find": "a run of part 1 is of one share of the census's addresses (--share)", "singles": "a run of the singles is one of four (--share)",
+                  s3_4_states.WHICH: "a run of part 2 is of one share of the reads of part 1's places (--share)"}
 ONE_RUN = {"code": "the code run is one run", "pairs": "the run of the pairs is one run", s3_3_states.KIND: "the run of S3.3 is one run"}
 P_ACC_N, P_PL_WRITE = 18, 19                         # stage 9: how many entries the list of accesses has; which registers the run may write
 P_STATES_N, P_LIST_N = 7, 16                         # stage 8: how many states, how many reads the list has
@@ -262,7 +280,7 @@ def pl_card_name(exp: dict) -> str:
 def known_for(stage: str) -> dict:
     """What the judge of a set holds its result to: the known frames, unless the set has facts of its own — and with
     them the census, for a set whose reads are made from it."""
-    for what in ("candidates", "chain_of_part_1", "chain_of_s3_2"):   # a set that reads over what the part before found has no run until that is stored
+    for what in ("candidates", "chain_of_part_1", "chain_of_s3_2", "chain_of_s3_4_part_1"):   # a set that reads over what the part before found has no run until that is stored
         if what in STAGES[stage] and not STAGES[stage][what].is_file():
             raise ValueError(f"{stage} is run over what the part before it found, and that is not stored ({STAGES[stage][what].relative_to(ROOT)})")
     part_1 = None
@@ -282,6 +300,8 @@ def known_for(stage: str) -> dict:
         known = dict(known, ctl0_in_part_1=s2_3_states.ctl0_in_s2_2(part_1["chain"] if part_1 else json.loads(STAGES[stage]["chain_of_part_1"].read_text())))
     if "chain_of_s3_2" in STAGES[stage]:             # S3.3: what CTL0 read in the runs of S3.2, to which its judge holds the run
         known = dict(known, ctl0_in_s3_2=s3_3_states.ctl0_in_s3_2(json.loads(STAGES[stage]["chain_of_s3_2"].read_text())))
+    if "chain_of_s3_4_part_1" in STAGES[stage]:      # S3.4, part 2: what CTL0 read in the runs of part 1, to which its judge holds the run
+        known = dict(known, ctl0_in_part_1=s3_4_states.ctl0_in_part_1(json.loads(STAGES[stage]["chain_of_s3_4_part_1"].read_text())))
     if "ram_places" in STAGES[stage]:                # S2.4: where the RAM's cells are, which no bit of the shift registers may be
         known = dict(known, ram_places=json.loads(STAGES[stage]["ram_places"].read_text()))
     return known
@@ -762,7 +782,7 @@ def main() -> int:
     ap.add_argument("--stage", choices=sorted(STAGES), default="s1a")
     ap.add_argument("--start", type=lambda s: int(s, 16), help="hex; only for a set whose starting address is given at run time (s1b2, s1b3, s1b4, s1b5)")
     ap.add_argument("--start-from", default="given on the command line", help="where the starting address was taken from; recorded, not used")
-    ap.add_argument("--share", type=int, help="which share of the census's addresses (s2_2, s2_4f, s2_5f), or which run of the singles (s2_3s, s2_4s, s2_5s); only for those sets")
+    ap.add_argument("--share", type=int, help="which share of the census's addresses (s2_2, s2_4f, s2_5f, s3_2, s3_4f), which run of the singles (s2_3s, s2_4s, s2_5s), or which share of part 1's reads (s3_4w); only for those sets")
     a = ap.parse_args()
     exp = json.loads(STAGES[a.stage]["expected"].read_text())
     if a.stage in PLANS_AT_RUN_TIME:
@@ -796,7 +816,7 @@ def main() -> int:
         print(f"stage {a.stage}" + (f", starting at {exp['chain']['start']} ({exp['chain']['from']})" if "chain" in exp else "")
               + (f", share {exp['share']['index']} of {exp['share']['of']}: {exp['share']['reads']} reads, {exp['share']['frames']} frames, "
                  f"{exp['share']['first']} .. {exp['share']['last']}" if "share" in exp else "")
-              + (f", {ONE_RUN[exp['plan']['kind']].split(' is ')[0] if exp['plan']['kind'] in ONE_RUN else ('part 1, share %d' if exp['plan']['kind'] == 'find' else 'the singles, run %d') % exp['plan']['share']}: {exp['plan']['states']} states, "
+              + (f", {ONE_RUN[exp['plan']['kind']].split(' is ')[0] if exp['plan']['kind'] in ONE_RUN else ('part 1, share %d' if exp['plan']['kind'] == 'find' else 'part 2, share %d' if exp['plan']['kind'] == s3_4_states.WHICH else 'the singles, run %d') % exp['plan']['share']}: {exp['plan']['states']} states, "
                  f"{exp['plan']['entries']} entries in the list of accesses, {exp['plan']['reads']} reads a state, {exp['plan']['first']} .. {exp['plan']['last']}"
                  if "plan" in exp else ""))
         print(f"image {exp['image_sha256']}  ({exp['image_bytes']} bytes)")

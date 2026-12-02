@@ -228,8 +228,9 @@ class TheStatesAndTheLists(unittest.TestCase):
             loaded = [n for n in ast.walk(ast.parse((ROOT / "host" / module).read_text())) if isinstance(n, ast.Assign) and n.col_offset == 0
                       and any(w in ast.unparse(n.value) for w in ("plan(", "shares(", "read_text(", "entries("))]
             self.assertEqual(loaded, [], f"{module}: nothing of the design or the census is read when it is loaded")
-        layouts = [(m["judge"].HDR, m["judge"].REC) for m in s1a_run.STAGES.values()]
-        self.assertEqual(layouts.count((216, 480)), 1, "no other stage's result can be taken for this one's")
+        alike = sorted(name for name, m in s1a_run.STAGES.items() if (m["judge"].HDR, m["judge"].REC) == (216, 480))
+        self.assertEqual(alike, ["s3_2", "s3_4f"], "one other stage's result has this layout: part 1 of S3.4, whose list of accesses is this one's entry for entry "
+                         "(docs/s3_plan.md, section 45); the design's identification, which each judge holds a result to, tells the two apart")
 
     def test_the_run_script_wants_a_share(self) -> None:
         H9.prepared()

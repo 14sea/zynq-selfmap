@@ -15,7 +15,7 @@ that were one in S3.2 and S3.3, where the probes were eight and were read back.
 capture after each — over the census's addresses of block type 0 in S3.2's shares. The accesses of a state are
 S3.2's, entry for entry.
 
-**Part 2, which** (`which`): the states of S3.3, widened. State 0 as loaded; then the words below, **each captured
+**Part 2, which** (`tell`): the states of S3.3, widened. State 0 as loaded; then the words below, **each captured
 twice, in two states that follow each other**: every probe zero; code j and its opposite for j = 0 to 10 — in code j
 probe p holds bit j of p, its number, 8 s + k; position k one alone at every site, for every k; every probe one; the
 initial values written back; **the kinds driven**; every probe zero again. Seventy-one states.
@@ -59,9 +59,12 @@ READ = {"any_one": 0, "every_one": 8, "parity": 16, "no_operation": 30, "differe
 LEVELS = (0, 1, 0)                                     # part 1: what every probe holds at the captures
 CAPTURES_A_WORD = 2                                    # every word is captured twice, in both parts
 MAX_STATES = 80                                        # what the stage takes (prober/sm.h)
-FIND, WHICH = "find", "which"                          # the two kinds of run: a share of block type 0; some of the reads of part 1's places
+FIND, WHICH = "find", "tell"                           # the two kinds of run: a share of block type 0; some of the reads of part 1's places.
+                                                       # Part 2's is not named "which": that is S3.3's one run, and the run script knows a kind by its name
 CANDIDATES = ROOT / "evidence" / "s3_4_part1_17A6" / "candidates.json"   # what part 1 finds, where its chain will write it
+CHAIN_OF_PART_1 = CANDIDATES.parent / "chain.json"     # that chain's own file, beside them: its closing has what CTL0 read in its runs
 FOUND_BY = "s3_4_candidates"                           # the name part 1's chain gives what it writes
+STEP_OF_PART_1 = "s3_4, part 1"                        # and the name it gives itself in its own file
 
 
 def sites(design: dict) -> list[tuple[str, int]]:
@@ -252,6 +255,19 @@ def found_by_part_1(candidates, design: dict) -> list[tuple[int, int, int, bool,
     return sorted(out)
 
 
+def ctl0_in_part_1(chain) -> str:
+    """What CTL0 read in the runs in which part 1 found its places, as that chain's own file has it: the one value of
+    its closing — the whole word as the device gave it; what a bit of it means is asked nowhere. What is no complete
+    chain of part 1, or whose closing has no value, or more than one, or something that is no word, gives none."""
+    closing = chain.get("closing") if isinstance(chain, dict) else None
+    values = closing.get("ctl0") if isinstance(closing, dict) else None
+    if not isinstance(chain, dict) or chain.get("step") != STEP_OF_PART_1 or chain.get("state") != "complete":
+        raise ValueError("the chain of part 1 is not given as a complete chain of that part: it has no CTL0 to hold a run to")
+    if not isinstance(values, list) or len(values) != 1 or not isinstance(values[0], str) or not re.fullmatch(r"0x[0-9a-f]{8}", values[0]):
+        raise ValueError(f"the closing of part 1's chain does not have one value of CTL0: {values!r}")
+    return values[0]
+
+
 def reads_with_places(census: dict, places: list[tuple[int, int, int, bool, int]]) -> list[tuple[int, int]]:
     """Those reads of block type 0, as S2.2 cut them and part 1 made them, that deliver a frame with a place — in
     the census's order. The places of this design lie in many columns (S2.3's and S3.3's lay in one, and their
@@ -326,7 +342,7 @@ def main(argv: list[str]) -> int:
                 print(f"  {kinds[k]:9s} {'the frames' if k == A_MARK and value == MARK_FRAMES else 'end of the state' if k == A_MARK else names[addr]:16s}"
                       + ("" if k in (A_READ, A_MARK) else f" {value:#010x}"))
     told_apart(states(WHICH, design))
-    print("which: the states tell the 1,776 probes apart")
+    print(f"{WHICH}: the states tell the 1,776 probes apart")
     return 0
 
 

@@ -340,9 +340,9 @@ class WhatPart1FoundAndTheReadsOfPart2(unittest.TestCase):
         lines = p.stdout.splitlines()
         self.assertTrue(lines[0].startswith("find: 7 states, 81 entries, 68 accesses with the prober's own, may write 0x01011000; at most 77 reads a run"), lines[0])
         self.assertTrue(lines[0].endswith("; 19 runs"), lines[0])
-        self.assertIn("which: 71 states, 785 entries, 644 accesses with the prober's own, may write 0x01011000; at most 7 reads a run, a result of 241848 words then", lines)
+        self.assertIn("tell: 71 states, 785 entries, 644 accesses with the prober's own, may write 0x01011000; at most 7 reads a run, a result of 241848 words then", lines)
         self.assertEqual(sum(1 for ln in lines if ln.startswith("  state: ")), 78)
-        self.assertEqual(lines[-1], "which: the states tell the 1,776 probes apart")
+        self.assertEqual(lines[-1], "tell: the states tell the 1,776 probes apart")
 
 
 if __name__ == "__main__":

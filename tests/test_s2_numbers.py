@@ -34,6 +34,8 @@ LISTED = {
     ("s2_5_predict.py", 50): "ROWS_A_HALF: the rows of the list of sites, over the census's two halves (held below)",
     ("s2_5_predict.py", 30): "FORMS = range(20, 30): the rows, within their halves, of the two measured sites (held below)",
     ("s2_5_rule.py", 50): "ROWS_A_HALF: as the prediction's (held below)",
+    ("s3_4_predict.py", 50): "ROWS_A_HALF: as S2.5's prediction's, whose rule of the half it reads (held below)",
+    ("s3_4_rule.py", 50): "ROWS_A_HALF: as S2.5's rule's (held below)",
     ("s2_2_judge.py", 36): "0x24: an outcome code of the prober's transfers, not a count",
     ("s2_3_judge.py", 36): "0x24: an outcome code of the prober's transfers, not a count",
     ("s2_2_judge.py", 28): "the address of a read in the low 28 bits of a word of the list, the prober's own format",
@@ -93,6 +95,9 @@ class TheNumbersOfThePredictionAndTheRule(unittest.TestCase):
         self.assertEqual(rows % len(halves), 0)
         self.assertEqual(P.ROWS_A_HALF, rows // len(halves))
         self.assertEqual(R.ROWS_A_HALF, P.ROWS_A_HALF)
+        import s3_4_predict
+        import s3_4_rule
+        self.assertEqual((s3_4_predict.ROWS_A_HALF, s3_4_rule.ROWS_A_HALF), (P.ROWS_A_HALF, P.ROWS_A_HALF), "and S3.4's two programs have the same")
 
     def test_the_forms_of_the_word_lie_between_the_rows_of_the_two_measured_sites(self) -> None:
         sites = {RAM_MAP["as_the_build_placed_them"]["site"], SRL_MAP["as_the_build_placed_them"]["site"]}

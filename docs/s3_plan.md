@@ -2894,3 +2894,169 @@ the mutants of all of it and the rules of their nearest tests. The bench's cost:
 about two minutes of the suite, most of it the 33 register files.
 
 Nothing was on a card or a board for any of this.
+
+## 45. S3.4's host side as built (2026-12-02; on no card, on no board)
+
+Built as sections 41 to 44 say. No new image and nothing for the card beyond the design of section 44. What follows
+is what there is, where it differs from section 41, and what is not done yet. It is put to the owner for review as
+it stands here.
+
+### What there is
+
+- **`host/s3_4_states.py`** (section 44's first host commit, with two additions) — the states of both parts, the
+  lists, the shares and the plan. The two kinds of run are named `find` (part 1) and `tell` (part 2). Added now:
+  where part 1's chain keeps its own file (`CHAIN_OF_PART_1`) and `ctl0_in_part_1`, which takes the one value of
+  CTL0 from a complete chain of part 1 and from nothing else.
+- **The numbers on the device**, from the plans. Part 1: 7 states, 81 entries, 68 accesses in the log, the records
+  from word 216; 19 runs of 68 to 72 reads, the largest result 244,056 words. Part 2: 71 states, 785 entries, 644
+  accesses, the records from word 1,368; at most 7 reads a run, a result of 241,848 words then. How many runs part 2
+  has is known when part 1 is closed: its reads are those that deliver a frame with a place part 1 found.
+- **`host/s3_4_judge.py`** — both parts' runs, after the stage's judge (`s2_3_judge.judge`). Common to both: the
+  design's record held to 222 sites; which share the reads are, and both lists and the word of what may be written
+  held to that share's plan; the design from its own side (`the_log`, below); CTL0 the same before and after; the
+  reference frame. `host/s3_4f_judge.py` and `host/s3_4w_judge.py` are what the run script loads for the two sets:
+  each a kind, a set and the numbers of its layout.
+- **The design from its own side** (`the_log`). What every site holds is worked out from the operations the log has
+  written — the initial values before any — and every reading of `PROBES` is held to what the sites then make it
+  read: the OR, the AND and the parity by position, and neither of the two bits that stay. A write that is no
+  operation, a capture with no operation since the one before, a capture whose last read was not of the counter or
+  with the counter running, counts that are not the log's, a stopped counter that moved, a counter that did not go
+  on: each is said with its access.
+- **Part 1's classes** are S3.2's (`s3_2_judge.levels_of` and `sorted_word`, called and not copied): untouched,
+  changed, candidate, candidate inverted, restless, none. A bit of no class fails the run.
+- **Part 2's classes.** The 35 words are read from the plan's states (`captured_words`), and from what the sites
+  hold in them a table is made of the series each probe holds over the words, and of its opposite (`series`: 3,552
+  series, refused if two are one or one is the same throughout). A bit that differs between the two captures of a
+  word is restless; a bit that reads the same at every word is untouched or changed, by what it read as loaded; a
+  bit whose readings at the first capture of every word are a series of the table **follows** that probe, as it is
+  or inverted; any other bit is of no class. What a bit read as loaded does not decide its class.
+- **The criterion of a run of part 2**, each point said by itself with the place: (1) every place part 1 found in
+  the frames read follows a probe, in the sense part 1 found and with the reading as loaded part 1 had, and no other
+  bit of those frames follows one; (2) no probe is followed by two bits; (3) as loaded each reads, in its sense, the
+  initial value of the probe it follows; and no bit is of no class. The run is also held to the CTL0 part 1's chain
+  closed with.
+- **Read off, no criterion**: for a bit of no class, and for a place of part 1's that follows nothing, what it says
+  by itself (`answers`) — its sense by the levels, the number its codes make, the position "one alone" names, and
+  what it read at the initial values and after the kinds were driven beside what the probe of its codes held there;
+  how many bits differ from the reading as loaded at the captures of the initial values written back; after which
+  states bit 5 showed.
+- **Part 0, `host/s3_4_predict.py`**, and what it printed, stored: `evidence/s3_4_prediction_2026-12-02/` —
+  `prediction.json` (176,480 bytes, sha256 `e536fafa…ca94b`, the whole of it in the README beside it). It reads
+  S2.5's `rule.json`, S3.3's `ff_map.json`, the census and the design's record, and nothing else. The forms: the
+  column of the census S2.5 measured for a column of sites; the half by the row; the 31st frame of the column's 36,
+  counted from 0; the row's two words, one word more above row 24; S3.3's eight bits by position; inverted, for the
+  sites of `FDRE` alone. 888 places for the 111 SLICEM sites, in thirteen frames; for the 111 SLICEL sites the
+  column of the census and no more. Each form is held against S3.3's site before it is used, and forms that do not
+  carry are refused. For the one site already measured it gives what was measured, which is no test of it.
+- **Part 1's chain, `host/s3_4_chain.py`** — nineteen runs, each stored run judged again from its raw words; the
+  first run held to the CTL0 of S2.2's runs and made alone, a second only when the first is committed; every later
+  run held to the first's CTL0. The closing: outcome 1 (1,776 candidates), 2 (fewer) or 3 (more), with what the
+  candidates read as loaded in their sense beside the ones among the initial values. A complete chain writes
+  `candidates.json` (the places, each with its sense and its reading as loaded, and the bits that changed or are
+  restless) and takes it away again if the stored runs no longer stand.
+- **Part 2's chain, `host/s3_4_chain2.py`** — a run for each share of part 1's reads. The closing: every frame with
+  a place of part 1's read in exactly one run; the bits that follow are part 1's places; then outcome 7 (every probe
+  has its one place) or 8 (a probe has none, or more than one). A complete chain writes `ff_map.json` and
+  `rule.json`, and takes both away if the stored runs no longer stand.
+- **The description**, `schemas/ff_map_v2.schema.json`: `ff_map_v1` with the site, its kind and the kind of
+  flip-flop in every entry. An entry for each probe of every site all eight of whose probes have their one place;
+  of any other site nothing, and its name in a list.
+- **The rule, `host/s3_4_rule.py`**, in five parts, each said to be obeyed or not by every site measured: the slice
+  (one layout of the eight positions for a kind of site, whatever the kind of flip-flop), the sense (one for a kind
+  of site and of flip-flop), the half, the column (one frame a site, the same frame of its column for a kind of
+  site; which column of the census, measured column by column), the word (which words a row has). `one_rule` is
+  true only if all five are obeyed. Beside it, read off: how the flip-flops of a SLICEM site lie to its LUT RAM at
+  the sites S2.5 also measured.
+- **The prediction held against what is found**, by both chains at their closing (`held_by_part_1`,
+  `held_by_part_2`): "hit" or "miss" with the numbers, form by form. It decides nothing: no run, no outcome and no
+  file depends on it.
+- **The sets `s3_4f` and `s3_4w`** in the run script: S3.2's set word for word but for the design and its
+  identification; both lists made at run time. `s3_4w` has no run until part 1's `candidates.json` and `chain.json`
+  are stored.
+- **The twin** (in section 44's first host commit): the model of `s3b`, where its flip-flops show taken from a file
+  a test writes, and the faults the tests give it.
+
+### Where it differs from section 41, and what was decided in building
+
+1. **Part 2's kind of run is called `tell`.** The run script keys its table of one-run kinds by the kind's name, and
+   S3.3's one run is `which`.
+2. **"The probe its codes name is at the position 'one alone' names" is not a point of its own.** The table of
+   series is made over all 35 words, so a bit follows probe p only if its codes make p *and* it reads one at
+   position p mod 8 alone *and* it reads p's initial value and what p's kind makes it when driven. A bit whose codes
+   and "one alone" disagree is of no class, fails the run, and the verdict says what each made of it.
+3. **The kinds driven are part of the pairing.** A flip-flop that is probe p at every other word and is driven as
+   another kind would be is of no class. This is the form section 43, point 5, added to the prediction, asked by the
+   classes and not by an entry of the prediction.
+4. **Point 1 of the criterion also holds each place's reading as loaded to part 1's**, as section 35 did for S3.3.
+5. **Outcome 8, "the chain says which and stops".** A probe followed by two bits in one run fails that run and the
+   chain halts there. A probe with no place, or with a place in each of two runs, can be known only when all runs
+   are read: there the chain is *complete*, its outcome is 8 and says how many, and the description has no entry for
+   a site that is not whole — not its other seven either. Nothing is run again by itself.
+6. **Part 1's two files are read as they are stored**, not made again from part 1's nineteen results at run time
+   (as section 35, point 2): the file says which frames to read and is then held against the classes — a file with
+   other places, senses or readings fails point 1. That the stored files are what the stored runs give is to be
+   held by `tests/test_board_evidence.py` when there are stored runs.
+7. **Part 2 has no first run made alone.** Section 43 releases it in one word; part 1 keeps the rule of S2.2.
+8. **Of problems a run may have hundreds of alike, eight are written out and the rest counted** (a device on which
+   no capture takes would say 1,776 times that a place follows nothing). The verdict's lists are as before.
+9. **The sets `s3_2` and `s3_4f` have one layout** (216 and 480): their lists of accesses are as long. The design's
+   identification, which each judge holds its result to, tells them apart, and the run script records the set.
+10. **The prediction says nothing of the sense of `FDSE`, `FDCE` and `FDPE`**, and of a SLICEL site only its column
+    of the census — in the column of the SLICEM site of the X before it, which nothing measured has shown.
+11. **Not changed**: the prober, the image, the stage's judge, S3.2's and S3.3's programs — the new programs call
+    them.
+
+### Tests
+
+Three new files, 86 tests, on the made-up device of the stage-8 tests (55 frames in six columns), where the tests
+say where each of the 1,776 probes shows:
+
+- `tests/test_s3_4_host.py`, 36 — the sets and the judges' numbers; the run script's dry run; CTL0 from part 1's
+  chain and nine things that are no such chain; a run of each of part 1's three shares; places as they are and
+  inverted; the design's other flip-flops (the stop, the counter, the two counts); judged again from raw words; a
+  result held to the plan of S3.2's design, and the run script with that design in the PL; the commands; sixteen
+  things the log is held to; what may come out of a run; lists and words that are not the plan's; the chain: three
+  runs and 1,776 candidates, the first run alone, outcomes 1 to 3, the prediction hit and missed, a run that does
+  not pass, a bit of no class, CTL0, the bits that changed set down with their places (outcome 6), stored files that
+  were changed, records that are of another run.
+- `tests/test_s3_4_part2.py`, 39 — the 35 words and seven sets of states that are refused; the series of every probe
+  and its opposite; the classes; what a bit of no class says by itself; the three runs; **which probe a place
+  follows taken from the device and not from the layout** (two probes the other way round); each point of the
+  criterion missed; the kinds not driven as they should be; what the run script hands a run from part 1's stored
+  files; the chain after a real chain of part 1; the description held to its schema, entry by entry; outcomes 7 and
+  8 both ways; a kind of flip-flop that reads in the other sense and one that lies at other bits (outcome 9); the
+  rule on tables made on the device's census — one rule, and each part broken by one site.
+- `tests/test_s3_4_predict.py`, 11 — the stored prediction is what the program prints, byte for byte, and its hash
+  is the README's; the forms; every SLICEM probe's place by a reckoning written again in the test; the thirteen
+  frames; twelve sets of forms that are refused; hit and miss for both parts.
+
+Two older tests are changed with them: `tests/test_s3_2_host.py`, which held that no other stage has S3.2's layout,
+now names the one that has (point 9 above); `tests/test_s2_numbers.py` lists the 50 rows of a half in the two new
+programs that use it and holds both to S2.5's.
+
+The suite has 1,558 tests.
+
+### Mutants
+
+188 new, the list 2,246: 38 of the states, 27 of the judge's common part, 4 of part 1's side, 34 of part 2's,
+23 of part 1's chain, 17 of part 2's, 15 of the rule, 20 of the prediction, 10 of the run script. Every name has
+`s3.4` in it. Their nearest tests are the three new files and `tests/test_s3_4_states.py`, by rules added to
+`NEAREST`. None is stale: each anchor occurs once in its file.
+
+**They are not run yet, and were not screened on this host**: since 2026-12-02 mutants are run on the owner's other
+machine (its first run is `evidence/host_checks/mutants_2026-12-02_s3_4_designs.txt`). The tool's run of the 188 is
+started there after this section is committed; by the first batch's times it is about three hours at two jobs —
+fifty minutes of that for the unmutated suite before and the two copies after. Its record goes into
+`evidence/host_checks/` and a section here; a mutant that survives is dealt with before the owner's review is asked
+for again.
+
+### What is not done
+
+- The run of the 188 mutants, above.
+- The 1,924 older mutants under section 40's rules: a first batch of one older step, then the rest on the tree as
+  the review leaves it, the cost said first (section 43, point 11).
+- **Nothing is on a card or a board.** Section 43, point 10, releases the board in four words: the design onto the
+  card; the first run of part 1; its other eighteen; part 2. At each, as before: the rehearsal of storing in a
+  scratch copy, the precheck, the run, the audit's counts raised, the suite, and the run committed as it came before
+  it is read.
+- No grading. S3 is graded once at its close, on the owner's word.

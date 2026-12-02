@@ -2779,3 +2779,118 @@ The owner: all twelve points of section 41 as recommended, with what section 42 
 The design is built next: its script, its sources, its bench and its build. Its account follows here as a section
 "as built" before anything is put to the owner for review. Nothing goes onto a card or a board without the owner's
 word for that step.
+
+## 44. The design `s3b` as built, and the owner's decision on its timing (2026-12-02; on no card, on no board)
+
+### What was built
+
+`pl/s3b/`: the script `make_s3b.py`, which makes `s3b.xdc`, `placed.tcl` and `design.json`; the register file
+`s3b_regs.v` behind the front that was copied; the top `s3b_top.v`, which is `s2a`'s with the names changed; the
+bench `tb_s3b.v`; the build script `build_s3b.tcl`; and the record `build.json`. The bitstream's copy in git is
+`evidence/s3_4_build_2026-12-02/s3b.bit`, and `host/stage_designs.py` stages it.
+
+| | |
+|---|---|
+| sites | 222: numbers 0 to 109 `s2b`'s, 110 `SLICE_X10Y77`, 111 + s the next X at the row of site s |
+| probes | 1,776: eight a site, positions `AFF` to `D5FF` as `s3a`'s probes 0 to 7; probe p = 8 s + k |
+| kinds | by s mod 4, site 110 `FDRE`: 57 sites `FDRE`, 56 `FDSE`, 54 `FDCE`, 55 `FDPE` |
+| initial values | of site s the low byte of the word `s2b` loads memory s + 1 with; of site 110 `0x69` |
+| registers | on `s3a`'s offsets: ID `S3B1`, SCRATCH, COUNT, STOP, PROBES, NONE, CAPTURE, COUNTS |
+| a write of PROBES | one operation: bits 10 to 8 which, bits 7 to 0 its argument, bits 31 to 11 zero |
+| operations | 0 BYTE (every site takes the byte), 1 CODE j and 2 its opposite (j below 11), 3 INIT, 4 DRIVE |
+| a read of PROBES | bits 7 to 0 the OR by position, 15 to 8 the AND, 23 to 16 the parity; 30 and 31 stay once set |
+| bit 30 | a word was written that names no operation; nothing moved and nothing was counted |
+| bit 31 | after an operation a probe did not hold what the operation names for it |
+| COUNTS | captures in the high half, operations in the low half |
+
+DRIVE raises for one clock the R, S, CLR or PRE of every probe. A reset and a set act at the clock's edge, a clear
+and a preset when they are raised; after the clock every `FDRE` and `FDCE` holds zero and every `FDSE` and `FDPE`
+one. The clock enable of every probe is `load`, which is raised for one clock by every other operation.
+
+### The first build did not meet the clock, and what the owner decided
+
+In the first register file the flag of bit 31 was made in one clock: from what the operation is, what each of the
+1,776 probes should hold; that held against what it holds; and all of it gathered into one flip-flop. Vivado put
+all 222 sites and all 1,776 probes where the constraints name them, every check of the build script held, and the
+last did not: setup slack -0.508 ns at the constraint of 10 ns. Section 42, point 3, says what follows: the build
+stops, nothing is cut with a register, and the owner is asked. No bitstream was written.
+
+To say which path it was, Vivado was asked, in a scratch directory, for the start, the end and the slack of the
+slowest paths by the names of the design's own cells; no report was opened and nothing of where a cell lies was
+asked. Four groups: the flag, from `regs/arg` to `regs/differed`, -0.508 ns; the read of PROBES, from the probes to
+the read data register, +0.224 ns; the probes' D inputs, +0.649 ns; their clock enables, +1.069 ns.
+
+Three ways were put to the owner. A: constrain the clock at 20 ns, which is the clock the board has and the prober
+holds `FPGA0_CLK_CTRL` to before it touches the PL — and gives up the margin every design since `s2a` was built
+with. B: make the flag over two clocks. C: other implementation directives and no change of the design — it may
+find half a nanosecond, and may not find it the next time. I recommended B, and **the owner took B**.
+
+What B changes, against section 42, point 3, and section 43, point 4:
+
+- **The read of PROBES is as it was**: the three trees over the probes go into the read data register and nowhere
+  else, and nothing is stored between a probe and that register.
+- **The flag is still one flip-flop**, `differed`. What sets it now passes through 222 flip-flops, `differs_at`,
+  one a site: in the second clock of an operation each takes whether the eight of its site differ from what the
+  operation names, and in the third the flag is set if any of them is one. They are cleared in the clock after.
+- **They are no copies of the probes.** A flip-flop of `differs_at` says that a probe was not what it should be,
+  not what a probe holds: with a design that works it is zero in every clock, whatever the probes hold, and so it
+  cannot follow the states of part 1 as a probe does. It is zero at every capture in any case, because no write of
+  CAPTURE is taken while an operation is in hand. The bench holds both: no flip-flop of them is ever one in the
+  whole run but in the one clock after a probe was forced against an operation.
+- **An operation takes three clocks**, not two, after the one that took its write. No transfer is taken in them,
+  so a list of the prober needs nothing new: its next read or write waits those clocks on the bus.
+- **The flip-flops that are no probes are 420**, not 197: 371 of the register file — 222 of them `differs_at`, and
+  one for the third clock — and the front's 49. (I told the owner 419; the third clock's own flip-flop was not in
+  that count.)
+
+The second build: setup slack 1.070 ns, hold slack 0.068 ns, at 10 ns.
+
+### What the build holds, and what Vivado was asked
+
+The build script stops unless: each of the 222 sites exists and is of the kind it is taken for, by Vivado's own
+word for the site; each probe is a flip-flop of its site's kind; the design has one `CAPTUREE2` and no memory
+primitive; **its flip-flops and latches, by name, are the 1,776 probes and the 420 that `placed.tcl` lists, and no
+other** — asked before placement and again after routing; each site has exactly eight flip-flop positions, the same
+eight names at every site, and each probe is on its own; each probe has its initial value; every net is routed and
+both slacks are not negative; and the capture primitive has `ONESHOT` `"FALSE"`.
+
+What S3.4 asks of Vivado's model of the part that no step before it asked is **what kind of site each of the 222
+is**, by its name — which settles the question section 41 left to the build: all 111 sites at the next X exist
+and are SLICEL sites, and the 111 of `s2b` and `s3a` are SLICEM sites. Nothing of where anything lies is asked.
+
+One thing the count of flip-flops found at once: Vivado kept the register `stop` as its opposite, under another
+name. A flip-flop that is not the one the source declares is what the check is for; `stop` and the registers of
+the operation in hand are now kept as they are written (`DONT_TOUCH`).
+
+The record: 2,196 flip-flops found, 1,776 probes and 420 others; bitstream 2,083,859 bytes, sha256
+`ec1debe89e5ea003e4c7a1343309efed6efe85626806b4cd44693c54efdea16d`, crc32 `70b91887`.
+
+### The bench, and the tests of the design
+
+`tb_s3b.v` drives the register file through the copied front, with Vivado's own simulation models of the four
+flip-flops and of the capture primitive: 946 checks. It has its own reckoning of what every probe holds after every
+operation and holds the models to it after each of the 283 operations it makes — all 256 bytes, the eleven codes
+and their opposites, INIT, DRIVE. It looks in the middle of DRIVE's clock, where the clear and the preset have
+acted and the reset and the set have not: a read of the register cannot tell those apart, and that look can. It
+forces one probe against an operation, twice, and sees bit 31 and the parity say so. A second, small instance is
+driven with transfers one right behind the other, and each waits for the operation in hand.
+
+`tests/test_pl_s3b.py` (23 tests) holds the script, the description, the source, the constraints, the build script
+and the record to one another and to the sites, kinds and initial values **written again in the test**; it reads
+what the bench prints of every site after 26 of its operations and holds that to a third reckoning, in Python,
+with the check of section 42, point 4, on it: over the 22 codes no two of the 1,776 probes hold the same series.
+It runs the bench on 33 register files that are not the design, each wrong in one thing; the bench fails on every
+one and says what. Three of them the design's own flag cannot see, because what the flag holds the probes to is
+made by the same lines that load them — a probe that takes its neighbour's bit, a code that takes another bit of
+the probe's number, an opposite that is none: the bench's own reckoning sees them.
+
+Two numbers that the tests now hold: with the numbering of section 42, point 2, no SLICEL site is of the kind of
+the SLICEM site beside it; and as loaded PROBES reads `0x001F00FF`.
+
+### Not built yet
+
+The twin's model of the design; the programs of the host for parts 0, 1 and 2 (`host/s3_4_*.py`); the prediction;
+the mutants of all of it and the rules of their nearest tests. The bench's cost: the tests of this design take
+about two minutes of the suite, most of it the 33 register files.
+
+Nothing was on a card or a board for any of this.

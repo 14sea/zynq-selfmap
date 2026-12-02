@@ -2203,6 +2203,10 @@ MUTANTS = [
     (STATES33, "states s3.3 review: a frame's count need be no number", " or any(type(n) is not int for n in frames.values()):", ":"),
     (STATES33, "states s3.3 review: `true` is a count of places", "type(candidates.get(\"candidates\")) is not int", "not isinstance(candidates.get(\"candidates\"), int)"),
     (STATES33, "states s3.3 review: `true` is a frame's count", "any(type(n) is not int for n in frames.values())", "any(not isinstance(n, int) for n in frames.values())"),
+    # S3.4, the design s3b (docs/s3_plan.md, section 44): written 2026-12-02, not yet run
+    ("host/stage_designs.py", "designs s3.4: s3b is staged from the copy of s3a", 'root / "evidence" / "s3_4_build_2026-12-02" / "s3b.bit",', 'root / "evidence" / "s3_1_build_2026-11-30" / "s3a.bit",'),
+    ("host/stage_designs.py", "designs s3.4: s3b is held to the record of s3a", 'built_3b = json.loads((root / "pl" / "s3b" / "build.json")', 'built_3b = json.loads((root / "pl" / "s3a" / "build.json")'),
+    ("host/stage_designs.py", "designs s3.4: s3b is not staged", '             "sha256": built_3["sha256"], "bytes": built_3["bytes"], "record": "pl/s3a/build.json"},\n            {"name": "s3b.bit",', '             "sha256": built_3["sha256"], "bytes": built_3["bytes"], "record": "pl/s3a/build.json"}]\n    [{"name": "s3b.bit",'),
 ]
 
 
@@ -2390,6 +2394,7 @@ NEAREST: list[tuple[str, str | None, tuple[str, ...]]] = [
     ("states s3.2 rules:", "host/s3_2_states.py", ("test_s3_2_host.py",)),
     ("states s3.2:", "host/s3_2_states.py", ("test_s3_2_host.py",)),
     # host/stage_designs.py
+    ("designs s3.4:", "host/stage_designs.py", ("test_stage_designs.py", "test_pl_s3b.py")),
     ("designs s3.1:", "host/stage_designs.py", ("test_stage_designs.py",)),
     ("designs:", "host/stage_designs.py", ("test_stage_designs.py",)),
     # host/status_seen.py

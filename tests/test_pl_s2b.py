@@ -178,7 +178,7 @@ class TheRecordOfTheBuild(unittest.TestCase):
         self.assertEqual((sha(d["copy"]), d["copy"].stat().st_size), (d["sha256"], d["bytes"]), "the copy in git")
         stage_designs.stage()
         self.assertEqual((sha(d["staged"]), d["staged"].stat().st_size), (d["sha256"], d["bytes"]), "what is staged")
-        self.assertEqual(len(stage_designs.designs()), 4)                # the carrier, s2a, s2b, and since S3.1 s3a
+        self.assertEqual(len(stage_designs.designs()), 5)                # the carrier, s2a, s2b, since S3.1 s3a, and since S3.4 s3b
 
 
 class ClosedBook(unittest.TestCase):

@@ -1,0 +1,4307 @@
+{
+ "schema": "probe_design",
+ "schema_version": 1,
+ "name": "s3b",
+ "what": "the probe design of S3.4 (docs/s3_plan.md, sections 41 to 43): eight flip-flops at each of 222 sites, of four kinds, and the capture primitive behind eight registers on M_AXI_GP0",
+ "base": "0x40000000",
+ "id": "0x53334231",
+ "registers": {
+  "ID": {
+   "offset": "0x00",
+   "read": "the fixed word",
+   "write": "ignored"
+  },
+  "SCRATCH": {
+   "offset": "0x04",
+   "read": "what was last written",
+   "write": "stored"
+  },
+  "COUNT": {
+   "offset": "0x08",
+   "read": "a counter of FCLK0; it stands while STOP is set",
+   "write": "ignored"
+  },
+  "STOP": {
+   "offset": "0x0c",
+   "read": "bit 0: whether the counter stands",
+   "write": "bit 0: the counter stands while it is set"
+  },
+  "PROBES": {
+   "offset": "0x10",
+   "read": "made from the probes in the clock of the read, by position k: bit k \u2014 a site holds a one there; bit 8+k \u2014 every site holds a one there; bit 16+k \u2014 the parity of what the sites hold there. Bit 30: a word that names no operation was written, at some time. Bit 31: after some operation a probe did not hold what it names",
+   "write": "one operation on every probe at once: bits 10..8 which, bits 7..0 its argument, bits 31..11 zero"
+  },
+  "NONE": {
+   "offset": "0x14",
+   "read": "zero",
+   "write": "ignored"
+  },
+  "CAPTURE": {
+   "offset": "0x18",
+   "read": "zero",
+   "write": "one pulse of one clock on the capture primitive's CAP, whatever is written"
+  },
+  "COUNTS": {
+   "offset": "0x1c",
+   "read": "operations made on the probes (bits 15..0) and pulses on CAP (bits 31..16) since the design was loaded",
+   "write": "ignored"
+  }
+ },
+ "operations": {
+  "written_as": "operation << 8 | argument",
+  "codes": {
+   "BYTE": 0,
+   "CODE": 1,
+   "CODE_N": 2,
+   "INIT": 3,
+   "DRIVE": 4
+  },
+  "BYTE": "argument b: probe k of every site takes bit k of b",
+  "CODE": "argument j (0 to 10): probe p takes bit j of p",
+  "CODE_N": "argument j (0 to 10): probe p takes the opposite of bit j of p",
+  "INIT": "argument 0: every probe takes its initial value",
+  "DRIVE": "argument 0: nothing is loaded; for one clock the R of every FDRE, the S of every FDSE, the CLR of every FDCE and the PRE of every FDPE is raised",
+  "anything_else": "does nothing to the probes and sets bit 30 of what PROBES reads",
+  "takes": "three clocks after the one that took the write: the probes take what it names; what the eight of each site hold is held against it, a flip-flop a site; bit 31 is set if any site's differed. No transfer is taken in those three clocks. What the operation is, is in the design for the first two and zero in every other; the flip-flops of the sites are zero in every clock unless a probe did not hold what it should"
+ },
+ "read_of_probes": {
+  "any_one": 0,
+  "every_one": 8,
+  "parity": 16,
+  "no_operation": 30,
+  "differed": 31
+ },
+ "probes": {
+  "count": 1776,
+  "sites": 222,
+  "code_bits": 11,
+  "numbered": "probe p is position k of site s, p = 8 s + k",
+  "positions": [
+   "AFF",
+   "BFF",
+   "CFF",
+   "DFF",
+   "A5FF",
+   "B5FF",
+   "C5FF",
+   "D5FF"
+  ],
+  "kinds": "the primitive of a site's eight is by the site's number, its remainder by four: FDRE, FDSE, FDCE, FDPE; site 110 is FDRE, as it was in s3a",
+  "loaded_with": "the eight initial values of site s are the low byte of init_of(s + 1) of pl/s3b/s3b_regs.v (the arithmetic of s2b), bit k for position k; site 110 has 0x69, as in s3a. No reset of the design reaches the probes and nothing loads them but an operation: what they hold after configuration is this",
+  "at": [
+   {
+    "site": 0,
+    "name": "SLICE_X16Y0",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x79",
+    "cells": [
+     "regs/at[0].probe[0].is.ff",
+     "regs/at[0].probe[1].is.ff",
+     "regs/at[0].probe[2].is.ff",
+     "regs/at[0].probe[3].is.ff",
+     "regs/at[0].probe[4].is.ff",
+     "regs/at[0].probe[5].is.ff",
+     "regs/at[0].probe[6].is.ff",
+     "regs/at[0].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 1,
+    "name": "SLICE_X16Y1",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x46",
+    "cells": [
+     "regs/at[1].probe[0].is.ff",
+     "regs/at[1].probe[1].is.ff",
+     "regs/at[1].probe[2].is.ff",
+     "regs/at[1].probe[3].is.ff",
+     "regs/at[1].probe[4].is.ff",
+     "regs/at[1].probe[5].is.ff",
+     "regs/at[1].probe[6].is.ff",
+     "regs/at[1].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 2,
+    "name": "SLICE_X16Y2",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0xe7",
+    "cells": [
+     "regs/at[2].probe[0].is.ff",
+     "regs/at[2].probe[1].is.ff",
+     "regs/at[2].probe[2].is.ff",
+     "regs/at[2].probe[3].is.ff",
+     "regs/at[2].probe[4].is.ff",
+     "regs/at[2].probe[5].is.ff",
+     "regs/at[2].probe[6].is.ff",
+     "regs/at[2].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 3,
+    "name": "SLICE_X16Y3",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xf7",
+    "cells": [
+     "regs/at[3].probe[0].is.ff",
+     "regs/at[3].probe[1].is.ff",
+     "regs/at[3].probe[2].is.ff",
+     "regs/at[3].probe[3].is.ff",
+     "regs/at[3].probe[4].is.ff",
+     "regs/at[3].probe[5].is.ff",
+     "regs/at[3].probe[6].is.ff",
+     "regs/at[3].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 4,
+    "name": "SLICE_X16Y4",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xa6",
+    "cells": [
+     "regs/at[4].probe[0].is.ff",
+     "regs/at[4].probe[1].is.ff",
+     "regs/at[4].probe[2].is.ff",
+     "regs/at[4].probe[3].is.ff",
+     "regs/at[4].probe[4].is.ff",
+     "regs/at[4].probe[5].is.ff",
+     "regs/at[4].probe[6].is.ff",
+     "regs/at[4].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 5,
+    "name": "SLICE_X16Y5",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0xdd",
+    "cells": [
+     "regs/at[5].probe[0].is.ff",
+     "regs/at[5].probe[1].is.ff",
+     "regs/at[5].probe[2].is.ff",
+     "regs/at[5].probe[3].is.ff",
+     "regs/at[5].probe[4].is.ff",
+     "regs/at[5].probe[5].is.ff",
+     "regs/at[5].probe[6].is.ff",
+     "regs/at[5].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 6,
+    "name": "SLICE_X16Y6",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x6b",
+    "cells": [
+     "regs/at[6].probe[0].is.ff",
+     "regs/at[6].probe[1].is.ff",
+     "regs/at[6].probe[2].is.ff",
+     "regs/at[6].probe[3].is.ff",
+     "regs/at[6].probe[4].is.ff",
+     "regs/at[6].probe[5].is.ff",
+     "regs/at[6].probe[6].is.ff",
+     "regs/at[6].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 7,
+    "name": "SLICE_X16Y7",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xea",
+    "cells": [
+     "regs/at[7].probe[0].is.ff",
+     "regs/at[7].probe[1].is.ff",
+     "regs/at[7].probe[2].is.ff",
+     "regs/at[7].probe[3].is.ff",
+     "regs/at[7].probe[4].is.ff",
+     "regs/at[7].probe[5].is.ff",
+     "regs/at[7].probe[6].is.ff",
+     "regs/at[7].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 8,
+    "name": "SLICE_X16Y8",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x95",
+    "cells": [
+     "regs/at[8].probe[0].is.ff",
+     "regs/at[8].probe[1].is.ff",
+     "regs/at[8].probe[2].is.ff",
+     "regs/at[8].probe[3].is.ff",
+     "regs/at[8].probe[4].is.ff",
+     "regs/at[8].probe[5].is.ff",
+     "regs/at[8].probe[6].is.ff",
+     "regs/at[8].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 9,
+    "name": "SLICE_X16Y9",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x08",
+    "cells": [
+     "regs/at[9].probe[0].is.ff",
+     "regs/at[9].probe[1].is.ff",
+     "regs/at[9].probe[2].is.ff",
+     "regs/at[9].probe[3].is.ff",
+     "regs/at[9].probe[4].is.ff",
+     "regs/at[9].probe[5].is.ff",
+     "regs/at[9].probe[6].is.ff",
+     "regs/at[9].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 10,
+    "name": "SLICE_X16Y10",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x54",
+    "cells": [
+     "regs/at[10].probe[0].is.ff",
+     "regs/at[10].probe[1].is.ff",
+     "regs/at[10].probe[2].is.ff",
+     "regs/at[10].probe[3].is.ff",
+     "regs/at[10].probe[4].is.ff",
+     "regs/at[10].probe[5].is.ff",
+     "regs/at[10].probe[6].is.ff",
+     "regs/at[10].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 11,
+    "name": "SLICE_X16Y11",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x66",
+    "cells": [
+     "regs/at[11].probe[0].is.ff",
+     "regs/at[11].probe[1].is.ff",
+     "regs/at[11].probe[2].is.ff",
+     "regs/at[11].probe[3].is.ff",
+     "regs/at[11].probe[4].is.ff",
+     "regs/at[11].probe[5].is.ff",
+     "regs/at[11].probe[6].is.ff",
+     "regs/at[11].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 12,
+    "name": "SLICE_X16Y12",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x77",
+    "cells": [
+     "regs/at[12].probe[0].is.ff",
+     "regs/at[12].probe[1].is.ff",
+     "regs/at[12].probe[2].is.ff",
+     "regs/at[12].probe[3].is.ff",
+     "regs/at[12].probe[4].is.ff",
+     "regs/at[12].probe[5].is.ff",
+     "regs/at[12].probe[6].is.ff",
+     "regs/at[12].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 13,
+    "name": "SLICE_X16Y13",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0xfd",
+    "cells": [
+     "regs/at[13].probe[0].is.ff",
+     "regs/at[13].probe[1].is.ff",
+     "regs/at[13].probe[2].is.ff",
+     "regs/at[13].probe[3].is.ff",
+     "regs/at[13].probe[4].is.ff",
+     "regs/at[13].probe[5].is.ff",
+     "regs/at[13].probe[6].is.ff",
+     "regs/at[13].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 14,
+    "name": "SLICE_X16Y14",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0xbb",
+    "cells": [
+     "regs/at[14].probe[0].is.ff",
+     "regs/at[14].probe[1].is.ff",
+     "regs/at[14].probe[2].is.ff",
+     "regs/at[14].probe[3].is.ff",
+     "regs/at[14].probe[4].is.ff",
+     "regs/at[14].probe[5].is.ff",
+     "regs/at[14].probe[6].is.ff",
+     "regs/at[14].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 15,
+    "name": "SLICE_X16Y15",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x78",
+    "cells": [
+     "regs/at[15].probe[0].is.ff",
+     "regs/at[15].probe[1].is.ff",
+     "regs/at[15].probe[2].is.ff",
+     "regs/at[15].probe[3].is.ff",
+     "regs/at[15].probe[4].is.ff",
+     "regs/at[15].probe[5].is.ff",
+     "regs/at[15].probe[6].is.ff",
+     "regs/at[15].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 16,
+    "name": "SLICE_X16Y16",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xa3",
+    "cells": [
+     "regs/at[16].probe[0].is.ff",
+     "regs/at[16].probe[1].is.ff",
+     "regs/at[16].probe[2].is.ff",
+     "regs/at[16].probe[3].is.ff",
+     "regs/at[16].probe[4].is.ff",
+     "regs/at[16].probe[5].is.ff",
+     "regs/at[16].probe[6].is.ff",
+     "regs/at[16].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 17,
+    "name": "SLICE_X16Y17",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x99",
+    "cells": [
+     "regs/at[17].probe[0].is.ff",
+     "regs/at[17].probe[1].is.ff",
+     "regs/at[17].probe[2].is.ff",
+     "regs/at[17].probe[3].is.ff",
+     "regs/at[17].probe[4].is.ff",
+     "regs/at[17].probe[5].is.ff",
+     "regs/at[17].probe[6].is.ff",
+     "regs/at[17].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 18,
+    "name": "SLICE_X16Y18",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x9d",
+    "cells": [
+     "regs/at[18].probe[0].is.ff",
+     "regs/at[18].probe[1].is.ff",
+     "regs/at[18].probe[2].is.ff",
+     "regs/at[18].probe[3].is.ff",
+     "regs/at[18].probe[4].is.ff",
+     "regs/at[18].probe[5].is.ff",
+     "regs/at[18].probe[6].is.ff",
+     "regs/at[18].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 19,
+    "name": "SLICE_X16Y19",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xeb",
+    "cells": [
+     "regs/at[19].probe[0].is.ff",
+     "regs/at[19].probe[1].is.ff",
+     "regs/at[19].probe[2].is.ff",
+     "regs/at[19].probe[3].is.ff",
+     "regs/at[19].probe[4].is.ff",
+     "regs/at[19].probe[5].is.ff",
+     "regs/at[19].probe[6].is.ff",
+     "regs/at[19].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 20,
+    "name": "SLICE_X16Y20",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xe9",
+    "cells": [
+     "regs/at[20].probe[0].is.ff",
+     "regs/at[20].probe[1].is.ff",
+     "regs/at[20].probe[2].is.ff",
+     "regs/at[20].probe[3].is.ff",
+     "regs/at[20].probe[4].is.ff",
+     "regs/at[20].probe[5].is.ff",
+     "regs/at[20].probe[6].is.ff",
+     "regs/at[20].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 21,
+    "name": "SLICE_X16Y21",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x84",
+    "cells": [
+     "regs/at[21].probe[0].is.ff",
+     "regs/at[21].probe[1].is.ff",
+     "regs/at[21].probe[2].is.ff",
+     "regs/at[21].probe[3].is.ff",
+     "regs/at[21].probe[4].is.ff",
+     "regs/at[21].probe[5].is.ff",
+     "regs/at[21].probe[6].is.ff",
+     "regs/at[21].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 22,
+    "name": "SLICE_X16Y22",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x84",
+    "cells": [
+     "regs/at[22].probe[0].is.ff",
+     "regs/at[22].probe[1].is.ff",
+     "regs/at[22].probe[2].is.ff",
+     "regs/at[22].probe[3].is.ff",
+     "regs/at[22].probe[4].is.ff",
+     "regs/at[22].probe[5].is.ff",
+     "regs/at[22].probe[6].is.ff",
+     "regs/at[22].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 23,
+    "name": "SLICE_X16Y23",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x88",
+    "cells": [
+     "regs/at[23].probe[0].is.ff",
+     "regs/at[23].probe[1].is.ff",
+     "regs/at[23].probe[2].is.ff",
+     "regs/at[23].probe[3].is.ff",
+     "regs/at[23].probe[4].is.ff",
+     "regs/at[23].probe[5].is.ff",
+     "regs/at[23].probe[6].is.ff",
+     "regs/at[23].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 24,
+    "name": "SLICE_X16Y24",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x46",
+    "cells": [
+     "regs/at[24].probe[0].is.ff",
+     "regs/at[24].probe[1].is.ff",
+     "regs/at[24].probe[2].is.ff",
+     "regs/at[24].probe[3].is.ff",
+     "regs/at[24].probe[4].is.ff",
+     "regs/at[24].probe[5].is.ff",
+     "regs/at[24].probe[6].is.ff",
+     "regs/at[24].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 25,
+    "name": "SLICE_X16Y25",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x25",
+    "cells": [
+     "regs/at[25].probe[0].is.ff",
+     "regs/at[25].probe[1].is.ff",
+     "regs/at[25].probe[2].is.ff",
+     "regs/at[25].probe[3].is.ff",
+     "regs/at[25].probe[4].is.ff",
+     "regs/at[25].probe[5].is.ff",
+     "regs/at[25].probe[6].is.ff",
+     "regs/at[25].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 26,
+    "name": "SLICE_X16Y26",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x88",
+    "cells": [
+     "regs/at[26].probe[0].is.ff",
+     "regs/at[26].probe[1].is.ff",
+     "regs/at[26].probe[2].is.ff",
+     "regs/at[26].probe[3].is.ff",
+     "regs/at[26].probe[4].is.ff",
+     "regs/at[26].probe[5].is.ff",
+     "regs/at[26].probe[6].is.ff",
+     "regs/at[26].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 27,
+    "name": "SLICE_X16Y27",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x95",
+    "cells": [
+     "regs/at[27].probe[0].is.ff",
+     "regs/at[27].probe[1].is.ff",
+     "regs/at[27].probe[2].is.ff",
+     "regs/at[27].probe[3].is.ff",
+     "regs/at[27].probe[4].is.ff",
+     "regs/at[27].probe[5].is.ff",
+     "regs/at[27].probe[6].is.ff",
+     "regs/at[27].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 28,
+    "name": "SLICE_X16Y28",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xf1",
+    "cells": [
+     "regs/at[28].probe[0].is.ff",
+     "regs/at[28].probe[1].is.ff",
+     "regs/at[28].probe[2].is.ff",
+     "regs/at[28].probe[3].is.ff",
+     "regs/at[28].probe[4].is.ff",
+     "regs/at[28].probe[5].is.ff",
+     "regs/at[28].probe[6].is.ff",
+     "regs/at[28].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 29,
+    "name": "SLICE_X16Y29",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x1d",
+    "cells": [
+     "regs/at[29].probe[0].is.ff",
+     "regs/at[29].probe[1].is.ff",
+     "regs/at[29].probe[2].is.ff",
+     "regs/at[29].probe[3].is.ff",
+     "regs/at[29].probe[4].is.ff",
+     "regs/at[29].probe[5].is.ff",
+     "regs/at[29].probe[6].is.ff",
+     "regs/at[29].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 30,
+    "name": "SLICE_X16Y30",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x37",
+    "cells": [
+     "regs/at[30].probe[0].is.ff",
+     "regs/at[30].probe[1].is.ff",
+     "regs/at[30].probe[2].is.ff",
+     "regs/at[30].probe[3].is.ff",
+     "regs/at[30].probe[4].is.ff",
+     "regs/at[30].probe[5].is.ff",
+     "regs/at[30].probe[6].is.ff",
+     "regs/at[30].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 31,
+    "name": "SLICE_X16Y31",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xf3",
+    "cells": [
+     "regs/at[31].probe[0].is.ff",
+     "regs/at[31].probe[1].is.ff",
+     "regs/at[31].probe[2].is.ff",
+     "regs/at[31].probe[3].is.ff",
+     "regs/at[31].probe[4].is.ff",
+     "regs/at[31].probe[5].is.ff",
+     "regs/at[31].probe[6].is.ff",
+     "regs/at[31].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 32,
+    "name": "SLICE_X16Y32",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xad",
+    "cells": [
+     "regs/at[32].probe[0].is.ff",
+     "regs/at[32].probe[1].is.ff",
+     "regs/at[32].probe[2].is.ff",
+     "regs/at[32].probe[3].is.ff",
+     "regs/at[32].probe[4].is.ff",
+     "regs/at[32].probe[5].is.ff",
+     "regs/at[32].probe[6].is.ff",
+     "regs/at[32].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 33,
+    "name": "SLICE_X16Y33",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0xd5",
+    "cells": [
+     "regs/at[33].probe[0].is.ff",
+     "regs/at[33].probe[1].is.ff",
+     "regs/at[33].probe[2].is.ff",
+     "regs/at[33].probe[3].is.ff",
+     "regs/at[33].probe[4].is.ff",
+     "regs/at[33].probe[5].is.ff",
+     "regs/at[33].probe[6].is.ff",
+     "regs/at[33].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 34,
+    "name": "SLICE_X16Y34",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0xab",
+    "cells": [
+     "regs/at[34].probe[0].is.ff",
+     "regs/at[34].probe[1].is.ff",
+     "regs/at[34].probe[2].is.ff",
+     "regs/at[34].probe[3].is.ff",
+     "regs/at[34].probe[4].is.ff",
+     "regs/at[34].probe[5].is.ff",
+     "regs/at[34].probe[6].is.ff",
+     "regs/at[34].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 35,
+    "name": "SLICE_X16Y35",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x65",
+    "cells": [
+     "regs/at[35].probe[0].is.ff",
+     "regs/at[35].probe[1].is.ff",
+     "regs/at[35].probe[2].is.ff",
+     "regs/at[35].probe[3].is.ff",
+     "regs/at[35].probe[4].is.ff",
+     "regs/at[35].probe[5].is.ff",
+     "regs/at[35].probe[6].is.ff",
+     "regs/at[35].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 36,
+    "name": "SLICE_X16Y36",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x5e",
+    "cells": [
+     "regs/at[36].probe[0].is.ff",
+     "regs/at[36].probe[1].is.ff",
+     "regs/at[36].probe[2].is.ff",
+     "regs/at[36].probe[3].is.ff",
+     "regs/at[36].probe[4].is.ff",
+     "regs/at[36].probe[5].is.ff",
+     "regs/at[36].probe[6].is.ff",
+     "regs/at[36].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 37,
+    "name": "SLICE_X16Y37",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x88",
+    "cells": [
+     "regs/at[37].probe[0].is.ff",
+     "regs/at[37].probe[1].is.ff",
+     "regs/at[37].probe[2].is.ff",
+     "regs/at[37].probe[3].is.ff",
+     "regs/at[37].probe[4].is.ff",
+     "regs/at[37].probe[5].is.ff",
+     "regs/at[37].probe[6].is.ff",
+     "regs/at[37].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 38,
+    "name": "SLICE_X16Y38",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x01",
+    "cells": [
+     "regs/at[38].probe[0].is.ff",
+     "regs/at[38].probe[1].is.ff",
+     "regs/at[38].probe[2].is.ff",
+     "regs/at[38].probe[3].is.ff",
+     "regs/at[38].probe[4].is.ff",
+     "regs/at[38].probe[5].is.ff",
+     "regs/at[38].probe[6].is.ff",
+     "regs/at[38].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 39,
+    "name": "SLICE_X16Y39",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x02",
+    "cells": [
+     "regs/at[39].probe[0].is.ff",
+     "regs/at[39].probe[1].is.ff",
+     "regs/at[39].probe[2].is.ff",
+     "regs/at[39].probe[3].is.ff",
+     "regs/at[39].probe[4].is.ff",
+     "regs/at[39].probe[5].is.ff",
+     "regs/at[39].probe[6].is.ff",
+     "regs/at[39].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 40,
+    "name": "SLICE_X16Y40",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xd3",
+    "cells": [
+     "regs/at[40].probe[0].is.ff",
+     "regs/at[40].probe[1].is.ff",
+     "regs/at[40].probe[2].is.ff",
+     "regs/at[40].probe[3].is.ff",
+     "regs/at[40].probe[4].is.ff",
+     "regs/at[40].probe[5].is.ff",
+     "regs/at[40].probe[6].is.ff",
+     "regs/at[40].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 41,
+    "name": "SLICE_X16Y41",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0xf6",
+    "cells": [
+     "regs/at[41].probe[0].is.ff",
+     "regs/at[41].probe[1].is.ff",
+     "regs/at[41].probe[2].is.ff",
+     "regs/at[41].probe[3].is.ff",
+     "regs/at[41].probe[4].is.ff",
+     "regs/at[41].probe[5].is.ff",
+     "regs/at[41].probe[6].is.ff",
+     "regs/at[41].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 42,
+    "name": "SLICE_X16Y42",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x21",
+    "cells": [
+     "regs/at[42].probe[0].is.ff",
+     "regs/at[42].probe[1].is.ff",
+     "regs/at[42].probe[2].is.ff",
+     "regs/at[42].probe[3].is.ff",
+     "regs/at[42].probe[4].is.ff",
+     "regs/at[42].probe[5].is.ff",
+     "regs/at[42].probe[6].is.ff",
+     "regs/at[42].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 43,
+    "name": "SLICE_X16Y43",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x0b",
+    "cells": [
+     "regs/at[43].probe[0].is.ff",
+     "regs/at[43].probe[1].is.ff",
+     "regs/at[43].probe[2].is.ff",
+     "regs/at[43].probe[3].is.ff",
+     "regs/at[43].probe[4].is.ff",
+     "regs/at[43].probe[5].is.ff",
+     "regs/at[43].probe[6].is.ff",
+     "regs/at[43].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 44,
+    "name": "SLICE_X16Y44",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x95",
+    "cells": [
+     "regs/at[44].probe[0].is.ff",
+     "regs/at[44].probe[1].is.ff",
+     "regs/at[44].probe[2].is.ff",
+     "regs/at[44].probe[3].is.ff",
+     "regs/at[44].probe[4].is.ff",
+     "regs/at[44].probe[5].is.ff",
+     "regs/at[44].probe[6].is.ff",
+     "regs/at[44].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 45,
+    "name": "SLICE_X16Y45",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x08",
+    "cells": [
+     "regs/at[45].probe[0].is.ff",
+     "regs/at[45].probe[1].is.ff",
+     "regs/at[45].probe[2].is.ff",
+     "regs/at[45].probe[3].is.ff",
+     "regs/at[45].probe[4].is.ff",
+     "regs/at[45].probe[5].is.ff",
+     "regs/at[45].probe[6].is.ff",
+     "regs/at[45].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 46,
+    "name": "SLICE_X16Y46",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x99",
+    "cells": [
+     "regs/at[46].probe[0].is.ff",
+     "regs/at[46].probe[1].is.ff",
+     "regs/at[46].probe[2].is.ff",
+     "regs/at[46].probe[3].is.ff",
+     "regs/at[46].probe[4].is.ff",
+     "regs/at[46].probe[5].is.ff",
+     "regs/at[46].probe[6].is.ff",
+     "regs/at[46].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 47,
+    "name": "SLICE_X16Y47",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xd9",
+    "cells": [
+     "regs/at[47].probe[0].is.ff",
+     "regs/at[47].probe[1].is.ff",
+     "regs/at[47].probe[2].is.ff",
+     "regs/at[47].probe[3].is.ff",
+     "regs/at[47].probe[4].is.ff",
+     "regs/at[47].probe[5].is.ff",
+     "regs/at[47].probe[6].is.ff",
+     "regs/at[47].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 48,
+    "name": "SLICE_X16Y48",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xd9",
+    "cells": [
+     "regs/at[48].probe[0].is.ff",
+     "regs/at[48].probe[1].is.ff",
+     "regs/at[48].probe[2].is.ff",
+     "regs/at[48].probe[3].is.ff",
+     "regs/at[48].probe[4].is.ff",
+     "regs/at[48].probe[5].is.ff",
+     "regs/at[48].probe[6].is.ff",
+     "regs/at[48].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 49,
+    "name": "SLICE_X16Y49",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x8d",
+    "cells": [
+     "regs/at[49].probe[0].is.ff",
+     "regs/at[49].probe[1].is.ff",
+     "regs/at[49].probe[2].is.ff",
+     "regs/at[49].probe[3].is.ff",
+     "regs/at[49].probe[4].is.ff",
+     "regs/at[49].probe[5].is.ff",
+     "regs/at[49].probe[6].is.ff",
+     "regs/at[49].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 50,
+    "name": "SLICE_X16Y50",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x60",
+    "cells": [
+     "regs/at[50].probe[0].is.ff",
+     "regs/at[50].probe[1].is.ff",
+     "regs/at[50].probe[2].is.ff",
+     "regs/at[50].probe[3].is.ff",
+     "regs/at[50].probe[4].is.ff",
+     "regs/at[50].probe[5].is.ff",
+     "regs/at[50].probe[6].is.ff",
+     "regs/at[50].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 51,
+    "name": "SLICE_X16Y51",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x4b",
+    "cells": [
+     "regs/at[51].probe[0].is.ff",
+     "regs/at[51].probe[1].is.ff",
+     "regs/at[51].probe[2].is.ff",
+     "regs/at[51].probe[3].is.ff",
+     "regs/at[51].probe[4].is.ff",
+     "regs/at[51].probe[5].is.ff",
+     "regs/at[51].probe[6].is.ff",
+     "regs/at[51].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 52,
+    "name": "SLICE_X16Y52",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xb3",
+    "cells": [
+     "regs/at[52].probe[0].is.ff",
+     "regs/at[52].probe[1].is.ff",
+     "regs/at[52].probe[2].is.ff",
+     "regs/at[52].probe[3].is.ff",
+     "regs/at[52].probe[4].is.ff",
+     "regs/at[52].probe[5].is.ff",
+     "regs/at[52].probe[6].is.ff",
+     "regs/at[52].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 53,
+    "name": "SLICE_X16Y53",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x58",
+    "cells": [
+     "regs/at[53].probe[0].is.ff",
+     "regs/at[53].probe[1].is.ff",
+     "regs/at[53].probe[2].is.ff",
+     "regs/at[53].probe[3].is.ff",
+     "regs/at[53].probe[4].is.ff",
+     "regs/at[53].probe[5].is.ff",
+     "regs/at[53].probe[6].is.ff",
+     "regs/at[53].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 54,
+    "name": "SLICE_X16Y54",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x7c",
+    "cells": [
+     "regs/at[54].probe[0].is.ff",
+     "regs/at[54].probe[1].is.ff",
+     "regs/at[54].probe[2].is.ff",
+     "regs/at[54].probe[3].is.ff",
+     "regs/at[54].probe[4].is.ff",
+     "regs/at[54].probe[5].is.ff",
+     "regs/at[54].probe[6].is.ff",
+     "regs/at[54].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 55,
+    "name": "SLICE_X16Y55",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x2a",
+    "cells": [
+     "regs/at[55].probe[0].is.ff",
+     "regs/at[55].probe[1].is.ff",
+     "regs/at[55].probe[2].is.ff",
+     "regs/at[55].probe[3].is.ff",
+     "regs/at[55].probe[4].is.ff",
+     "regs/at[55].probe[5].is.ff",
+     "regs/at[55].probe[6].is.ff",
+     "regs/at[55].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 56,
+    "name": "SLICE_X16Y56",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x69",
+    "cells": [
+     "regs/at[56].probe[0].is.ff",
+     "regs/at[56].probe[1].is.ff",
+     "regs/at[56].probe[2].is.ff",
+     "regs/at[56].probe[3].is.ff",
+     "regs/at[56].probe[4].is.ff",
+     "regs/at[56].probe[5].is.ff",
+     "regs/at[56].probe[6].is.ff",
+     "regs/at[56].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 57,
+    "name": "SLICE_X16Y57",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0xbb",
+    "cells": [
+     "regs/at[57].probe[0].is.ff",
+     "regs/at[57].probe[1].is.ff",
+     "regs/at[57].probe[2].is.ff",
+     "regs/at[57].probe[3].is.ff",
+     "regs/at[57].probe[4].is.ff",
+     "regs/at[57].probe[5].is.ff",
+     "regs/at[57].probe[6].is.ff",
+     "regs/at[57].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 58,
+    "name": "SLICE_X16Y58",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0xf4",
+    "cells": [
+     "regs/at[58].probe[0].is.ff",
+     "regs/at[58].probe[1].is.ff",
+     "regs/at[58].probe[2].is.ff",
+     "regs/at[58].probe[3].is.ff",
+     "regs/at[58].probe[4].is.ff",
+     "regs/at[58].probe[5].is.ff",
+     "regs/at[58].probe[6].is.ff",
+     "regs/at[58].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 59,
+    "name": "SLICE_X16Y59",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xe3",
+    "cells": [
+     "regs/at[59].probe[0].is.ff",
+     "regs/at[59].probe[1].is.ff",
+     "regs/at[59].probe[2].is.ff",
+     "regs/at[59].probe[3].is.ff",
+     "regs/at[59].probe[4].is.ff",
+     "regs/at[59].probe[5].is.ff",
+     "regs/at[59].probe[6].is.ff",
+     "regs/at[59].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 60,
+    "name": "SLICE_X16Y60",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xc2",
+    "cells": [
+     "regs/at[60].probe[0].is.ff",
+     "regs/at[60].probe[1].is.ff",
+     "regs/at[60].probe[2].is.ff",
+     "regs/at[60].probe[3].is.ff",
+     "regs/at[60].probe[4].is.ff",
+     "regs/at[60].probe[5].is.ff",
+     "regs/at[60].probe[6].is.ff",
+     "regs/at[60].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 61,
+    "name": "SLICE_X16Y61",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x6e",
+    "cells": [
+     "regs/at[61].probe[0].is.ff",
+     "regs/at[61].probe[1].is.ff",
+     "regs/at[61].probe[2].is.ff",
+     "regs/at[61].probe[3].is.ff",
+     "regs/at[61].probe[4].is.ff",
+     "regs/at[61].probe[5].is.ff",
+     "regs/at[61].probe[6].is.ff",
+     "regs/at[61].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 62,
+    "name": "SLICE_X16Y62",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0xd5",
+    "cells": [
+     "regs/at[62].probe[0].is.ff",
+     "regs/at[62].probe[1].is.ff",
+     "regs/at[62].probe[2].is.ff",
+     "regs/at[62].probe[3].is.ff",
+     "regs/at[62].probe[4].is.ff",
+     "regs/at[62].probe[5].is.ff",
+     "regs/at[62].probe[6].is.ff",
+     "regs/at[62].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 63,
+    "name": "SLICE_X16Y63",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x3f",
+    "cells": [
+     "regs/at[63].probe[0].is.ff",
+     "regs/at[63].probe[1].is.ff",
+     "regs/at[63].probe[2].is.ff",
+     "regs/at[63].probe[3].is.ff",
+     "regs/at[63].probe[4].is.ff",
+     "regs/at[63].probe[5].is.ff",
+     "regs/at[63].probe[6].is.ff",
+     "regs/at[63].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 64,
+    "name": "SLICE_X16Y64",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x93",
+    "cells": [
+     "regs/at[64].probe[0].is.ff",
+     "regs/at[64].probe[1].is.ff",
+     "regs/at[64].probe[2].is.ff",
+     "regs/at[64].probe[3].is.ff",
+     "regs/at[64].probe[4].is.ff",
+     "regs/at[64].probe[5].is.ff",
+     "regs/at[64].probe[6].is.ff",
+     "regs/at[64].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 65,
+    "name": "SLICE_X16Y65",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x5a",
+    "cells": [
+     "regs/at[65].probe[0].is.ff",
+     "regs/at[65].probe[1].is.ff",
+     "regs/at[65].probe[2].is.ff",
+     "regs/at[65].probe[3].is.ff",
+     "regs/at[65].probe[4].is.ff",
+     "regs/at[65].probe[5].is.ff",
+     "regs/at[65].probe[6].is.ff",
+     "regs/at[65].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 66,
+    "name": "SLICE_X16Y66",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x01",
+    "cells": [
+     "regs/at[66].probe[0].is.ff",
+     "regs/at[66].probe[1].is.ff",
+     "regs/at[66].probe[2].is.ff",
+     "regs/at[66].probe[3].is.ff",
+     "regs/at[66].probe[4].is.ff",
+     "regs/at[66].probe[5].is.ff",
+     "regs/at[66].probe[6].is.ff",
+     "regs/at[66].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 67,
+    "name": "SLICE_X16Y67",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xab",
+    "cells": [
+     "regs/at[67].probe[0].is.ff",
+     "regs/at[67].probe[1].is.ff",
+     "regs/at[67].probe[2].is.ff",
+     "regs/at[67].probe[3].is.ff",
+     "regs/at[67].probe[4].is.ff",
+     "regs/at[67].probe[5].is.ff",
+     "regs/at[67].probe[6].is.ff",
+     "regs/at[67].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 68,
+    "name": "SLICE_X16Y68",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xe6",
+    "cells": [
+     "regs/at[68].probe[0].is.ff",
+     "regs/at[68].probe[1].is.ff",
+     "regs/at[68].probe[2].is.ff",
+     "regs/at[68].probe[3].is.ff",
+     "regs/at[68].probe[4].is.ff",
+     "regs/at[68].probe[5].is.ff",
+     "regs/at[68].probe[6].is.ff",
+     "regs/at[68].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 69,
+    "name": "SLICE_X16Y69",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x0e",
+    "cells": [
+     "regs/at[69].probe[0].is.ff",
+     "regs/at[69].probe[1].is.ff",
+     "regs/at[69].probe[2].is.ff",
+     "regs/at[69].probe[3].is.ff",
+     "regs/at[69].probe[4].is.ff",
+     "regs/at[69].probe[5].is.ff",
+     "regs/at[69].probe[6].is.ff",
+     "regs/at[69].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 70,
+    "name": "SLICE_X16Y70",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x40",
+    "cells": [
+     "regs/at[70].probe[0].is.ff",
+     "regs/at[70].probe[1].is.ff",
+     "regs/at[70].probe[2].is.ff",
+     "regs/at[70].probe[3].is.ff",
+     "regs/at[70].probe[4].is.ff",
+     "regs/at[70].probe[5].is.ff",
+     "regs/at[70].probe[6].is.ff",
+     "regs/at[70].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 71,
+    "name": "SLICE_X16Y71",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xca",
+    "cells": [
+     "regs/at[71].probe[0].is.ff",
+     "regs/at[71].probe[1].is.ff",
+     "regs/at[71].probe[2].is.ff",
+     "regs/at[71].probe[3].is.ff",
+     "regs/at[71].probe[4].is.ff",
+     "regs/at[71].probe[5].is.ff",
+     "regs/at[71].probe[6].is.ff",
+     "regs/at[71].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 72,
+    "name": "SLICE_X16Y72",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x42",
+    "cells": [
+     "regs/at[72].probe[0].is.ff",
+     "regs/at[72].probe[1].is.ff",
+     "regs/at[72].probe[2].is.ff",
+     "regs/at[72].probe[3].is.ff",
+     "regs/at[72].probe[4].is.ff",
+     "regs/at[72].probe[5].is.ff",
+     "regs/at[72].probe[6].is.ff",
+     "regs/at[72].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 73,
+    "name": "SLICE_X16Y73",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x84",
+    "cells": [
+     "regs/at[73].probe[0].is.ff",
+     "regs/at[73].probe[1].is.ff",
+     "regs/at[73].probe[2].is.ff",
+     "regs/at[73].probe[3].is.ff",
+     "regs/at[73].probe[4].is.ff",
+     "regs/at[73].probe[5].is.ff",
+     "regs/at[73].probe[6].is.ff",
+     "regs/at[73].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 74,
+    "name": "SLICE_X16Y74",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x68",
+    "cells": [
+     "regs/at[74].probe[0].is.ff",
+     "regs/at[74].probe[1].is.ff",
+     "regs/at[74].probe[2].is.ff",
+     "regs/at[74].probe[3].is.ff",
+     "regs/at[74].probe[4].is.ff",
+     "regs/at[74].probe[5].is.ff",
+     "regs/at[74].probe[6].is.ff",
+     "regs/at[74].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 75,
+    "name": "SLICE_X16Y75",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x10",
+    "cells": [
+     "regs/at[75].probe[0].is.ff",
+     "regs/at[75].probe[1].is.ff",
+     "regs/at[75].probe[2].is.ff",
+     "regs/at[75].probe[3].is.ff",
+     "regs/at[75].probe[4].is.ff",
+     "regs/at[75].probe[5].is.ff",
+     "regs/at[75].probe[6].is.ff",
+     "regs/at[75].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 76,
+    "name": "SLICE_X16Y76",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x2d",
+    "cells": [
+     "regs/at[76].probe[0].is.ff",
+     "regs/at[76].probe[1].is.ff",
+     "regs/at[76].probe[2].is.ff",
+     "regs/at[76].probe[3].is.ff",
+     "regs/at[76].probe[4].is.ff",
+     "regs/at[76].probe[5].is.ff",
+     "regs/at[76].probe[6].is.ff",
+     "regs/at[76].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 77,
+    "name": "SLICE_X16Y77",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x03",
+    "cells": [
+     "regs/at[77].probe[0].is.ff",
+     "regs/at[77].probe[1].is.ff",
+     "regs/at[77].probe[2].is.ff",
+     "regs/at[77].probe[3].is.ff",
+     "regs/at[77].probe[4].is.ff",
+     "regs/at[77].probe[5].is.ff",
+     "regs/at[77].probe[6].is.ff",
+     "regs/at[77].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 78,
+    "name": "SLICE_X16Y78",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x08",
+    "cells": [
+     "regs/at[78].probe[0].is.ff",
+     "regs/at[78].probe[1].is.ff",
+     "regs/at[78].probe[2].is.ff",
+     "regs/at[78].probe[3].is.ff",
+     "regs/at[78].probe[4].is.ff",
+     "regs/at[78].probe[5].is.ff",
+     "regs/at[78].probe[6].is.ff",
+     "regs/at[78].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 79,
+    "name": "SLICE_X16Y79",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x4d",
+    "cells": [
+     "regs/at[79].probe[0].is.ff",
+     "regs/at[79].probe[1].is.ff",
+     "regs/at[79].probe[2].is.ff",
+     "regs/at[79].probe[3].is.ff",
+     "regs/at[79].probe[4].is.ff",
+     "regs/at[79].probe[5].is.ff",
+     "regs/at[79].probe[6].is.ff",
+     "regs/at[79].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 80,
+    "name": "SLICE_X16Y80",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x1a",
+    "cells": [
+     "regs/at[80].probe[0].is.ff",
+     "regs/at[80].probe[1].is.ff",
+     "regs/at[80].probe[2].is.ff",
+     "regs/at[80].probe[3].is.ff",
+     "regs/at[80].probe[4].is.ff",
+     "regs/at[80].probe[5].is.ff",
+     "regs/at[80].probe[6].is.ff",
+     "regs/at[80].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 81,
+    "name": "SLICE_X16Y81",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0xa6",
+    "cells": [
+     "regs/at[81].probe[0].is.ff",
+     "regs/at[81].probe[1].is.ff",
+     "regs/at[81].probe[2].is.ff",
+     "regs/at[81].probe[3].is.ff",
+     "regs/at[81].probe[4].is.ff",
+     "regs/at[81].probe[5].is.ff",
+     "regs/at[81].probe[6].is.ff",
+     "regs/at[81].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 82,
+    "name": "SLICE_X16Y82",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0xf9",
+    "cells": [
+     "regs/at[82].probe[0].is.ff",
+     "regs/at[82].probe[1].is.ff",
+     "regs/at[82].probe[2].is.ff",
+     "regs/at[82].probe[3].is.ff",
+     "regs/at[82].probe[4].is.ff",
+     "regs/at[82].probe[5].is.ff",
+     "regs/at[82].probe[6].is.ff",
+     "regs/at[82].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 83,
+    "name": "SLICE_X16Y83",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xa5",
+    "cells": [
+     "regs/at[83].probe[0].is.ff",
+     "regs/at[83].probe[1].is.ff",
+     "regs/at[83].probe[2].is.ff",
+     "regs/at[83].probe[3].is.ff",
+     "regs/at[83].probe[4].is.ff",
+     "regs/at[83].probe[5].is.ff",
+     "regs/at[83].probe[6].is.ff",
+     "regs/at[83].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 84,
+    "name": "SLICE_X16Y84",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xfe",
+    "cells": [
+     "regs/at[84].probe[0].is.ff",
+     "regs/at[84].probe[1].is.ff",
+     "regs/at[84].probe[2].is.ff",
+     "regs/at[84].probe[3].is.ff",
+     "regs/at[84].probe[4].is.ff",
+     "regs/at[84].probe[5].is.ff",
+     "regs/at[84].probe[6].is.ff",
+     "regs/at[84].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 85,
+    "name": "SLICE_X16Y85",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x0a",
+    "cells": [
+     "regs/at[85].probe[0].is.ff",
+     "regs/at[85].probe[1].is.ff",
+     "regs/at[85].probe[2].is.ff",
+     "regs/at[85].probe[3].is.ff",
+     "regs/at[85].probe[4].is.ff",
+     "regs/at[85].probe[5].is.ff",
+     "regs/at[85].probe[6].is.ff",
+     "regs/at[85].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 86,
+    "name": "SLICE_X16Y86",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x2f",
+    "cells": [
+     "regs/at[86].probe[0].is.ff",
+     "regs/at[86].probe[1].is.ff",
+     "regs/at[86].probe[2].is.ff",
+     "regs/at[86].probe[3].is.ff",
+     "regs/at[86].probe[4].is.ff",
+     "regs/at[86].probe[5].is.ff",
+     "regs/at[86].probe[6].is.ff",
+     "regs/at[86].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 87,
+    "name": "SLICE_X16Y87",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x16",
+    "cells": [
+     "regs/at[87].probe[0].is.ff",
+     "regs/at[87].probe[1].is.ff",
+     "regs/at[87].probe[2].is.ff",
+     "regs/at[87].probe[3].is.ff",
+     "regs/at[87].probe[4].is.ff",
+     "regs/at[87].probe[5].is.ff",
+     "regs/at[87].probe[6].is.ff",
+     "regs/at[87].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 88,
+    "name": "SLICE_X16Y88",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xf6",
+    "cells": [
+     "regs/at[88].probe[0].is.ff",
+     "regs/at[88].probe[1].is.ff",
+     "regs/at[88].probe[2].is.ff",
+     "regs/at[88].probe[3].is.ff",
+     "regs/at[88].probe[4].is.ff",
+     "regs/at[88].probe[5].is.ff",
+     "regs/at[88].probe[6].is.ff",
+     "regs/at[88].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 89,
+    "name": "SLICE_X16Y89",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x63",
+    "cells": [
+     "regs/at[89].probe[0].is.ff",
+     "regs/at[89].probe[1].is.ff",
+     "regs/at[89].probe[2].is.ff",
+     "regs/at[89].probe[3].is.ff",
+     "regs/at[89].probe[4].is.ff",
+     "regs/at[89].probe[5].is.ff",
+     "regs/at[89].probe[6].is.ff",
+     "regs/at[89].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 90,
+    "name": "SLICE_X16Y90",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x79",
+    "cells": [
+     "regs/at[90].probe[0].is.ff",
+     "regs/at[90].probe[1].is.ff",
+     "regs/at[90].probe[2].is.ff",
+     "regs/at[90].probe[3].is.ff",
+     "regs/at[90].probe[4].is.ff",
+     "regs/at[90].probe[5].is.ff",
+     "regs/at[90].probe[6].is.ff",
+     "regs/at[90].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 91,
+    "name": "SLICE_X16Y91",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x47",
+    "cells": [
+     "regs/at[91].probe[0].is.ff",
+     "regs/at[91].probe[1].is.ff",
+     "regs/at[91].probe[2].is.ff",
+     "regs/at[91].probe[3].is.ff",
+     "regs/at[91].probe[4].is.ff",
+     "regs/at[91].probe[5].is.ff",
+     "regs/at[91].probe[6].is.ff",
+     "regs/at[91].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 92,
+    "name": "SLICE_X16Y92",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xfe",
+    "cells": [
+     "regs/at[92].probe[0].is.ff",
+     "regs/at[92].probe[1].is.ff",
+     "regs/at[92].probe[2].is.ff",
+     "regs/at[92].probe[3].is.ff",
+     "regs/at[92].probe[4].is.ff",
+     "regs/at[92].probe[5].is.ff",
+     "regs/at[92].probe[6].is.ff",
+     "regs/at[92].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 93,
+    "name": "SLICE_X16Y93",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x26",
+    "cells": [
+     "regs/at[93].probe[0].is.ff",
+     "regs/at[93].probe[1].is.ff",
+     "regs/at[93].probe[2].is.ff",
+     "regs/at[93].probe[3].is.ff",
+     "regs/at[93].probe[4].is.ff",
+     "regs/at[93].probe[5].is.ff",
+     "regs/at[93].probe[6].is.ff",
+     "regs/at[93].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 94,
+    "name": "SLICE_X16Y94",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0xc9",
+    "cells": [
+     "regs/at[94].probe[0].is.ff",
+     "regs/at[94].probe[1].is.ff",
+     "regs/at[94].probe[2].is.ff",
+     "regs/at[94].probe[3].is.ff",
+     "regs/at[94].probe[4].is.ff",
+     "regs/at[94].probe[5].is.ff",
+     "regs/at[94].probe[6].is.ff",
+     "regs/at[94].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 95,
+    "name": "SLICE_X16Y95",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x31",
+    "cells": [
+     "regs/at[95].probe[0].is.ff",
+     "regs/at[95].probe[1].is.ff",
+     "regs/at[95].probe[2].is.ff",
+     "regs/at[95].probe[3].is.ff",
+     "regs/at[95].probe[4].is.ff",
+     "regs/at[95].probe[5].is.ff",
+     "regs/at[95].probe[6].is.ff",
+     "regs/at[95].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 96,
+    "name": "SLICE_X16Y96",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xcd",
+    "cells": [
+     "regs/at[96].probe[0].is.ff",
+     "regs/at[96].probe[1].is.ff",
+     "regs/at[96].probe[2].is.ff",
+     "regs/at[96].probe[3].is.ff",
+     "regs/at[96].probe[4].is.ff",
+     "regs/at[96].probe[5].is.ff",
+     "regs/at[96].probe[6].is.ff",
+     "regs/at[96].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 97,
+    "name": "SLICE_X16Y97",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0xee",
+    "cells": [
+     "regs/at[97].probe[0].is.ff",
+     "regs/at[97].probe[1].is.ff",
+     "regs/at[97].probe[2].is.ff",
+     "regs/at[97].probe[3].is.ff",
+     "regs/at[97].probe[4].is.ff",
+     "regs/at[97].probe[5].is.ff",
+     "regs/at[97].probe[6].is.ff",
+     "regs/at[97].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 98,
+    "name": "SLICE_X16Y98",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0xef",
+    "cells": [
+     "regs/at[98].probe[0].is.ff",
+     "regs/at[98].probe[1].is.ff",
+     "regs/at[98].probe[2].is.ff",
+     "regs/at[98].probe[3].is.ff",
+     "regs/at[98].probe[4].is.ff",
+     "regs/at[98].probe[5].is.ff",
+     "regs/at[98].probe[6].is.ff",
+     "regs/at[98].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 99,
+    "name": "SLICE_X16Y99",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xf6",
+    "cells": [
+     "regs/at[99].probe[0].is.ff",
+     "regs/at[99].probe[1].is.ff",
+     "regs/at[99].probe[2].is.ff",
+     "regs/at[99].probe[3].is.ff",
+     "regs/at[99].probe[4].is.ff",
+     "regs/at[99].probe[5].is.ff",
+     "regs/at[99].probe[6].is.ff",
+     "regs/at[99].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 100,
+    "name": "SLICE_X10Y7",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xb0",
+    "cells": [
+     "regs/at[100].probe[0].is.ff",
+     "regs/at[100].probe[1].is.ff",
+     "regs/at[100].probe[2].is.ff",
+     "regs/at[100].probe[3].is.ff",
+     "regs/at[100].probe[4].is.ff",
+     "regs/at[100].probe[5].is.ff",
+     "regs/at[100].probe[6].is.ff",
+     "regs/at[100].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 101,
+    "name": "SLICE_X12Y44",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0xc3",
+    "cells": [
+     "regs/at[101].probe[0].is.ff",
+     "regs/at[101].probe[1].is.ff",
+     "regs/at[101].probe[2].is.ff",
+     "regs/at[101].probe[3].is.ff",
+     "regs/at[101].probe[4].is.ff",
+     "regs/at[101].probe[5].is.ff",
+     "regs/at[101].probe[6].is.ff",
+     "regs/at[101].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 102,
+    "name": "SLICE_X20Y81",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x43",
+    "cells": [
+     "regs/at[102].probe[0].is.ff",
+     "regs/at[102].probe[1].is.ff",
+     "regs/at[102].probe[2].is.ff",
+     "regs/at[102].probe[3].is.ff",
+     "regs/at[102].probe[4].is.ff",
+     "regs/at[102].probe[5].is.ff",
+     "regs/at[102].probe[6].is.ff",
+     "regs/at[102].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 103,
+    "name": "SLICE_X24Y18",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0xe2",
+    "cells": [
+     "regs/at[103].probe[0].is.ff",
+     "regs/at[103].probe[1].is.ff",
+     "regs/at[103].probe[2].is.ff",
+     "regs/at[103].probe[3].is.ff",
+     "regs/at[103].probe[4].is.ff",
+     "regs/at[103].probe[5].is.ff",
+     "regs/at[103].probe[6].is.ff",
+     "regs/at[103].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 104,
+    "name": "SLICE_X28Y55",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0xda",
+    "cells": [
+     "regs/at[104].probe[0].is.ff",
+     "regs/at[104].probe[1].is.ff",
+     "regs/at[104].probe[2].is.ff",
+     "regs/at[104].probe[3].is.ff",
+     "regs/at[104].probe[4].is.ff",
+     "regs/at[104].probe[5].is.ff",
+     "regs/at[104].probe[6].is.ff",
+     "regs/at[104].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 105,
+    "name": "SLICE_X30Y92",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x68",
+    "cells": [
+     "regs/at[105].probe[0].is.ff",
+     "regs/at[105].probe[1].is.ff",
+     "regs/at[105].probe[2].is.ff",
+     "regs/at[105].probe[3].is.ff",
+     "regs/at[105].probe[4].is.ff",
+     "regs/at[105].probe[5].is.ff",
+     "regs/at[105].probe[6].is.ff",
+     "regs/at[105].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 106,
+    "name": "SLICE_X32Y29",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDCE",
+    "init": "0x9e",
+    "cells": [
+     "regs/at[106].probe[0].is.ff",
+     "regs/at[106].probe[1].is.ff",
+     "regs/at[106].probe[2].is.ff",
+     "regs/at[106].probe[3].is.ff",
+     "regs/at[106].probe[4].is.ff",
+     "regs/at[106].probe[5].is.ff",
+     "regs/at[106].probe[6].is.ff",
+     "regs/at[106].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 107,
+    "name": "SLICE_X34Y66",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDPE",
+    "init": "0x44",
+    "cells": [
+     "regs/at[107].probe[0].is.ff",
+     "regs/at[107].probe[1].is.ff",
+     "regs/at[107].probe[2].is.ff",
+     "regs/at[107].probe[3].is.ff",
+     "regs/at[107].probe[4].is.ff",
+     "regs/at[107].probe[5].is.ff",
+     "regs/at[107].probe[6].is.ff",
+     "regs/at[107].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 108,
+    "name": "SLICE_X38Y3",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x0c",
+    "cells": [
+     "regs/at[108].probe[0].is.ff",
+     "regs/at[108].probe[1].is.ff",
+     "regs/at[108].probe[2].is.ff",
+     "regs/at[108].probe[3].is.ff",
+     "regs/at[108].probe[4].is.ff",
+     "regs/at[108].probe[5].is.ff",
+     "regs/at[108].probe[6].is.ff",
+     "regs/at[108].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 109,
+    "name": "SLICE_X42Y40",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDSE",
+    "init": "0x5b",
+    "cells": [
+     "regs/at[109].probe[0].is.ff",
+     "regs/at[109].probe[1].is.ff",
+     "regs/at[109].probe[2].is.ff",
+     "regs/at[109].probe[3].is.ff",
+     "regs/at[109].probe[4].is.ff",
+     "regs/at[109].probe[5].is.ff",
+     "regs/at[109].probe[6].is.ff",
+     "regs/at[109].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 110,
+    "name": "SLICE_X10Y77",
+    "kind_of_site": "SLICEM",
+    "primitive": "FDRE",
+    "init": "0x69",
+    "cells": [
+     "regs/at[110].probe[0].is.ff",
+     "regs/at[110].probe[1].is.ff",
+     "regs/at[110].probe[2].is.ff",
+     "regs/at[110].probe[3].is.ff",
+     "regs/at[110].probe[4].is.ff",
+     "regs/at[110].probe[5].is.ff",
+     "regs/at[110].probe[6].is.ff",
+     "regs/at[110].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 111,
+    "name": "SLICE_X17Y0",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0xfb",
+    "cells": [
+     "regs/at[111].probe[0].is.ff",
+     "regs/at[111].probe[1].is.ff",
+     "regs/at[111].probe[2].is.ff",
+     "regs/at[111].probe[3].is.ff",
+     "regs/at[111].probe[4].is.ff",
+     "regs/at[111].probe[5].is.ff",
+     "regs/at[111].probe[6].is.ff",
+     "regs/at[111].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 112,
+    "name": "SLICE_X17Y1",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x3c",
+    "cells": [
+     "regs/at[112].probe[0].is.ff",
+     "regs/at[112].probe[1].is.ff",
+     "regs/at[112].probe[2].is.ff",
+     "regs/at[112].probe[3].is.ff",
+     "regs/at[112].probe[4].is.ff",
+     "regs/at[112].probe[5].is.ff",
+     "regs/at[112].probe[6].is.ff",
+     "regs/at[112].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 113,
+    "name": "SLICE_X17Y2",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xee",
+    "cells": [
+     "regs/at[113].probe[0].is.ff",
+     "regs/at[113].probe[1].is.ff",
+     "regs/at[113].probe[2].is.ff",
+     "regs/at[113].probe[3].is.ff",
+     "regs/at[113].probe[4].is.ff",
+     "regs/at[113].probe[5].is.ff",
+     "regs/at[113].probe[6].is.ff",
+     "regs/at[113].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 114,
+    "name": "SLICE_X17Y3",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x7a",
+    "cells": [
+     "regs/at[114].probe[0].is.ff",
+     "regs/at[114].probe[1].is.ff",
+     "regs/at[114].probe[2].is.ff",
+     "regs/at[114].probe[3].is.ff",
+     "regs/at[114].probe[4].is.ff",
+     "regs/at[114].probe[5].is.ff",
+     "regs/at[114].probe[6].is.ff",
+     "regs/at[114].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 115,
+    "name": "SLICE_X17Y4",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x75",
+    "cells": [
+     "regs/at[115].probe[0].is.ff",
+     "regs/at[115].probe[1].is.ff",
+     "regs/at[115].probe[2].is.ff",
+     "regs/at[115].probe[3].is.ff",
+     "regs/at[115].probe[4].is.ff",
+     "regs/at[115].probe[5].is.ff",
+     "regs/at[115].probe[6].is.ff",
+     "regs/at[115].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 116,
+    "name": "SLICE_X17Y5",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x80",
+    "cells": [
+     "regs/at[116].probe[0].is.ff",
+     "regs/at[116].probe[1].is.ff",
+     "regs/at[116].probe[2].is.ff",
+     "regs/at[116].probe[3].is.ff",
+     "regs/at[116].probe[4].is.ff",
+     "regs/at[116].probe[5].is.ff",
+     "regs/at[116].probe[6].is.ff",
+     "regs/at[116].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 117,
+    "name": "SLICE_X17Y6",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x33",
+    "cells": [
+     "regs/at[117].probe[0].is.ff",
+     "regs/at[117].probe[1].is.ff",
+     "regs/at[117].probe[2].is.ff",
+     "regs/at[117].probe[3].is.ff",
+     "regs/at[117].probe[4].is.ff",
+     "regs/at[117].probe[5].is.ff",
+     "regs/at[117].probe[6].is.ff",
+     "regs/at[117].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 118,
+    "name": "SLICE_X17Y7",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x96",
+    "cells": [
+     "regs/at[118].probe[0].is.ff",
+     "regs/at[118].probe[1].is.ff",
+     "regs/at[118].probe[2].is.ff",
+     "regs/at[118].probe[3].is.ff",
+     "regs/at[118].probe[4].is.ff",
+     "regs/at[118].probe[5].is.ff",
+     "regs/at[118].probe[6].is.ff",
+     "regs/at[118].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 119,
+    "name": "SLICE_X17Y8",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x8d",
+    "cells": [
+     "regs/at[119].probe[0].is.ff",
+     "regs/at[119].probe[1].is.ff",
+     "regs/at[119].probe[2].is.ff",
+     "regs/at[119].probe[3].is.ff",
+     "regs/at[119].probe[4].is.ff",
+     "regs/at[119].probe[5].is.ff",
+     "regs/at[119].probe[6].is.ff",
+     "regs/at[119].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 120,
+    "name": "SLICE_X17Y9",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0xdd",
+    "cells": [
+     "regs/at[120].probe[0].is.ff",
+     "regs/at[120].probe[1].is.ff",
+     "regs/at[120].probe[2].is.ff",
+     "regs/at[120].probe[3].is.ff",
+     "regs/at[120].probe[4].is.ff",
+     "regs/at[120].probe[5].is.ff",
+     "regs/at[120].probe[6].is.ff",
+     "regs/at[120].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 121,
+    "name": "SLICE_X17Y10",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x97",
+    "cells": [
+     "regs/at[121].probe[0].is.ff",
+     "regs/at[121].probe[1].is.ff",
+     "regs/at[121].probe[2].is.ff",
+     "regs/at[121].probe[3].is.ff",
+     "regs/at[121].probe[4].is.ff",
+     "regs/at[121].probe[5].is.ff",
+     "regs/at[121].probe[6].is.ff",
+     "regs/at[121].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 122,
+    "name": "SLICE_X17Y11",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x07",
+    "cells": [
+     "regs/at[122].probe[0].is.ff",
+     "regs/at[122].probe[1].is.ff",
+     "regs/at[122].probe[2].is.ff",
+     "regs/at[122].probe[3].is.ff",
+     "regs/at[122].probe[4].is.ff",
+     "regs/at[122].probe[5].is.ff",
+     "regs/at[122].probe[6].is.ff",
+     "regs/at[122].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 123,
+    "name": "SLICE_X17Y12",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x33",
+    "cells": [
+     "regs/at[123].probe[0].is.ff",
+     "regs/at[123].probe[1].is.ff",
+     "regs/at[123].probe[2].is.ff",
+     "regs/at[123].probe[3].is.ff",
+     "regs/at[123].probe[4].is.ff",
+     "regs/at[123].probe[5].is.ff",
+     "regs/at[123].probe[6].is.ff",
+     "regs/at[123].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 124,
+    "name": "SLICE_X17Y13",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x40",
+    "cells": [
+     "regs/at[124].probe[0].is.ff",
+     "regs/at[124].probe[1].is.ff",
+     "regs/at[124].probe[2].is.ff",
+     "regs/at[124].probe[3].is.ff",
+     "regs/at[124].probe[4].is.ff",
+     "regs/at[124].probe[5].is.ff",
+     "regs/at[124].probe[6].is.ff",
+     "regs/at[124].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 125,
+    "name": "SLICE_X17Y14",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x66",
+    "cells": [
+     "regs/at[125].probe[0].is.ff",
+     "regs/at[125].probe[1].is.ff",
+     "regs/at[125].probe[2].is.ff",
+     "regs/at[125].probe[3].is.ff",
+     "regs/at[125].probe[4].is.ff",
+     "regs/at[125].probe[5].is.ff",
+     "regs/at[125].probe[6].is.ff",
+     "regs/at[125].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 126,
+    "name": "SLICE_X17Y15",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x6d",
+    "cells": [
+     "regs/at[126].probe[0].is.ff",
+     "regs/at[126].probe[1].is.ff",
+     "regs/at[126].probe[2].is.ff",
+     "regs/at[126].probe[3].is.ff",
+     "regs/at[126].probe[4].is.ff",
+     "regs/at[126].probe[5].is.ff",
+     "regs/at[126].probe[6].is.ff",
+     "regs/at[126].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 127,
+    "name": "SLICE_X17Y16",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x4d",
+    "cells": [
+     "regs/at[127].probe[0].is.ff",
+     "regs/at[127].probe[1].is.ff",
+     "regs/at[127].probe[2].is.ff",
+     "regs/at[127].probe[3].is.ff",
+     "regs/at[127].probe[4].is.ff",
+     "regs/at[127].probe[5].is.ff",
+     "regs/at[127].probe[6].is.ff",
+     "regs/at[127].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 128,
+    "name": "SLICE_X17Y17",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x40",
+    "cells": [
+     "regs/at[128].probe[0].is.ff",
+     "regs/at[128].probe[1].is.ff",
+     "regs/at[128].probe[2].is.ff",
+     "regs/at[128].probe[3].is.ff",
+     "regs/at[128].probe[4].is.ff",
+     "regs/at[128].probe[5].is.ff",
+     "regs/at[128].probe[6].is.ff",
+     "regs/at[128].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 129,
+    "name": "SLICE_X17Y18",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xd1",
+    "cells": [
+     "regs/at[129].probe[0].is.ff",
+     "regs/at[129].probe[1].is.ff",
+     "regs/at[129].probe[2].is.ff",
+     "regs/at[129].probe[3].is.ff",
+     "regs/at[129].probe[4].is.ff",
+     "regs/at[129].probe[5].is.ff",
+     "regs/at[129].probe[6].is.ff",
+     "regs/at[129].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 130,
+    "name": "SLICE_X17Y19",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x1a",
+    "cells": [
+     "regs/at[130].probe[0].is.ff",
+     "regs/at[130].probe[1].is.ff",
+     "regs/at[130].probe[2].is.ff",
+     "regs/at[130].probe[3].is.ff",
+     "regs/at[130].probe[4].is.ff",
+     "regs/at[130].probe[5].is.ff",
+     "regs/at[130].probe[6].is.ff",
+     "regs/at[130].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 131,
+    "name": "SLICE_X17Y20",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0xc0",
+    "cells": [
+     "regs/at[131].probe[0].is.ff",
+     "regs/at[131].probe[1].is.ff",
+     "regs/at[131].probe[2].is.ff",
+     "regs/at[131].probe[3].is.ff",
+     "regs/at[131].probe[4].is.ff",
+     "regs/at[131].probe[5].is.ff",
+     "regs/at[131].probe[6].is.ff",
+     "regs/at[131].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 132,
+    "name": "SLICE_X17Y21",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x4d",
+    "cells": [
+     "regs/at[132].probe[0].is.ff",
+     "regs/at[132].probe[1].is.ff",
+     "regs/at[132].probe[2].is.ff",
+     "regs/at[132].probe[3].is.ff",
+     "regs/at[132].probe[4].is.ff",
+     "regs/at[132].probe[5].is.ff",
+     "regs/at[132].probe[6].is.ff",
+     "regs/at[132].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 133,
+    "name": "SLICE_X17Y22",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xf6",
+    "cells": [
+     "regs/at[133].probe[0].is.ff",
+     "regs/at[133].probe[1].is.ff",
+     "regs/at[133].probe[2].is.ff",
+     "regs/at[133].probe[3].is.ff",
+     "regs/at[133].probe[4].is.ff",
+     "regs/at[133].probe[5].is.ff",
+     "regs/at[133].probe[6].is.ff",
+     "regs/at[133].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 134,
+    "name": "SLICE_X17Y23",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xcd",
+    "cells": [
+     "regs/at[134].probe[0].is.ff",
+     "regs/at[134].probe[1].is.ff",
+     "regs/at[134].probe[2].is.ff",
+     "regs/at[134].probe[3].is.ff",
+     "regs/at[134].probe[4].is.ff",
+     "regs/at[134].probe[5].is.ff",
+     "regs/at[134].probe[6].is.ff",
+     "regs/at[134].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 135,
+    "name": "SLICE_X17Y24",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x56",
+    "cells": [
+     "regs/at[135].probe[0].is.ff",
+     "regs/at[135].probe[1].is.ff",
+     "regs/at[135].probe[2].is.ff",
+     "regs/at[135].probe[3].is.ff",
+     "regs/at[135].probe[4].is.ff",
+     "regs/at[135].probe[5].is.ff",
+     "regs/at[135].probe[6].is.ff",
+     "regs/at[135].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 136,
+    "name": "SLICE_X17Y25",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x6e",
+    "cells": [
+     "regs/at[136].probe[0].is.ff",
+     "regs/at[136].probe[1].is.ff",
+     "regs/at[136].probe[2].is.ff",
+     "regs/at[136].probe[3].is.ff",
+     "regs/at[136].probe[4].is.ff",
+     "regs/at[136].probe[5].is.ff",
+     "regs/at[136].probe[6].is.ff",
+     "regs/at[136].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 137,
+    "name": "SLICE_X17Y26",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xf4",
+    "cells": [
+     "regs/at[137].probe[0].is.ff",
+     "regs/at[137].probe[1].is.ff",
+     "regs/at[137].probe[2].is.ff",
+     "regs/at[137].probe[3].is.ff",
+     "regs/at[137].probe[4].is.ff",
+     "regs/at[137].probe[5].is.ff",
+     "regs/at[137].probe[6].is.ff",
+     "regs/at[137].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 138,
+    "name": "SLICE_X17Y27",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x05",
+    "cells": [
+     "regs/at[138].probe[0].is.ff",
+     "regs/at[138].probe[1].is.ff",
+     "regs/at[138].probe[2].is.ff",
+     "regs/at[138].probe[3].is.ff",
+     "regs/at[138].probe[4].is.ff",
+     "regs/at[138].probe[5].is.ff",
+     "regs/at[138].probe[6].is.ff",
+     "regs/at[138].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 139,
+    "name": "SLICE_X17Y28",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x1c",
+    "cells": [
+     "regs/at[139].probe[0].is.ff",
+     "regs/at[139].probe[1].is.ff",
+     "regs/at[139].probe[2].is.ff",
+     "regs/at[139].probe[3].is.ff",
+     "regs/at[139].probe[4].is.ff",
+     "regs/at[139].probe[5].is.ff",
+     "regs/at[139].probe[6].is.ff",
+     "regs/at[139].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 140,
+    "name": "SLICE_X17Y29",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x1d",
+    "cells": [
+     "regs/at[140].probe[0].is.ff",
+     "regs/at[140].probe[1].is.ff",
+     "regs/at[140].probe[2].is.ff",
+     "regs/at[140].probe[3].is.ff",
+     "regs/at[140].probe[4].is.ff",
+     "regs/at[140].probe[5].is.ff",
+     "regs/at[140].probe[6].is.ff",
+     "regs/at[140].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 141,
+    "name": "SLICE_X17Y30",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x59",
+    "cells": [
+     "regs/at[141].probe[0].is.ff",
+     "regs/at[141].probe[1].is.ff",
+     "regs/at[141].probe[2].is.ff",
+     "regs/at[141].probe[3].is.ff",
+     "regs/at[141].probe[4].is.ff",
+     "regs/at[141].probe[5].is.ff",
+     "regs/at[141].probe[6].is.ff",
+     "regs/at[141].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 142,
+    "name": "SLICE_X17Y31",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x5f",
+    "cells": [
+     "regs/at[142].probe[0].is.ff",
+     "regs/at[142].probe[1].is.ff",
+     "regs/at[142].probe[2].is.ff",
+     "regs/at[142].probe[3].is.ff",
+     "regs/at[142].probe[4].is.ff",
+     "regs/at[142].probe[5].is.ff",
+     "regs/at[142].probe[6].is.ff",
+     "regs/at[142].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 143,
+    "name": "SLICE_X17Y32",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x94",
+    "cells": [
+     "regs/at[143].probe[0].is.ff",
+     "regs/at[143].probe[1].is.ff",
+     "regs/at[143].probe[2].is.ff",
+     "regs/at[143].probe[3].is.ff",
+     "regs/at[143].probe[4].is.ff",
+     "regs/at[143].probe[5].is.ff",
+     "regs/at[143].probe[6].is.ff",
+     "regs/at[143].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 144,
+    "name": "SLICE_X17Y33",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x8a",
+    "cells": [
+     "regs/at[144].probe[0].is.ff",
+     "regs/at[144].probe[1].is.ff",
+     "regs/at[144].probe[2].is.ff",
+     "regs/at[144].probe[3].is.ff",
+     "regs/at[144].probe[4].is.ff",
+     "regs/at[144].probe[5].is.ff",
+     "regs/at[144].probe[6].is.ff",
+     "regs/at[144].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 145,
+    "name": "SLICE_X17Y34",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x84",
+    "cells": [
+     "regs/at[145].probe[0].is.ff",
+     "regs/at[145].probe[1].is.ff",
+     "regs/at[145].probe[2].is.ff",
+     "regs/at[145].probe[3].is.ff",
+     "regs/at[145].probe[4].is.ff",
+     "regs/at[145].probe[5].is.ff",
+     "regs/at[145].probe[6].is.ff",
+     "regs/at[145].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 146,
+    "name": "SLICE_X17Y35",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x0b",
+    "cells": [
+     "regs/at[146].probe[0].is.ff",
+     "regs/at[146].probe[1].is.ff",
+     "regs/at[146].probe[2].is.ff",
+     "regs/at[146].probe[3].is.ff",
+     "regs/at[146].probe[4].is.ff",
+     "regs/at[146].probe[5].is.ff",
+     "regs/at[146].probe[6].is.ff",
+     "regs/at[146].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 147,
+    "name": "SLICE_X17Y36",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0xc1",
+    "cells": [
+     "regs/at[147].probe[0].is.ff",
+     "regs/at[147].probe[1].is.ff",
+     "regs/at[147].probe[2].is.ff",
+     "regs/at[147].probe[3].is.ff",
+     "regs/at[147].probe[4].is.ff",
+     "regs/at[147].probe[5].is.ff",
+     "regs/at[147].probe[6].is.ff",
+     "regs/at[147].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 148,
+    "name": "SLICE_X17Y37",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x76",
+    "cells": [
+     "regs/at[148].probe[0].is.ff",
+     "regs/at[148].probe[1].is.ff",
+     "regs/at[148].probe[2].is.ff",
+     "regs/at[148].probe[3].is.ff",
+     "regs/at[148].probe[4].is.ff",
+     "regs/at[148].probe[5].is.ff",
+     "regs/at[148].probe[6].is.ff",
+     "regs/at[148].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 149,
+    "name": "SLICE_X17Y38",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xd1",
+    "cells": [
+     "regs/at[149].probe[0].is.ff",
+     "regs/at[149].probe[1].is.ff",
+     "regs/at[149].probe[2].is.ff",
+     "regs/at[149].probe[3].is.ff",
+     "regs/at[149].probe[4].is.ff",
+     "regs/at[149].probe[5].is.ff",
+     "regs/at[149].probe[6].is.ff",
+     "regs/at[149].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 150,
+    "name": "SLICE_X17Y39",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x76",
+    "cells": [
+     "regs/at[150].probe[0].is.ff",
+     "regs/at[150].probe[1].is.ff",
+     "regs/at[150].probe[2].is.ff",
+     "regs/at[150].probe[3].is.ff",
+     "regs/at[150].probe[4].is.ff",
+     "regs/at[150].probe[5].is.ff",
+     "regs/at[150].probe[6].is.ff",
+     "regs/at[150].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 151,
+    "name": "SLICE_X17Y40",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0xd8",
+    "cells": [
+     "regs/at[151].probe[0].is.ff",
+     "regs/at[151].probe[1].is.ff",
+     "regs/at[151].probe[2].is.ff",
+     "regs/at[151].probe[3].is.ff",
+     "regs/at[151].probe[4].is.ff",
+     "regs/at[151].probe[5].is.ff",
+     "regs/at[151].probe[6].is.ff",
+     "regs/at[151].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 152,
+    "name": "SLICE_X17Y41",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x70",
+    "cells": [
+     "regs/at[152].probe[0].is.ff",
+     "regs/at[152].probe[1].is.ff",
+     "regs/at[152].probe[2].is.ff",
+     "regs/at[152].probe[3].is.ff",
+     "regs/at[152].probe[4].is.ff",
+     "regs/at[152].probe[5].is.ff",
+     "regs/at[152].probe[6].is.ff",
+     "regs/at[152].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 153,
+    "name": "SLICE_X17Y42",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x13",
+    "cells": [
+     "regs/at[153].probe[0].is.ff",
+     "regs/at[153].probe[1].is.ff",
+     "regs/at[153].probe[2].is.ff",
+     "regs/at[153].probe[3].is.ff",
+     "regs/at[153].probe[4].is.ff",
+     "regs/at[153].probe[5].is.ff",
+     "regs/at[153].probe[6].is.ff",
+     "regs/at[153].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 154,
+    "name": "SLICE_X17Y43",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xe1",
+    "cells": [
+     "regs/at[154].probe[0].is.ff",
+     "regs/at[154].probe[1].is.ff",
+     "regs/at[154].probe[2].is.ff",
+     "regs/at[154].probe[3].is.ff",
+     "regs/at[154].probe[4].is.ff",
+     "regs/at[154].probe[5].is.ff",
+     "regs/at[154].probe[6].is.ff",
+     "regs/at[154].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 155,
+    "name": "SLICE_X17Y44",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x06",
+    "cells": [
+     "regs/at[155].probe[0].is.ff",
+     "regs/at[155].probe[1].is.ff",
+     "regs/at[155].probe[2].is.ff",
+     "regs/at[155].probe[3].is.ff",
+     "regs/at[155].probe[4].is.ff",
+     "regs/at[155].probe[5].is.ff",
+     "regs/at[155].probe[6].is.ff",
+     "regs/at[155].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 156,
+    "name": "SLICE_X17Y45",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0xd9",
+    "cells": [
+     "regs/at[156].probe[0].is.ff",
+     "regs/at[156].probe[1].is.ff",
+     "regs/at[156].probe[2].is.ff",
+     "regs/at[156].probe[3].is.ff",
+     "regs/at[156].probe[4].is.ff",
+     "regs/at[156].probe[5].is.ff",
+     "regs/at[156].probe[6].is.ff",
+     "regs/at[156].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 157,
+    "name": "SLICE_X17Y46",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xd8",
+    "cells": [
+     "regs/at[157].probe[0].is.ff",
+     "regs/at[157].probe[1].is.ff",
+     "regs/at[157].probe[2].is.ff",
+     "regs/at[157].probe[3].is.ff",
+     "regs/at[157].probe[4].is.ff",
+     "regs/at[157].probe[5].is.ff",
+     "regs/at[157].probe[6].is.ff",
+     "regs/at[157].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 158,
+    "name": "SLICE_X17Y47",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xd9",
+    "cells": [
+     "regs/at[158].probe[0].is.ff",
+     "regs/at[158].probe[1].is.ff",
+     "regs/at[158].probe[2].is.ff",
+     "regs/at[158].probe[3].is.ff",
+     "regs/at[158].probe[4].is.ff",
+     "regs/at[158].probe[5].is.ff",
+     "regs/at[158].probe[6].is.ff",
+     "regs/at[158].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 159,
+    "name": "SLICE_X17Y48",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x9a",
+    "cells": [
+     "regs/at[159].probe[0].is.ff",
+     "regs/at[159].probe[1].is.ff",
+     "regs/at[159].probe[2].is.ff",
+     "regs/at[159].probe[3].is.ff",
+     "regs/at[159].probe[4].is.ff",
+     "regs/at[159].probe[5].is.ff",
+     "regs/at[159].probe[6].is.ff",
+     "regs/at[159].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 160,
+    "name": "SLICE_X17Y49",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x9b",
+    "cells": [
+     "regs/at[160].probe[0].is.ff",
+     "regs/at[160].probe[1].is.ff",
+     "regs/at[160].probe[2].is.ff",
+     "regs/at[160].probe[3].is.ff",
+     "regs/at[160].probe[4].is.ff",
+     "regs/at[160].probe[5].is.ff",
+     "regs/at[160].probe[6].is.ff",
+     "regs/at[160].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 161,
+    "name": "SLICE_X17Y50",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x34",
+    "cells": [
+     "regs/at[161].probe[0].is.ff",
+     "regs/at[161].probe[1].is.ff",
+     "regs/at[161].probe[2].is.ff",
+     "regs/at[161].probe[3].is.ff",
+     "regs/at[161].probe[4].is.ff",
+     "regs/at[161].probe[5].is.ff",
+     "regs/at[161].probe[6].is.ff",
+     "regs/at[161].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 162,
+    "name": "SLICE_X17Y51",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x82",
+    "cells": [
+     "regs/at[162].probe[0].is.ff",
+     "regs/at[162].probe[1].is.ff",
+     "regs/at[162].probe[2].is.ff",
+     "regs/at[162].probe[3].is.ff",
+     "regs/at[162].probe[4].is.ff",
+     "regs/at[162].probe[5].is.ff",
+     "regs/at[162].probe[6].is.ff",
+     "regs/at[162].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 163,
+    "name": "SLICE_X17Y52",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x94",
+    "cells": [
+     "regs/at[163].probe[0].is.ff",
+     "regs/at[163].probe[1].is.ff",
+     "regs/at[163].probe[2].is.ff",
+     "regs/at[163].probe[3].is.ff",
+     "regs/at[163].probe[4].is.ff",
+     "regs/at[163].probe[5].is.ff",
+     "regs/at[163].probe[6].is.ff",
+     "regs/at[163].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 164,
+    "name": "SLICE_X17Y53",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x1e",
+    "cells": [
+     "regs/at[164].probe[0].is.ff",
+     "regs/at[164].probe[1].is.ff",
+     "regs/at[164].probe[2].is.ff",
+     "regs/at[164].probe[3].is.ff",
+     "regs/at[164].probe[4].is.ff",
+     "regs/at[164].probe[5].is.ff",
+     "regs/at[164].probe[6].is.ff",
+     "regs/at[164].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 165,
+    "name": "SLICE_X17Y54",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xf2",
+    "cells": [
+     "regs/at[165].probe[0].is.ff",
+     "regs/at[165].probe[1].is.ff",
+     "regs/at[165].probe[2].is.ff",
+     "regs/at[165].probe[3].is.ff",
+     "regs/at[165].probe[4].is.ff",
+     "regs/at[165].probe[5].is.ff",
+     "regs/at[165].probe[6].is.ff",
+     "regs/at[165].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 166,
+    "name": "SLICE_X17Y55",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x49",
+    "cells": [
+     "regs/at[166].probe[0].is.ff",
+     "regs/at[166].probe[1].is.ff",
+     "regs/at[166].probe[2].is.ff",
+     "regs/at[166].probe[3].is.ff",
+     "regs/at[166].probe[4].is.ff",
+     "regs/at[166].probe[5].is.ff",
+     "regs/at[166].probe[6].is.ff",
+     "regs/at[166].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 167,
+    "name": "SLICE_X17Y56",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x72",
+    "cells": [
+     "regs/at[167].probe[0].is.ff",
+     "regs/at[167].probe[1].is.ff",
+     "regs/at[167].probe[2].is.ff",
+     "regs/at[167].probe[3].is.ff",
+     "regs/at[167].probe[4].is.ff",
+     "regs/at[167].probe[5].is.ff",
+     "regs/at[167].probe[6].is.ff",
+     "regs/at[167].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 168,
+    "name": "SLICE_X17Y57",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x28",
+    "cells": [
+     "regs/at[168].probe[0].is.ff",
+     "regs/at[168].probe[1].is.ff",
+     "regs/at[168].probe[2].is.ff",
+     "regs/at[168].probe[3].is.ff",
+     "regs/at[168].probe[4].is.ff",
+     "regs/at[168].probe[5].is.ff",
+     "regs/at[168].probe[6].is.ff",
+     "regs/at[168].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 169,
+    "name": "SLICE_X17Y58",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x25",
+    "cells": [
+     "regs/at[169].probe[0].is.ff",
+     "regs/at[169].probe[1].is.ff",
+     "regs/at[169].probe[2].is.ff",
+     "regs/at[169].probe[3].is.ff",
+     "regs/at[169].probe[4].is.ff",
+     "regs/at[169].probe[5].is.ff",
+     "regs/at[169].probe[6].is.ff",
+     "regs/at[169].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 170,
+    "name": "SLICE_X17Y59",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xdd",
+    "cells": [
+     "regs/at[170].probe[0].is.ff",
+     "regs/at[170].probe[1].is.ff",
+     "regs/at[170].probe[2].is.ff",
+     "regs/at[170].probe[3].is.ff",
+     "regs/at[170].probe[4].is.ff",
+     "regs/at[170].probe[5].is.ff",
+     "regs/at[170].probe[6].is.ff",
+     "regs/at[170].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 171,
+    "name": "SLICE_X17Y60",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x14",
+    "cells": [
+     "regs/at[171].probe[0].is.ff",
+     "regs/at[171].probe[1].is.ff",
+     "regs/at[171].probe[2].is.ff",
+     "regs/at[171].probe[3].is.ff",
+     "regs/at[171].probe[4].is.ff",
+     "regs/at[171].probe[5].is.ff",
+     "regs/at[171].probe[6].is.ff",
+     "regs/at[171].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 172,
+    "name": "SLICE_X17Y61",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x1e",
+    "cells": [
+     "regs/at[172].probe[0].is.ff",
+     "regs/at[172].probe[1].is.ff",
+     "regs/at[172].probe[2].is.ff",
+     "regs/at[172].probe[3].is.ff",
+     "regs/at[172].probe[4].is.ff",
+     "regs/at[172].probe[5].is.ff",
+     "regs/at[172].probe[6].is.ff",
+     "regs/at[172].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 173,
+    "name": "SLICE_X17Y62",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x16",
+    "cells": [
+     "regs/at[173].probe[0].is.ff",
+     "regs/at[173].probe[1].is.ff",
+     "regs/at[173].probe[2].is.ff",
+     "regs/at[173].probe[3].is.ff",
+     "regs/at[173].probe[4].is.ff",
+     "regs/at[173].probe[5].is.ff",
+     "regs/at[173].probe[6].is.ff",
+     "regs/at[173].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 174,
+    "name": "SLICE_X17Y63",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x1a",
+    "cells": [
+     "regs/at[174].probe[0].is.ff",
+     "regs/at[174].probe[1].is.ff",
+     "regs/at[174].probe[2].is.ff",
+     "regs/at[174].probe[3].is.ff",
+     "regs/at[174].probe[4].is.ff",
+     "regs/at[174].probe[5].is.ff",
+     "regs/at[174].probe[6].is.ff",
+     "regs/at[174].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 175,
+    "name": "SLICE_X17Y64",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x2c",
+    "cells": [
+     "regs/at[175].probe[0].is.ff",
+     "regs/at[175].probe[1].is.ff",
+     "regs/at[175].probe[2].is.ff",
+     "regs/at[175].probe[3].is.ff",
+     "regs/at[175].probe[4].is.ff",
+     "regs/at[175].probe[5].is.ff",
+     "regs/at[175].probe[6].is.ff",
+     "regs/at[175].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 176,
+    "name": "SLICE_X17Y65",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x84",
+    "cells": [
+     "regs/at[176].probe[0].is.ff",
+     "regs/at[176].probe[1].is.ff",
+     "regs/at[176].probe[2].is.ff",
+     "regs/at[176].probe[3].is.ff",
+     "regs/at[176].probe[4].is.ff",
+     "regs/at[176].probe[5].is.ff",
+     "regs/at[176].probe[6].is.ff",
+     "regs/at[176].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 177,
+    "name": "SLICE_X17Y66",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xed",
+    "cells": [
+     "regs/at[177].probe[0].is.ff",
+     "regs/at[177].probe[1].is.ff",
+     "regs/at[177].probe[2].is.ff",
+     "regs/at[177].probe[3].is.ff",
+     "regs/at[177].probe[4].is.ff",
+     "regs/at[177].probe[5].is.ff",
+     "regs/at[177].probe[6].is.ff",
+     "regs/at[177].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 178,
+    "name": "SLICE_X17Y67",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x1e",
+    "cells": [
+     "regs/at[178].probe[0].is.ff",
+     "regs/at[178].probe[1].is.ff",
+     "regs/at[178].probe[2].is.ff",
+     "regs/at[178].probe[3].is.ff",
+     "regs/at[178].probe[4].is.ff",
+     "regs/at[178].probe[5].is.ff",
+     "regs/at[178].probe[6].is.ff",
+     "regs/at[178].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 179,
+    "name": "SLICE_X17Y68",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x1e",
+    "cells": [
+     "regs/at[179].probe[0].is.ff",
+     "regs/at[179].probe[1].is.ff",
+     "regs/at[179].probe[2].is.ff",
+     "regs/at[179].probe[3].is.ff",
+     "regs/at[179].probe[4].is.ff",
+     "regs/at[179].probe[5].is.ff",
+     "regs/at[179].probe[6].is.ff",
+     "regs/at[179].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 180,
+    "name": "SLICE_X17Y69",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x4c",
+    "cells": [
+     "regs/at[180].probe[0].is.ff",
+     "regs/at[180].probe[1].is.ff",
+     "regs/at[180].probe[2].is.ff",
+     "regs/at[180].probe[3].is.ff",
+     "regs/at[180].probe[4].is.ff",
+     "regs/at[180].probe[5].is.ff",
+     "regs/at[180].probe[6].is.ff",
+     "regs/at[180].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 181,
+    "name": "SLICE_X17Y70",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xae",
+    "cells": [
+     "regs/at[181].probe[0].is.ff",
+     "regs/at[181].probe[1].is.ff",
+     "regs/at[181].probe[2].is.ff",
+     "regs/at[181].probe[3].is.ff",
+     "regs/at[181].probe[4].is.ff",
+     "regs/at[181].probe[5].is.ff",
+     "regs/at[181].probe[6].is.ff",
+     "regs/at[181].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 182,
+    "name": "SLICE_X17Y71",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xdd",
+    "cells": [
+     "regs/at[182].probe[0].is.ff",
+     "regs/at[182].probe[1].is.ff",
+     "regs/at[182].probe[2].is.ff",
+     "regs/at[182].probe[3].is.ff",
+     "regs/at[182].probe[4].is.ff",
+     "regs/at[182].probe[5].is.ff",
+     "regs/at[182].probe[6].is.ff",
+     "regs/at[182].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 183,
+    "name": "SLICE_X17Y72",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x89",
+    "cells": [
+     "regs/at[183].probe[0].is.ff",
+     "regs/at[183].probe[1].is.ff",
+     "regs/at[183].probe[2].is.ff",
+     "regs/at[183].probe[3].is.ff",
+     "regs/at[183].probe[4].is.ff",
+     "regs/at[183].probe[5].is.ff",
+     "regs/at[183].probe[6].is.ff",
+     "regs/at[183].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 184,
+    "name": "SLICE_X17Y73",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x13",
+    "cells": [
+     "regs/at[184].probe[0].is.ff",
+     "regs/at[184].probe[1].is.ff",
+     "regs/at[184].probe[2].is.ff",
+     "regs/at[184].probe[3].is.ff",
+     "regs/at[184].probe[4].is.ff",
+     "regs/at[184].probe[5].is.ff",
+     "regs/at[184].probe[6].is.ff",
+     "regs/at[184].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 185,
+    "name": "SLICE_X17Y74",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xd3",
+    "cells": [
+     "regs/at[185].probe[0].is.ff",
+     "regs/at[185].probe[1].is.ff",
+     "regs/at[185].probe[2].is.ff",
+     "regs/at[185].probe[3].is.ff",
+     "regs/at[185].probe[4].is.ff",
+     "regs/at[185].probe[5].is.ff",
+     "regs/at[185].probe[6].is.ff",
+     "regs/at[185].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 186,
+    "name": "SLICE_X17Y75",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xc3",
+    "cells": [
+     "regs/at[186].probe[0].is.ff",
+     "regs/at[186].probe[1].is.ff",
+     "regs/at[186].probe[2].is.ff",
+     "regs/at[186].probe[3].is.ff",
+     "regs/at[186].probe[4].is.ff",
+     "regs/at[186].probe[5].is.ff",
+     "regs/at[186].probe[6].is.ff",
+     "regs/at[186].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 187,
+    "name": "SLICE_X17Y76",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x88",
+    "cells": [
+     "regs/at[187].probe[0].is.ff",
+     "regs/at[187].probe[1].is.ff",
+     "regs/at[187].probe[2].is.ff",
+     "regs/at[187].probe[3].is.ff",
+     "regs/at[187].probe[4].is.ff",
+     "regs/at[187].probe[5].is.ff",
+     "regs/at[187].probe[6].is.ff",
+     "regs/at[187].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 188,
+    "name": "SLICE_X17Y77",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x70",
+    "cells": [
+     "regs/at[188].probe[0].is.ff",
+     "regs/at[188].probe[1].is.ff",
+     "regs/at[188].probe[2].is.ff",
+     "regs/at[188].probe[3].is.ff",
+     "regs/at[188].probe[4].is.ff",
+     "regs/at[188].probe[5].is.ff",
+     "regs/at[188].probe[6].is.ff",
+     "regs/at[188].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 189,
+    "name": "SLICE_X17Y78",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xf1",
+    "cells": [
+     "regs/at[189].probe[0].is.ff",
+     "regs/at[189].probe[1].is.ff",
+     "regs/at[189].probe[2].is.ff",
+     "regs/at[189].probe[3].is.ff",
+     "regs/at[189].probe[4].is.ff",
+     "regs/at[189].probe[5].is.ff",
+     "regs/at[189].probe[6].is.ff",
+     "regs/at[189].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 190,
+    "name": "SLICE_X17Y79",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x03",
+    "cells": [
+     "regs/at[190].probe[0].is.ff",
+     "regs/at[190].probe[1].is.ff",
+     "regs/at[190].probe[2].is.ff",
+     "regs/at[190].probe[3].is.ff",
+     "regs/at[190].probe[4].is.ff",
+     "regs/at[190].probe[5].is.ff",
+     "regs/at[190].probe[6].is.ff",
+     "regs/at[190].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 191,
+    "name": "SLICE_X17Y80",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x56",
+    "cells": [
+     "regs/at[191].probe[0].is.ff",
+     "regs/at[191].probe[1].is.ff",
+     "regs/at[191].probe[2].is.ff",
+     "regs/at[191].probe[3].is.ff",
+     "regs/at[191].probe[4].is.ff",
+     "regs/at[191].probe[5].is.ff",
+     "regs/at[191].probe[6].is.ff",
+     "regs/at[191].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 192,
+    "name": "SLICE_X17Y81",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x5f",
+    "cells": [
+     "regs/at[192].probe[0].is.ff",
+     "regs/at[192].probe[1].is.ff",
+     "regs/at[192].probe[2].is.ff",
+     "regs/at[192].probe[3].is.ff",
+     "regs/at[192].probe[4].is.ff",
+     "regs/at[192].probe[5].is.ff",
+     "regs/at[192].probe[6].is.ff",
+     "regs/at[192].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 193,
+    "name": "SLICE_X17Y82",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xb9",
+    "cells": [
+     "regs/at[193].probe[0].is.ff",
+     "regs/at[193].probe[1].is.ff",
+     "regs/at[193].probe[2].is.ff",
+     "regs/at[193].probe[3].is.ff",
+     "regs/at[193].probe[4].is.ff",
+     "regs/at[193].probe[5].is.ff",
+     "regs/at[193].probe[6].is.ff",
+     "regs/at[193].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 194,
+    "name": "SLICE_X17Y83",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x70",
+    "cells": [
+     "regs/at[194].probe[0].is.ff",
+     "regs/at[194].probe[1].is.ff",
+     "regs/at[194].probe[2].is.ff",
+     "regs/at[194].probe[3].is.ff",
+     "regs/at[194].probe[4].is.ff",
+     "regs/at[194].probe[5].is.ff",
+     "regs/at[194].probe[6].is.ff",
+     "regs/at[194].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 195,
+    "name": "SLICE_X17Y84",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x30",
+    "cells": [
+     "regs/at[195].probe[0].is.ff",
+     "regs/at[195].probe[1].is.ff",
+     "regs/at[195].probe[2].is.ff",
+     "regs/at[195].probe[3].is.ff",
+     "regs/at[195].probe[4].is.ff",
+     "regs/at[195].probe[5].is.ff",
+     "regs/at[195].probe[6].is.ff",
+     "regs/at[195].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 196,
+    "name": "SLICE_X17Y85",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x4f",
+    "cells": [
+     "regs/at[196].probe[0].is.ff",
+     "regs/at[196].probe[1].is.ff",
+     "regs/at[196].probe[2].is.ff",
+     "regs/at[196].probe[3].is.ff",
+     "regs/at[196].probe[4].is.ff",
+     "regs/at[196].probe[5].is.ff",
+     "regs/at[196].probe[6].is.ff",
+     "regs/at[196].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 197,
+    "name": "SLICE_X17Y86",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xfa",
+    "cells": [
+     "regs/at[197].probe[0].is.ff",
+     "regs/at[197].probe[1].is.ff",
+     "regs/at[197].probe[2].is.ff",
+     "regs/at[197].probe[3].is.ff",
+     "regs/at[197].probe[4].is.ff",
+     "regs/at[197].probe[5].is.ff",
+     "regs/at[197].probe[6].is.ff",
+     "regs/at[197].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 198,
+    "name": "SLICE_X17Y87",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xb5",
+    "cells": [
+     "regs/at[198].probe[0].is.ff",
+     "regs/at[198].probe[1].is.ff",
+     "regs/at[198].probe[2].is.ff",
+     "regs/at[198].probe[3].is.ff",
+     "regs/at[198].probe[4].is.ff",
+     "regs/at[198].probe[5].is.ff",
+     "regs/at[198].probe[6].is.ff",
+     "regs/at[198].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 199,
+    "name": "SLICE_X17Y88",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0xdf",
+    "cells": [
+     "regs/at[199].probe[0].is.ff",
+     "regs/at[199].probe[1].is.ff",
+     "regs/at[199].probe[2].is.ff",
+     "regs/at[199].probe[3].is.ff",
+     "regs/at[199].probe[4].is.ff",
+     "regs/at[199].probe[5].is.ff",
+     "regs/at[199].probe[6].is.ff",
+     "regs/at[199].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 200,
+    "name": "SLICE_X17Y89",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0xd0",
+    "cells": [
+     "regs/at[200].probe[0].is.ff",
+     "regs/at[200].probe[1].is.ff",
+     "regs/at[200].probe[2].is.ff",
+     "regs/at[200].probe[3].is.ff",
+     "regs/at[200].probe[4].is.ff",
+     "regs/at[200].probe[5].is.ff",
+     "regs/at[200].probe[6].is.ff",
+     "regs/at[200].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 201,
+    "name": "SLICE_X17Y90",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x77",
+    "cells": [
+     "regs/at[201].probe[0].is.ff",
+     "regs/at[201].probe[1].is.ff",
+     "regs/at[201].probe[2].is.ff",
+     "regs/at[201].probe[3].is.ff",
+     "regs/at[201].probe[4].is.ff",
+     "regs/at[201].probe[5].is.ff",
+     "regs/at[201].probe[6].is.ff",
+     "regs/at[201].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 202,
+    "name": "SLICE_X17Y91",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xe3",
+    "cells": [
+     "regs/at[202].probe[0].is.ff",
+     "regs/at[202].probe[1].is.ff",
+     "regs/at[202].probe[2].is.ff",
+     "regs/at[202].probe[3].is.ff",
+     "regs/at[202].probe[4].is.ff",
+     "regs/at[202].probe[5].is.ff",
+     "regs/at[202].probe[6].is.ff",
+     "regs/at[202].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 203,
+    "name": "SLICE_X17Y92",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x51",
+    "cells": [
+     "regs/at[203].probe[0].is.ff",
+     "regs/at[203].probe[1].is.ff",
+     "regs/at[203].probe[2].is.ff",
+     "regs/at[203].probe[3].is.ff",
+     "regs/at[203].probe[4].is.ff",
+     "regs/at[203].probe[5].is.ff",
+     "regs/at[203].probe[6].is.ff",
+     "regs/at[203].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 204,
+    "name": "SLICE_X17Y93",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x3f",
+    "cells": [
+     "regs/at[204].probe[0].is.ff",
+     "regs/at[204].probe[1].is.ff",
+     "regs/at[204].probe[2].is.ff",
+     "regs/at[204].probe[3].is.ff",
+     "regs/at[204].probe[4].is.ff",
+     "regs/at[204].probe[5].is.ff",
+     "regs/at[204].probe[6].is.ff",
+     "regs/at[204].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 205,
+    "name": "SLICE_X17Y94",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x9a",
+    "cells": [
+     "regs/at[205].probe[0].is.ff",
+     "regs/at[205].probe[1].is.ff",
+     "regs/at[205].probe[2].is.ff",
+     "regs/at[205].probe[3].is.ff",
+     "regs/at[205].probe[4].is.ff",
+     "regs/at[205].probe[5].is.ff",
+     "regs/at[205].probe[6].is.ff",
+     "regs/at[205].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 206,
+    "name": "SLICE_X17Y95",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x42",
+    "cells": [
+     "regs/at[206].probe[0].is.ff",
+     "regs/at[206].probe[1].is.ff",
+     "regs/at[206].probe[2].is.ff",
+     "regs/at[206].probe[3].is.ff",
+     "regs/at[206].probe[4].is.ff",
+     "regs/at[206].probe[5].is.ff",
+     "regs/at[206].probe[6].is.ff",
+     "regs/at[206].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 207,
+    "name": "SLICE_X17Y96",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x1e",
+    "cells": [
+     "regs/at[207].probe[0].is.ff",
+     "regs/at[207].probe[1].is.ff",
+     "regs/at[207].probe[2].is.ff",
+     "regs/at[207].probe[3].is.ff",
+     "regs/at[207].probe[4].is.ff",
+     "regs/at[207].probe[5].is.ff",
+     "regs/at[207].probe[6].is.ff",
+     "regs/at[207].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 208,
+    "name": "SLICE_X17Y97",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0xc1",
+    "cells": [
+     "regs/at[208].probe[0].is.ff",
+     "regs/at[208].probe[1].is.ff",
+     "regs/at[208].probe[2].is.ff",
+     "regs/at[208].probe[3].is.ff",
+     "regs/at[208].probe[4].is.ff",
+     "regs/at[208].probe[5].is.ff",
+     "regs/at[208].probe[6].is.ff",
+     "regs/at[208].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 209,
+    "name": "SLICE_X17Y98",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x33",
+    "cells": [
+     "regs/at[209].probe[0].is.ff",
+     "regs/at[209].probe[1].is.ff",
+     "regs/at[209].probe[2].is.ff",
+     "regs/at[209].probe[3].is.ff",
+     "regs/at[209].probe[4].is.ff",
+     "regs/at[209].probe[5].is.ff",
+     "regs/at[209].probe[6].is.ff",
+     "regs/at[209].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 210,
+    "name": "SLICE_X17Y99",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xc6",
+    "cells": [
+     "regs/at[210].probe[0].is.ff",
+     "regs/at[210].probe[1].is.ff",
+     "regs/at[210].probe[2].is.ff",
+     "regs/at[210].probe[3].is.ff",
+     "regs/at[210].probe[4].is.ff",
+     "regs/at[210].probe[5].is.ff",
+     "regs/at[210].probe[6].is.ff",
+     "regs/at[210].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 211,
+    "name": "SLICE_X11Y7",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0xd4",
+    "cells": [
+     "regs/at[211].probe[0].is.ff",
+     "regs/at[211].probe[1].is.ff",
+     "regs/at[211].probe[2].is.ff",
+     "regs/at[211].probe[3].is.ff",
+     "regs/at[211].probe[4].is.ff",
+     "regs/at[211].probe[5].is.ff",
+     "regs/at[211].probe[6].is.ff",
+     "regs/at[211].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 212,
+    "name": "SLICE_X13Y44",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0xfa",
+    "cells": [
+     "regs/at[212].probe[0].is.ff",
+     "regs/at[212].probe[1].is.ff",
+     "regs/at[212].probe[2].is.ff",
+     "regs/at[212].probe[3].is.ff",
+     "regs/at[212].probe[4].is.ff",
+     "regs/at[212].probe[5].is.ff",
+     "regs/at[212].probe[6].is.ff",
+     "regs/at[212].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 213,
+    "name": "SLICE_X21Y81",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0x9b",
+    "cells": [
+     "regs/at[213].probe[0].is.ff",
+     "regs/at[213].probe[1].is.ff",
+     "regs/at[213].probe[2].is.ff",
+     "regs/at[213].probe[3].is.ff",
+     "regs/at[213].probe[4].is.ff",
+     "regs/at[213].probe[5].is.ff",
+     "regs/at[213].probe[6].is.ff",
+     "regs/at[213].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 214,
+    "name": "SLICE_X25Y18",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0x78",
+    "cells": [
+     "regs/at[214].probe[0].is.ff",
+     "regs/at[214].probe[1].is.ff",
+     "regs/at[214].probe[2].is.ff",
+     "regs/at[214].probe[3].is.ff",
+     "regs/at[214].probe[4].is.ff",
+     "regs/at[214].probe[5].is.ff",
+     "regs/at[214].probe[6].is.ff",
+     "regs/at[214].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 215,
+    "name": "SLICE_X29Y55",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0xf4",
+    "cells": [
+     "regs/at[215].probe[0].is.ff",
+     "regs/at[215].probe[1].is.ff",
+     "regs/at[215].probe[2].is.ff",
+     "regs/at[215].probe[3].is.ff",
+     "regs/at[215].probe[4].is.ff",
+     "regs/at[215].probe[5].is.ff",
+     "regs/at[215].probe[6].is.ff",
+     "regs/at[215].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 216,
+    "name": "SLICE_X31Y92",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0x17",
+    "cells": [
+     "regs/at[216].probe[0].is.ff",
+     "regs/at[216].probe[1].is.ff",
+     "regs/at[216].probe[2].is.ff",
+     "regs/at[216].probe[3].is.ff",
+     "regs/at[216].probe[4].is.ff",
+     "regs/at[216].probe[5].is.ff",
+     "regs/at[216].probe[6].is.ff",
+     "regs/at[216].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 217,
+    "name": "SLICE_X33Y29",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xbc",
+    "cells": [
+     "regs/at[217].probe[0].is.ff",
+     "regs/at[217].probe[1].is.ff",
+     "regs/at[217].probe[2].is.ff",
+     "regs/at[217].probe[3].is.ff",
+     "regs/at[217].probe[4].is.ff",
+     "regs/at[217].probe[5].is.ff",
+     "regs/at[217].probe[6].is.ff",
+     "regs/at[217].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 218,
+    "name": "SLICE_X35Y66",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDCE",
+    "init": "0xa8",
+    "cells": [
+     "regs/at[218].probe[0].is.ff",
+     "regs/at[218].probe[1].is.ff",
+     "regs/at[218].probe[2].is.ff",
+     "regs/at[218].probe[3].is.ff",
+     "regs/at[218].probe[4].is.ff",
+     "regs/at[218].probe[5].is.ff",
+     "regs/at[218].probe[6].is.ff",
+     "regs/at[218].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 219,
+    "name": "SLICE_X39Y3",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDPE",
+    "init": "0x19",
+    "cells": [
+     "regs/at[219].probe[0].is.ff",
+     "regs/at[219].probe[1].is.ff",
+     "regs/at[219].probe[2].is.ff",
+     "regs/at[219].probe[3].is.ff",
+     "regs/at[219].probe[4].is.ff",
+     "regs/at[219].probe[5].is.ff",
+     "regs/at[219].probe[6].is.ff",
+     "regs/at[219].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 220,
+    "name": "SLICE_X43Y40",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDRE",
+    "init": "0xcc",
+    "cells": [
+     "regs/at[220].probe[0].is.ff",
+     "regs/at[220].probe[1].is.ff",
+     "regs/at[220].probe[2].is.ff",
+     "regs/at[220].probe[3].is.ff",
+     "regs/at[220].probe[4].is.ff",
+     "regs/at[220].probe[5].is.ff",
+     "regs/at[220].probe[6].is.ff",
+     "regs/at[220].probe[7].is.ff"
+    ]
+   },
+   {
+    "site": 221,
+    "name": "SLICE_X11Y77",
+    "kind_of_site": "SLICEL",
+    "primitive": "FDSE",
+    "init": "0xab",
+    "cells": [
+     "regs/at[221].probe[0].is.ff",
+     "regs/at[221].probe[1].is.ff",
+     "regs/at[221].probe[2].is.ff",
+     "regs/at[221].probe[3].is.ff",
+     "regs/at[221].probe[4].is.ff",
+     "regs/at[221].probe[5].is.ff",
+     "regs/at[221].probe[6].is.ff",
+     "regs/at[221].probe[7].is.ff"
+    ]
+   }
+  ],
+  "placed": "each probe is constrained to a flip-flop position of its site, the position before the site (pl/s3b/s3b.xdc). The names of the positions are Vivado's; the build script asks Vivado for the flip-flop positions of each of these sites and fails unless they are these eight and each probe is on its own (pl/s3b/build.json). Nothing here says where a position lies in configuration memory."
+ },
+ "other_flip_flops": {
+  "what": "every flip-flop of the design that is no probe, by the name Vivado gives it; the build fails unless the built design has exactly these and the probes (docs/s3_plan.md, section 42, point 3)",
+  "cells": [
+   "front/FSM_sequential_state_reg[0]",
+   "front/FSM_sequential_state_reg[1]",
+   "front/FSM_sequential_state_reg[2]",
+   "front/arid_q_reg[0]",
+   "front/arid_q_reg[10]",
+   "front/arid_q_reg[11]",
+   "front/arid_q_reg[1]",
+   "front/arid_q_reg[2]",
+   "front/arid_q_reg[3]",
+   "front/arid_q_reg[4]",
+   "front/arid_q_reg[5]",
+   "front/arid_q_reg[6]",
+   "front/arid_q_reg[7]",
+   "front/arid_q_reg[8]",
+   "front/arid_q_reg[9]",
+   "front/awid_q_reg[0]",
+   "front/awid_q_reg[10]",
+   "front/awid_q_reg[11]",
+   "front/awid_q_reg[1]",
+   "front/awid_q_reg[2]",
+   "front/awid_q_reg[3]",
+   "front/awid_q_reg[4]",
+   "front/awid_q_reg[5]",
+   "front/awid_q_reg[6]",
+   "front/awid_q_reg[7]",
+   "front/awid_q_reg[8]",
+   "front/awid_q_reg[9]",
+   "front/bad_reg",
+   "front/beats_reg[0]",
+   "front/beats_reg[1]",
+   "front/beats_reg[2]",
+   "front/beats_reg[3]",
+   "front/err_reg",
+   "front/fixed_reg",
+   "front/word_addr_reg[10]",
+   "front/word_addr_reg[11]",
+   "front/word_addr_reg[12]",
+   "front/word_addr_reg[13]",
+   "front/word_addr_reg[14]",
+   "front/word_addr_reg[15]",
+   "front/word_addr_reg[2]",
+   "front/word_addr_reg[3]",
+   "front/word_addr_reg[4]",
+   "front/word_addr_reg[5]",
+   "front/word_addr_reg[6]",
+   "front/word_addr_reg[7]",
+   "front/word_addr_reg[8]",
+   "front/word_addr_reg[9]",
+   "front/wr_done_reg",
+   "regs/arg_reg[0]",
+   "regs/arg_reg[1]",
+   "regs/arg_reg[2]",
+   "regs/arg_reg[3]",
+   "regs/arg_reg[4]",
+   "regs/arg_reg[5]",
+   "regs/arg_reg[6]",
+   "regs/arg_reg[7]",
+   "regs/cap_reg",
+   "regs/captures_reg[0]",
+   "regs/captures_reg[10]",
+   "regs/captures_reg[11]",
+   "regs/captures_reg[12]",
+   "regs/captures_reg[13]",
+   "regs/captures_reg[14]",
+   "regs/captures_reg[15]",
+   "regs/captures_reg[1]",
+   "regs/captures_reg[2]",
+   "regs/captures_reg[3]",
+   "regs/captures_reg[4]",
+   "regs/captures_reg[5]",
+   "regs/captures_reg[6]",
+   "regs/captures_reg[7]",
+   "regs/captures_reg[8]",
+   "regs/captures_reg[9]",
+   "regs/count_reg[0]",
+   "regs/count_reg[10]",
+   "regs/count_reg[11]",
+   "regs/count_reg[12]",
+   "regs/count_reg[13]",
+   "regs/count_reg[14]",
+   "regs/count_reg[15]",
+   "regs/count_reg[16]",
+   "regs/count_reg[17]",
+   "regs/count_reg[18]",
+   "regs/count_reg[19]",
+   "regs/count_reg[1]",
+   "regs/count_reg[20]",
+   "regs/count_reg[21]",
+   "regs/count_reg[22]",
+   "regs/count_reg[23]",
+   "regs/count_reg[24]",
+   "regs/count_reg[25]",
+   "regs/count_reg[26]",
+   "regs/count_reg[27]",
+   "regs/count_reg[28]",
+   "regs/count_reg[29]",
+   "regs/count_reg[2]",
+   "regs/count_reg[30]",
+   "regs/count_reg[31]",
+   "regs/count_reg[3]",
+   "regs/count_reg[4]",
+   "regs/count_reg[5]",
+   "regs/count_reg[6]",
+   "regs/count_reg[7]",
+   "regs/count_reg[8]",
+   "regs/count_reg[9]",
+   "regs/differed_reg",
+   "regs/differs_at_reg[0]",
+   "regs/differs_at_reg[100]",
+   "regs/differs_at_reg[101]",
+   "regs/differs_at_reg[102]",
+   "regs/differs_at_reg[103]",
+   "regs/differs_at_reg[104]",
+   "regs/differs_at_reg[105]",
+   "regs/differs_at_reg[106]",
+   "regs/differs_at_reg[107]",
+   "regs/differs_at_reg[108]",
+   "regs/differs_at_reg[109]",
+   "regs/differs_at_reg[10]",
+   "regs/differs_at_reg[110]",
+   "regs/differs_at_reg[111]",
+   "regs/differs_at_reg[112]",
+   "regs/differs_at_reg[113]",
+   "regs/differs_at_reg[114]",
+   "regs/differs_at_reg[115]",
+   "regs/differs_at_reg[116]",
+   "regs/differs_at_reg[117]",
+   "regs/differs_at_reg[118]",
+   "regs/differs_at_reg[119]",
+   "regs/differs_at_reg[11]",
+   "regs/differs_at_reg[120]",
+   "regs/differs_at_reg[121]",
+   "regs/differs_at_reg[122]",
+   "regs/differs_at_reg[123]",
+   "regs/differs_at_reg[124]",
+   "regs/differs_at_reg[125]",
+   "regs/differs_at_reg[126]",
+   "regs/differs_at_reg[127]",
+   "regs/differs_at_reg[128]",
+   "regs/differs_at_reg[129]",
+   "regs/differs_at_reg[12]",
+   "regs/differs_at_reg[130]",
+   "regs/differs_at_reg[131]",
+   "regs/differs_at_reg[132]",
+   "regs/differs_at_reg[133]",
+   "regs/differs_at_reg[134]",
+   "regs/differs_at_reg[135]",
+   "regs/differs_at_reg[136]",
+   "regs/differs_at_reg[137]",
+   "regs/differs_at_reg[138]",
+   "regs/differs_at_reg[139]",
+   "regs/differs_at_reg[13]",
+   "regs/differs_at_reg[140]",
+   "regs/differs_at_reg[141]",
+   "regs/differs_at_reg[142]",
+   "regs/differs_at_reg[143]",
+   "regs/differs_at_reg[144]",
+   "regs/differs_at_reg[145]",
+   "regs/differs_at_reg[146]",
+   "regs/differs_at_reg[147]",
+   "regs/differs_at_reg[148]",
+   "regs/differs_at_reg[149]",
+   "regs/differs_at_reg[14]",
+   "regs/differs_at_reg[150]",
+   "regs/differs_at_reg[151]",
+   "regs/differs_at_reg[152]",
+   "regs/differs_at_reg[153]",
+   "regs/differs_at_reg[154]",
+   "regs/differs_at_reg[155]",
+   "regs/differs_at_reg[156]",
+   "regs/differs_at_reg[157]",
+   "regs/differs_at_reg[158]",
+   "regs/differs_at_reg[159]",
+   "regs/differs_at_reg[15]",
+   "regs/differs_at_reg[160]",
+   "regs/differs_at_reg[161]",
+   "regs/differs_at_reg[162]",
+   "regs/differs_at_reg[163]",
+   "regs/differs_at_reg[164]",
+   "regs/differs_at_reg[165]",
+   "regs/differs_at_reg[166]",
+   "regs/differs_at_reg[167]",
+   "regs/differs_at_reg[168]",
+   "regs/differs_at_reg[169]",
+   "regs/differs_at_reg[16]",
+   "regs/differs_at_reg[170]",
+   "regs/differs_at_reg[171]",
+   "regs/differs_at_reg[172]",
+   "regs/differs_at_reg[173]",
+   "regs/differs_at_reg[174]",
+   "regs/differs_at_reg[175]",
+   "regs/differs_at_reg[176]",
+   "regs/differs_at_reg[177]",
+   "regs/differs_at_reg[178]",
+   "regs/differs_at_reg[179]",
+   "regs/differs_at_reg[17]",
+   "regs/differs_at_reg[180]",
+   "regs/differs_at_reg[181]",
+   "regs/differs_at_reg[182]",
+   "regs/differs_at_reg[183]",
+   "regs/differs_at_reg[184]",
+   "regs/differs_at_reg[185]",
+   "regs/differs_at_reg[186]",
+   "regs/differs_at_reg[187]",
+   "regs/differs_at_reg[188]",
+   "regs/differs_at_reg[189]",
+   "regs/differs_at_reg[18]",
+   "regs/differs_at_reg[190]",
+   "regs/differs_at_reg[191]",
+   "regs/differs_at_reg[192]",
+   "regs/differs_at_reg[193]",
+   "regs/differs_at_reg[194]",
+   "regs/differs_at_reg[195]",
+   "regs/differs_at_reg[196]",
+   "regs/differs_at_reg[197]",
+   "regs/differs_at_reg[198]",
+   "regs/differs_at_reg[199]",
+   "regs/differs_at_reg[19]",
+   "regs/differs_at_reg[1]",
+   "regs/differs_at_reg[200]",
+   "regs/differs_at_reg[201]",
+   "regs/differs_at_reg[202]",
+   "regs/differs_at_reg[203]",
+   "regs/differs_at_reg[204]",
+   "regs/differs_at_reg[205]",
+   "regs/differs_at_reg[206]",
+   "regs/differs_at_reg[207]",
+   "regs/differs_at_reg[208]",
+   "regs/differs_at_reg[209]",
+   "regs/differs_at_reg[20]",
+   "regs/differs_at_reg[210]",
+   "regs/differs_at_reg[211]",
+   "regs/differs_at_reg[212]",
+   "regs/differs_at_reg[213]",
+   "regs/differs_at_reg[214]",
+   "regs/differs_at_reg[215]",
+   "regs/differs_at_reg[216]",
+   "regs/differs_at_reg[217]",
+   "regs/differs_at_reg[218]",
+   "regs/differs_at_reg[219]",
+   "regs/differs_at_reg[21]",
+   "regs/differs_at_reg[220]",
+   "regs/differs_at_reg[221]",
+   "regs/differs_at_reg[22]",
+   "regs/differs_at_reg[23]",
+   "regs/differs_at_reg[24]",
+   "regs/differs_at_reg[25]",
+   "regs/differs_at_reg[26]",
+   "regs/differs_at_reg[27]",
+   "regs/differs_at_reg[28]",
+   "regs/differs_at_reg[29]",
+   "regs/differs_at_reg[2]",
+   "regs/differs_at_reg[30]",
+   "regs/differs_at_reg[31]",
+   "regs/differs_at_reg[32]",
+   "regs/differs_at_reg[33]",
+   "regs/differs_at_reg[34]",
+   "regs/differs_at_reg[35]",
+   "regs/differs_at_reg[36]",
+   "regs/differs_at_reg[37]",
+   "regs/differs_at_reg[38]",
+   "regs/differs_at_reg[39]",
+   "regs/differs_at_reg[3]",
+   "regs/differs_at_reg[40]",
+   "regs/differs_at_reg[41]",
+   "regs/differs_at_reg[42]",
+   "regs/differs_at_reg[43]",
+   "regs/differs_at_reg[44]",
+   "regs/differs_at_reg[45]",
+   "regs/differs_at_reg[46]",
+   "regs/differs_at_reg[47]",
+   "regs/differs_at_reg[48]",
+   "regs/differs_at_reg[49]",
+   "regs/differs_at_reg[4]",
+   "regs/differs_at_reg[50]",
+   "regs/differs_at_reg[51]",
+   "regs/differs_at_reg[52]",
+   "regs/differs_at_reg[53]",
+   "regs/differs_at_reg[54]",
+   "regs/differs_at_reg[55]",
+   "regs/differs_at_reg[56]",
+   "regs/differs_at_reg[57]",
+   "regs/differs_at_reg[58]",
+   "regs/differs_at_reg[59]",
+   "regs/differs_at_reg[5]",
+   "regs/differs_at_reg[60]",
+   "regs/differs_at_reg[61]",
+   "regs/differs_at_reg[62]",
+   "regs/differs_at_reg[63]",
+   "regs/differs_at_reg[64]",
+   "regs/differs_at_reg[65]",
+   "regs/differs_at_reg[66]",
+   "regs/differs_at_reg[67]",
+   "regs/differs_at_reg[68]",
+   "regs/differs_at_reg[69]",
+   "regs/differs_at_reg[6]",
+   "regs/differs_at_reg[70]",
+   "regs/differs_at_reg[71]",
+   "regs/differs_at_reg[72]",
+   "regs/differs_at_reg[73]",
+   "regs/differs_at_reg[74]",
+   "regs/differs_at_reg[75]",
+   "regs/differs_at_reg[76]",
+   "regs/differs_at_reg[77]",
+   "regs/differs_at_reg[78]",
+   "regs/differs_at_reg[79]",
+   "regs/differs_at_reg[7]",
+   "regs/differs_at_reg[80]",
+   "regs/differs_at_reg[81]",
+   "regs/differs_at_reg[82]",
+   "regs/differs_at_reg[83]",
+   "regs/differs_at_reg[84]",
+   "regs/differs_at_reg[85]",
+   "regs/differs_at_reg[86]",
+   "regs/differs_at_reg[87]",
+   "regs/differs_at_reg[88]",
+   "regs/differs_at_reg[89]",
+   "regs/differs_at_reg[8]",
+   "regs/differs_at_reg[90]",
+   "regs/differs_at_reg[91]",
+   "regs/differs_at_reg[92]",
+   "regs/differs_at_reg[93]",
+   "regs/differs_at_reg[94]",
+   "regs/differs_at_reg[95]",
+   "regs/differs_at_reg[96]",
+   "regs/differs_at_reg[97]",
+   "regs/differs_at_reg[98]",
+   "regs/differs_at_reg[99]",
+   "regs/differs_at_reg[9]",
+   "regs/drive_reg",
+   "regs/load_reg",
+   "regs/look_reg",
+   "regs/no_operation_reg",
+   "regs/op_reg[0]",
+   "regs/op_reg[1]",
+   "regs/op_reg[2]",
+   "regs/operations_reg[0]",
+   "regs/operations_reg[10]",
+   "regs/operations_reg[11]",
+   "regs/operations_reg[12]",
+   "regs/operations_reg[13]",
+   "regs/operations_reg[14]",
+   "regs/operations_reg[15]",
+   "regs/operations_reg[1]",
+   "regs/operations_reg[2]",
+   "regs/operations_reg[3]",
+   "regs/operations_reg[4]",
+   "regs/operations_reg[5]",
+   "regs/operations_reg[6]",
+   "regs/operations_reg[7]",
+   "regs/operations_reg[8]",
+   "regs/operations_reg[9]",
+   "regs/s_bvalid_reg",
+   "regs/s_rdata_reg[0]",
+   "regs/s_rdata_reg[10]",
+   "regs/s_rdata_reg[11]",
+   "regs/s_rdata_reg[12]",
+   "regs/s_rdata_reg[13]",
+   "regs/s_rdata_reg[14]",
+   "regs/s_rdata_reg[15]",
+   "regs/s_rdata_reg[16]",
+   "regs/s_rdata_reg[17]",
+   "regs/s_rdata_reg[18]",
+   "regs/s_rdata_reg[19]",
+   "regs/s_rdata_reg[1]",
+   "regs/s_rdata_reg[20]",
+   "regs/s_rdata_reg[21]",
+   "regs/s_rdata_reg[22]",
+   "regs/s_rdata_reg[23]",
+   "regs/s_rdata_reg[24]",
+   "regs/s_rdata_reg[25]",
+   "regs/s_rdata_reg[26]",
+   "regs/s_rdata_reg[27]",
+   "regs/s_rdata_reg[28]",
+   "regs/s_rdata_reg[29]",
+   "regs/s_rdata_reg[2]",
+   "regs/s_rdata_reg[30]",
+   "regs/s_rdata_reg[31]",
+   "regs/s_rdata_reg[3]",
+   "regs/s_rdata_reg[4]",
+   "regs/s_rdata_reg[5]",
+   "regs/s_rdata_reg[6]",
+   "regs/s_rdata_reg[7]",
+   "regs/s_rdata_reg[8]",
+   "regs/s_rdata_reg[9]",
+   "regs/s_rvalid_reg",
+   "regs/scratch_reg[0]",
+   "regs/scratch_reg[10]",
+   "regs/scratch_reg[11]",
+   "regs/scratch_reg[12]",
+   "regs/scratch_reg[13]",
+   "regs/scratch_reg[14]",
+   "regs/scratch_reg[15]",
+   "regs/scratch_reg[16]",
+   "regs/scratch_reg[17]",
+   "regs/scratch_reg[18]",
+   "regs/scratch_reg[19]",
+   "regs/scratch_reg[1]",
+   "regs/scratch_reg[20]",
+   "regs/scratch_reg[21]",
+   "regs/scratch_reg[22]",
+   "regs/scratch_reg[23]",
+   "regs/scratch_reg[24]",
+   "regs/scratch_reg[25]",
+   "regs/scratch_reg[26]",
+   "regs/scratch_reg[27]",
+   "regs/scratch_reg[28]",
+   "regs/scratch_reg[29]",
+   "regs/scratch_reg[2]",
+   "regs/scratch_reg[30]",
+   "regs/scratch_reg[31]",
+   "regs/scratch_reg[3]",
+   "regs/scratch_reg[4]",
+   "regs/scratch_reg[5]",
+   "regs/scratch_reg[6]",
+   "regs/scratch_reg[7]",
+   "regs/scratch_reg[8]",
+   "regs/scratch_reg[9]",
+   "regs/stop_reg",
+   "regs/weigh_reg"
+  ]
+ },
+ "capture": {
+  "primitive": "CAPTUREE2",
+  "cell": "regs/capture",
+  "oneshot": "FALSE",
+  "clock": "FCLK0",
+  "pulse": "CAP is high for one clock: the clock after the one that took the write of CAPTURE, the same in which that write is answered. Nothing else raises it, and no operation is in hand then."
+ },
+ "sites_chosen": "the 110 SLICEM sites of s2b (pl/s2b/make_s2b.py) and SLICE_X10Y77, the next term of its rule and the one slice of s3a; and for each of the 111 the site of the next number of X at the same row, taken for a SLICEL site \u2014 a rule of names, fixed in docs/s3_plan.md, sections 41 and 42, before anything was built. No site of a column numbered below 10.",
+ "no_other_memory": "the design has no RAM, no shift register, no block RAM and no pin; every register is kept from becoming a shift register. The build script fails if a primitive whose name begins RAM, SRL, FIFO or ROM exists.",
+ "clock": {
+  "source": "FCLK0 as the boot loader leaves it (50 MHz on 17A6), through a BUFG",
+  "constrained_period_ns": 10.0
+ }
+}

@@ -11,6 +11,7 @@ each design has a copy that is in git, and a record of its hash that is not that
     s2a.bit       evidence/s2_1_17A6_2026-11-20/s2a.bit     pl/s2a/build.json
     s2b.bit       evidence/s2_5_build_2026-11-23/s2b.bit    pl/s2b/build.json
     s3a.bit       evidence/s3_1_build_2026-11-30/s3a.bit    pl/s3a/build.json
+    s3b.bit       evidence/s3_4_build_2026-12-02/s3b.bit    pl/s3b/build.json
 
 A design that is missing in build/pl/ is written there once its copy has the recorded hash and length; a copy that
 has not is refused and nothing is written. A design that is already there is left as it is, whatever it is: the run
@@ -34,6 +35,7 @@ def designs(root: Path = ROOT) -> list[dict]:
     built = json.loads((root / "pl" / "s2a" / "build.json").read_text())["bitstream"]
     built_b = json.loads((root / "pl" / "s2b" / "build.json").read_text())["bitstream"]
     built_3 = json.loads((root / "pl" / "s3a" / "build.json").read_text())["bitstream"]
+    built_3b = json.loads((root / "pl" / "s3b" / "build.json").read_text())["bitstream"]
     return [{"name": "carrier.bit", "staged": root / "build" / "pl" / "carrier.bit", "copy": root / "imported" / "fabricmap" / "carrier.bit",
              "sha256": imported["sha256"], "bytes": imported["bytes"], "record": "imported/fabricmap/IMPORT.json"},
             {"name": "s2a.bit", "staged": root / "build" / "pl" / "s2a.bit", "copy": root / "evidence" / "s2_1_17A6_2026-11-20" / "s2a.bit",
@@ -41,7 +43,9 @@ def designs(root: Path = ROOT) -> list[dict]:
             {"name": "s2b.bit", "staged": root / "build" / "pl" / "s2b.bit", "copy": root / "evidence" / "s2_5_build_2026-11-23" / "s2b.bit",
              "sha256": built_b["sha256"], "bytes": built_b["bytes"], "record": "pl/s2b/build.json"},
             {"name": "s3a.bit", "staged": root / "build" / "pl" / "s3a.bit", "copy": root / "evidence" / "s3_1_build_2026-11-30" / "s3a.bit",
-             "sha256": built_3["sha256"], "bytes": built_3["bytes"], "record": "pl/s3a/build.json"}]
+             "sha256": built_3["sha256"], "bytes": built_3["bytes"], "record": "pl/s3a/build.json"},
+            {"name": "s3b.bit", "staged": root / "build" / "pl" / "s3b.bit", "copy": root / "evidence" / "s3_4_build_2026-12-02" / "s3b.bit",
+             "sha256": built_3b["sha256"], "bytes": built_3b["bytes"], "record": "pl/s3b/build.json"}]
 
 
 def stage(root: Path = ROOT) -> list[str]:

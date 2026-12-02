@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import struct
 import subprocess
 import sys
@@ -472,6 +473,43 @@ class ARun(unittest.TestCase):
         self.assertTrue(has(v, "the counter was not seen to run before the stop and again after it"))
 
 
+class TheTwin(unittest.TestCase):
+    def test_the_map_of_where_the_flip_flops_show_is_taken_whole_or_not_at_all(self) -> None:
+        """As test_s3_1_host holds of the four older maps: every line a place, or the twin does not start (it returns 2
+        before the prober runs). A place is a flip-flop of the design, a frame address, a word of a frame, a bit of a
+        word, and whether it shows inverted."""
+        import os
+        subprocess.run(["make", "-s", "-C", str(ROOT / "prober"), "twin"], check=True)
+        tmp = Path(scratch_dirs.mkdtemp(prefix="smmaps_"))
+        (tmp / "nothing.txt").write_text("")
+
+        def twin(text: str) -> int:
+            (tmp / "map.txt").write_text(text)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("SM_")}
+            env.update(SM_DMAP=str(tmp / "map.txt"), SM_DESIGN="s3b")
+            return subprocess.run([str(ROOT / "build" / "prober" / "twin"), "run", str(tmp / "nothing.txt"), str(tmp / "nothing.txt"), str(tmp / "r.bin")],
+                                  capture_output=True, text=True, env=env, timeout=120).returncode
+        line, room = "1 b99 10 3 0", 8192
+        cut = " ".join(line.split()[:-1])
+        self.assertEqual(twin(line + "\n"), 0, "one place")
+        self.assertEqual(twin(line), 0, "one place, the file ending without a newline")
+        self.assertEqual(twin(""), 0, "no place")
+        self.assertEqual(twin(line + "\n" + cut + "\n"), 2, "a last line cut short")
+        self.assertEqual(twin(cut + "\n"), 2, "the only line cut short")
+        self.assertEqual(twin(line + "\nx\n"), 2, "a line that is no place")
+        self.assertEqual(twin((line + "\n") * room), 0, "as many places as there is room for")
+        self.assertEqual(twin((line + "\n") * (room + 1)), 2, "one more than there is room for")
+        others = st.PROBES + 76                                             # the design's flip-flops the twin knows: the probes and 76 others
+        for name, text, code in (("the last flip-flop", f"{others - 1} b99 10 3 0", 0), ("a flip-flop the design has not", f"{others} b99 10 3 0", 2),
+                                 ("the last word of a frame", "1 b99 100 3 0", 0), ("a word no frame has", "1 b99 101 3 0", 2),
+                                 ("the last bit of a word", "1 b99 10 31 1", 0), ("a bit no word has", "1 b99 10 32 0", 2), ("a sense that is neither", "1 b99 10 3 2", 2)):
+            with self.subTest(name):
+                self.assertEqual(twin(line + "\n" + text + "\n"), code)
+        text = (ROOT / "prober" / "twin_hal.c").read_text()
+        self.assertEqual((re.search(r"#define MAX_DPLACES (\d+)u", text).group(1), re.search(r"#define D_FF_KINDS \(D_PROBES \+ (\d+)u\)", text).group(1)), ("8192", "76"),
+                         "the room and the flip-flops the cases above fill")
+
+
 class TheChain(unittest.TestCase):
     """The chain of part 1 over the made-up device: three shares."""
 
@@ -592,9 +630,14 @@ class TheChain(unittest.TestCase):
         self.assertEqual((said["slicel"]["outside_them"], said["slicel"]["in_the_columns_said"]), (1, 887))
         self.assertTrue(said["says"].startswith("miss: 0 of 888 places said for the SLICEM probes are no candidates, 1 are in the other sense, and 1 of the 888 other candidates lie outside"))
         self.assertIn({"half": "top", "census_column": 20, "said": 0, "found": 1}, said["slicel"]["by_column"])
-        c = s3_4_chain.close(runs, dict(KNOWN, prediction={"sites": [{"site": 0}]}))
-        self.assertEqual(len(c["problems"]), 1)
-        self.assertTrue(c["problems"][0].startswith("the prediction of part 0 cannot be held against what was found: KeyError"))
+        for name, not_one in (("a site without its column", {"sites": [{"site": 0}]}), ("what is no site", {"sites": [None]}), ("no list of sites", {"sites": None}),
+                              ("no document", [])):                           # the review of 59c249a, point 6: `[None]` came out as an AttributeError nobody took
+            with self.subTest(name):
+                c = s3_4_chain.close(runs, dict(KNOWN, prediction=not_one))
+                self.assertEqual(len(c["problems"]), 1)
+                self.assertTrue(c["problems"][0].startswith("the prediction of part 0 cannot be held against what was found: ValueError: the prediction is not made as part 0 "
+                                                            "writes it"), c["problems"])
+                self.assertNotIn("prediction", c)
 
     def test_a_run_that_does_not_pass_halts_the_chain_and_nothing_is_run_again(self) -> None:
         a = self.drive(runner=self.runner(per_run={1: {"fault": "capdisturbs"}}))
@@ -652,6 +695,7 @@ class TheChain(unittest.TestCase):
         r = self.root / "run01" / "run.json"
         rec = json.loads(r.read_text())
         for name, changed, says in (("another share", dict(rec, plan=dict(rec["plan"], share=2)), "run01: the run is find, share 2; the chain plans find, share 1 for it"),
+                                    ("a share that is `true`", dict(rec, plan=dict(rec["plan"], share=True)), "run01: the run is find, share True; the chain plans find, share 1 for it"),
                                     ("another set", dict(rec, stage="s3_2"), "run01: the run record is of stage s3_2, not s3_4f"),
                                     ("a verdict that is not PASS", dict(rec, verdict="FAIL", problems=["something"]), "run01: the run script's verdict is FAIL: ['something']"),
                                     ("a judge that ended in an error", dict(rec, judge_error={"error": "KeyError: 'rows'"}), "run01: the judge ended in an error when the run was made"),

@@ -3060,3 +3060,87 @@ for again.
   scratch copy, the precheck, the run, the audit's counts raised, the suite, and the run committed as it came before
   it is read.
 - No grading. S3 is graded once at its close, on the owner's word.
+
+## 46. The review of S3.4's host side (`59c249a`), point by point (2026-12-02)
+
+An outside review of the commit, brought by the owner on the day it was made. Each point was taken to the source,
+and made to happen where it could be, before it was agreed to. Of its eleven points ten are so; the eleventh (point
+8) describes the tool rightly and nothing is changed for it. No point touches a result: nothing of S3.4 has been on
+a card or a board.
+
+### The points
+
+1. **A mutant of S3.3 had lost its anchor** — so. `59c249a` put S3.4's file into the line of `host/s1a_run.py`
+   that names what a set must find stored, and the mutant "run s3.3: the set is run though S3.2's chain is not
+   stored" was anchored on that whole line: its anchor occurred no more. Section 45 said "none is stale" of the 188
+   new mutants, which was checked for those 188 and no others. A second one went the same way in mending point 11
+   ("chain s3.4 find: a record of another share is a run of the chain"). Both are anchored again. **Every anchor of
+   the list is now counted by the tool's own rule whenever a file that has mutants is changed**; it is a step of the
+   work and not a test, because a test that looks for every anchor would fail under every mutant and kill each one
+   by itself.
+2. **A description of an earlier look was left lying where the chain is complete and no site is whole** — so, and
+   made to happen on `59c249a`: `ff_map.json` and `rule.json` stayed, and `chain.json` went on saying they were
+   there. `s3_4_chain2.drive` now writes what there is to write and otherwise takes both away and says which of the
+   two reasons it had; the command says so too when it only looks.
+3. **"Beside the LUT RAM" said "every site" of fewer, and "not alike" of sites that lie alike** — so, both. A site
+   whose flip-flops lie in more than one frame was left out of the reckoning and the sentence said "every site" all
+   the same; flip-flops in the lowest frame of the LUT RAM's four, or after it, were said not to lie alike. The
+   sentence is now said of every site or not at all, names "before", "in the lowest" or "after", and the count of
+   sites in more than one frame is written beside it. It is read off and no part of the rule, then as now.
+4. **Of how many probes a sense was said was counted of the probes found alone** — so: with no probe found, "0 of 0
+   in the sense said" for "0 of 232". Counted now whether or not the probe has a place, as part 1's side counts.
+5. **What part 1 found was not asked whether it names its runs; the closing of part 2 asked less than part 1's** —
+   so. A `candidates.json` without its runs gave a description with `"runs": null`, which is none by its schema.
+   (Building section 45 this showed in a test, and the test was changed to make part 1's chain first; the program
+   was not.) The closing now has a problem for it, and the chain halts with no description. It also asks once more
+   what each run's judge holds of its own run — one CTL0 over the runs and part 1's, no bit of no class, as many
+   bits written out as counted, each place in the sense and with the reading as loaded part 1 found. Through
+   `assess` none of these can be reached: a run that fails one has halted the chain before. `found_by_part_1` is
+   not changed: the runs are the description's matter, not the places'.
+6. **A prediction that is none came out of part 1's side as an `AttributeError` nobody took; `forms` let through
+   what is no table** — so: `{"sites": [null]}` ended `s3_4_chain.close` with a traceback. What is held against
+   anything is now asked first whether it is made as part 0 writes one (`s3_4_predict.sites_said`), and refused
+   with a `ValueError` saying what is wrong with it; `forms` refuses a probe, a word or a bit that is `true`, a bit
+   no word has, a frame that is no address, and gives a `ValueError` for whatever else is not made as the two
+   documents are.
+7. **Dates and numbers** — so. The README's status heading and the proposal's "where the work stands" carry the day
+   again. Two numbers of section 45 are corrected here and not there: part 1 has **eighteen runs of 68 to 72 reads
+   and a last one of 48**, not "19 runs of 68 to 72"; and though every one of the 188 new mutants has `s3.4` in its
+   name, so have the three of the staging program — that part of a name takes 191. The run of the 188 was started
+   with `SM_MUTANT_FROM=2058`.
+8. **The tool calls a whole suite that gave no result SURVIVED, and nearest tests that gave none BROKEN** — rightly
+   described, and left. Neither is ever called killed; a survivor is the louder of the two words and is looked at
+   one by one; the behaviour is section 40's "as before" and is held by a test. Changing a rule by which the tool
+   judges is the owner's to ask for.
+9. **With whole sites in one half only, the rule said where the other half's rows lie** — so. It now says of the
+   rows measured and that of the others nothing is said, and writes how many halves have a site measured. "Obeyed
+   by every site measured" stays true there: no site measured breaks it.
+10. **The twin and the design's files** — so, in four small things. The twin's map of S3.4 left its file open on
+    one of its refusals, and had no test of what it refuses: it has the test the four older maps have, and the
+    refusals by value besides. The fault `probesinit` changed what the design was made with, and so what `INIT`
+    writes back; it now changes what the flip-flop holds after the load and nothing else. The bench's second
+    instance is held at a capture to no site differing, as the first is. **Not done**: three variables of
+    `pl/s3b/build_s3b.tcl` that nothing reads. The build's record names that file among its sources, so a change
+    to it is a new build and a new record; they go when the design is next built for a reason.
+11. **Three things at the edge** — so. A share that is `true` was taken for share one (and `false` for share
+    nought): a share is now a number. The three commands gave a traceback where the set is not made or a stored file
+    cannot be read: they say so and return 2. And a chain of part 2 with more than a hundred runs — there are names
+    for a hundred, `run00` to `run99` — would have set its hundred-and-first run aside as no run of the chain: it is
+    now halted before its first run. Part 1 has nineteen; how many part 2 has is known when part 1 is closed.
+
+### Tests and mutants
+
+Eight new tests, and more cases in old ones: the closing's checks, each by itself and through the chain; a
+chain of more runs than names; the description of an earlier look; the rule of one half alone; seven layouts beside
+the LUT RAM; twenty things that are no prediction, each held against all four ways in; the count of senses said;
+eleven more tables and rules `forms` refuses; a share that is `true` or `false`; the twin's map. The made-up
+"what part 1 found" of the tests names runs now, as the chain's own file does. The suite has 1,566 tests.
+
+Twenty new mutants, the list 2,266, and two anchored again (point 1). None is stale, by the count of the whole
+list.
+
+### The mutants on the owner's other machine
+
+The run of section 45's 188 was started on `59c249a` before this review and is not stopped: its record is of that
+commit. After it, on the commit of this section: the mutants of the files changed here, with the twenty new ones.
+Both records go into `evidence/host_checks/` and a section here.

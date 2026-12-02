@@ -802,8 +802,8 @@ int main(int argc, char **argv)
                 x ^= x >> 29; x *= 0xBF58476D1CE4E5B9ull; x ^= x >> 32;
                 d_init[s] = s == D_AS_S3A ? 0x69u : (uint32_t)(x & 0xFFu);
             }
-            if (fault_on("probesinit")) d_init[0] ^= 1u;
             memcpy(d_probes, d_init, sizeof d_probes);
+            if (fault_on("probesinit")) d_probes[0] ^= 1u;   /* what the flip-flop holds after the load; what the design was made with — and INIT writes — is as it was */
         }
         if (design_d && getenv("SM_DMAP")) {
             FILE *m = fopen(getenv("SM_DMAP"), "r"); unsigned long a, c, d, e, g;
@@ -812,7 +812,7 @@ int main(int argc, char **argv)
                 int r = fscanf(m, "%lu %lx %lu %lu %lu", &a, &c, &d, &e, &g);
                 if (r == EOF) break;                     /* the end of the file, with no place begun */
                 if (r != 5 || n_dplaces >= MAX_DPLACES) { fclose(m); return 2; }   /* a line that is no place — one cut short too — or more places than there is room for */
-                if (a >= D_FF_KINDS || d >= FRAME_WORDS || e >= 32u || g > 1u) return 2;
+                if (a >= D_FF_KINDS || d >= FRAME_WORDS || e >= 32u || g > 1u) { fclose(m); return 2; }
                 d_place[n_dplaces].ff = (uint32_t)a; d_place[n_dplaces].far = (uint32_t)c; d_place[n_dplaces].word = (uint32_t)d;
                 d_place[n_dplaces].bit = (uint32_t)e; d_place[n_dplaces].inv = (uint32_t)g; n_dplaces++;
             }

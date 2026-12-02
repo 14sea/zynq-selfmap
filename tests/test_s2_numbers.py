@@ -36,6 +36,7 @@ LISTED = {
     ("s2_5_rule.py", 50): "ROWS_A_HALF: as the prediction's (held below)",
     ("s3_4_predict.py", 50): "ROWS_A_HALF: as S2.5's prediction's, whose rule of the half it reads (held below)",
     ("s3_4_rule.py", 50): "ROWS_A_HALF: as S2.5's rule's (held below)",
+    ("s3_4_chain2.py", 100): "RUNS_NAMED: how many names a chain has for its runs, run00 to run99 (held in tests/test_s3_4_part2.py against RUN_DIR)",
     ("s2_2_judge.py", 36): "0x24: an outcome code of the prober's transfers, not a count",
     ("s2_3_judge.py", 36): "0x24: an outcome code of the prober's transfers, not a count",
     ("s2_2_judge.py", 28): "the address of a read in the low 28 bits of a word of the list, the prober's own format",

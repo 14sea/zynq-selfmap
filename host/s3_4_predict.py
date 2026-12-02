@@ -65,7 +65,14 @@ def columns(census: dict) -> dict[tuple[str, int], list[int]]:
 
 def forms(rule: dict, ff_map: dict, census: dict) -> dict:
     """The forms, read from S2.5's rule and S3.3's table and held against S3.3's site. Raises ValueError where the
-    two do not make forms of the kind section 41 describes."""
+    two do not make forms of the kind section 41 describes — and where either is not made as such a document is."""
+    try:
+        return _forms(rule, ff_map, census)
+    except (KeyError, TypeError, AttributeError, IndexError) as e:
+        raise ValueError(f"S2.5's rule and S3.3's table do not make a prediction: they are not made as those two documents are ({type(e).__name__}: {e})") from None
+
+
+def _forms(rule: dict, ff_map: dict, census: dict) -> dict:
     def no(why: str):
         return ValueError(f"S2.5's rule and S3.3's table do not make a prediction: {why}")
     if not isinstance(rule, dict) or rule.get("schema") != "s2_5_rule" or not isinstance(ff_map, dict) or ff_map.get("schema") != "ff_map":
@@ -88,8 +95,13 @@ def forms(rule: dict, ff_map: dict, census: dict) -> dict:
     cols = columns(census)
     x, y = site_xy((ff_map.get("site") or {}).get("name"))
     entries = ff_map.get("entries")
-    if not isinstance(entries, list) or len(entries) != st.POSITIONS or [e.get("probe") for e in entries] != list(range(st.POSITIONS)):
+    if (not isinstance(entries, list) or len(entries) != st.POSITIONS
+            or any(not isinstance(e, dict) or type(e.get("probe")) is not int or e["probe"] != k for k, e in enumerate(entries))):
         raise no("S3.3's table does not have the eight probes of one site")
+    for e in entries:                                    # `true` is equal to one and is no number of a word or a bit
+        if (not isinstance(e.get("far"), str) or not re.fullmatch(r"0x[0-9a-f]{8}", e["far"]) or type(e.get("word")) is not int or e["word"] < 0
+                or type(e.get("bit")) is not int or not 0 <= e["bit"] < 32 or type(e.get("inverted")) is not bool or not isinstance(e.get("position"), str)):
+            raise no(f"S3.3's table has what is no place for probe {e['probe']}")
     fars = {int(e["far"], 16) for e in entries}
     words = sorted({e["word"] for e in entries})
     if len(fars) != 1 or len(words) != 2 or words[1] != words[0] + 1:
@@ -159,16 +171,42 @@ def predict(design: Path = st.DESIGN, rule: Path = RULE, ff_map: Path = FF_MAP, 
             "frames_with_places": sorted({s["frame"] for s in sites if "frame" in s})}
 
 
+def sites_said(prediction) -> list[dict]:
+    """The sites of a prediction, where it is made as part 0 writes one; ValueError where it is not. Asked before
+    anything is held against it: a prediction that is not of that form is said to be so, and holds nothing."""
+    def no(why: str):
+        return ValueError(f"the prediction is not made as part 0 writes it: {why}")
+    if not isinstance(prediction, dict) or not isinstance(prediction.get("sites"), list):
+        raise no("it has no list of sites")
+    for s in prediction["sites"]:
+        if (not isinstance(s, dict) or type(s.get("site")) is not int or not 0 <= s["site"] < st.SITES or not isinstance(s.get("name"), str)
+                or not isinstance(s.get("primitive"), str) or not isinstance(s.get("half"), str) or type(s.get("census_column")) is not int):
+            raise no(f"{str(s)[:80]} is no site with its kind of flip-flop, its half and its column of the census")
+        if "probes" not in s:
+            continue
+        its = s["probes"]
+        if not isinstance(its, list) or len(its) != st.POSITIONS:
+            raise no(f"{s['name']} has not the eight probes of a site")
+        for j, p in enumerate(its):
+            if (not isinstance(p, dict) or type(p.get("probe")) is not int or p["probe"] != st.POSITIONS * s["site"] + j
+                    or not isinstance(p.get("far"), str) or not re.fullmatch(r"0x[0-9a-f]{8}", p["far"]) or type(p.get("word")) is not int or p["word"] < 0
+                    or type(p.get("bit")) is not int or not 0 <= p["bit"] < 32 or "inverted" not in p or (p["inverted"] is not None and type(p["inverted"]) is not bool)):
+                raise no(f"{s['name']} has what is no place for its probe {j}")
+    if len({s["site"] for s in prediction["sites"]}) != len(prediction["sites"]):
+        raise no("a site is in it twice")
+    return prediction["sites"]
+
+
 def places(prediction: dict) -> dict[tuple[int, int, int], tuple[int, bool | None]]:
     """The prediction of the SLICEM probes as places: (frame address, word, bit) -> (probe, the sense said — None
     where none was)."""
-    return {(int(p["far"], 16), p["word"], p["bit"]): (p["probe"], p["inverted"]) for s in prediction["sites"] for p in s.get("probes", [])}
+    return {(int(p["far"], 16), p["word"], p["bit"]): (p["probe"], p["inverted"]) for s in sites_said(prediction) for p in s.get("probes", [])}
 
 
 def slicel_columns(prediction: dict) -> dict[tuple[str, int], int]:
     """The prediction of the SLICEL probes: (half, column of the census) -> how many probes it says lie there."""
     out: dict[tuple[str, int], int] = {}
-    for s in prediction["sites"]:
+    for s in sites_said(prediction):
         if "probes" not in s:
             out[(s["half"], s["census_column"])] = out.get((s["half"], s["census_column"]), 0) + st.POSITIONS
     return out
@@ -216,7 +254,7 @@ def held_by_part_2(prediction: dict, table: dict[int, dict], census: dict) -> di
     not_there: list[dict] = []
     slicel = {"probes": 0, "found": 0, "in_the_column_said": 0}
     slicem = {"probes": 0, "found": 0, "at_the_place_said": 0, "sense_said_for": 0, "in_the_sense_said": 0}
-    for s in prediction["sites"]:
+    for s in sites_said(prediction):
         k = by_kind.setdefault(s["primitive"], {"slicem_probes": 0, "at_the_place_said": 0, "inverted": 0, "as_it_is": 0})
         for j in range(st.POSITIONS):
             p = st.POSITIONS * s["site"] + j
@@ -235,6 +273,8 @@ def held_by_part_2(prediction: dict, table: dict[int, dict], census: dict) -> di
             slicem["probes"] += 1
             k["slicem_probes"] += 1
             slicem["found"] += e is not None
+            if said["inverted"] is not None:             # counted whether or not the probe has a place: of how many a sense was said
+                slicem["sense_said_for"] += 1
             if e is None:
                 continue
             if (e["far"], e["word"], e["bit"]) == (said["far"], said["word"], said["bit"]):
@@ -244,7 +284,6 @@ def held_by_part_2(prediction: dict, table: dict[int, dict], census: dict) -> di
                 not_there.append({"probe": p, "site": s["name"], "said": {"far": said["far"], "word": said["word"], "bit": said["bit"]},
                                   "found": {"far": e["far"], "word": e["word"], "bit": e["bit"]}})
             if said["inverted"] is not None:
-                slicem["sense_said_for"] += 1
                 slicem["in_the_sense_said"] += e["inverted"] == said["inverted"]
     hit = (slicem["at_the_place_said"] == slicem["probes"] and slicem["in_the_sense_said"] == slicem["sense_said_for"]
            and slicel["in_the_column_said"] == slicel["probes"])

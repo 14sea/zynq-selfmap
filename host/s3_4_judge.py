@@ -610,7 +610,7 @@ def main(argv: list[str]) -> int:
     try:
         known = s1a_run.known_for(stage)
         exp = s1a_run.with_plan(stage, json.loads(s1a_run.STAGES[stage]["expected"].read_text()), int(argv[3]), known)
-    except ValueError as e:
+    except (OSError, ValueError) as e:                   # the set is not made, or what the run is held to is not stored or cannot be read
         print(f"no plan for that run: {e}"); return 2
     try:
         words = s2_3_judge.load(Path(argv[1]))

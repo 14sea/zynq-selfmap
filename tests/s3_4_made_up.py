@@ -82,6 +82,7 @@ def candidates(cells=None, known: dict | None = None) -> dict:
     for e in places:
         by_frame[e["far"]] = by_frame.get(e["far"], 0) + 1
     return {"schema": st.FOUND_BY, "design": (KNOWN if known is None else known)["name"], "candidates": len(places),
+            "runs": [{"dir": f"run{k:02d}", "share": k, "result_sha256": f"{k:064x}"} for k in range(len(SHARES))],   # made up: no run was made
             "frames_with_candidates": dict(sorted(by_frame.items())), "places": sorted(places, key=lambda e: (int(e["far"], 16), e["word"], e["bit"]))}
 
 

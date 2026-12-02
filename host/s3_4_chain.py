@@ -93,7 +93,7 @@ def read_run(d: Path, kind: str, share: int, exp: dict, known: dict, held: dict)
     if rec.get("stage") != stage:
         bad(f"the run record is of stage {rec.get('stage')}, not {stage}")
     plan = rec.get("plan") if isinstance(rec.get("plan"), dict) else {}
-    if (plan.get("kind"), plan.get("share")) != (kind, share):
+    if type(plan.get("share")) is not int or (plan.get("kind"), plan.get("share")) != (kind, share):   # `true` is equal to one and is no share
         bad(f"the run is {plan.get('kind')}, share {plan.get('share')}; the chain plans {kind}, share {share} for it")
     for p in bound(rec, d, exp, held):
         bad(p)
@@ -187,7 +187,7 @@ def close(runs: list[dict], known: dict) -> dict:
     if "prediction" in known:                            # held against what was said before the board was asked; it decides nothing
         try:
             out["prediction"] = s3_4_predict.held_by_part_1(known["prediction"], found, known["census"])
-        except (ValueError, KeyError, TypeError) as e:
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
             problems.append(f"the prediction of part 0 cannot be held against what was found: {type(e).__name__}: {e}")
     return out
 
@@ -356,8 +356,11 @@ def main() -> int:
     ap.add_argument("--go", action="store_true")
     ap.add_argument("--max-new", type=int, help="add at most this many runs, then stop where the chain stands")
     a = ap.parse_args()
-    base = json.loads(s1a_run.STAGES[STAGE]["expected"].read_text())
-    known = known_of_the_device()
+    try:
+        base = json.loads(s1a_run.STAGES[STAGE]["expected"].read_text())
+        known = known_of_the_device()
+    except (OSError, ValueError) as e:                   # the set is not made, or what the chain is given cannot be read
+        print(f"REFUSED: {e}"); return 2
     if not a.go:
         state = assess(a.dir, base, known)
     else:

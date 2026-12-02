@@ -281,7 +281,7 @@ module tb_s3b;
     integer t_caps = 0;
     always @(posedge clk) begin
         if (t_in_hand && (t_awready || t_arready)) t_taken_in_hand = 1;
-        if (tight.cap) begin t_caps = t_caps + 1; if (t_in_hand || tight.op !== 3'd0 || tight.arg !== 8'd0) t_cap_in_hand = 1; end
+        if (tight.cap) begin t_caps = t_caps + 1; if (t_in_hand || tight.op !== 3'd0 || tight.arg !== 8'd0 || tight.differs_at !== 4'd0) t_cap_in_hand = 1; end
     end
     // a write whose valids are raised and held until it is taken; how many clocks it waited is returned
     integer waited;

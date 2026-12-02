@@ -148,7 +148,19 @@ class ThePrediction(unittest.TestCase):
                 ("a frame outside the column measured", RULE, dict(FF_MAP, entries=[dict(e, far="0x00000d9f") for e in FF_MAP["entries"]]),
                  "S3.3's frame 0x00000d9f is not in the column of the census S2.5 measured for its column of sites"),
                 ("words that are not the row's", RULE, dict(FF_MAP, entries=[dict(e, word=e["word"] - 1) for e in FF_MAP["entries"]]),
-                 r"S3.3's words \[54, 55\] are not those S2.5's rule gives row 27 of its half")):
+                 r"S3.3's words \[54, 55\] are not those S2.5's rule gives row 27 of its half"),
+                # the review of 59c249a, point 6: what is not made as the two documents are is refused as that, and not by whatever error it runs into
+                ("a probe that is `true`", RULE, changed(FF_MAP, ["entries", 1, "probe"], True), "S3.3's table does not have the eight probes of one site"),
+                ("an entry that is none", RULE, changed(FF_MAP, ["entries", 3], None), "S3.3's table does not have the eight probes of one site"),
+                ("a bit that is `true`", RULE, changed(FF_MAP, ["entries", 2, "bit"], True), "S3.3's table has what is no place for probe 2"),
+                ("a bit no word has", RULE, changed(FF_MAP, ["entries", 2, "bit"], 99), "S3.3's table has what is no place for probe 2"),
+                ("a word that is `false`", RULE, changed(FF_MAP, ["entries", 5, "word"], False), "S3.3's table has what is no place for probe 5"),
+                ("a frame that is a number", RULE, changed(FF_MAP, ["entries", 0, "far"], 0xD1F), "S3.3's table has what is no place for probe 0"),
+                ("a sense that is a number", RULE, changed(FF_MAP, ["entries", 7, "inverted"], 1), "S3.3's table has what is no place for probe 7"),
+                ("a rule of the word that is a list", dict(RULE, the_word=[24]), FF_MAP, r"they are not made as those two documents are \(AttributeError"),
+                ("a rule without its halves", {k: v for k, v in RULE.items() if k != "the_half"}, FF_MAP, r"they are not made as those two documents are \(KeyError"),
+                ("columns that are a list", changed(RULE, ["the_column", "measured"], [26, 27]), FF_MAP, r"they are not made as those two documents are \(AttributeError"),
+                ("a table without its site", RULE, {k: v for k, v in FF_MAP.items() if k != "site"}, "is no name of a site")):
             with self.subTest(name):
                 with self.assertRaisesRegex(ValueError, says):
                     P.forms(rule, ff_map, CENSUS)
@@ -211,6 +223,43 @@ class HeldAgainstWhatWasFound(unittest.TestCase):
         said = P.held_by_part_1(self.doc, fewer, CENSUS)
         self.assertEqual(said["says"], "miss: 0 of 888 places said for the SLICEM probes are no candidates, 0 are in the other sense, and 0 of the 887 other candidates lie outside "
                                        "the columns said for the SLICEL probes; the columns said do not each have as many as their probes")
+
+    def test_a_prediction_that_is_not_made_as_part_0_writes_one_holds_nothing(self) -> None:
+        """The review of 59c249a, point 6: `{"sites": [None]}` came out of part 1's side as an AttributeError, which no
+        chain took. What is held against anything is first asked whether it is a prediction."""
+        self.assertEqual(len(P.sites_said(self.doc)), st.SITES)
+        site = lambda k, **to: dict(self.doc, sites=[dict(s, **to) if j == k else s for j, s in enumerate(self.doc["sites"])])   # noqa: E731
+        probe = lambda **to: site(0, probes=[dict(p, **to) if j == 3 else p for j, p in enumerate(self.doc["sites"][0]["probes"])])   # noqa: E731
+        for name, doc, says in (
+                ("no document", [], "it has no list of sites"), ("no sites", {"schema": "s3_4_prediction"}, "it has no list of sites"), ("sites that are none", {"sites": None}, "it has no list of sites"),
+                ("a site that is none", {"sites": [None]}, "None is no site with its kind of flip-flop, its half and its column of the census"),
+                ("a site whose number is `true`", site(1, site=True), "is no site with"), ("a site the design has not", site(1, site=st.SITES), "is no site with"),
+                ("a site without its column", site(5, census_column=None), "is no site with"), ("a site without its half", site(5, half=None), "is no site with"),
+                ("a site without its kind of flip-flop", {"sites": [{k: v for k, v in self.doc["sites"][0].items() if k != "primitive"}]}, "is no site with"),
+                ("a site twice", dict(self.doc, sites=self.doc["sites"] + self.doc["sites"][:1]), "a site is in it twice"),
+                ("seven probes", site(0, probes=self.doc["sites"][0]["probes"][:7]), "SLICE_X16Y0 has not the eight probes of a site"),
+                ("probes that are none", site(0, probes=None), "SLICE_X16Y0 has not the eight probes of a site"),
+                ("a probe that is none", site(0, probes=[None] * 8), "SLICE_X16Y0 has what is no place for its probe 0"),
+                ("a probe of another site", probe(probe=11), "has what is no place for its probe 3"), ("a bit that is `true`", probe(bit=True), "has what is no place for its probe 3"),
+                ("a bit no word has", probe(bit=32), "has what is no place for its probe 3"), ("a word below the first", probe(word=-1), "has what is no place for its probe 3"),
+                ("a frame that is a number", probe(far=0x121F), "has what is no place for its probe 3"), ("a sense that is a number", probe(inverted=1), "has what is no place for its probe 3"),
+                ("no word of the sense at all", site(0, probes=[{k: v for k, v in p.items() if k != "inverted"} for p in self.doc["sites"][0]["probes"]]), "has what is no place for its probe 0")):
+            with self.subTest(name):
+                for held in (lambda d: P.held_by_part_1(d, self.found, CENSUS), lambda d: P.held_by_part_2(d, self.table, CENSUS), P.places, P.slicel_columns):
+                    with self.assertRaisesRegex(ValueError, "the prediction is not made as part 0 writes it: .*" + says):
+                        held(doc)
+        self.assertEqual(self.doc["sites"][0]["name"], "SLICE_X16Y0")
+
+    def test_of_how_many_probes_a_sense_was_said_does_not_depend_on_what_was_found(self) -> None:
+        """The review of 59c249a, point 4: the count was made only of the probes that had a place, so a table with none
+        said "0 of 0 in the sense said"."""
+        none = P.held_by_part_2(self.doc, {}, CENSUS)
+        self.assertEqual(none["slicem"], {"probes": 888, "found": 0, "at_the_place_said": 0, "sense_said_for": 232, "in_the_sense_said": 0})
+        self.assertEqual(none["says"], "miss: 0 of 888 SLICEM probes are at the place said, 0 of 232 in the sense said, and 0 of 888 SLICEL probes are in the column said")
+        fdre = [p for p in sorted(self.table) if AT[p // 8]["kind_of_site"] == "SLICEM" and AT[p // 8]["primitive"] == "FDRE"]
+        half = P.held_by_part_2(self.doc, {p: e for p, e in self.table.items() if p not in fdre[:100]}, CENSUS)
+        self.assertEqual((half["slicem"]["found"], half["slicem"]["sense_said_for"], half["slicem"]["in_the_sense_said"]), (788, 232, 132))
+        self.assertEqual(P.held_by_part_1(self.doc, self.found, CENSUS)["slicem"]["sense_said_for"], 232, "as part 1's side counts them")
 
     def test_part_2_hit_and_misses(self) -> None:
         said = P.held_by_part_2(self.doc, self.table, CENSUS)

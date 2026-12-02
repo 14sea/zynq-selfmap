@@ -63,6 +63,7 @@ STEP = "s3_4, part 2"
 RAM_RULE = s3_4_predict.RULE                           # the rule of S2.5, beside which the flip-flops of a SLICEM site are set down
 MAP_SCHEMA, MAP_VERSION = "ff_map", 2
 WRITTEN = ("ff_map.json", "rule.json")                 # what a complete chain writes beside its runs
+RUNS_NAMED = 100                                       # run00 to run99 (RUN_DIR): the names a chain has for its runs
 LISTED = 64                                            # of the probes without their one place, how many the closing names; all are counted
 
 
@@ -74,6 +75,23 @@ def close(runs: list[dict], known: dict) -> dict:
     """What all runs together say. `runs`: as `assess` has them, each with the bits that follow under "follow"."""
     problems: list[str] = []
     found = st.found_by_part_1(known.get("candidates"), known)
+    of = (known.get("candidates") or {}).get("runs")     # the description names part 1's runs: a file without them is not what part 1's chain wrote
+    if (not isinstance(of, list) or not of or
+            any(not isinstance(r, dict) or not isinstance(r.get("dir"), str) or type(r.get("share")) is not int or not isinstance(r.get("result_sha256"), str) for r in of)):
+        problems.append("what part 1 found does not name the runs it is of")
+    # What each run's judge holds of its own run, held once more of all of them (as part 1's closing does): this is
+    # reached through `assess`, where a run that fails any of it has halted the chain already.
+    ctl0 = sorted({r["ctl0"] for r in runs if r.get("ctl0")})
+    if len(ctl0) != 1 or any(not r.get("ctl0") for r in runs):
+        problems.append(f"CTL0 is not one value over the runs: {ctl0}")
+    elif ctl0[0] != known.get("ctl0_in_part_1"):
+        problems.append(f"CTL0 read {ctl0[0]} in these runs and {known.get('ctl0_in_part_1')} in part 1's")
+    for r in runs:
+        bits = r.get("bits") or {}
+        if bits.get("none"):
+            problems.append(f"{r['dir']}: {bits['none']} bit(s) of no class")
+        if bits.get("follows", 0) + bits.get("follows_inverted", 0) != len(r["follow"]):
+            problems.append(f"{r['dir']}: the run counts {bits.get('follows', 0) + bits.get('follows_inverted', 0)} bits that follow and writes out {len(r['follow'])}")
     read: dict[str, str] = {}                            # frame -> the run that read it
     for r in runs:
         for far in r["frames_read"]:
@@ -88,6 +106,11 @@ def close(runs: list[dict], known: dict) -> dict:
         problems.append("a place follows in two runs: the shares are not apart")
     if {place(e) for e in following} != {x[:3] for x in found} and not problems:   # each run's judge holds it of its own frames
         problems.append("the bits that follow in the runs are not the places part 1 found")
+    theirs = {x[:3]: (x[3], x[4]) for x in found}
+    other = [e for e in following if place(e) in theirs and (e["inverted"], e["as_loaded"]) != theirs[place(e)]]
+    if other:
+        problems.append(f"{len(other)} place(s) follow in another sense, or read otherwise as loaded, than part 1 found: the first at "
+                        f"{other[0]['far']} word {other[0]['word']} bit {other[0]['bit']}")
     by_probe: dict[int, list[dict]] = {}
     for e in following:
         by_probe.setdefault(e["probe"], []).append(e)
@@ -118,7 +141,7 @@ def close(runs: list[dict], known: dict) -> dict:
     if "prediction" in known:                            # held against what was said before the board was asked; it decides nothing
         try:
             out["prediction"] = s3_4_predict.held_by_part_2(known["prediction"], table, known["census"])
-        except (ValueError, KeyError, TypeError) as e:
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
             problems.append(f"the prediction of part 0 cannot be held against the table: {type(e).__name__}: {e}")
     return out
 
@@ -138,6 +161,8 @@ def assess(root: Path, base: dict, known: dict) -> dict:
     except (ValueError, KeyError, TypeError) as e:
         return halted(f"the shares cannot be made from what is known: {type(e).__name__}: {e}")
     out["shares"] = len(every)
+    if len(every) > RUNS_NAMED:
+        return halted(f"{len(every)} shares: more runs than there are names of run directories (run00 to run{RUNS_NAMED - 1})")
     if root.is_dir() and any((root / name).exists() for name in WRITTEN):
         out["description_files"] = "there"               # the driver writes them when the chain is complete and takes them away when it is not
     taken = [p.name for p in there if RUN_DIR.match(p.name) and p.name not in names]
@@ -248,14 +273,16 @@ def drive(root: Path, base: dict, known: dict, runner, max_new: int | None = Non
     added = 0
     while True:
         a = assess(root, base, known)
-        if a["state"] == "complete":
-            for name, doc in written(a, known).items():
+        docs = written(a, known) if a["state"] == "complete" else {}
+        if docs:
+            for name, doc in docs.items():
                 (root / name).write_text(json.dumps(doc, indent=1) + "\n")
-                a["description_files"] = "there"
-        elif a.pop("description_files", None):            # of an earlier look at these runs, which no longer stands
+            a["description_files"] = "there"
+        elif a.pop("description_files", None):            # of an earlier look at these runs, which no longer stands — or of runs no site of which is whole
             for name in WRITTEN:
                 (root / name).unlink(missing_ok=True)
-            say("ff_map.json and rule.json taken away: the chain is not complete as it is stored now")
+            say("ff_map.json and rule.json taken away: " + ("the chain is complete and no site is whole in it" if a["state"] == "complete" else
+                                                            "the chain is not complete as it is stored now"))
         (root / "chain.json").write_text(json.dumps(brief(a), indent=1) + "\n")
         if a["runs"]:
             last = a["runs"][-1]
@@ -296,10 +323,10 @@ def main() -> int:
     ap.add_argument("--go", action="store_true")
     ap.add_argument("--max-new", type=int, help="add at most this many runs, then stop where the chain stands")
     a = ap.parse_args()
-    base = json.loads(s1a_run.STAGES[STAGE]["expected"].read_text())
     try:
+        base = json.loads(s1a_run.STAGES[STAGE]["expected"].read_text())
         known = known_of_the_device()
-    except ValueError as e:
+    except (OSError, ValueError) as e:                   # the set is not made, or what the chain is given cannot be read
         print(f"REFUSED: {e}"); return 2
     if not a.go:
         state = assess(a.dir, base, known)
@@ -309,6 +336,8 @@ def main() -> int:
     print(json.dumps({k: v for k, v in brief(state).items() if k != "runs"}, indent=1))
     if state["state"] != "complete" and state.get("description_files"):
         print("NOTE: a description lies beside these runs, and the chain is not complete as it is stored now: it does not stand")
+    elif state.get("description_files") and not written(state, known):
+        print("NOTE: a description lies beside these runs, and no site is whole in the chain as it is stored now: it does not stand")
     if state.get("held"):
         print(f"HELD: {state['held']}")
     print(f"{len(state['runs'])} run(s) stored of {state['shares']}; the chain: {state['state']}")

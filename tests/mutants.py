@@ -2193,7 +2193,7 @@ MUTANTS = [
     (RUN, "run s3.3: the set of S3.3 is judged by the judge of S3.2", "\"s3_3\": {\"judge\": s3_3_judge,", "\"s3_3\": {\"judge\": s3_2_judge,"),
     (RUN, "run s3.3: the plan of S3.3 is made by the states of S3.2", "PLANNED_BY[\"s3_3\"] = s3_3_states", "PLANNED_BY[\"s3_3\"] = s3_2_states"),
     (RUN, "run s3.3: the run is told nothing of what CTL0 read in S3.2", "    if \"chain_of_s3_2\" in STAGES[stage]:", "    if False and \"chain_of_s3_2\" in STAGES[stage]:"),
-    (RUN, "run s3.3: the set is run though S3.2's chain is not stored", "for what in (\"candidates\", \"chain_of_part_1\", \"chain_of_s3_2\"):", "for what in (\"candidates\", \"chain_of_part_1\"):"),
+    (RUN, "run s3.3: the set is run though S3.2's chain is not stored", "\"chain_of_part_1\", \"chain_of_s3_2\", ", "\"chain_of_part_1\", "),   # anchored again 2026-12-02: the line got S3.4's file after it (section 46)
     (RUN, "run s3.3: S3.3 reads over what S2.2 found", "\"candidates\": s3_3_states.CANDIDATES, \"chain_of_s3_2\"", "\"candidates\": s2_3_states.CANDIDATES, \"chain_of_s3_2\""),
     (RUN, "run s3.3: what CTL0 read is taken from the chain of S2.2", "\"chain_of_s3_2\": s3_3_states.CHAIN_OF_S3_2},", "\"chain_of_s3_2\": s2_3_states.CHAIN_OF_S2_2},"),
     # ---- the review of S3.3's host side (docs/s3_plan.md, section 36)
@@ -2314,7 +2314,7 @@ MUTANTS = [
     (JUDGE34, 'judge s3.4 tell says: one alone is the first of several', '    out["by_one_alone"] = ones[0] if len(ones) == 1 else None', '    out["by_one_alone"] = ones[0] if ones else None'),
     (JUDGE34, 'judge s3.4 tell says: the kinds driven are read without the sense', '                out[name] = {"read": b ^ z}', '                out[name] = {"read": b}'),
     (CHAIN34F, 'chain s3.4 find: a record of another set is a run of the chain', '    if rec.get("stage") != stage:', '    if False:'),
-    (CHAIN34F, 'chain s3.4 find: a record of another share is a run of the chain', '    if (plan.get("kind"), plan.get("share")) != (kind, share):', '    if False:'),
+    (CHAIN34F, 'chain s3.4 find: a record of another share is a run of the chain', '    if type(plan.get("share")) is not int or (plan.get("kind"), plan.get("share")) != (kind, share):', '    if False:'),
     (CHAIN34F, 'chain s3.4 find: a run whose verdict is not PASS is taken', '    if rec.get("verdict") != "PASS":', '    if False:'),
     (CHAIN34F, 'chain s3.4 find: a restart is passed over', '    if rec.get("restart"):', '    if False:'),
     (CHAIN34F, "chain s3.4 find: a result that is not the board's is judged", '    if len(raw) % 4 or crc(raw) != rec.get("board_crc32"):', '    if len(raw) % 4:'),
@@ -2398,6 +2398,29 @@ MUTANTS = [
     (RUN, 'run s3.4: what CTL0 read is taken from the chain of S3.2', '"chain_of_s3_4_part_1": s3_4_states.CHAIN_OF_PART_1},', '"chain_of_s3_4_part_1": s3_3_states.CHAIN_OF_S3_2},'),
     (RUN, "run s3.4: part 1's first run is held to no chain before it", '                    "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2},\n          # s3_4w:', '                    "census": s2_2_shares.CENSUS},\n          # s3_4w:'),
     (RUN, 'run s3.4: a run of part 2 without a share is said to be one of the singles', "'part 2, share %d' if exp['plan']['kind'] == s3_4_states.WHICH else ", ''),
+    # ---- the review of 59c249a (docs/s3_plan.md, section 46)
+    (CHAIN34F, 'chain s3.4 find: a share that is `true` is the share one', '    if type(plan.get("share")) is not int or (plan.get("kind")', '    if (plan.get("kind")'),
+    (CHAIN34W, 'chain s3.4 tell: a description of an earlier look is left where no site is whole', '        docs = written(a, known) if a["state"] == "complete" else {}\n        if docs:', '        docs = written(a, known) if a["state"] == "complete" else {}\n        if a["state"] == "complete":'),
+    (CHAIN34W, 'chain s3.4 tell: a chain of more shares than run directories have names is run', '    if len(every) > RUNS_NAMED:', '    if False:'),
+    (CHAIN34W, "chain s3.4 tell: part 1's file need not name its runs", '        problems.append("what part 1 found does not name the runs it is of")', '        pass'),
+    (CHAIN34W, 'chain s3.4 tell: the runs need not have one CTL0 at the closing', '    if len(ctl0) != 1 or any(not r.get("ctl0") for r in runs):', '    if False:'),
+    (CHAIN34W, "chain s3.4 tell: CTL0 need not be part 1's at the closing", '    elif ctl0[0] != known.get("ctl0_in_part_1"):', '    elif False:'),
+    (CHAIN34W, 'chain s3.4 tell: a bit of no class closes', '        if bits.get("none"):', '        if False:'),
+    (CHAIN34W, 'chain s3.4 tell: fewer bits written out than counted close', '        if bits.get("follows", 0) + bits.get("follows_inverted", 0) != len(r["follow"]):', '        if False:'),
+    (CHAIN34W, "chain s3.4 tell: a place in another sense than part 1's closes", '    if other:', '    if False:'),
+    (CHAIN34W, "chain s3.4 tell: what a place read as loaded is not held to part 1's at the closing", '(e["inverted"], e["as_loaded"]) != theirs[place(e)]]', 'e["inverted"] != theirs[place(e)][0]]'),
+    (RULE34, 'rule s3.4: a site in two frames is left out of what is said beside the LUT RAM', 'alike = bool(both) and len(one_frame) == len(both) and same_words', 'alike = bool(both) and same_words'),
+    (RULE34, 'rule s3.4: flip-flops in the lowest frame of the LUT RAM are said not to lie alike', 'same_words == len(both) and len(before) == 1   #', 'same_words == len(both) and len(before) == 1 and next(iter(before)) < 0   #'),
+    (RULE34, 'rule s3.4: sites of one half alone say where both halves lie', 'if obeyed["the_half"] and len(halves) == 2 else', 'if obeyed["the_half"] else'),
+    (PREDICT34, 'predict s3.4 held: the senses said are counted of the probes found alone',
+     '            if said["inverted"] is not None:             # counted whether or not the probe has a place: of how many a sense was said\n                slicem["sense_said_for"] += 1\n            if e is None:\n                continue',
+     '            if e is None:\n                continue\n            if said["inverted"] is not None:\n                slicem["sense_said_for"] += 1'),
+    (PREDICT34, 'predict s3.4 held: what has no list of sites is held against what was found', '    if not isinstance(prediction, dict) or not isinstance(prediction.get("sites"), list):', '    if False:'),
+    (PREDICT34, 'predict s3.4 held: what is no site is taken for one', '        if (not isinstance(s, dict) or type(s.get("site")) is not int', '        if (type(s.get("site")) is not int'),
+    (PREDICT34, "predict s3.4 held: a probe's place is not looked at", "                raise no(f\"{s['name']} has what is no place for its probe {j}\")", '                pass'),
+    (PREDICT34, 'predict s3.4 held: a site may be said twice', '    if len({s["site"] for s in prediction["sites"]}) != len(prediction["sites"]):', '    if False:'),
+    (PREDICT34, "predict s3.4: what is no place is a place of S3.3's table", "            raise no(f\"S3.3's table has what is no place for probe {e['probe']}\")", '            pass'),
+    (PREDICT34, 'predict s3.4: what is not made as the two documents are comes out as it fell', '    except (KeyError, TypeError, AttributeError, IndexError) as e:', '    except () as e:'),
 ]
 
 

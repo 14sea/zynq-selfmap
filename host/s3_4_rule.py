@@ -124,8 +124,13 @@ def rule(table: dict[int, dict], design: dict, census: dict, ram_rule: dict | No
     for p in per:
         halves.setdefault(p["y"] // ROWS_A_HALF, set()).add(p["census_half"])
     obeyed["the_half"] = bool(per) and all(len(v) == 1 and None not in v for v in halves.values()) and len({min(v) for v in halves.values() if None not in v}) == len(halves)
-    doc["the_half"] = {"says": "the rows 0 to 49 lie in one half of the device, as the census names the halves, and the rows 50 to 99 in the other" if obeyed["the_half"]
-                       else "the rows do not part into the census's halves at row 50",
+    span = lambda h: f"{ROWS_A_HALF * h} to {ROWS_A_HALF * h + ROWS_A_HALF - 1}"   # noqa: E731
+    doc["the_half"] = {"says": ("the rows 0 to 49 lie in one half of the device, as the census names the halves, and the rows 50 to 99 in the other"
+                                if obeyed["the_half"] and len(halves) == 2 else
+                                f"the rows {span(min(halves))} lie in one half of the device, as the census names the halves; no site of the other rows is whole, "
+                                "and of them nothing is said" if obeyed["the_half"] else
+                                "the rows do not part into the census's halves at row 50"),
+                       "halves_with_a_site_measured": len(halves),
                        "rows": {f"{ROWS_A_HALF * h} to {ROWS_A_HALF * h + ROWS_A_HALF - 1}": sorted(str(x) for x in v) for h, v in sorted(halves.items())}}
     # ---- the column: which column of the census, and which frame of it
     by_x: dict[int, set] = {}
@@ -186,11 +191,16 @@ def beside(per: list[dict], ram_rule: dict) -> dict:
     a site has its four frames and its two words. Read off; no part of the rule."""
     theirs = {s["name"]: s for s in ram_rule.get("sites", []) if isinstance(s, dict)}
     both = [p for p in per if p["name"] in theirs]
-    before = {p["frames"][0] - int(theirs[p["name"]]["frames"][0], 16) for p in both if len(p["frames"]) == 1}
+    one_frame = [p for p in both if len(p["frames"]) == 1]
+    before = {p["frames"][0] - int(theirs[p["name"]]["frames"][0], 16) for p in one_frame}
     same_words = sum(1 for p in both if p["words"] == theirs[p["name"]]["words"])
+    alike = bool(both) and len(one_frame) == len(both) and same_words == len(both) and len(before) == 1   # every site, none left out
+    d = next(iter(before)) if alike else 0
     return {"sites_measured_by_both": len(both), "the_same_words_as_the_lut_ram": same_words,
+            "sites_in_more_than_one_frame": len(both) - len(one_frame),
             "frames_from_the_lowest_of_the_lut_ram": sorted(before),
-            "says": (f"at every site both measured the flip-flops lie in the words of the site's LUT RAM, {-next(iter(before))} frame(s) before the lowest of its four"
-                     if both and same_words == len(both) and len(before) == 1 and next(iter(before)) < 0 else
+            "says": ("at every site both measured the flip-flops lie in the words of the site's LUT RAM, "
+                     + (f"{-d} frame(s) before the lowest of its four" if d < 0 else "in the lowest of its four frames" if d == 0 else
+                        f"{d} frame(s) after the lowest of its four") if alike else
                      "the flip-flops do not lie to the LUT RAM alike at every site both measured" if both else "no site was measured by both"),
             "from": "the rule of S2.5 (evidence/s2_5b_17A6/rule.json), which lists each site it measured with its frames and words"}

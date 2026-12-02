@@ -7,6 +7,7 @@ the twin, and the tests give the twin other layouts than part 1 was told of."""
 from __future__ import annotations
 
 import json
+import re
 import struct
 import subprocess
 import sys
@@ -625,7 +626,9 @@ class TheChain(unittest.TestCase):
         rec = json.loads(r.read_text())
         for name, changed, says in (("the set of part 1", dict(rec, stage="s3_4f"), "run00: the run record is of stage s3_4f, not s3_4w"),
                                     ("the kind of part 1", dict(rec, plan=dict(rec["plan"], kind="find")), "run00: the run is find, share 0; the chain plans tell, share 0 for it"),
-                                    ("another share", dict(rec, plan=dict(rec["plan"], share=1)), "run00: the run is tell, share 1; the chain plans tell, share 0 for it")):
+                                    ("another share", dict(rec, plan=dict(rec["plan"], share=1)), "run00: the run is tell, share 1; the chain plans tell, share 0 for it"),
+                                    ("a share that is `false`", dict(rec, plan=dict(rec["plan"], share=False)),
+                                     "run00: the run is tell, share False; the chain plans tell, share 0 for it")):
             with self.subTest(name):
                 r.write_text(json.dumps(changed, indent=1) + "\n")
                 a = s3_4_chain2.assess(self.root, self.base, known)
@@ -644,7 +647,9 @@ class TheChain(unittest.TestCase):
         self.assertIn("0x00000b89 was read in run01 and in run03: the shares are not apart", twice)
         self.assertIn("a place follows in two runs: the shares are not apart", twice)
         fewer = [dict(r, follow=r["follow"][1:]) if k == 1 else r for k, r in enumerate(runs)]
-        self.assertEqual(s3_4_chain2.close(fewer, known)["problems"], ["the bits that follow in the runs are not the places part 1 found"])
+        self.assertEqual(s3_4_chain2.close(fewer, known)["problems"], ["run01: the run counts 48 bits that follow and writes out 47"])
+        fewer = [dict(r, bits=dict(r["bits"], follows_inverted=47)) for r in fewer[1:2]]
+        self.assertEqual(s3_4_chain2.close([runs[0], fewer[0], runs[2]], known)["problems"], ["the bits that follow in the runs are not the places part 1 found"])
         a = s3_4_chain2.assess(w["root"], self.base, dict(known, candidates=None))
         self.assertEqual(a["state"], "halted")
         self.assertIn("the shares cannot be made from what is known", a["why"][0])
@@ -673,9 +678,73 @@ class TheChain(unittest.TestCase):
         self.assertEqual((c["problems"], c["outcome"][:2]), ([], "7:"), "a miss is a finding and fails nothing")
         self.assertEqual(said["says"], f"miss: 886 of 888 SLICEM probes are at the place said, {fdre - 1} of {fdre} in the sense said, and 880 of 888 SLICEL probes are in the column said")
         self.assertEqual((said["not_where_it_said"], [e["probe"] for e in said["not_where_it_said_listed"]][:2], len(said["not_where_it_said_listed"])), (10, [0, 9], 10))
-        c = s3_4_chain2.close(runs, dict(known, prediction={"sites": [{"site": 0}]}))
-        self.assertEqual(len(c["problems"]), 1)
-        self.assertTrue(c["problems"][0].startswith("the prediction of part 0 cannot be held against the table: KeyError"))
+        for name, not_one in (("a site without its column", {"sites": [{"site": 0}]}), ("what is no site", {"sites": [None]}), ("no list of sites", {"sites": None}),
+                              ("no document", [])):
+            with self.subTest(name):
+                c = s3_4_chain2.close(runs, dict(known, prediction=not_one))
+                self.assertEqual(len(c["problems"]), 1)
+                self.assertTrue(c["problems"][0].startswith("the prediction of part 0 cannot be held against the table: ValueError: the prediction is not made as part 0 "
+                                                            "writes it"), c["problems"])
+                self.assertNotIn("prediction", c)
+
+    def test_what_each_run_s_judge_holds_is_held_once_more_of_all_runs(self) -> None:
+        """The review of 59c249a, point 5. Through `assess` a run that fails any of these has halted the chain before
+        the closing; the closing asks them again, as part 1's does, and does not write a description that is none."""
+        w = self.complete()
+        runs, known = w["a"]["runs"], w["known"]
+        one = lambda k, **to: [dict(r, **to) if j == k else r for j, r in enumerate(runs)]   # noqa: E731
+        without = dict(known, candidates={k: v for k, v in known["candidates"].items() if k != "runs"})
+        e = runs[2]["follow"][5]
+        for name, rs, kn, says in (
+                ("part 1's file without its runs", runs, without, "what part 1 found does not name the runs it is of"),
+                ("part 1's runs that are none", runs, dict(known, candidates=dict(known["candidates"], runs=[{"dir": "run00", "share": True, "result_sha256": "0"}])),
+                 "what part 1 found does not name the runs it is of"),
+                ("a run with another CTL0", one(1, ctl0="0x00000401"), known, "CTL0 is not one value over the runs: ['0x00000401', '0x00000501']"),
+                ("a run with no CTL0", one(1, ctl0=None), known, "CTL0 is not one value over the runs: ['0x00000501']"),
+                ("the CTL0 of part 1 another", runs, dict(known, ctl0_in_part_1="0x00000401"), "CTL0 read 0x00000501 in these runs and 0x00000401 in part 1's"),
+                ("a bit of no class", one(0, bits=dict(runs[0]["bits"], none=2)), known, "run00: 2 bit(s) of no class"),
+                ("fewer written out than counted", one(2, follow=runs[2]["follow"][:-1]), known, "run02: the run counts 896 bits that follow and writes out 895"),
+                ("a place in the other sense", one(2, follow=[dict(x, inverted=not x["inverted"]) if x is e else x for x in runs[2]["follow"]]), known,
+                 f"1 place(s) follow in another sense, or read otherwise as loaded, than part 1 found: the first at {e['far']} word {e['word']} bit {e['bit']}"),
+                ("a place that read otherwise as loaded", one(2, follow=[dict(x, as_loaded=1 - x["as_loaded"]) if x is e else x for x in runs[2]["follow"]]), known,
+                 f"1 place(s) follow in another sense, or read otherwise as loaded, than part 1 found: the first at {e['far']} word {e['word']} bit {e['bit']}")):
+            with self.subTest(name):
+                self.assertIn(says, s3_4_chain2.close(rs, kn)["problems"])
+        a = s3_4_chain2.assess(w["root"], self.base, without)                 # and through the chain: halted, and no description
+        self.assertEqual((a["state"], a["why"]), ("halted", ["what part 1 found does not name the runs it is of"]))
+        with self.assertRaisesRegex(ValueError, "no description is written of a chain that is not complete"):
+            s3_4_chain2.written(a, without)
+
+    def test_a_chain_of_more_runs_than_there_are_names_for_is_halted_before_a_run(self) -> None:
+        known = known_with()                                                # three shares on the made-up device; the names cut to two
+        with unittest.mock.patch.object(s3_4_chain2, "RUNS_NAMED", 2):
+            a = self.drive(known)
+        self.assertEqual((a["state"], a["why"], a["runs"], self.calls), ("halted", ["3 shares: more runs than there are names of run directories (run00 to run1)"], [], []))
+        self.assertEqual((s3_4_chain2.RUNS_NAMED, bool(s3_4_chain2.RUN_DIR.match("run99")), s3_4_chain2.RUN_DIR.match("run100")), (100, True, None))
+
+    def test_a_complete_chain_with_no_whole_site_leaves_no_description_of_an_earlier_look(self) -> None:
+        """The review of 59c249a, point 2. Seven of every site's eight: the chain is complete, its outcome is 8, and it
+        writes nothing — and what an earlier look wrote beside these runs was left lying, and said to be there."""
+        cells = d_map(probes=[p for p in range(st.PROBES) if p % 8])
+        known = known_with(cells)
+        a = self.drive(known, cells=cells)
+        c = a["closing"]
+        self.assertEqual((a["state"], c["problems"], c["sites_whole"], c["probes_without_a_place"]), ("complete", [], 0, 222))
+        self.assertEqual(c["outcome"], "8: 222 probe(s) have no place and 0 have more than one; 0 of the 222 sites are whole and are described, the others have no entry")
+        self.assertEqual(([n for n in s3_4_chain2.WRITTEN if (self.root / n).exists()], "description_files" in a), ([], False))
+        for name in s3_4_chain2.WRITTEN:                                    # what an earlier look at these run directories wrote
+            (self.root / name).write_text("{}\n")
+        self.assertEqual(s3_4_chain2.assess(self.root, self.base, known).get("description_files"), "there")
+        said: list[str] = []
+        a = self.drive(known, cells=cells, say=said.append)
+        self.assertEqual(a["state"], "complete")
+        self.assertEqual([n for n in s3_4_chain2.WRITTEN if (self.root / n).exists()], [])
+        self.assertEqual([s for s in said if "taken away" in s], ["ff_map.json and rule.json taken away: the chain is complete and no site is whole in it"])
+        chain = json.loads((self.root / "chain.json").read_text())
+        self.assertEqual((chain["state"], "description_files" in chain, "description_files" in a), ("complete", False, False))
+        again: list[str] = []
+        self.assertEqual(self.drive(known, cells=cells, say=again.append)["state"], "complete")
+        self.assertEqual([s for s in again if "taken away" in s], [], "nothing lies there now, and nothing is said to be taken away")
 
     def test_no_description_of_a_chain_that_is_not_complete_or_has_no_whole_site(self) -> None:
         w = self.complete()
@@ -731,6 +800,8 @@ class TheRule(unittest.TestCase):
         b = r["beside_the_lut_ram"]
         self.assertEqual((b["sites_measured_by_both"], b["the_same_words_as_the_lut_ram"], b["frames_from_the_lowest_of_the_lut_ram"]), (110, 110, [-1]))
         self.assertEqual(b["says"], "at every site both measured the flip-flops lie in the words of the site's LUT RAM, 1 frame(s) before the lowest of its four")
+        self.assertEqual((b["sites_in_more_than_one_frame"], r["the_half"]["halves_with_a_site_measured"], r["the_half"]["says"]),
+                         (0, 2, "the rows 0 to 49 lie in one half of the device, as the census names the halves, and the rows 50 to 99 in the other"))
         self.assertNotIn("beside_the_lut_ram", self.rule())
         self.assertEqual(self.rule(ram_rule={})["beside_the_lut_ram"]["says"], "no site was measured by both")
 
@@ -759,6 +830,38 @@ class TheRule(unittest.TestCase):
                 self.assertFalse(r["one_rule"])
         r = self.rule(whole_site(word=lambda x: x["word"] + 2))
         self.assertEqual((r["the_word"]["says"], r["the_word"]["rows"]["SLICEM"]["2"]), ("the rows measured do not have their words by one such rule", [[4, 5], [6, 7]]))
+
+    def test_sites_of_one_half_alone_say_nothing_of_the_other(self) -> None:
+        """The review of 59c249a, point 9: with whole sites in rows 0 to 49 only, the rule said where rows 50 to 99 lie."""
+        low = {p: e for p, e in self.table.items() if int(re.fullmatch(r"SLICE_X\d+Y(\d+)", self.design["probes"]["at"][p // 8]["name"]).group(1)) < 50}
+        high = {p: e for p, e in self.table.items() if p not in low}
+        for name, table, rows, half in (("the lower rows", low, "0 to 49", "bottom"), ("the upper rows", high, "50 to 99", "top")):
+            with self.subTest(name):
+                r = self.rule(table)
+                self.assertEqual(r["the_half"], {"says": f"the rows {rows} lie in one half of the device, as the census names the halves; no site of the other rows is whole, "
+                                                         "and of them nothing is said", "halves_with_a_site_measured": 1, "rows": {rows: [half]}})
+                self.assertTrue(r["obeyed_by_every_site_measured"]["the_half"], "obeyed by every site measured: none of the other rows was")
+        self.assertEqual((len(low) + len(high), bool(low), bool(high)), (st.PROBES, True, True))
+
+    def test_beside_the_lut_ram_is_said_of_every_site_or_not_at_all(self) -> None:
+        """The review of 59c249a, point 3. A site in two frames was left out of the reckoning and "every site" said all
+        the same; and flip-flops in the lowest frame of the LUT RAM's four, or after it, were said not to lie alike."""
+        ram = {"sites": [{"name": "A", "frames": ["0x00000010", "0x00000011", "0x00000012", "0x00000013"], "words": [4, 5]},
+                         {"name": "B", "frames": ["0x00000020", "0x00000021", "0x00000022", "0x00000023"], "words": [6, 7]}]}
+        per = lambda a, b, words=([4, 5], [6, 7]): [{"name": "A", "frames": a, "words": words[0]}, {"name": "B", "frames": b, "words": words[1]}]   # noqa: E731
+        every = "at every site both measured the flip-flops lie in the words of the site's LUT RAM, "
+        not_alike = "the flip-flops do not lie to the LUT RAM alike at every site both measured"
+        for name, sites, says, before, several in (
+                ("one frame before", per([0x0F], [0x1F]), every + "1 frame(s) before the lowest of its four", [-1], 0),
+                ("a site in two frames", per([0x0F], [0x1F, 0x25]), not_alike, [-1], 1),
+                ("both in two frames", per([0x0F, 0x10], [0x1F, 0x20]), not_alike, [], 2),
+                ("in the lowest of the four", per([0x10], [0x20]), every + "in the lowest of its four frames", [0], 0),
+                ("two frames after it", per([0x12], [0x22]), every + "2 frame(s) after the lowest of its four", [2], 0),
+                ("not the same number of frames", per([0x0F], [0x1E]), not_alike, [-2, -1], 0),
+                ("other words at one site", per([0x0F], [0x1F], ([4, 5], [7, 8])), not_alike, [-1], 0)):
+            with self.subTest(name):
+                b = s3_4_rule.beside(sites, ram)
+                self.assertEqual((b["says"], b["frames_from_the_lowest_of_the_lut_ram"], b["sites_in_more_than_one_frame"], b["sites_measured_by_both"]), (says, before, several, 2))
 
     def test_sites_that_are_not_whole_are_left_out_and_counted(self) -> None:
         table = {p: e for p, e in self.table.items() if p != 16 and p // 8 != 7}

@@ -6,6 +6,7 @@
 
     SM_MUTANT_FROM=818 python3 tests/mutants.py     pass by the first 818 of the list: a run that was stopped goes on
                                                     from where its record ends (the lines are in the list's order)
+    SM_MUTANT_FROM=1753 SM_MUTANT_TO=1924 ...       only those from 1753 up to, not with, 1924: a batch of one step
 
     SM_MUTANT_WHOLE=1 python3 tests/mutants.py      the whole suite for every mutant, as it was until 2026-12-01
 
@@ -2731,11 +2732,14 @@ def judged(name: str, files: tuple[str, ...], near: tuple[bool, str] | None, n_n
     return killed, f"{'KILLED  ' if killed else 'SURVIVED'} {name:62s} {summary}", "whole"
 
 
-def taken(only: str, start: int) -> list:
-    """The mutants a run takes: the list less its first `start`, and of those the ones whose name contains `only`."""
+def taken(only: str, start: int, end: int | None = None) -> list:
+    """The mutants a run takes: the list from `start` up to, not with, `end` (its end where `end` is None), and of
+    those the ones whose name contains `only`."""
     if not 0 <= start <= len(MUTANTS):
         raise ValueError(f"SM_MUTANT_FROM is {start}; the list has {len(MUTANTS)} mutants")
-    return [m for m in MUTANTS[start:] if only in m[1]]
+    if end is not None and not start < end <= len(MUTANTS):
+        raise ValueError(f"SM_MUTANT_TO is {end}; it is to be above SM_MUTANT_FROM ({start}) and at most {len(MUTANTS)}")
+    return [m for m in MUTANTS[start:end] if only in m[1]]
 
 
 def scratch() -> Path:
@@ -2749,9 +2753,12 @@ def scratch() -> Path:
 def main() -> int:
     only = sys.argv[1] if len(sys.argv) > 1 else ""       # an optional substring: run just the mutants whose name contains it
     start = int(os.environ.get("SM_MUTANT_FROM", "0"))    # a run that was stopped goes on: the first `start` are passed by
-    chosen = taken(only, start)
-    if start:
-        print(f"from mutant {start} of the {len(MUTANTS)} in the list ({len(chosen)} taken); the first is: {chosen[0][1] if chosen else 'none'}")
+    end = int(os.environ["SM_MUTANT_TO"]) if os.environ.get("SM_MUTANT_TO") else None   # a batch: up to, not with, `end`
+    chosen = taken(only, start, end)
+    if start or end is not None:
+        upto = f" up to {end}" if end is not None else ""
+        print(f"from mutant {start}{upto} of the {len(MUTANTS)} in the list ({len(chosen)} taken); the first is: {chosen[0][1] if chosen else 'none'}"
+              + (f"; the last is: {chosen[-1][1]}" if end is not None and chosen else ""))
     jobs = max(1, min(int(os.environ.get("SM_MUTANT_JOBS", "8")), len(chosen) or 1))
     free = shutil.disk_usage(tempfile.gettempdir()).free  # every worker has a copy of the tree and what one run of the suite writes
     if free < NEEDS_FREE:

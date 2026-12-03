@@ -110,6 +110,19 @@ class WhereAStoppedRunGoesOn(unittest.TestCase):
             with self.subTest(start), self.assertRaises(ValueError):
                 self.m.taken("", start)
 
+    def test_a_batch_ends_before_its_end_and_an_end_not_after_its_start_is_refused(self) -> None:
+        every = self.m.MUTANTS
+        self.assertEqual(self.m.taken("", 7, 12), every[7:12])
+        self.assertEqual(self.m.taken("", 0, 1), every[:1])
+        self.assertEqual(self.m.taken("", 7, len(every)), every[7:])
+        self.assertEqual(self.m.taken("", 7, None), every[7:])
+        name = every[9][1]
+        self.assertEqual([m[1] for m in self.m.taken(name, 9, 10)], [name])
+        self.assertEqual(self.m.taken(name, 10, 12), [m for m in every[10:12] if name in m[1]])
+        for start, end in ((7, 7), (7, 6), (0, len(every) + 1), (0, 0)):
+            with self.subTest((start, end)), self.assertRaisesRegex(ValueError, f"SM_MUTANT_TO is {end}"):
+                self.m.taken("", start, end)
+
 
 class NoSuiteOfTheToolReachesABoard(unittest.TestCase):
     """Section 33 of the S2 plan. A mutant can take away the check that keeps a test from the board's runner (the
@@ -367,7 +380,7 @@ class TheToolRunOnAMadeUpTree(unittest.TestCase):
         with mock.patch.object(m, "MUTANTS", self.MUTANTS if mutants is None else mutants), mock.patch.object(m, "scratch", scratch), \
                 mock.patch.object(m, "NEAREST", [("near:", None, ("test_near.py",))] if rules is None else rules), \
                 mock.patch.object(m.sys, "argv", ["mutants.py"] + ([only] if only else [])), \
-                mock.patch.dict("os.environ", dict({"SM_MUTANT_JOBS": "2", "SM_MUTANT_FROM": "0", "SM_MUTANT_WHOLE": ""}, **(env or {}))), \
+                mock.patch.dict("os.environ", dict({"SM_MUTANT_JOBS": "2", "SM_MUTANT_FROM": "0", "SM_MUTANT_TO": "", "SM_MUTANT_WHOLE": ""}, **(env or {}))), \
                 contextlib.redirect_stdout(said):
             rc = m.main()
         return rc, said.getvalue().splitlines(), copies, m
@@ -421,6 +434,15 @@ class TheToolRunOnAMadeUpTree(unittest.TestCase):
         self.assertEqual((rc, lines[-2:]), (0, ["judged by their nearest tests alone: 2; by the whole suite: 0", "2 mutants, 0 survived"]))
         whole, near = ("discover", "-s", "tests"), ("discover", "-s", "tests", "-p", "test_near.py")
         self.assertEqual(sorted(runs), sorted([whole] + [near] + [near] * 2 + [whole] * 2), "unmutated twice over, a mutant's nearest tests each, the copies restored")
+
+    def test_a_batch_is_judged_alone_and_says_where_it_begins_and_ends(self) -> None:
+        rc, lines, copies, m = self.run_tool(env={"SM_MUTANT_FROM": "1", "SM_MUTANT_TO": "3"})
+        self.assertEqual(lines[0], "from mutant 1 up to 3 of the 6 in the list (2 taken); the first is: near: g takes three times; "
+                                   "the last is: near: h takes four")
+        self.assertEqual([(line.split()[0], line[9:71].rstrip()) for line in lines[3:5]],
+                         [("KILLED", "near: g takes three times"), ("SURVIVED", "near: h takes four")])
+        self.assertEqual(lines[-1], "2 mutants, 1 survived")
+        self.assertEqual(rc, 1)
 
     def test_the_whole_suite_for_every_mutant_where_that_is_asked(self) -> None:
         rc, lines, copies, m = self.run_tool(env={"SM_MUTANT_WHOLE": "1"})

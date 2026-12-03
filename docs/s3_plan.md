@@ -3233,3 +3233,17 @@ None of this is a go for the card or the board. What follows, in the order secti
   card; part 1's first run; its other eighteen; part 2. None is given yet.
 - When S3.4 goes on the board, `tests/test_board_evidence.py` and `tests/test_evidence_audit.py` take its stored
   runs (section 45, point 6).
+
+### The tool takes a batch, and the first batch of the older steps
+
+The tool could pass by the first mutants of the list (`SM_MUTANT_FROM`) but not stop before its end, so one older
+step could not be run alone. `SM_MUTANT_TO` now ends a run before the mutant of that place, as a slice does; an end
+that is not after the start, or past the list, is refused, and a batch says its first and last mutant. Two tests
+hold it, one of `taken` and one of a run of the made-up tree; the tool has no mutants of its own, and nothing in the
+list moved.
+
+The first batch, on the owner's word of 2026-12-03, is S3.1's and S3.2's: `SM_MUTANT_FROM=1753 SM_MUTANT_TO=1924`,
+171 mutants (`host/s3_1c_judge.py` 41, `s3_1_states.py` 36, `s3_2_judge.py` 31, `s3_2_states.py` 28,
+`s3_2_chain.py` 24, `s1a_run.py` 7, `s3_1r_judge.py` 3, `s2_judge.py` 1). Their nearest tests are
+`test_s3_2_host.py` for 88, `test_s3_1_host.py` for 55, that and `test_s1b5a.py` for 27, and `test_s3_3_host.py` for
+one. Said beforehand: some three hours on the owner's other machine, more for each mutant its nearest tests let live.

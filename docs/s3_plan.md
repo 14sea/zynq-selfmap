@@ -3144,3 +3144,71 @@ list.
 The run of section 45's 188 was started on `59c249a` before this review and is not stopped: its record is of that
 commit. After it, on the commit of this section: the mutants of the files changed here, with the twenty new ones.
 Both records go into `evidence/host_checks/` and a section here.
+
+## 47. The mutants of S3.4's host side, run on the owner's other machine (2026-12-02 and 2026-12-03)
+
+Two runs of the tool on the owner's server (the machine is described in the record of section 44's three,
+`evidence/host_checks/mutants_2026-12-02_s3_4_designs.txt`). The first was of section 45's 188 mutants on
+`59c249a`; what it left living was taken one by one; the second is of the files changed since, on the commit with
+those tests. The complete set was not run, and is still owed before S4 (`docs/s2_plan.md`, section 35, point 4).
+
+### The first run: 188 mutants on `59c249a`
+
+`evidence/host_checks/mutants_2026-12-02_s3_4_host.txt`: started 13:49:05Z, ended 21:03:33Z. The unmutated suite
+ran 1,558 tests. **169 killed, every one by its nearest tests; 19 survived the whole suite; none broken.** Both
+copies were restored and passed.
+
+### The nineteen, one by one
+
+Two are killed at `e3c009c` already, by tests of section 46: "chain s3.4 tell: a chain with problems at its closing
+is complete" (point 5: the closing's checks through the chain) and "rule s3.4: beside the LUT RAM the words are not
+asked" (point 3: other words at one site).
+
+Sixteen get tests (`a8b2a8c`):
+
+| Mutant | What lived, and the test |
+|---|---|
+| states: part 2's states are not asked whether they tell the probes apart | `told_apart` was tested by itself, never through `plan`. A plan of part 2 with code 7's states taken away is refused; part 1's is not asked |
+| states: a plan whose result is beyond its area is made | `reads_a_run` keeps the result inside its area, so the plan's own check was never reached. With the area one word smaller than the result, the plan is refused, of both parts |
+| judge tell: the criterion is met with a bit of no class | Every run with such a bit also broke another point. The run with one bit of no class and the three points met has the criterion not met |
+| judge tell: the criterion is met whatever the places read as loaded | The same: the run in which only the third point fails has the criterion not met |
+| judge tell: a run of which the criterion was not asked passes | S3.3's test of this (its section 36) was not carried over. It is now: a run whose finding is passed over fails of that by itself, and nothing is said over where something is said already |
+| judge tell says: a number is made of the codes that are there | In a whole run all eleven codes are there. States without code 10 give no number, though the ten codes read as probe 5's |
+| judge tell says: one alone is the first of several | A bit that reads one at two positions alone, or at all eight, gives no position |
+| chain find: a chain with problems at its closing is complete | `close` was tested by itself. Through the chain, a prediction that cannot be held halts it after three runs that passed, with no `candidates.json` |
+| chain tell: a later run is not held to the CTL0 of the first | Through real runs each run's judge holds its CTL0 to part 1's, so this is asked twice. It is held of what the chain is given: a second run read with another CTL0 halts the chain at that run, not at the closing |
+| rule: a site with seven places is whole | Only position 0 was ever taken away. Each of the eight, taken away, leaves its site out |
+| predict: the forms need not give the site measured its places | The forms are read off S3.3's table, so they always gave it. Forms with another sense or another bit for `SLICE_X10Y77` make no prediction |
+| predict held: part 1's other sense is no miss | The misses of part 1 were tested together. A sense missed alone is a miss |
+| predict held: part 1's place that is no candidate is no miss | The same: a place said that is no candidate, alone, is a miss |
+| predict held: part 2 hits with a sense missed | The same, of part 2: one sense missed, every place and column right, is a miss |
+| run: the set is run though part 1's chain is not stored | The test of a set not stored took the places away, and they are asked first. With the places stored and part 1's chain not, `known_for` refuses and names the file |
+| run: a run of part 2 without a share is said to be one of the singles | No dry run of part 2 was made in a test, for want of part 1's files. One is made on the made-up device: "part 2, share 1: 71 states, 785 entries ..." |
+
+One is **equivalent** and has no test: "predict held: part 1's candidate outside the columns is no miss" takes
+`not outside` out of `hit`. `outside` counts the candidates in columns that are not among those said, and `hit`
+also asks `by_column == cols`, which holds only where the columns with candidates are those said; so where the
+rest holds, `outside` is nought. A candidate outside the columns said cannot be the only miss.
+
+Each of the eighteen was screened in a scratch copy against its nearest tests, before the second run: killed, by
+the test written for it. That is a screening, not the tool's verdict; the second run judges them.
+
+What they share: the checks that decide a conclusion, or refuse a run, were tested by themselves or under faults
+that break several of them at once, and not one by one through the program that uses them. S3.3's tests had this
+for most of the same checks; the step's tests were written after S3.3's and these cases were not carried over.
+Section 46's review found the same of the closing's checks.
+
+### The second run: 222 mutants on `a8b2a8c`
+
+`SM_MUTANT_FROM=2044`: from S3.3's mutant anchored again in section 46, point 1, to the end of the list — the
+mutants of every file changed since `59c249a`, S3.4's 188 among them, and section 46's twenty. Started
+2026-12-02T21:33:37Z.
+
+`evidence/host_checks/mutants_2026-12-03_s3_4_host_2.txt`: ended 2026-12-03T01:01:51Z. The unmutated suite ran
+1,572 tests. **221 killed, every one by its nearest tests; one survived the whole suite — the equivalent one above;
+none broken.** Both copies were restored and passed. Each of the eighteen given a test or found killed above is
+killed here; the twenty of section 46 and the two anchored again there are killed.
+
+So every mutant of S3.4's host side and of what section 46 changed has a verdict of the tool, and all of them but
+the one equivalent are killed. The 1,924 mutants of the older steps are not run again by the new rules yet
+(section 43, point 11), and the complete set is still owed before S4.

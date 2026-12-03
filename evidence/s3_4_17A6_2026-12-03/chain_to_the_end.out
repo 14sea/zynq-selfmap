@@ -1,0 +1,325 @@
+run00: share 0, 216 addresses, 0 candidate(s) and 0 inverted, 0 changed, 0 restless, 0 of no class — go on
+run01: share 1, 200 addresses, 0 candidate(s) and 0 inverted, 0 changed, 0 restless, 0 of no class — go on
+run02: share 2, 200 addresses, 0 candidate(s) and 0 inverted, 0 changed, 0 restless, 0 of no class — go on
+run03: share 3, 208 addresses, 0 candidate(s) and 0 inverted, 7 changed, 0 restless, 0 of no class — go on
+run04: share 4, 208 addresses, 0 candidate(s) and 16 inverted, 0 changed, 0 restless, 0 of no class — go on
+run05: share 5, 210 addresses, 0 candidate(s) and 0 inverted, 0 changed, 0 restless, 0 of no class — go on
+run06: share 6, 210 addresses, 0 candidate(s) and 816 inverted, 0 changed, 0 restless, 0 of no class — go on
+run07: share 7, 200 addresses, 0 candidate(s) and 32 inverted, 0 changed, 0 restless, 0 of no class — go on
+run08: share 8, 208 addresses, 0 candidate(s) and 16 inverted, 0 changed, 0 restless, 0 of no class — go on
+run09: share 9, 216 addresses, 0 candidate(s) and 0 inverted, 50 changed, 0 restless, 0 of no class — go on
+run10: share 10, 200 addresses, 0 candidate(s) and 0 inverted, 0 changed, 0 restless, 0 of no class — go on
+run11: share 11, 208 addresses, 0 candidate(s) and 0 inverted, 0 changed, 0 restless, 0 of no class — go on
+run12: share 12, 208 addresses, 0 candidate(s) and 0 inverted, 30 changed, 6 restless, 0 of no class — go on
+run13: share 13, 200 addresses, 0 candidate(s) and 32 inverted, 3 changed, 0 restless, 0 of no class — go on
+run14: share 14, 216 addresses, 0 candidate(s) and 0 inverted, 0 changed, 0 restless, 0 of no class — go on
+run15: share 15, 204 addresses, 0 candidate(s) and 800 inverted, 0 changed, 0 restless, 0 of no class — go on
+run16: share 16, 208 addresses, 0 candidate(s) and 16 inverted, 0 changed, 0 restless, 0 of no class — go on
+run17: share 17, 200 addresses, 0 candidate(s) and 32 inverted, 0 changed, 0 restless, 0 of no class — go on
+run18: share 18, 144 addresses, 0 candidate(s) and 16 inverted, 50 changed, 0 restless, 0 of no class — complete
+{
+ "step": "s3_4, part 1",
+ "shares": 19,
+ "set_aside": [],
+ "made_with": {
+  "image_bytes": 19260,
+  "image_crc32": "ec805203",
+  "image_sha256": "18cd254d4915518a369bccf4ed80cecb677b4c67bfc02abff2a224c8eccf5557",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "70b91887",
+  "design_sha256": "ec1debe89e5ea003e4c7a1343309efed6efe85626806b4cd44693c54efdea16d"
+ },
+ "closing": {
+  "problems": [],
+  "addresses_read": 3864,
+  "probes_in_the_design": 1776,
+  "candidates": 1776,
+  "candidates_inverted": 1776,
+  "bits": {
+   "untouched": 12486526,
+   "changed": 140,
+   "candidate": 0,
+   "candidate_inverted": 1776,
+   "restless": 6,
+   "none": 0
+  },
+  "outcome": "1: 1776 candidates, as many as the design has probes (1776 inverted); as loaded, each in its own sense, 885 of them read one \u2014 the probes' initial values have 885 ones",
+  "candidates_read_one_as_loaded_in_their_sense": 885,
+  "ones_among_the_probes_initial_values": 885,
+  "ctl0": [
+   "0x00000501"
+  ],
+  "ctl0_in_s2_2": "0x00000501",
+  "frames_with_candidates": {
+   "0x00000d1f": 16,
+   "0x0000121f": 800,
+   "0x0000131f": 16,
+   "0x0000161f": 16,
+   "0x0000169f": 16,
+   "0x0000181f": 16,
+   "0x00400d1f": 16,
+   "0x00400d9f": 16,
+   "0x0040121f": 800,
+   "0x0040149f": 16,
+   "0x0040179f": 16,
+   "0x0040199f": 16,
+   "0x00401a9f": 16
+  },
+  "changed_listed": 140,
+  "restless_listed": 6,
+  "bit_5": {
+   "run03": [
+    94,
+    118,
+    164,
+    188,
+    234,
+    258,
+    304,
+    328,
+    374,
+    398,
+    444,
+    468
+   ],
+   "run04": [
+    104,
+    174,
+    244,
+    314,
+    384,
+    454
+   ],
+   "run06": [
+    82,
+    106,
+    152,
+    176,
+    222,
+    246,
+    292,
+    316,
+    362,
+    386,
+    432,
+    456
+   ],
+   "run07": [
+    102,
+    114,
+    170,
+    182,
+    238,
+    250,
+    306,
+    318,
+    374,
+    386,
+    442,
+    454
+   ],
+   "run08": [
+    82,
+    152,
+    222,
+    292,
+    362,
+    432
+   ],
+   "run09": [
+    93,
+    165,
+    237,
+    309,
+    381,
+    453
+   ],
+   "run12": [
+    116,
+    128,
+    140,
+    186,
+    198,
+    210,
+    256,
+    268,
+    280,
+    326,
+    338,
+    350,
+    396,
+    408,
+    420,
+    466,
+    478,
+    490
+   ],
+   "run13": [
+    90,
+    124,
+    136,
+    158,
+    192,
+    204,
+    226,
+    260,
+    272,
+    294,
+    328,
+    340,
+    362,
+    396,
+    408,
+    430,
+    464,
+    476
+   ],
+   "run15": [
+    102,
+    170,
+    238,
+    306,
+    374,
+    442
+   ],
+   "run16": [
+    94,
+    164,
+    234,
+    304,
+    374,
+    444
+   ],
+   "run17": [
+    90,
+    136,
+    158,
+    204,
+    226,
+    272,
+    294,
+    340,
+    362,
+    408,
+    430,
+    476
+   ],
+   "run18": [
+    72,
+    93,
+    120,
+    141,
+    168,
+    189,
+    216,
+    237,
+    264,
+    285,
+    312,
+    333
+   ]
+  },
+  "bit_5_still_set_after_clearing": {},
+  "prediction": {
+   "slicem": {
+    "places_said": 888,
+    "candidates_among_them": 888,
+    "not_candidates": 0,
+    "not_candidates_listed": [],
+    "sense_said_for": 232,
+    "in_the_other_sense": 0,
+    "in_the_other_sense_listed": []
+   },
+   "slicel": {
+    "candidates_that_are_no_place_said": 888,
+    "in_the_columns_said": 888,
+    "outside_them": 0,
+    "by_column": [
+     {
+      "half": "bottom",
+      "census_column": 26,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "bottom",
+      "census_column": 27,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "bottom",
+      "census_column": 36,
+      "said": 400,
+      "found": 400
+     },
+     {
+      "half": "bottom",
+      "census_column": 41,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "bottom",
+      "census_column": 47,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "bottom",
+      "census_column": 51,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "bottom",
+      "census_column": 53,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "top",
+      "census_column": 26,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "top",
+      "census_column": 36,
+      "said": 400,
+      "found": 400
+     },
+     {
+      "half": "top",
+      "census_column": 38,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "top",
+      "census_column": 44,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "top",
+      "census_column": 45,
+      "said": 8,
+      "found": 8
+     },
+     {
+      "half": "top",
+      "census_column": 48,
+      "said": 8,
+      "found": 8
+     }
+    ]
+   },
+   "says": "hit: every place said for a SLICEM probe is a candidate, those of FDRE in the sense said, and the other candidates lie in the columns said for the SLICEL probes, as many in each as it has probes"
+  }
+ },
+ "state": "complete",
+ "candidates_file": "there"
+}
+19 run(s) stored of 19; the chain: complete

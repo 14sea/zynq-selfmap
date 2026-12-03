@@ -3316,3 +3316,18 @@ Whether to point those five rules elsewhere is the owner's to say.
 With this, the older steps' mutants, index 0 to 1923, have been judged by the tool as section 43 (point 11) asked before S3.4's
 first board run: all killed. The complete set owed before S4 (section 35 of `docs/s2_plan.md`, point 4) is not this:
 it is run on the tree S4 is written with.
+
+The owner's word on the five rules, 2026-12-03: they are left as they are, and the suite is not run again for them.
+
+## 49. S3.4 on the card (2026-12-03)
+
+The first of section 43's four words, given by the owner on 2026-12-03 ("released, store it on the card"): `s3b.bit` of the second
+build (section 44; sha256 `ec1debe8…a16d`, crc32 `70b91887`) stored on the project's card, as `s3a.bit` was
+(`evidence/card_2026-11-30/`). The record is `evidence/card_2026-12-03/`: a read-only check first (the prompt, the
+U-Boot of record, status `a802000b` — a board started afresh since S3.3 —, the four designs on the card and no
+`s3b.bit`), then one session: YMODEM to `0x04000000`, crc32 `70b91887` in RAM, `fatwrite`, read back with the same
+crc32, and the four designs already there read back unchanged. Nothing was loaded into the PL and nothing was reset.
+
+Next, on its own word: part 1's first run (section 41) — with, as before, the rehearsal of storing in a scratch
+copy, the precheck, the run, the audit's counts raised, the suite, and the run committed as it came before it is
+read.

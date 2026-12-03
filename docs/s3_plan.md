@@ -3279,3 +3279,40 @@ This is what the batch was to show. The rules of section 40 led 168 of 171 where
 did not have one cause: a later step's review mended an earlier step's program and kept the test with the later
 step. How many of the other 1,753 (index 0 to 1752) are so is not known until they are run. They are not started;
 their cost is said to the owner first.
+
+### The other 1,753: all killed (2026-12-03)
+
+On the owner's word the rest of the older steps' mutants, index 0 to 1752, were run on a Colab machine (twelve jobs),
+after a trial there of the first batch's 171 gave the same verdicts as the owner's server, line for line but for one
+error count. The tree was `da399a2`, with the rules of the subsection above. The record of both runs is
+`evidence/host_checks/mutants_2026-12-03_old_0_1753.txt`. **All 1,753 were killed; none survived and none was
+broken.**
+
+The run there began at 12:18Z and its output was taken home every five minutes. Between 15:48Z and 15:53Z the machine
+was taken away with its files, though its kernel was busy and nobody stopped it; why is not known. By the last copy
+taken, the unmutated tree and all 62 sets of nearest tests had passed and 1,700 mutants (index 0 to 1699) were judged:
+all killed. That part has no closing: its copies were not restored and run, and its exit code was not seen. The other
+53 (index 1700 to 1752) were then run on the machine the work is done on, eight jobs, 17:17Z to 18:30Z: all killed by
+their nearest tests, exit 0, all eight copies restored and passing. (The owner's server had begun the same 53 at
+17:11Z; it was stopped when that run ended, 15 judged, all killed.) What the lost closing would have shown — that a
+copy comes back to the unmutated tree — the closing of the 53 shows for the same tool and the same tree.
+
+1,748 were killed by their nearest tests. Five were let live by them and killed by the whole suite:
+
+| Mutant | File | The tests its rule named |
+|---|---|---|
+| `stage 3: stage 2 accepts the new operations too` | `prober/sm_core.c` | `test_prober_s2_2.py`, `test_prober_s1b1.py`, `test_s1b0b_host.py` |
+| `stage 3: the pad alone or no read may be asked for outside the envelope` | `prober/sm_core.c` | the same three |
+| `s2: the prober may write the shift registers' data register` | `prober/sm.h` | `test_s1b5a.py` |
+| `chain8: a close that fails alone is passed by` | `host/s2_2_chain.py` | `test_s2_2_host.py` |
+| `judge9: another step's side of the judging is not asked` | `host/s2_3_judge.py` | `test_s2_3_host.py` |
+
+The tests the record names for them are of later steps or of other files: for the third, tests of S3.0's sets
+(`test_prober_s3_0.py`); for the last, 231 tests, among them S3.4's. As in the subsection above, a program of an
+earlier step is held by a later step's tests. Which file kills each of the five has not been screened here, and the
+rules are left as they are: no verdict rests on a rule, and each of the five cost about one whole suite of one job.
+Whether to point those five rules elsewhere is the owner's to say.
+
+With this, the older steps' mutants, index 0 to 1923, have been judged by the tool as section 43 (point 11) asked before S3.4's
+first board run: all killed. The complete set owed before S4 (section 35 of `docs/s2_plan.md`, point 4) is not this:
+it is run on the tree S4 is written with.

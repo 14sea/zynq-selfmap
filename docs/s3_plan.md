@@ -3358,3 +3358,45 @@ again from the raw words, its file the same, no candidates file yet, the run who
 Next, on the owner's second word for part 1: its other eighteen runs (`--max-new` left out; about 2 hours 15
 minutes by S3.2's), each with the reset the chain makes before it. Then the record of the whole chain and the
 criterion: exactly 1,776 candidates and no bit of no class.
+
+## 51. S3.4 on the board, part 1 complete (2026-12-03): 1,776 candidates, all inverted, no bit of no class
+
+On the owner's second word for part 1 ("push once the suite passes, then run the other eighteen"). The precheck again
+(`precheck_chain_console.log`, 19:49:58 UTC: `50033004` as the first run left it, a reset, `a802000a`, `s3b.bit`
+`1fcc13`), then `host/s3_4_chain.py --dir evidence/s3_4_17A6_2026-12-03 --go`, 19:50:08 to 21:55:21 UTC, a reset
+before each run; the chain returned 0, complete, and wrote `candidates.json`. Stored as it came (`76809e4`) before
+it was read, with the audit's counts raised by the eighteen and `tests/test_status_seen.py` given the twelve runs
+with bit 5; the suite then had one error, the first run's test, which spoke of the chain as it stood after share 0
+and is replaced now. The record is `evidence/s3_4_17A6_2026-12-03/RESULT.md`.
+
+**The criterion said beforehand is met: exactly 1,776 candidates, and no bit of no class.** Every one of the
+nineteen runs passed: no problem, no anomaly, the crc32s the same, CTL0 `0x00000501` throughout, the reference frame
+the same first and last, the design from its own side as the log wrote it. Outcome 1 of section 45.
+
+1. **The 1,776 are all inverted**, in thirteen frames: two of 800 (`0x0000121f` and `0x0040121f`, every word but
+   the middle one — fifty rows) and eleven of 16 (one row each). As loaded 885 read one in their sense; the
+   probes' initial values have 885 ones.
+2. **In every row the same sixteen bits**: of its first word 3, 4, 5, 6, 22, 23, 28, 29; of its second 1, 2, 9,
+   10, 19, 20, 26, 27. S3.3's eight are among them and each of the other eight is next to one of those. Which
+   probe each is, and so which eight are the SLICEM site's, is part 2's question.
+3. **Part 0's prediction, held by the chain at its close: a hit.** The 888 places it named for the SLICEM sites are
+   candidates, the 232 with a sense said (those of `FDRE`) in that sense; the other 888 lie in the columns it named
+   for the SLICEL sites, as many in each as there are probes; the thirteen frames are its thirteen. As section 45
+   says, it decides nothing.
+4. **Six restless bits**, all in run 12 (`0x00400a1f` and `0x00400a9f`, words 95 and 96): read inverted they count
+   the states 0 to 6, as S3.2's six did — the design's two counts of `COUNTS`.
+5. **140 changed and stayed**: S3.2's 100 in `…1b9c` and `…1b9d`, bit for bit, still not explained; and 40 in six
+   frames, each read 1 as loaded and 0 after every capture, which the design's other flip-flops would give and
+   which were not told apart.
+6. Every frame in which a flip-flop of the design shows has `1f` as the lowest seven bits of its address.
+7. Bit 5 of `INT_STS` after 126 records in twelve runs: after every read of one of the 23 frames above, in each of
+   the six states with a capture behind it, and after no other; cleared each time.
+
+`tests/test_board_evidence.py` replaces the first run's test with `test_the_chain_that_finds_1776_probes_in_222_sites`:
+the chain assessed again from the nineteen raw results (their hashes), its two files the same as the programs give
+now and their hashes, and the points above. `status_seen.json` is stored beside the runs, as for S3.2. The audit's
+counts are 281 runs, 275 with a result of their own, 235 PASS.
+
+Next, on the owner's fourth word (section 43, point 10): part 2, `tell` — its reads those of part 1 that deliver a
+frame with a place part 1 found (section 45), which say which probe each place follows; its first run is not made alone
+(section 45, point 7). Nothing of part 2 has been run.

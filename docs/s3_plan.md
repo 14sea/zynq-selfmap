@@ -3212,3 +3212,24 @@ killed here; the twenty of section 46 and the two anchored again there are kille
 So every mutant of S3.4's host side and of what section 46 changed has a verdict of the tool, and all of them but
 the one equivalent are killed. The 1,924 mutants of the older steps are not run again by the new rules yet
 (section 43, point 11), and the complete set is still owed before S4.
+
+## 48. The owner's decisions on S3.4's host side (2026-12-03)
+
+The owner, on 2026-12-03:
+
+1. **Passed the review of S3.4's host side**: sections 45 to 47, as they stand at `de563f6`.
+2. **Point 8 of section 46 is left as it is**: the tool goes on calling a whole suite that gave no result SURVIVED.
+3. **The three variables of `pl/s3b/build_s3b.tcl` that nothing reads** go when the design is next built for a
+   reason, as section 46, point 10 said.
+4. **The nine commits from `a685913` to `de563f6` were pushed.**
+
+None of this is a go for the card or the board. What follows, in the order section 43 set:
+
+- **The 1,924 older mutants**, before S3.4's first board run (section 43, point 11), on the tree as the review
+  leaves it — `de563f6` and this section, which changes no program. First a batch of one older step, to see that
+  the rules of section 40 lead where they should; then the rest. The cost of each is said to the owner before it is
+  started.
+- **Then the card and the board**, each on its own go of the owner (section 43, point 10): the design stored on the
+  card; part 1's first run; its other eighteen; part 2. None is given yet.
+- When S3.4 goes on the board, `tests/test_board_evidence.py` and `tests/test_evidence_audit.py` take its stored
+  runs (section 45, point 6).

@@ -3331,3 +3331,30 @@ crc32, and the four designs already there read back unchanged. Nothing was loade
 Next, on its own word: part 1's first run (section 41) — with, as before, the rehearsal of storing in a scratch
 copy, the precheck, the run, the audit's counts raised, the suite, and the run committed as it came before it is
 read.
+
+## 50. S3.4 on the board, part 1's first run (2026-12-03): PASS; share 0, no bit of it changed at any capture
+
+On the owner's word for the first run alone ("released, run the first run"). Stored as it came (`5a1b8c8`) before
+anything of it was read: `evidence/s3_4_17A6_2026-12-03/`.
+
+**Before it.** The rehearsal of storing, in a scratch copy: the chain driven for one run of share 0 of the device's
+census on the pretend board, with the run script's dry run before it as on the board, stored as `run00`, the
+audit's four counts raised, the whole suite — 1,574 tests, OK. The precheck (`precheck_console.log`): the prompt
+`Zynq> `, the U-Boot of `17A6`, `s3b.bit` on the card with `filesize=1fcc13`, a reset, `INT_STS` `a802000a` after it.
+
+**The run**, 19:12:53 to 19:20:12 UTC, `host/s3_4_chain.py --dir … --go --max-new 1`; the chain returned 0. Share 0
+of 19 (72 reads, 216 addresses, `0x00000000` to `0x000002a3`); 244,056 words, 508 records, no anomaly, crc32
+`e1eb5b31` on both sides; one piece of 120 pulled again. The design's ID `0x53334231`; its read of the probes
+`0x001f00ff` as loaded, then `0x00000000`, `0x0000ffff`, `0x00000000` as written, before and after each of the six
+captures, each of which returned. CTL0 `0x00000501` throughout; the reference frame the same first and last; bit 5
+never shown. **Every one of the 698,112 bits read the same seven times: 0 changed, 0 candidates, 0 restless, 0 of
+no class.** The chain goes on to share 1. Part 0's prediction named none of share 0's frames (its 13 frames for the
+SLICEM sites' 888 places are elsewhere), and S3.2's run of share 0 under `s3a` had found nothing there either.
+
+`tests/test_board_evidence.py` holds the stored chain as far as it goes (section 45, point 6): the chain assessed
+again from the raw words, its file the same, no candidates file yet, the run whole. The audit's counts are 263 runs,
+257 with a result of their own, 217 PASS.
+
+Next, on the owner's second word for part 1: its other eighteen runs (`--max-new` left out; about 2 hours 15
+minutes by S3.2's), each with the reset the chain makes before it. Then the record of the whole chain and the
+criterion: exactly 1,776 candidates and no bit of no class.

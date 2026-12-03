@@ -1048,6 +1048,50 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual([(b["bit"], b["words_with_it"], b["stayed_once_it_showed"], b["in_the_last_word"]) for b in seen["bits"]], [(5, 200, False, False)])
         self.assertFalse((d / "grade.json").exists(), "nothing was graded")
 
+    def test_s3_4_part_1_as_far_as_it_is_stored(self) -> None:
+        """S3.4, part 1, 2026-12-03: the first run alone (share 0) under the design s3b, in the seven states of S3.2 —
+        as loaded, then two captures each with all 1,776 probes zero, one, zero. The chain is assessed again here from
+        the raw words of its result, against the set and the image kept with it: one run of nineteen, PASS, every bit
+        of its 216 frames read the same seven times, so the chain goes on to share 1. The prediction of part 0 named
+        none of these frames. Nothing was graded. (Section 45, point 6: the files of part 1 are held here as the runs
+        are stored; the candidates file comes with the chain's close.)"""
+        import s1a_run, s3_4_chain, stage_designs, status_seen
+        d = ROOT / "evidence" / "s3_4_17A6_2026-12-03"
+        base = json.loads((d / "expected_s3_4f.json").read_text())
+        self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest(), base["image_sha256"]},
+                         {"18cd254d4915518a369bccf4ed80cecb677b4c67bfc02abff2a224c8eccf5557"}, "the image of S3.0: S3.4 has no image of its own")
+        self.assertEqual(hashlib.sha256((d / "run00" / "result.bin").read_bytes()).hexdigest(), "abfade70d4da9f83ef4cd6078321c5089afa8e79f59871fbf87e77e2a830b10e")
+        known = s3_4_chain.known_of_the_device()
+        stage_designs.stage()
+        a = s3_4_chain.assess(d, base, known)
+        self.assertEqual((a["state"], len(a["runs"]), a["set_aside"], a["next_share"], a["shares"]), ("go on", 1, [], 1, 19))
+        (r,) = a["runs"]
+        self.assertEqual((r["kind"], r["share"], r["judge"], r["problems"], r["decision"], r["reads"], r["frames"], r["first"], r["last"], r["ctl0"], r["none"]),
+                         ("find", 0, "PASS", [], "go on", 72, 216, "0x00000000", "0x000002a3", "0x00000501", []))
+        self.assertEqual(r["bits"], {"untouched": 216 * 101 * 32, "changed": 0, "candidate": 0, "candidate_inverted": 0, "restless": 0, "none": 0})
+        self.assertEqual((r["bit_5_shown_after_records"], r["bit_5_still_set_after_clearing"]), ([], []))
+        self.assertEqual(json.loads((d / "chain.json").read_text()), json.loads(json.dumps(s3_4_chain.brief(a))), "the chain's file is what its run gives")
+        self.assertFalse((d / "candidates.json").exists(), "no candidates file before the chain is complete")
+        said = known["prediction"]["frames_with_places"]
+        self.assertEqual((known["prediction"]["places"], len(said)), (888, 13))
+        self.assertEqual([f for f in said if int(f, 16) <= 0x2a3], [], "part 0 named no frame of share 0")
+        # ---- the design from its own side, and the run: whole, saved, pulled
+        v = json.loads((d / "run00" / "verdict.json").read_text())
+        pl = v["pl"]
+        self.assertEqual((pl["id"], pl["code"], pl["states_gone_through"], pl["operations"], [c["word"] for c in pl["captures"]], {c["stop"] for c in pl["captures"]}),
+                         ("0x53334231", "0x0", 7, 6, ["0x0000", "0x0000", "0x00ff", "0x00ff", "0x0000", "0x0000"], {1}))
+        self.assertEqual(pl["probes_read"][:2], ["0x001f00ff", "0x001f00ff"], "as loaded: no site is zero everywhere, none one everywhere, the parity the initial values give")
+        self.assertEqual((v["reference_frame"], v["header"]["anomalies"], v["header"]["records"], v["header"]["int_sts_final"]),
+                         ({"same_first_and_last": True, "bits_that_differ": 0}, 0, 508, "50033004"))
+        rec = json.loads((d / "run00" / "run.json").read_text())
+        self.assertEqual((rec["verdict"], rec["problems"], rec["replies_not_whole"], rec["card_verified"], rec["int_sts_afterwards"], rec["return_code"], rec["result_words"], rec["pull"]["pieces"]),
+                         ("PASS", [], [], True, "50033004", "0x0", 244056, 120))
+        self.assertEqual([p["piece"] for p in rec["pull"]["repeated"]], [51], "one piece came short the first time and was pulled again")
+        self.assertEqual((rec["board_crc32"], rec["host_crc32"]), ("e1eb5b31", "e1eb5b31"))
+        (seen,) = [status_seen.seen(json.loads(x.read_text())) for x in status_seen.verdicts(d / "run00")]
+        self.assertEqual(seen["bits"], [], "bit 5 never shown")
+        self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+
     def test_the_chain_that_says_which_place_is_which_cell_at_110_sites(self) -> None:
         """S2.5, part 2, 2026-11-24: the code run and the sixteen runs of the singles, every write to every site at once.
         The chain is assessed again here from the raw words of its results, over what part 1's stored runs give:

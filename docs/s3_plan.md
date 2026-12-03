@@ -3247,3 +3247,35 @@ The first batch, on the owner's word of 2026-12-03, is S3.1's and S3.2's: `SM_MU
 `s3_2_chain.py` 24, `s1a_run.py` 7, `s3_1r_judge.py` 3, `s2_judge.py` 1). Their nearest tests are
 `test_s3_2_host.py` for 88, `test_s3_1_host.py` for 55, that and `test_s1b5a.py` for 27, and `test_s3_3_host.py` for
 one. Said beforehand: some three hours on the owner's other machine, more for each mutant its nearest tests let live.
+
+### The first batch: 171 judged, 171 killed (2026-12-03)
+
+The batch ran on the owner's other machine from 06:55:35Z to 09:16:44Z on `480df8c`, two jobs: 2 h 21 min, against
+the three hours said beforehand. The record is `evidence/host_checks/mutants_2026-12-03_old_s3.txt`. **All 171 were
+killed; none survived and none was broken**; both copies, restored, pass with the 1,574 tests of the unmutated tree.
+
+168 were killed by their nearest tests. Three were let live by them, given the whole suite as section 37 says, and
+killed by it:
+
+| Mutant | File | The tests its rule named |
+|---|---|---|
+| `states s3.2 review: a design that is no record is asked for its reads a run` | `host/s3_2_states.py` | `test_s3_3_host.py` |
+| `judge31 review: a result that is not there ends the command in a traceback` | `host/s3_1c_judge.py` | `test_s3_1_host.py` |
+| `judge s3.1 review: a result that is not there ends the first judge's command in a traceback` | `host/s3_1r_judge.py` | `test_s3_1_host.py` |
+
+All three are of the review of S3.2's host side (section 29). That review mended S3.1's two judges as well, and its
+tests are S3.2's: `test_the_command` and `test_what_is_no_run_of_the_step_has_no_plan` of `tests/test_s3_2_host.py`.
+The record names only the test, and tests of those two names are in several files; so, on the local host, each of the
+three was put into a scratch copy and six test files were run on it one by one — a screen, not the tool's verdict.
+With each of the three `test_s3_2_host.py` fails and `test_s3_1_host.py`, `test_s3_3_host.py`, `test_s3_4_states.py`,
+`test_s3_4_host.py` and `test_s3_4_part2.py` pass.
+
+The rules now lead there: that of `states s3.2 review:` names `test_s3_2_host.py`, and a rule each stands before
+those of `judge31 review:` and `judge s3.1 review:` for the names that go on `a result that is not there`. No verdict
+rests on a rule and none changes; each of the three cost about 25 minutes of one job. The tool has not judged the
+three by the new rules; its own 29 tests pass, and the suite as a whole.
+
+This is what the batch was to show. The rules of section 40 led 168 of 171 where they should, and the three they
+did not have one cause: a later step's review mended an earlier step's program and kept the test with the later
+step. How many of the other 1,753 (index 0 to 1752) are so is not known until they are run. They are not started;
+their cost is said to the owner first.

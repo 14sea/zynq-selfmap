@@ -2604,10 +2604,15 @@ NEAREST: list[tuple[str, str | None, tuple[str, ...]]] = [
     ("states s3.1 review:", "host/s3_1_states.py", ("test_s3_1_host.py",)),
     ("states s3.1:", "host/s3_1_states.py", ("test_s3_1_host.py", "test_s1b5a.py",)),
     # host/s3_1c_judge.py
+    # (2026-12-03: the review of S3.2's host side mended the commands of S3.1's two judges too, and the test of it is
+    # S3.2's — the first batch of the older steps had these two, and the one of host/s3_2_states.py below, let live
+    # by the tests named for them until then and killed by the whole suite: docs/s3_plan.md, section 48.)
+    ("judge31 review: a result that is not there", "host/s3_1c_judge.py", ("test_s3_2_host.py",)),
     ("judge31 review:", "host/s3_1c_judge.py", ("test_s3_1_host.py",)),
     ("judge31 s3.2:", "host/s3_1c_judge.py", ("test_s3_2_host.py",)),
     ("judge31:", "host/s3_1c_judge.py", ("test_s3_1_host.py",)),
     # host/s3_1r_judge.py
+    ("judge s3.1 review: a result that is not there", "host/s3_1r_judge.py", ("test_s3_2_host.py",)),
     ("judge s3.1 review:", "host/s3_1r_judge.py", ("test_s3_1_host.py",)),
     # host/s3_2_chain.py
     ("chain32 review:", "host/s3_2_chain.py", ("test_s3_2_host.py",)),
@@ -2616,7 +2621,7 @@ NEAREST: list[tuple[str, str | None, tuple[str, ...]]] = [
     ("judge32 review:", "host/s3_2_judge.py", ("test_s3_2_host.py",)),
     ("judge32:", "host/s3_2_judge.py", ("test_s3_2_host.py",)),
     # host/s3_2_states.py
-    ("states s3.2 review:", "host/s3_2_states.py", ("test_s3_3_host.py",)),
+    ("states s3.2 review:", "host/s3_2_states.py", ("test_s3_2_host.py",)),
     ("states s3.2 rules:", "host/s3_2_states.py", ("test_s3_2_host.py",)),
     ("states s3.2:", "host/s3_2_states.py", ("test_s3_2_host.py",)),
     # host/stage_designs.py

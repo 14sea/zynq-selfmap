@@ -1186,6 +1186,116 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual({b["stayed_once_it_showed"] for s in seen for b in s["bits"]}, {False})
         self.assertFalse((d / "grade.json").exists(), "nothing was graded")
 
+    def test_the_chain_that_says_which_place_is_which_of_1776_probes(self) -> None:
+        """S3.4, part 2, 2026-12-04: two runs over the reads of part 1 that hold its 1,776 places, each in 71 states of
+        s3b — as loaded, and 35 words of the probes captured twice: every probe zero, the eleven codes of a probe's number
+        and their opposites, each position one alone, every probe one, the initial values written back, the kinds
+        driven, every probe zero again. The chain is assessed again here from the raw words, against the set (kept with
+        the runs after them, and shown here to be the one they were made with) and the image: complete, outcome 7 —
+        each of the 1,776 places follows exactly one probe and each probe has one, all inverted; 222 sites whole; the
+        rule's five parts obeyed by every site; part 0's prediction a hit probe by probe. Nothing was graded."""
+        import jsonschema
+        import s3_4_chain2, stage_designs, status_seen
+        d = ROOT / "evidence" / "s3_4_part2_17A6"
+        base = json.loads((d / "expected_s3_4w.json").read_text())
+        self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest(), base["image_sha256"]},
+                         {"18cd254d4915518a369bccf4ed80cecb677b4c67bfc02abff2a224c8eccf5557"}, "the image of S3.0: S3.4 has no image of its own")
+        self.assertEqual([hashlib.sha256((d / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest() for k in range(2)],
+                         ["fcfe9755dc767965f0f24d8fe09cee17657d001a0308b5c3be3f0256235a38d0", "3dec823a0c3f0472d657ed3d311b808aca506fe1a4888e243a91af2b98123f4f"])
+        known = s3_4_chain2.known_of_the_device()
+        part_1 = json.loads((ROOT / "evidence" / "s3_4_part1_17A6" / "candidates.json").read_text())
+        self.assertEqual(known["candidates"], part_1, "part 1's file, where its chain wrote it")
+        stage_designs.stage()
+        a = s3_4_chain2.assess(d, base, known)
+        self.assertEqual((a["state"], len(a["runs"]), a["set_aside"], a["shares"]), ("complete", 2, [], 2))
+        self.assertEqual([(r["kind"], r["share"], r["judge"], r["problems"], r["decision"], r["reads"], r["frames"], r["first"], r["last"], r["ctl0"], r["bits"]) for r in a["runs"]],
+                         [("tell", 0, "PASS", [], "go on", 7, 21, "0x00000d1e", "0x00400d20", "0x00000501",
+                           {"untouched": 21 * 101 * 32 - 896, "changed": 0, "follows": 0, "follows_inverted": 896, "restless": 0, "none": 0}),
+                          ("tell", 1, "PASS", [], "complete", 6, 18, "0x00400d9e", "0x00401aa0", "0x00000501",
+                           {"untouched": 18 * 101 * 32 - 880, "changed": 0, "follows": 0, "follows_inverted": 880, "restless": 0, "none": 0})])
+        c = a["closing"]
+        self.assertEqual((c["problems"], c["probes_in_the_design"], c["places_of_part_1"], c["follow"], c["probes_with_one_place"], c["probes_without_a_place"],
+                          c["probes_with_more_than_one"], c["sites_whole"], c["sites_not_whole"], c["frames_read"], c["outcome"][:2], c["ctl0"], c["ctl0_in_part_1"]),
+                         ([], 1776, 1776, 1776, 1776, 0, 0, 222, [], 39, "7:", ["0x00000501"], "0x00000501"))
+        self.assertEqual(c["inverted_by_kind"], {f"{site}, {kind}": {"inverted": n, "as_it_is": 0} for site, kind, n in (
+            ("SLICEM", "FDRE", 232), ("SLICEM", "FDSE", 224), ("SLICEM", "FDCE", 216), ("SLICEM", "FDPE", 216),
+            ("SLICEL", "FDPE", 224), ("SLICEL", "FDRE", 224), ("SLICEL", "FDSE", 224), ("SLICEL", "FDCE", 216))}, "outcome 9 not met: every kind reads inverted")
+        self.assertEqual((c["as_loaded_again"], c["bit_5_still_set_after_clearing"]),
+                         ({f"run{k:02d}": {"states": [65, 66], "bits_that_differ": 0} for k in range(2)}, {}))
+        # ---- what was written beside the runs when the chain closed is what the programs give now
+        self.assertEqual(json.loads(json.dumps(s3_4_chain2.brief(a))), json.loads((d / "chain.json").read_text()), "and so the set kept with the runs is theirs")
+        docs = s3_4_chain2.written(a, known)
+        self.assertEqual(sorted(docs), ["ff_map.json", "rule.json"])
+        for name, doc in docs.items():
+            self.assertEqual(json.loads(json.dumps(doc)), json.loads((d / name).read_text()), name)
+        self.assertEqual([hashlib.sha256((d / name).read_bytes()).hexdigest() for name in ("chain.json", "ff_map.json", "rule.json")],
+                         ["5e79099697521d654c2491ffaeaabb9da06f2b49553a2ba1e657db91ea8906e3", "c580257cbc755cf39630c1908c39dfc58432dd17a4c170474619cca2c55022ee",
+                          "bd5bbb0def86221216fb99c233db7ba95e9afef7e55e5c70677e8f0801c5d7a5"])
+        # ---- the description: of the schema, an entry for every probe, at part 1's places, each in part 1's sense and reading
+        m = json.loads((d / "ff_map.json").read_text())
+        jsonschema.validate(m, json.loads((ROOT / "schemas" / "ff_map_v2.schema.json").read_text()))
+        self.assertEqual((m["design"], m["sites_described"], m["sites_of_the_design_not_described"], [e["probe"] for e in m["entries"]]), ("s3b", 222, [], list(range(1776))))
+        self.assertEqual(sorted((e["far"], e["word"], e["bit"], e["inverted"], e["as_loaded"]) for e in m["entries"]),
+                         sorted((e["far"], e["word"], e["bit"], e["inverted"], e["as_loaded"]) for e in part_1["places"]))
+        self.assertEqual({e["initial_value"] ^ e["as_loaded"] for e in m["entries"]}, {1}, "as loaded each reads its probe's initial value, inverted")
+        # ---- the slice: one layout of the eight for each kind of site, whatever the kind of flip-flop; SLICEM's is S3.3's
+        layout = {"SLICEM": {"AFF": (0, 3), "BFF": (0, 28), "CFF": (1, 1), "DFF": (1, 26), "A5FF": (0, 6), "B5FF": (0, 22), "C5FF": (1, 9), "D5FF": (1, 19)},
+                  "SLICEL": {"AFF": (0, 4), "BFF": (0, 29), "CFF": (1, 2), "DFF": (1, 27), "A5FF": (0, 5), "B5FF": (0, 23), "C5FF": (1, 10), "D5FF": (1, 20)}}
+        s3_3 = json.loads((ROOT / "evidence" / "s3_3_17A6_2026-12-01" / "ff_map.json").read_text())
+        self.assertEqual({e["position"]: (e["word"] - 55, e["bit"]) for e in s3_3["entries"]}, layout["SLICEM"])
+        for e in m["entries"]:
+            site = [x for x in m["entries"] if x["site"] == e["site"]]
+            first = min(x["word"] for x in site)
+            self.assertEqual((e["word"] - first, e["bit"]), layout[e["kind_of_site"]][e["position"]], e["probe"])
+        rule = json.loads((d / "rule.json").read_text())
+        self.assertEqual({k: {p["position"]: (p["word_of_the_site_s"], p["bit"]) for p in v} for k, v in rule["the_slice"]["positions"].items()}, layout)
+        # ---- the rule: five parts, each obeyed by every site measured; beside S2.5's LUT RAM, the frame before its four
+        self.assertEqual((rule["sites_measured"], rule["sites_of_the_design_not_measured"], rule["obeyed_by_every_site_measured"], rule["one_rule"]),
+                         (222, 0, {"the_slice": True, "the_sense": True, "the_half": True, "the_column": True, "the_word": True}, True))
+        self.assertEqual((rule["the_sense"]["the_same_for_every_kind"], set(rule["the_sense"]["inverted"].values())), (True, {True}))
+        self.assertEqual((rule["the_column"]["frame_of_its_column"], rule["the_column"]["frames_of_the_column"]), ({"SLICEL": 31, "SLICEM": 31}, {"SLICEL": 36, "SLICEM": 36}))
+        self.assertEqual(rule["the_column"]["measured"], {str(x + i): col for x, col in ((10, 26), (12, 27), (16, 36), (20, 38), (24, 41), (28, 44), (30, 45), (32, 47),
+                                                                                        (34, 48), (38, 51), (42, 53)) for i in (0, 1)})
+        self.assertEqual((rule["the_half"]["rows"], rule["the_word"]["the_one_word_more_after_row"]), ({"0 to 49": ["bottom"], "50 to 99": ["top"]}, {"SLICEL": [24], "SLICEM": [24]}))
+        self.assertEqual({k: v for k, v in rule["beside_the_lut_ram"].items() if k not in ("says", "from")},
+                         {"sites_measured_by_both": 110, "the_same_words_as_the_lut_ram": 110, "sites_in_more_than_one_frame": 0, "frames_from_the_lowest_of_the_lut_ram": [-1]})
+        # ---- part 0's prediction, held probe by probe
+        p = c["prediction"]
+        self.assertEqual((p["slicem"], p["slicel"], p["not_where_it_said"], p["says"][:4]),
+                         ({"probes": 888, "found": 888, "at_the_place_said": 888, "sense_said_for": 232, "in_the_sense_said": 232},
+                          {"probes": 888, "found": 888, "in_the_column_said": 888}, 0, "hit:"))
+        said = {q["probe"]: (q["far"], q["word"], q["bit"]) for s in known["prediction"]["sites"] for q in s.get("probes", [])}
+        self.assertEqual(len(said), 888)
+        self.assertEqual({e["probe"]: (e["far"], e["word"], e["bit"]) for e in m["entries"] if e["probe"] in said}, said)
+        # ---- the two runs: whole, saved, pulled; the design from its own side; 70 captures in each
+        frames = [f for k in range(2) for f in json.loads((d / f"run{k:02d}" / "verdict.json").read_text())["finding"]["frames_read"]]
+        self.assertEqual(sorted({int(f, 16) & ~0x7F | 0x1F for f in frames}), sorted(int(f, 16) for f in part_1["frames_with_candidates"]), "each read: the frame of part 1's places and its two neighbours")
+        for k, (words, records) in enumerate(((241848, 501), (207768, 430))):
+            rec = json.loads((d / f"run{k:02d}" / "run.json").read_text())
+            v = json.loads((d / f"run{k:02d}" / "verdict.json").read_text())
+            self.assertEqual((rec["verdict"], rec["problems"], rec["replies_not_whole"], rec["card_verified"], rec["int_sts_afterwards"], rec["return_code"], rec["result_words"],
+                              rec["pull"]["repeated"], rec["stage"]), ("PASS", [], [], True, "50033004", "0x0", words, [], "s3_4w"), k)
+            self.assertEqual(rec["board_crc32"], rec["host_crc32"], k)
+            self.assertEqual((v["header"]["anomalies"], v["header"]["records"], {r["code"] for r in v["records"]}, v["header"]["int_sts_final"], v["reference_frame"]),
+                             (0, records, {"0x0"}, "50033004", {"same_first_and_last": True, "bits_that_differ": 0}), k)
+            self.assertEqual(v["criterion"], {"met": True, "places_of_part_1_in_the_frames_read": (896, 880)[k], "follow": (896, 880)[k], "places_are_those_of_part_1": True,
+                                              "one_bit_a_probe": True, "initial_values_as_loaded": True}, k)
+            pl = v["pl"]
+            self.assertEqual((pl["id"], pl["code"], pl["states_gone_through"], pl["operations"], len(pl["captures"]), {x["stop"] for x in pl["captures"]}, len(pl["probes_read"])),
+                             ("0x53334231", "0x0", 71, 70, 70, {1}, 212), k)
+            self.assertEqual(pl["probes_read"][:2], ["0x001f00ff"] * 2, k)
+            self.assertEqual(int(v["header"]["ctrl"], 16) & 0x100, 0, "SEU_EN is clear")
+            # bit 5: after every read of the states with a capture behind them, but those two in which the initial values were written back
+            shown = [r["index"] for r in v["records"] if any(int(w, 16) & 0x20 for w in r["int_sts"])]
+            self.assertEqual(shown, [r["index"] for r in v["records"] if r["kind"] == "target" and 1 <= r["state"] <= 70 and r["state"] not in (65, 66)], k)
+            self.assertEqual(c["bit_5_after_states"][f"run{k:02d}"], [s for s in range(1, 71) if s not in (65, 66)], k)
+        self.assertEqual((d / "resets_console.log").read_bytes().count(b"<<TX b'reset\\r'>>"), 2)
+        listed = json.loads((d / "status_seen.json").read_text())
+        seen = [status_seen.seen(json.loads(x.read_text())) for x in status_seen.verdicts(d)]
+        self.assertEqual(([{k: r[k] for k in ("status_words", "bits")} for r in listed["by_run"]], listed["bits"], sum(s["status_words"] for s in seen)), (seen, [5], 4659))
+        self.assertEqual({b["stayed_once_it_showed"] for s in seen for b in s["bits"]}, {False})
+        self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+
     def test_the_chain_that_says_which_place_is_which_cell_at_110_sites(self) -> None:
         """S2.5, part 2, 2026-11-24: the code run and the sixteen runs of the singles, every write to every site at once.
         The chain is assessed again here from the raw words of its results, over what part 1's stored runs give:

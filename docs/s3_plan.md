@@ -3400,3 +3400,46 @@ counts are 281 runs, 275 with a result of their own, 235 PASS.
 Next, on the owner's fourth word (section 43, point 10): part 2, `tell` — its reads those of part 1 that deliver a
 frame with a place part 1 found (section 45), which say which probe each place follows; its first run is not made alone
 (section 45, point 7). Nothing of part 2 has been run.
+
+## 52. S3.4 on the board, part 2 (2026-12-04): outcome 7 — every probe has its one place; one rule at all 222 sites
+
+On the owner's fourth word for S3.4 ("push, then start part 2 (tell)"). The record is
+`evidence/s3_4_part2_17A6/RESULT.md`.
+
+**Before it.** Part 2 refused to start: `host/s3_4_states.py` reads part 1 from `evidence/s3_4_part1_17A6/` (section
+45), and part 1's runs had been stored under another name. The directory was moved there as it was (`750e8f2`); the
+host side was not changed, and sections 50 and 51 name the new place. Then the rehearsal of storing in a scratch copy
+(the pretend board over the device's census and part 1's places: two runs, outcome 7, the audit's counts raised, the
+whole suite OK) and the precheck (03:35:43 UTC).
+
+**The runs**, 03:35:51 to 03:49:17 UTC, `host/s3_4_chain2.py --dir evidence/s3_4_part2_17A6 --go`: two, of 7 and 6
+reads (39 frames: each of part 1's thirteen and the frame on either side), 71 states each; both PASS; the chain
+returned 0, complete, and wrote `ff_map.json` and `rule.json`. Stored as it came (`03d2749`) before it was read, with
+the audit's counts raised by the two and `tests/test_status_seen.py` given both (bit 5).
+
+1. **Outcome 7.** Each of the 1,776 places part 1 found follows exactly one probe over the 35 words, in part 1's
+   sense, and reads as loaded that probe's initial value; each probe has one; no bit of no class, none changed,
+   none restless. All 222 sites are whole and described (`ff_map.json`, `ff_map_v2`).
+2. **One layout of a slice for each kind of site, whatever the kind of flip-flop.** SLICEM's is S3.3's, now at 111
+   sites and four kinds. SLICEL's has the same order along the frame, each position at the bit next to SLICEM's:
+   one above, but for `A5FF`, one below (`AFF` 4, `A5FF` 5, `B5FF` 23, `BFF` 29 of the row's first word; `CFF` 2,
+   `C5FF` 10, `D5FF` 20, `DFF` 27 of its second).
+3. **The sense: inverted for every kind of site and of flip-flop**, through the kinds driven too. Outcome 9 is not
+   seen.
+4. **The rule's five parts — the slice, the sense, the half, the column, the word — are each obeyed by every site
+   measured: one rule.** The frame is the 31st of its column's 36 for both kinds of site; which column of the census
+   a pair of columns of sites lies in is measured, eleven pairs, and no line is said through them. Beside it, at the
+   110 sites S2.5 also measured: the flip-flops lie in the words of the LUT RAM, one frame before its four.
+5. **Part 0's prediction: a hit, probe by probe** — the 888 SLICEM probes at the places said, the 232 of `FDRE` in
+   the sense said; the 888 SLICEL probes in the columns said.
+6. In both runs the frames read as loaded at the two captures of the initial values written back (states 65 and
+   66), and bit 5 showed after every read of every other state with a capture behind it, and after no other record.
+
+The set `expected_s3_4w.json` was not kept with the runs by the chain, which keeps the image; it was copied from the
+build afterwards. `tests/test_board_evidence.py` (`test_the_chain_that_says_which_place_is_which_of_1776_probes`)
+holds that it is theirs — with it the stored runs are assessed again to the very three files the chain wrote — and
+holds the points above, the description to its schema, and S3.3's table as SLICEM's. `status_seen.json` is stored
+beside the runs. The audit's counts are 283 runs, 277 with a result of their own, 237 PASS.
+
+**S3.4 is done.** Next is the owner's: whether S3 is closed and graded ("S3 is graded once at its close, on the
+owner's word", sections 41 and 43). Nothing more is on a board until then.

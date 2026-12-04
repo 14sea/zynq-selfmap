@@ -34,12 +34,12 @@ The commit of the prediction is earlier than the run on the board.
 | S1a | Frames that an earlier project measured | Complete. The prober read the same contents. |
 | S1b | Census of the frame addresses | Complete. Grading: no difference. |
 | S2 | Position of the bits of LUT RAM and of shift registers | Complete. All six steps, S2.0 to S2.5, are complete on the board. Grading: no difference. The owner closed S2 on 2026-11-26, after the review in `docs/s2_review.md`. |
-| S3 | State of flip-flops (not mandatory) | Complete. Grading: no measured place differs; the rule is incorrect at 700 sites that were not measured. The plan is `docs/s3_plan.md`; the owner agreed to it on 2026-11-26. The first step, S3.0, is built on the host and was reviewed on 2026-11-27. Both its runs were made on 2026-11-29, under the carrier and under `s2a`: PASS, COR0 reads `0x02003fe5` under both, SINGLE (bit 23) clear. S3.1 (the design `s3a` and the first capture) was proposed and agreed on 2026-11-29 (sections 17 and 18 there) and is built on the host (section 19): a third probe design, two sets, no new image. An external review of it on 2026-11-30 found that the design kept a second copy of the probes' content in eight more flip-flops; the design was changed and built again (section 21). Its first run was made on 2026-11-30: PASS, COR0 reads `0x02003fe5` under `s3a` too, SINGLE clear (section 24). Its second run made the first captures the same day: PASS — four captures, the board came back from each, the design from its own side undisturbed, the reference frame unchanged (section 25). Whether a capture stores anything in configuration memory, and where, is S3.2: proposed and agreed on 2026-11-30 (sections 26 and 27), built on the host (section 28) — a search of the whole of block type 0 in 19 runs, with the image and the design as they are — and reviewed (section 29); the tool has judged its mutants (section 30). All 19 runs were made on the board on 2026-11-30 (sections 31 and 32), every one PASS: **eight bits follow the eight probes through six captures, all inverted, in one frame (`0x00000d1f`, words 55 and 56), and no bit of block type 0 is of no class** — flip-flop state is seen in readback through PCAP. Which of the eight is which probe is S3.3's question; S3.3 — which of the eight is which probe — was proposed and agreed on 2026-12-01 (sections 33 and 34) and is built on the host (section 35): one run of 53 states over the one read that holds that frame. A review of it on 2026-12-01 found four small faults; they are corrected (section 36). The tool has judged its 131 mutants, all killed (section 38) — by a quicker way, which gives a mutant the tests nearest to it first (section 37). The run was made on the board on 2026-12-01 (section 39): PASS — **each of the eight places follows exactly one probe through 52 captures, and each probe has one**; the table of the slice is `evidence/s3_3_17A6_2026-12-01/ff_map.json`. It is one slice of one kind of flip-flop. S3.4 — the slice's table carried to 111 SLICEM sites and 111 SLICEL sites, four kinds of flip-flop, a fourth design `s3b`, no new image — was proposed on 2026-12-02 (section 41); the other way it names is to close S3. The proposal was checked against the source the same day (section 42): its numbers hold but for two that change nothing, and four things were added to it — the parity of the probes in the design's read, the numbering of the sites, no register in what that read is made from, and the check that the states tell the probes apart — with one option left for the owner. The owner agreed to all twelve points on 2026-12-02, with those additions and the option taken (section 43). The design `s3b` is built (section 44): its first build did not meet the clock on one path, and on the owner's decision the flag of its read is made over two clocks; the design has been on no card and no board. The host side of S3.4 is built (section 45): a prediction made and stored before the board is asked (`evidence/s3_4_prediction_2026-12-02/`), the judges and chains of its two parts, the description `ff_map_v2` and the rule; a first review of it is answered point by point (section 46). Its mutants were run on the owner's other machine (section 47): of the 188 of section 45, 19 survived the first run; 18 now have a test or were killed by section 46's, one is equivalent, and a second run of 222 on the commit with those tests left that one alone. The owner passed the review on 2026-12-03 (section 48); the older steps' mutants are run before its first board run. The first batch of them — the 171 of S3.1 and S3.2 — was run on 2026-12-03: all killed; so were the other 1,753, the same day. On the owner's word `s3b.bit` was then stored on the card (section 49); the first run of part 1 (share 0) was made the same day: PASS, no bit of it changed at any capture; none of the frames part 0 named lies in that share (section 50). On the owner's next word the other eighteen were run the same day (section 51): every one PASS, **1,776 candidates — as many as the design has probes — all inverted, in the thirteen frames part 0 named, and no bit of block type 0 of no class**; the prediction of part 0 was a hit. Part 2 was run on the owner's fourth word on 2026-12-04 (section 52): both runs PASS, outcome 7 — **each of the 1,776 places follows exactly one probe, every one inverted, and all 222 sites obey one rule**: one layout of the slice for each kind of site whatever the kind of flip-flop (SLICEM's that of S3.3), one sense, the rows' halves and words, and the 31st frame of the column; the prediction of part 0 was a hit probe by probe. The description is `evidence/s3_4_part2_17A6/ff_map.json`, the rule `rule.json` beside it. The owner closed S3 on 2026-12-04, and it was graded (section 54): every measured place agrees with prjxray-db; the rule's slice for SLICEL does not agree at the 700 SLICEL sites that were not measured and are the first site of a tile with two SLICEL sites. |
+| S3 | State of flip-flops (not mandatory) | Complete. All five steps, S3.0 to S3.4, are complete on the board. Grading: no measured place differs; the rule is incorrect at 700 sites that were not measured. The owner closed S3 on 2026-12-04. The record of each step is in `docs/s3_plan.md`. |
 | S4 | First write to the configuration memory | Not started |
 | S5 | LUTs of SLICEL sites | Not started |
 | S6 | Grading and report | Not started |
 
-Until this date, no program of this project wrote to the configuration memory.
+Until this date, no program of this project wrote to the configuration memory. In S3, a capture in the design (`CAPTUREE2`) caused the device to write the state of the flip-flops into configuration memory cells. The prober sent no frame and no write command for this (`docs/s3_plan.md`, section 3).
 
 ### Results of S1b
 
@@ -76,6 +76,31 @@ These results are closed-book, with one exception. In step S2.5, the site of eac
   - Four parts are correct for all the 110 sites: the sequence of the bits in a memory, the word and the half word for each LUT position, the half of the device, and the word for each row.
   - The part for the column is not one rule. It is correct for the site columns X16 to X42. The site columns X10 and X12 are six columns of frames lower.
   - The measurement is for 110 of the 1,500 sites of this type. For the other sites, the rule is not a measurement.
+
+### Results of S3
+
+These results are closed-book in their programs. In the grading of S2, the authors saw the lines of the database for the flip-flops of SLICEM sites. They did not keep the numbers. The descriptions of S3 say this.
+
+- Control register 0 (COR0) reads `0x02003fe5`. Bit 23 (SINGLE) is clear. Thus the design can capture more than one time.
+- After a capture, the readback through PCAP shows the state of each flip-flop. Each place reads the opposite value (it is inverted).
+- One site, `SLICE_X10Y77`, eight flip-flops (steps S3.2 and S3.3):
+  - A search of all block type 0 found eight bits that follow the eight flip-flops, in frame `0x00000d1f`, words 55 and 56. No other bit of block type 0 follows them.
+  - Each of the eight bits follows one flip-flop through 52 captures. The table is `evidence/s3_3_17A6_2026-12-01/ff_map.json`.
+- 222 sites, 1,776 flip-flops (step S3.4): 111 SLICEM sites and the 111 SLICEL sites adjacent to them, with the four types `FDRE`, `FDSE`, `FDCE` and `FDPE`:
+  - A search of all block type 0 found 1,776 bits that follow the flip-flops, all inverted. Each bit follows one flip-flop. Each flip-flop has one bit.
+  - The table is `evidence/s3_4_part2_17A6/ff_map.json`.
+  - The positions in the two words of a site's row:
+
+    | Position | SLICEM | SLICEL |
+    |---|---|---|
+    | AFF, A5FF, B5FF, BFF | first word, bits 3, 6, 22, 28 | first word, bits 4, 5, 23, 29 |
+    | CFF, C5FF, D5FF, DFF | second word, bits 1, 9, 19, 26 | second word, bits 2, 10, 20, 27 |
+
+  - The positions are the same for the four types of flip-flop.
+  - The flip-flops of a site are in one frame: frame 31 of the 36 frames of its column. At the 110 sites that S2.5 also measured, this is one frame before the four frames of the LUT RAM.
+- The prediction of step S3.4 is in `evidence/s3_4_prediction_2026-12-02/`. It came before the runs. Each flip-flop was in the predicted position.
+- The rule of step S3.4 is `evidence/s3_4_part2_17A6/rule.json`. Its five parts are correct for all the 222 sites: the bits of the site, the sense, the half of the device, the column and the word for each row.
+- The search also found 140 bits that change but follow no flip-flop, and 6 bits that change between two captures of the same state. 100 of the 140 are in the frames `0x00001b9c`, `0x00001b9d`, `0x00401b9c` and `0x00401b9d`. They are the same bits that S3.2 found. What these bits are is not known.
 
 ### Grading of S2
 
@@ -132,7 +157,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 1,566 tests. They take approximately 16 minutes.
+There are 1,606 tests. They take approximately 14 minutes.
 
 These tools are necessary:
 
@@ -167,7 +192,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `proposal.md` gives the purpose, the closed-book rule and the stages.
 - `docs/s1a_plan.md`, `docs/s1b_plan.md` and `docs/s1b_review.md` are the records of S1.
 - `docs/s2_plan.md` is the record of S2. The first paragraphs tell you the status. `docs/s2_review.md` is the review of S2 as a whole.
-- `docs/s3_plan.md` is the plan for S3 and the record of its steps. The owner agreed the plan on 2026-11-26.
+- `docs/s3_plan.md` is the plan for S3 and the record of its steps. The owner agreed the plan on 2026-11-26. Section 54 tells how S3 closed.
 - `census/README.md` describes the census.
 
 The plans are in time sequence. A later section can correct an earlier section.

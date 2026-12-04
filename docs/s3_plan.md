@@ -3443,3 +3443,119 @@ beside the runs. The audit's counts are 283 runs, 277 with a result of their own
 
 **S3.4 is done.** Next is the owner's: whether S3 is closed and graded ("S3 is graded once at its close, on the
 owner's word", sections 41 and 43). Nothing more is on a board until then.
+
+## 53. The grading of S3: what is held against the database, and how — said beforehand (2026-12-04)
+
+The owner called for the close of S3 and its grading on 2026-12-04, after section 52 and the push of `806b55c`
+("push, S3 close, grading"). This section is written and committed **before** the grader is written and before the
+database's lines for flip-flops are looked at again. What the project has read of the database so far is said in
+`docs/s2_plan.md`, section 58: `xc7z010/tilegrid.json` and the `segbits` files of the two types of tile that hold
+SLICEM sites, and in looking at those files' form, lines for the flip-flops of SLICEM sites were shown; no number of
+them was kept, and the descriptions of S3 say so in their notes. Of the files of the tiles that hold only SLICEL
+sites nothing but the names has been seen. What I say below of what the files hold is what I expect from the
+database's own documentation; where it turns out otherwise, the section of the results says so, and this section is
+not edited. The database is the same checkout as S2's, prjxray-db at `0a0adde` (2021-12-14), beside the tree.
+
+### Before it: the mutants
+
+By `docs/s2_plan.md`, section 55, point 3, every mutant the tool has never judged is run before a stage is graded.
+There is none: the list has 2,266, and each has a verdict of the tool — index 0 to 1923 on 2026-12-03 (section 48),
+S3.3's on 2026-12-01 (section 38), the rest on 2026-12-03 (section 47), all killed but the one equivalent of section
+47. No program they mutate has changed since: what was committed after `a8b2a8c` touches the tool's own range
+(section 48), evidence, tests of stored evidence and documents. The grader's own mutants are written with it and
+run by the tool before the grade is committed. The complete set is still owed before S4.
+
+### What is graded
+
+Three descriptions, as they are stored, and no run of the board:
+
+- `evidence/s3_3_17A6_2026-12-01/ff_map.json` — 8 flip-flops of `FDRE` at one SLICEM site (design `s3a`);
+- `evidence/s3_4_part2_17A6/ff_map.json` — 1,776 flip-flops at 222 sites, 111 SLICEM and 111 SLICEL, four kinds
+  (design `s3b`);
+- `evidence/s3_4_part2_17A6/rule.json` — the rule's five parts, and what it says beside them of the LUT RAM.
+
+Nothing in them is changed by the grading, whatever it finds. The grade is written beside them, in a directory of
+its own (`evidence/s3_grade_2026-12-04/`: `grade.json` as the grader writes it, and `RESULT.md`).
+
+### What the database is asked
+
+For a site by its name: which tile holds it, the tile's first frame address and its first word within a frame
+(`tilegrid.json`), and which of the tile's sites it is, by kind and by X — the name its lines go under. For each of
+the eight positions of a flip-flop (`AFF` to `DFF`, `A5FF` to `D5FF`): the line of its initial value in the `segbits`
+file of the tile's type, which gives the frame within the tile and the bit counted from the tile's first word. I
+expect that line to be named for the position and `ZINI`, and to be set where the initial value is zero (the
+database's documentation of its fuzzer of flip-flops says so); the "Z" is the database's way of naming a sense. From
+these: one frame address, one word and one bit for every (site, position) — the three numbers an entry of the
+descriptions carries. The types of tile I expect to hold sites of these kinds: `CLBLM_L` and `CLBLM_R` (a SLICEM and
+a SLICEL each), `CLBLL_L` and `CLBLL_R` (two SLICEL). The grader takes the types from `tilegrid.json`, not from this
+list.
+
+The numbers are read as in S2's grading (`docs/s2_plan.md`, section 57): the frame is the tile's first frame address
+plus the line's frame; the bit counts from the tile's first word, 32 to a word, bit 0 the least significant. **If a
+comparison differs under this reading and agrees under another** (the bits of a word or the words of a frame counted
+from the other end, or both), that is reported as what it is: the counts under the reading above and under each
+other, named. It is not taken as agreement.
+
+### The comparisons
+
+1. **The flip-flops of S3.4** — 1,776 entries. For an entry: the site's name and the position, as the build placed
+   them (`pl/s3b/design.json`, the build's record); held against the database's place for that position's initial
+   value at that site. Counted: entries that agree; entries that differ, by kind of site and by kind of flip-flop. If
+   entries differ: whether the eight places of a site are, as a set, the database's eight (another order), those of
+   the tile's other site, or neither.
+2. **The flip-flops of S3.3** — 8 entries at `SLICE_X10Y77`, in the same way.
+3. **The sense as loaded.** Every entry reads, as loaded, the opposite of its initial value (`as_loaded` against
+   `initial_value`). As loaded, configuration memory holds what the bitstream put there, and that the database
+   describes: if its line is set where the initial value is zero, the two agree. Counted, for the 1,784 entries. The
+   sense of a capture — what the place reads after the flip-flop held a value — is readback, which the database does
+   not describe; S3 found it the same as as loaded at every place, and that is listed beside and not counted.
+4. **The rule, part by part** (`rule.json`):
+   - *the slice* — for each kind of site, the eight positions (word of the site's two, bit) against the lines of
+     every type of tile that holds that kind, and of each of its sites of that kind. The measured SLICEL sites all
+     lie beside a SLICEM site; the SLICEL sites of `CLBLL` tiles were not measured, and the rule speaks of every
+     SLICEL site. They are counted apart, by type of tile and by which of its sites, and a difference there is
+     reported as a difference of the rule, which said more than it measured;
+   - *the sense* — comparison 3, by kind of site and of flip-flop;
+   - *the half* (rows 0 to 49 in the bottom half, 50 to 99 in the top) — against the tiles' frame addresses;
+   - *the word* (2 r and 2 r + 1 up to row 24, one word more above) — against the tiles' words, for every row of every
+     column of sites of both kinds;
+   - *the column* — the frame, the 31st of its column (from 0), against the lines' frame and the tile's count of
+     frames (36); the 22 measured columns of sites against the database; for the columns of sites not measured, the
+     database's column is listed and nothing is held, as no line was said through them;
+   - *beside the LUT RAM* — at the 110 sites S2.5 and S3.4 both measured, that the flip-flops lie in the frame just
+     before the lowest of the LUT RAM's four: held against the database's lines for both. It decided nothing in S3.4,
+     and it is graded as that.
+5. **Every site of the two kinds not measured.** Where the rule gives a place (a column of sites measured), the
+   place of each of the eight positions by the rule against the database. Where it does not, counted apart, with the
+   parts that need no column (the half, the word, the bits of the slice).
+
+### What is not compared, and why
+
+- COR0 and capture itself (S3.0, S3.1), CTL0, restless bits, bit 5 of the status: the device's behaviour, which the
+  database does not describe.
+- The candidates of S3.2 and of S3.4's part 1, and part 0's prediction: steps on the way, already judged by what the
+  device showed and held in full by the descriptions graded.
+- The 140 changed bits of part 1 — the 100 at the frames `…1b9c` and `…1b9d` among them. S3 says nothing of what they
+  are, and the files that might are not opened for the grading.
+- The kinds of flip-flop (`FDRE`, `FDSE`, `FDCE`, `FDPE`): where the bits lie that make one kind or another S3 did not
+  look for; the database's lines for them are not compared. Latches likewise.
+- That a design's number for a site reaches the site its build names: held as in S2, a probe at another site than its
+  name would differ in comparison 1.
+
+### What counts
+
+A difference is a finding, not a failure of S3 and not a fault of the database. Every difference is listed, or
+counted with examples where there are many. If a difference turns out to be the grader misreading the database, the
+grader is mended and the section of the results shows the counts before and after.
+
+The grader (`host/grade_s3.py`) names the database and, with the graders before it, is the only program that does;
+the tests that hold this are extended to it. It parses no bitstream and reads no report of Vivado; the names it uses
+are those stored in the descriptions and in the designs' records. It may take the database's reading of tiles and
+lines from `host/grade_s2.py`.
+
+### What the grading ends
+
+After it I have seen where the database puts the initial value of every flip-flop of both kinds of site. Anything
+measured of flip-flops from here on is no longer closed-book for its author and would have to say so. With the grade
+committed, S3 is closed. What comes next is the owner's: S4, the first write to configuration memory, needs the
+owner's word and, before it, the complete set of mutants on the tree it is written with.

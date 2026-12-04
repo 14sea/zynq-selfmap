@@ -3335,7 +3335,7 @@ read.
 ## 50. S3.4 on the board, part 1's first run (2026-12-03): PASS; share 0, no bit of it changed at any capture
 
 On the owner's word for the first run alone ("released, run the first run"). Stored as it came (`5a1b8c8`) before
-anything of it was read: `evidence/s3_4_17A6_2026-12-03/`.
+anything of it was read: `evidence/s3_4_part1_17A6/`.
 
 **Before it.** The rehearsal of storing, in a scratch copy: the chain driven for one run of share 0 of the device's
 census on the pretend board, with the run script's dry run before it as on the board, stored as `run00`, the
@@ -3363,11 +3363,11 @@ criterion: exactly 1,776 candidates and no bit of no class.
 
 On the owner's second word for part 1 ("push once the suite passes, then run the other eighteen"). The precheck again
 (`precheck_chain_console.log`, 19:49:58 UTC: `50033004` as the first run left it, a reset, `a802000a`, `s3b.bit`
-`1fcc13`), then `host/s3_4_chain.py --dir evidence/s3_4_17A6_2026-12-03 --go`, 19:50:08 to 21:55:21 UTC, a reset
+`1fcc13`), then `host/s3_4_chain.py --dir evidence/s3_4_part1_17A6 --go`, 19:50:08 to 21:55:21 UTC, a reset
 before each run; the chain returned 0, complete, and wrote `candidates.json`. Stored as it came (`76809e4`) before
 it was read, with the audit's counts raised by the eighteen and `tests/test_status_seen.py` given the twelve runs
 with bit 5; the suite then had one error, the first run's test, which spoke of the chain as it stood after share 0
-and is replaced now. The record is `evidence/s3_4_17A6_2026-12-03/RESULT.md`.
+and is replaced now. The record is `evidence/s3_4_part1_17A6/RESULT.md`.
 
 **The criterion said beforehand is met: exactly 1,776 candidates, and no bit of no class.** Every one of the
 nineteen runs passed: no problem, no anomaly, the crc32s the same, CTL0 `0x00000501` throughout, the reference frame

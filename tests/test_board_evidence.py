@@ -1057,7 +1057,7 @@ class StoredBoardResults(unittest.TestCase):
         between two captures of one level; no bit is of no class; every other bit of block type 0 read the same seven
         times. Part 0's prediction is held by the chain: a hit. Nothing was graded."""
         import s3_4_chain, stage_designs, status_seen
-        d = ROOT / "evidence" / "s3_4_17A6_2026-12-03"
+        d = ROOT / "evidence" / "s3_4_part1_17A6"
         base = json.loads((d / "expected_s3_4f.json").read_text())
         self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest(), base["image_sha256"]},
                          {"18cd254d4915518a369bccf4ed80cecb677b4c67bfc02abff2a224c8eccf5557"}, "the image of S3.0: S3.4 has no image of its own")

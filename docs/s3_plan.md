@@ -3559,3 +3559,72 @@ After it I have seen where the database puts the initial value of every flip-flo
 measured of flip-flops from here on is no longer closed-book for its author and would have to say so. With the grade
 committed, S3 is closed. What comes next is the owner's: S4, the first write to configuration memory, needs the
 owner's word and, before it, the complete set of mutants on the tree it is written with.
+
+## 54. S3 graded (2026-12-04): everything measured agrees; the rule's slice said more than it measured
+
+The account in full is `evidence/s3_grade_2026-12-04/RESULT.md`; the grader's output as it came is `grade.json` beside
+it. Here: what was done, the counts, and what turned out otherwise than section 53 expected.
+
+### What was done, in order
+
+1. Section 53 written and committed (`e211f13`), before the grader and before the database's lines for flip-flops were
+   looked at again.
+2. The files looked at: `xc7z010/tilegrid.json` and the `segbits` files of the four types of tile that hold sites of
+   either kind (prjxray-db at `0a0adde`). Shown: the lines named `ZINI` of all four, and in `segbits_clblm_l.db` the
+   last word of the names of the lines of flip-flop positions (`ZINI`, `ZRST`, 16 each) without their numbers.
+3. The grader written (`host/grade_s3.py`, taking S2's reading of tiles and lines from `host/grade_s2.py`) and run;
+   its tests on a made-up device and database (`tests/test_grade_s3.py`); the older tests that keep the database's
+   name out of every program but the graders take it among them. Its output stored as it came and committed with it,
+   before it was read (`21952b0`). The grader was not changed after that run.
+4. Its twenty mutants, run by the tool on the owner's server on `21952b0`, 05:35:17Z to 06:31:32Z
+   (`evidence/host_checks/mutants_2026-12-04_grade_s3.txt`): **20 killed, every one by its nearest tests
+   (`test_grade_s3.py`); none survived, none broken**; the unmutated tree and both restored copies passed with 1,606
+   tests. The database is not beside the copies there, so the test that holds the stored grade to the grader is
+   skipped in them; on the local host, where it is, the whole suite passed with it (1,606 tests, 2 skipped). No other
+   mutant was run: no program the others mutate was changed.
+
+### The counts
+
+| comparison (section 53) | compared | agree | differ |
+|---|---|---|---|
+| 1. flip-flops of S3.4, 222 sites, two kinds of site, four kinds of flip-flop | 1,776 | 1,776 | 0 |
+| 2. flip-flops of S3.3, one site | 8 | 8 | 0 |
+| 3. the sense as loaded (`ZINI`, set where the initial value is zero) | 1,784 | 1,784 | 0 |
+| 4. the slice, at the sites of the types of tile measured (`CLBLM_L`, `CLBLM_R`, both sites) | 4 sets of lines × 8 | all | 0 |
+| 4. the slice of SLICEL, the second site of a tile of two SLICEL (`CLBLL_*.SLICEL_X1`, 700 sites, none measured) | 2 × 8 | all | 0 |
+| 4. the slice of SLICEL, the first site of a tile of two SLICEL (`CLBLL_*.SLICEL_X0`, 700 sites, none measured) | 2 × 8 | 0 | **all** |
+| 4. the half, the word, the frame of its column | 4,400 sites each | 4,400 | 0 |
+| 4. the column as measured | 2,200 sites, 22 columns of sites | 2,200 | 0 |
+| 4. beside the LUT RAM | 110 sites | 110 | 0 |
+| 5. sites not measured, in a measured column of sites | 15,824 flip-flops at 1,978 sites | 15,824 | 0 |
+| 5. sites not measured, in a column not measured: the parts that need no column | 2,200 sites | 1,500 | 700 (the slice; the same 700) |
+
+Read in any of the three other ways the grader counts, no entry of comparisons 1 and 2 would agree.
+
+### What turned out otherwise than section 53 expected
+
+**The slice goes by a site's place in its tile, not by its kind.** Every SLICEM site S3.4 measured is the first of its
+tile and every SLICEL site the second; the rule named the two layouts by kind, and the measurement could not tell the
+one from the other. In the database the first site of a tile has the bits S3.4 found for SLICEM whatever its kind, and
+the second those it found for SLICEL; so at the 700 SLICEL sites that are the first of a tile of two SLICEL, the rule's
+slice of SLICEL is one bit off at every position. Section 53 named these sites beforehand as not measured and as a
+place where the rule might differ; it did not foresee what the database would say there. Nothing measured differs.
+The rule is not changed: it is graded as stored.
+
+Nothing else: the lines were where and as section 53 expected them, and their numbers read as it said.
+
+### What it says, and what it does not
+
+- Every place S3 found for a flip-flop is where a database made in another way has its initial value, and reads as
+  loaded in the sense the database's name for it says. The rule's half, word and frame hold at every site of both
+  kinds; its column wherever it was measured; its slice at every site in the place of a tile it was measured at.
+- It does not say what writing these bits does. Nothing has been written to configuration memory: that is S4.
+- One database, one board.
+
+### Where S3 stands
+
+**S3 is closed.** Five steps on the board (S3.0 to S3.4), two descriptions and a rule of flip-flop state in readback
+through PCAP, graded once, at its close, on the owner's word: nothing measured differs; the rule's slice said more than
+it measured at the 700 sites above. What S3 did not set out to show is in section 8. What comes next is the owner's:
+S4, the first write to configuration memory, needs the owner's word and, before it, the complete set of mutants on the
+tree it is written with (`docs/s2_plan.md`, section 35, point 4).

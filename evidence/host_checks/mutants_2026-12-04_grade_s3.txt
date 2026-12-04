@@ -1,0 +1,32 @@
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=2 SM_MUTANT_FROM=2266 TMPDIR=$HOME/selfmap/tmp python3 -B tests/mutants.py   (20 mutants, index 2266 to the end of the list: the grader of S3, docs/s3_plan.md sections 53 and 54)
+# started 2026-12-04T05:35:17Z on 21952b0 with a working tree of nothing changed or new; two jobs
+# ended 2026-12-04T06:31:32Z, exit 0: 20 judged, 20 killed, every one by its nearest tests (test_grade_s3.py); none taken to the whole suite; none broken; both copies restored and passing
+# on the owner's server, as the records of 2026-12-02 and 2026-12-03; the tree brought there as a git bundle of this repository's commits; the copies in a directory on disk (TMPDIR)
+# the database is not beside the copies there, so the tests that hold the stored grades to the graders are skipped in them (skipped=5 against 2 on the local host, where the database lies beside the tree and the whole suite at 21952b0 with this section's documents ran 1,606 tests OK)
+# by the clock: 56 min 15 s in all. The tool writes no times beside its lines
+from mutant 2266 of the 2286 in the list (20 taken); the first is: grade s3: a line of another name is taken for the initial value
+unmutated: Ran 1606 OK (skipped=5); 0 test(s): 
+unmutated, test_grade_s3.py: Ran 30 OK (skipped=1); 0 test(s): 
+KILLED   grade s3: a line of another name is taken for the initial value Ran 30 FAILED (failures=15, skipped=1); 15 test(s): a_name_in_the_map_that_is_not_the_build_s, a_position_that_is_not_the_database_s [test_grade_s3.py]
+KILLED   grade s3: a line marked with the database's bang is an initial value Ran 30 FAILED (failures=1, skipped=1); 1 test(s): a_line_marked_with_the_database_s_bang_is_n [test_grade_s3.py]
+KILLED   grade s3: a name that is not the build's is passed over        Ran 30 FAILED (failures=1, skipped=1); 1 test(s): a_name_in_the_map_that_is_not_the_build_s [test_grade_s3.py]
+KILLED   grade s3: a flip-flop is graded where the map names it, not where the build placed it Ran 30 FAILED (failures=1, skipped=1); 1 test(s): a_name_in_the_map_that_is_not_the_build_s [test_grade_s3.py]
+KILLED   grade s3: a flip-flop elsewhere is counted as agreeing         Ran 30 FAILED (failures=5, skipped=1); 5 test(s): a_site_at_the_places_of_the_tile_s_other_si, bits_counted_from_the_other_end_are_not_tak [test_grade_s3.py]
+KILLED   grade s3: a site with a flip-flop elsewhere is said to agree at every place Ran 30 FAILED (failures=3, skipped=1); 3 test(s): a_site_at_the_places_of_the_tile_s_other_si, one_entry_elsewhere_is_one_difference_and_i [test_grade_s3.py]
+KILLED   grade s3: the places of the tile's other site are not looked for Ran 30 FAILED (failures=1, skipped=1); 1 test(s): a_site_at_the_places_of_the_tile_s_other_si [test_grade_s3.py]
+KILLED   grade s3: another reading of the database is counted as the reading named Ran 30 FAILED (failures=2, skipped=1); 2 test(s): bits_counted_from_the_other_end_are_not_tak, read_another_way_nothing_would_agree [test_grade_s3.py]
+KILLED   grade s3: the sense as loaded agrees whatever a place read     Ran 30 FAILED (errors=1, skipped=1); 1 test(s): a_place_that_reads_its_initial_value_as_loa [test_grade_s3.py]
+KILLED   grade s3: the sense is said to agree where nothing was compared Ran 30 FAILED (failures=1, skipped=1); 1 test(s): lines_named_otherwise_are_not_compared [test_grade_s3.py]
+KILLED   grade s3: the frame of the slice is not held                   Ran 30 FAILED (failures=1, skipped=1); 1 test(s): another_frame_of_the_column [test_grade_s3.py]
+KILLED   grade s3: no part of the rule differs at any site              Ran 30 FAILED (failures=6, skipped=1); 6 test(s): a_column_that_is_not_the_database_s, another_frame_of_the_column [test_grade_s3.py]
+KILLED   grade s3: the one word more is in no row                       Ran 30 FAILED (failures=5, skipped=1); 5 test(s): a_tile_of_two_slicel_is_where_the_rule_said, it_ends_in_zero_where_nothing_differs_and_i [test_grade_s3.py]
+KILLED   grade s3: the database's column is taken to be the rule's      Ran 30 FAILED (failures=1, skipped=1); 1 test(s): a_column_that_is_not_the_database_s [test_grade_s3.py]
+KILLED   grade s3: the width of a column is taken to be the rule's      Ran 30 FAILED (failures=1, skipped=1); 1 test(s): columns_of_another_width [test_grade_s3.py]
+KILLED   grade s3: the half of a site not measured is not held          Ran 30 FAILED (failures=1, skipped=1); 1 test(s): the_halves_the_other_way_round [test_grade_s3.py]
+KILLED   grade s3: the frames beside the LUT RAM are taken to be the rule's Ran 30 FAILED (failures=1, skipped=1); 1 test(s): beside_the_lut_ram_another_gap [test_grade_s3.py]
+KILLED   grade s3: the rule's place at a site not measured is held against itself Ran 30 FAILED (failures=1, skipped=1); 1 test(s): the_sites_not_measured_in_a_measured_column [test_grade_s3.py]
+KILLED   grade s3: flip-flops that differ are listed among what agrees  Ran 30 FAILED (failures=1, skipped=1); 1 test(s): bits_counted_from_the_other_end_are_not_tak [test_grade_s3.py]
+KILLED   grade s3: the command ends in zero whatever differs            Ran 30 FAILED (failures=1, skipped=1); 1 test(s): it_ends_in_zero_where_nothing_differs_and_i [test_grade_s3.py]
+restored: Ran 1606 OK (skipped=5); 0 test(s):  (2 copies)
+judged by their nearest tests alone: 20; by the whole suite: 0
+20 mutants, 0 survived

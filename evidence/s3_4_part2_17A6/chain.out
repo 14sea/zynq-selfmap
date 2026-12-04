@@ -1,0 +1,274 @@
+run00: share 0, 21 addresses, 0 bit(s) follow a probe and 896 inverted, 0 changed, 0 restless, 0 of no class — go on
+run01: share 1, 18 addresses, 0 bit(s) follow a probe and 880 inverted, 0 changed, 0 restless, 0 of no class — complete
+{
+ "step": "s3_4, part 2",
+ "shares": 2,
+ "set_aside": [],
+ "made_with": {
+  "image_bytes": 19260,
+  "image_crc32": "ec805203",
+  "image_sha256": "18cd254d4915518a369bccf4ed80cecb677b4c67bfc02abff2a224c8eccf5557",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "70b91887",
+  "design_sha256": "ec1debe89e5ea003e4c7a1343309efed6efe85626806b4cd44693c54efdea16d"
+ },
+ "closing": {
+  "problems": [],
+  "probes_in_the_design": 1776,
+  "places_of_part_1": 1776,
+  "follow": 1776,
+  "probes_with_one_place": 1776,
+  "probes_without_a_place": 0,
+  "probes_with_more_than_one": 0,
+  "probes_without_a_place_listed": [],
+  "probes_with_more_than_one_listed": [],
+  "sites_whole": 222,
+  "sites_not_whole": [],
+  "outcome": "7: every one of the 1776 probes has its one place; 1776 of them read inverted",
+  "inverted_by_kind": {
+   "SLICEM, FDRE": {
+    "inverted": 232,
+    "as_it_is": 0
+   },
+   "SLICEM, FDSE": {
+    "inverted": 224,
+    "as_it_is": 0
+   },
+   "SLICEM, FDCE": {
+    "inverted": 216,
+    "as_it_is": 0
+   },
+   "SLICEM, FDPE": {
+    "inverted": 216,
+    "as_it_is": 0
+   },
+   "SLICEL, FDPE": {
+    "inverted": 224,
+    "as_it_is": 0
+   },
+   "SLICEL, FDRE": {
+    "inverted": 224,
+    "as_it_is": 0
+   },
+   "SLICEL, FDSE": {
+    "inverted": 224,
+    "as_it_is": 0
+   },
+   "SLICEL, FDCE": {
+    "inverted": 216,
+    "as_it_is": 0
+   }
+  },
+  "frames_read": 39,
+  "ctl0": [
+   "0x00000501"
+  ],
+  "ctl0_in_part_1": "0x00000501",
+  "as_loaded_again": {
+   "run00": {
+    "states": [
+     65,
+     66
+    ],
+    "bits_that_differ": 0
+   },
+   "run01": {
+    "states": [
+     65,
+     66
+    ],
+    "bits_that_differ": 0
+   }
+  },
+  "bit_5_after_states": {
+   "run00": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    67,
+    68,
+    69,
+    70
+   ],
+   "run01": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    67,
+    68,
+    69,
+    70
+   ]
+  },
+  "bit_5_still_set_after_clearing": {},
+  "prediction": {
+   "slicem": {
+    "probes": 888,
+    "found": 888,
+    "at_the_place_said": 888,
+    "sense_said_for": 232,
+    "in_the_sense_said": 232
+   },
+   "slicel": {
+    "probes": 888,
+    "found": 888,
+    "in_the_column_said": 888
+   },
+   "by_kind": {
+    "FDCE": {
+     "slicem_probes": 216,
+     "at_the_place_said": 216,
+     "inverted": 432,
+     "as_it_is": 0
+    },
+    "FDPE": {
+     "slicem_probes": 216,
+     "at_the_place_said": 216,
+     "inverted": 440,
+     "as_it_is": 0
+    },
+    "FDRE": {
+     "slicem_probes": 232,
+     "at_the_place_said": 232,
+     "inverted": 456,
+     "as_it_is": 0
+    },
+    "FDSE": {
+     "slicem_probes": 224,
+     "at_the_place_said": 224,
+     "inverted": 448,
+     "as_it_is": 0
+    }
+   },
+   "not_where_it_said": 0,
+   "not_where_it_said_listed": [],
+   "says": "hit: every SLICEM probe is at the place said, those of FDRE in the sense said, and every SLICEL probe is in the column said"
+  }
+ },
+ "state": "complete",
+ "description_files": "there"
+}
+2 run(s) stored of 2; the chain: complete

@@ -7,7 +7,7 @@ flip-flops were looked at again. This is not a run of the board.
 | | |
 |---|---|
 | the grader | `host/grade_s3.py` (it takes S2's reading of tiles and lines from `host/grade_s2.py`) |
-| its output, as it came | `grade.json` (sha256 `8b5d759f…0c25`), committed before it was read (`21952b0`) |
+| its output, as it came | `grade.json` (sha256 `8b5d759f…0c25`), committed in `21952b0` — the grader's second run; its first, to a scratch file, had been read before (see "How `grade.json` came to be stored") |
 | the database | prjxray-db, commit `0a0addedd73e7e4139d52a6d8db4258763e0f1f3` (2021-12-14), directory `zynq7` |
 | files of it that were read | `xc7z010/tilegrid.json`, `segbits_clbll_l.db`, `segbits_clbll_r.db`, `segbits_clblm_l.db`, `segbits_clblm_r.db` (their sha256 are in `grade.json`) |
 | graded | `evidence/s3_3_17A6_2026-12-01/ff_map.json`, `evidence/s3_4_part2_17A6/ff_map.json` and `rule.json` — as stored; none is changed |
@@ -36,9 +36,12 @@ entry would agree** (0 of 1,776 each): the agreement is of the reading named.
 
 ### 3. The sense as loaded
 
-**1,784 of 1,784 places read, as loaded, the opposite of their initial value**, and every line the database has for an
-initial value is named `ZINI`, set where the value is zero: the two agree, for both kinds of site and all four kinds of
-flip-flop. Listed beside and not counted: all 1,784 read in that same sense after every capture (readback, which the
+**1,784 of 1,784 places read, as loaded, the opposite of their initial value.** The grader takes for each position the
+line named `ZINI` (it takes no other by its construction, so that every line it used has that name says nothing by
+itself); a position of every site graded has one. That `ZINI` is set where a flip-flop's initial value is zero was
+section 53's expectation from the database's documentation, and was checked after the grading against prjxray's own
+source (below): its fuzzer of flip-flop configuration sets the bit to one minus the initial value. So the two agree,
+for both kinds of site and all four kinds of flip-flop. Listed beside and not counted: all 1,784 read in that same sense after every capture (readback, which the
 database does not describe).
 
 ### 4. The rule, part by part
@@ -50,7 +53,7 @@ database does not describe).
 | the slice, SLICEL | `CLBLL_L.SLICEL_X0`, `CLBLL_R.SLICEL_X0` (700 sites, none measured) | 0 of 8 | **8 of 8**, in both |
 | the half | the frame addresses of all 4,400 sites of both kinds | 4,400 | 0 |
 | the word | the tiles' words, all 4,400 sites | 4,400 | 0 |
-| the frame of its column (31 of 36) | the lines' frame and the column's width, all 4,400 sites | 4,400 | 0 |
+| the frame of its column (31 of 36) | the lines' frame, and the width of the census's column the place lies in, all 4,400 sites | 4,400 | 0 |
 | the column as measured | the 2,200 sites of the 22 measured columns of sites | 2,200 | 0 |
 | beside the LUT RAM | the database's lines of both at the 110 sites S2.5 and S3.4 measured: the frame before the lowest of the four, the LUT RAM's words | 110 | 0 |
 
@@ -78,8 +81,27 @@ differs.
 ## What turned out otherwise than section 53 expected
 
 - The finding above was foreseen as a place where the rule might differ, not as what the database would say.
-- Nothing else: the files hold what was expected — a line named for each position and `ZINI`, set where the initial
-  value is zero, in the frame and bits the descriptions name — and their numbers read as section 53 said.
+- The files hold what was expected — a line named for each position and `ZINI`, in the frame and bits the
+  descriptions name — and their numbers read as section 53 said. That `ZINI` is set where the initial value is zero
+  was not in the files; it was checked afterwards in prjxray's source, as above (for a latch the sense is the other
+  way; every probe is a flip-flop).
+- Where the grader does otherwise than section 53 said, found in checking these documents after the push:
+  - section 53 names `pl/s3b/design.json` as the build's record of where a probe was placed; the build's record is
+    `pl/s3b/build.json` (and `pl/s3a/build.json` for S3.3), and that is what the grader reads. The design's file says
+    what was asked for, not what was placed;
+  - section 53 holds the frame "against the lines' frame and the tile's count of frames (36)"; the grader holds the
+    width of the census's column in which the database's place lies, not `frames` of `tilegrid.json`. Read apart,
+    after the grading: that count is 36 at all 2,200 tiles of these types, so the comparison as section 53 named it
+    would have agreed too — but it is not the grader's, and is said here as read by hand.
+
+## How `grade.json` came to be stored
+
+The grader's first run wrote to a scratch file, and its sentences and counts were read then: the finding was known
+before anything was committed. The tests of the grader were then finished (a site the database lacks was made to
+lack its whole tile); the grader was not changed. Its second run wrote `grade.json`, which was committed with it in
+`21952b0`; it is what the grader says now, byte for byte (rerun after the push), and a test holds it so. The commit's
+message says "before it is read" and this file said "committed before it was read": both are wrong in that, and the
+file is corrected here. Nothing in the comparisons rests on it, as the grader was not changed after its first run.
 
 ## What was not compared (section 53)
 
@@ -95,11 +117,16 @@ differs.
 ## What was read of the database
 
 Said as a fact of this grading. The grader reads `tilegrid.json` and the four `segbits` files whole when it runs; of
-their lines it uses those of the flip-flops' initial values (64 for each type of tile) and, beside the LUT RAM, the
+their lines it uses those of the flip-flops' initial values (16 for each type of tile: eight positions at each of two
+sites) and, beside the LUT RAM, the
 LUT content of the SLICEM sites. In looking at the files, the lines named `ZINI` of all four were shown, and of the lines of
 the positions of flip-flops in `segbits_clblm_l.db` the last word of their names and how many there are — `ZINI` and
-`ZRST`, 16 each — without their numbers. The files named `mask_…`, those for
-routing and every other file of the database were not opened. Anything measured of flip-flops from here on is not
+`ZRST`, 16 each — without their numbers; and the whole entries of `tilegrid.json` for two tiles, `CLBLL_L_X2Y0` and
+`CLBLM_L_X12Y0`, to see the form. After the grading, in checking these documents: the count of frames `tilegrid.json`
+gives the 2,200 tiles of these types (36 at every one), and, in prjxray's source (a checkout of
+`github.com/f4pga/prjxray`, `c9f02d85`), the README of the fuzzer `011-clb-ffconfig` — its tables for `ZRST` and
+`ZINI` and the headings that follow them — and the line of its `generate.py` that sets `ZINI`. The files named
+`mask_…`, those for routing and every other file of the database were not opened. Anything measured of flip-flops from here on is not
 closed-book for its author (section 53).
 
 ## What this does and does not say

@@ -3574,8 +3574,8 @@ it. Here: what was done, the counts, and what turned out otherwise than section 
    last word of the names of the lines of flip-flop positions (`ZINI`, `ZRST`, 16 each) without their numbers.
 3. The grader written (`host/grade_s3.py`, taking S2's reading of tiles and lines from `host/grade_s2.py`) and run;
    its tests on a made-up device and database (`tests/test_grade_s3.py`); the older tests that keep the database's
-   name out of every program but the graders take it among them. Its output stored as it came and committed with it,
-   before it was read (`21952b0`). The grader was not changed after that run.
+   name out of every program but the graders take it among them. Its first run wrote to a scratch file and was read;
+   its second wrote `grade.json`, committed with it (`21952b0`). The grader was not changed after its first run.
 4. Its twenty mutants, run by the tool on the owner's server on `21952b0`, 05:35:17Z to 06:31:32Z
    (`evidence/host_checks/mutants_2026-12-04_grade_s3.txt`): **20 killed, every one by its nearest tests
    (`test_grade_s3.py`); none survived, none broken**; the unmutated tree and both restored copies passed with 1,606
@@ -3611,7 +3611,8 @@ slice of SLICEL is one bit off at every position. Section 53 named these sites b
 place where the rule might differ; it did not foresee what the database would say there. Nothing measured differs.
 The rule is not changed: it is graded as stored.
 
-Nothing else: the lines were where and as section 53 expected them, and their numbers read as it said.
+Nothing else in the database: the lines were where and as section 53 expected them, and their numbers read as it
+said.
 
 ### What it says, and what it does not
 
@@ -3620,6 +3621,30 @@ Nothing else: the lines were where and as section 53 expected them, and their nu
   kinds; its column wherever it was measured; its slice at every site in the place of a tile it was measured at.
 - It does not say what writing these bits does. Nothing has been written to configuration memory: that is S4.
 - One database, one board.
+
+### Checked after the push (2026-12-04)
+
+On the owner's word the documents of the grading were checked step by step after `0d5073e` was pushed. Found, and
+corrected in `RESULT.md` and here; section 53 is not edited, by its own word, and what is wrong in it is said here:
+
+1. `grade.json` was not committed before it was read. The grader's first run, to a scratch file, was read; its second
+   wrote the stored file. The grader was not changed between them, and the stored file is what it says now, byte for
+   byte. The message of `21952b0` ("before it is read") and `RESULT.md` said otherwise.
+2. Section 53 names `pl/s3b/design.json` as the build's record; the grader reads `pl/s3b/build.json` and
+   `pl/s3a/build.json`, which are.
+3. Section 53 holds the frame against "the tile's count of frames (36)"; the grader holds the width of the census's
+   column. The database's own count, read by hand afterwards, is 36 at all 2,200 tiles of these types.
+4. Section 53 says that no program the mutants mutate has changed since their verdicts. Three mutants of
+   `host/s1a_run.py` among S3.3's (list numbers 2041 to 2043, `run s3.3:`) were judged on `6fa3e67`, and the file
+   gained S3.4's stages in `59c249a`. What section 55 of `docs/s2_plan.md` asks — a verdict for every mutant — holds;
+   the sentence does not. They are run again with the complete set before S4.
+5. That `ZINI` is set where a flip-flop's initial value is zero was section 53's expectation, not read in the
+   database's files. It was checked afterwards in prjxray's source: the README and `generate.py` of the fuzzer
+   `011-clb-ffconfig` (`c9f02d85`), which set it to one minus the initial value (for a latch, the other way).
+6. `RESULT.md` said the grader uses 64 lines of initial values for each type of tile; it is 16. And that "every line
+   the database has for an initial value is named `ZINI`", which the grader cannot show, as it takes no other.
+
+None of these changes a count.
 
 ### Where S3 stands
 

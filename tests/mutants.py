@@ -51,6 +51,7 @@ PREDICT5 = "host/s2_5_predict.py"
 STATES25, JUDGE25, FIND25, CHAIN25 = "host/s2_5_states.py", "host/s2_5_judge.py", "host/s2_5_find.py", "host/s2_5_chain.py"
 TABLE25, RULE25, CHAIN252 = "host/s2_5_table.py", "host/s2_5_rule.py", "host/s2_5_chain2.py"
 GRADE_S2 = "host/grade_s2.py"
+GRADE_S3 = "host/grade_s3.py"
 STATES31, JUDGE31 = "host/s3_1_states.py", "host/s3_1c_judge.py"
 STATES32, JUDGE32, CHAIN32 = "host/s3_2_states.py", "host/s3_2_judge.py", "host/s3_2_chain.py"
 STATES33, JUDGE33 = "host/s3_3_states.py", "host/s3_3_judge.py"
@@ -2422,6 +2423,27 @@ MUTANTS = [
     (PREDICT34, 'predict s3.4 held: a site may be said twice', '    if len({s["site"] for s in prediction["sites"]}) != len(prediction["sites"]):', '    if False:'),
     (PREDICT34, "predict s3.4: what is no place is a place of S3.3's table", "            raise no(f\"S3.3's table has what is no place for probe {e['probe']}\")", '            pass'),
     (PREDICT34, 'predict s3.4: what is not made as the two documents are comes out as it fell', '    except (KeyError, TypeError, AttributeError, IndexError) as e:', '    except () as e:'),
+    # the grader of S3 (docs/s3_plan.md, section 53)
+    (GRADE_S3, 'grade s3: a line of another name is taken for the initial value', 'if m and m.group(2) == INITIAL and len(bits) == 1 and not bits[0][2]:', 'if m and len(bits) == 1 and not bits[0][2]:'),
+    (GRADE_S3, "grade s3: a line marked with the database's bang is an initial value", 'if m and m.group(2) == INITIAL and len(bits) == 1 and not bits[0][2]:', 'if m and m.group(2) == INITIAL and len(bits) == 1:'),
+    (GRADE_S3, "grade s3: a name that is not the build's is passed over", '        if named != (placed["site"], placed["bel"]):', '        if False:'),
+    (GRADE_S3, 'grade s3: a flip-flop is graded where the map names it, not where the build placed it', 'out.append({"probe": e["probe"], "site": placed["site"], "position": placed["bel"],', 'out.append({"probe": e["probe"], "site": named[0], "position": named[1],'),
+    (GRADE_S3, 'grade s3: a flip-flop elsewhere is counted as agreeing', '        good = want == e["place"]', '        good = want is not None'),
+    (GRADE_S3, 'grade s3: a site with a flip-flop elsewhere is said to agree at every place', '        if all(ffs[s].get(e["position"]) == e["place"] for e in rows):', '        if True:'),
+    (GRADE_S3, "grade s3: the places of the tile's other site are not looked for", '        elif any(mine <= set(db.flip_flops(o).values()) for o in others):', '        elif False:'),
+    (GRADE_S3, 'grade s3: another reading of the database is counted as the reading named', 'and move(*ffs[e["site"]][e["position"]]) == e["place"])', 'and ffs[e["site"]][e["position"]] == e["place"])'),
+    (GRADE_S3, 'grade s3: the sense as loaded agrees whatever a place read', '        good = e["as_loaded"] == 1 - e["initial_value"]', '        good = True'),
+    (GRADE_S3, 'grade s3: the sense is said to agree where nothing was compared', '    put(r["differ"] == 0 and r["not_compared"] == 0 and r["compared"] > 0,', '    put(r["differ"] == 0,'),
+    (GRADE_S3, 'grade s3: the frame of the slice is not held', '        agree = sorted(p for p in mine if p in lines and lines[p][:2] == mine[p])', '        agree = sorted(p for p in mine if p in lines and lines[p][1] == mine[p][1])'),
+    (GRADE_S3, 'grade s3: no part of the rule differs at any site', '    bad = [{"site": s, "the_rule": r, "the_database": d} for s, r, d in pairs if r != d]', '    bad = [{"site": s, "the_rule": r, "the_database": d} for s, r, d in pairs if False]'),
+    (GRADE_S3, 'grade s3: the one word more is in no row', '        first = 2 * r + (1 if r > a[0] else 0)', '        first = 2 * r'),
+    (GRADE_S3, "grade s3: the database's column is taken to be the rule's", '            columns.append((s, column_of[x], where[0] if where else None))', '            columns.append((s, column_of[x], column_of[x]))'),
+    (GRADE_S3, "grade s3: the width of a column is taken to be the rule's", '            theirs = [col_at[far].index(far), len(col_at[far])] if far in col_at else None', '            theirs = [col_at[far].index(far), width_of.get(kind)] if far in col_at else None'),
+    (GRADE_S3, 'grade s3: the half of a site not measured is not held', '            ok["the_half"] = half_by_rule(y) == its_half', '            ok["the_half"] = True'),
+    (GRADE_S3, "grade s3: the frames beside the LUT RAM are taken to be the rule's", '        gap = sorted({p[0] - min(q[0] for q in luts) for p in ffs})', '        gap = list(said_frames)'),
+    (GRADE_S3, "grade s3: the rule's place at a site not measured is held against itself", '            good += mine == want\n', '            good += True\n'),
+    (GRADE_S3, 'grade s3: flip-flops that differ are listed among what agrees', '        put(r["differ"] == 0 and r["entries"] > 0,', '        put(True,'),
+    (GRADE_S3, 'grade s3: the command ends in zero whatever differs', '    return 0 if not result["differs"] else 1', '    return 0'),
 ]
 
 
@@ -2479,6 +2501,8 @@ NEAREST: list[tuple[str, str | None, tuple[str, ...]]] = [
     ("s1b3 grade:", "host/grade_s1b3.py", ("test_s1b3.py",)),
     # host/grade_s2.py
     ("grade s2:", "host/grade_s2.py", ("test_grade_s2.py",)),
+    # host/grade_s3.py
+    ("grade s3:", "host/grade_s3.py", ("test_grade_s3.py",)),
     # host/packets.py
     ("reader s3.0:", "host/packets.py", ("test_prober_packets.py",)),
     ("reader:", "host/packets.py", ("test_prober_packets.py", "test_s2_2_host.py",)),

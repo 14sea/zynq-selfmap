@@ -50,6 +50,10 @@ LISTED = {
     ("s2_4_chain2.py", 28): "the list's format: the address in the low 28 bits",
     ("s3_4_states.py", 30): "READ: bit 30 of what the design s3b's register PROBES reads — a word was written that names no operation; a bit of "
                             "this project's own design (pl/s3b/design.json, read_of_probes), held to it by tests/test_s3_4_states.py",
+    ("s4_1_states.py", 128): "MAX_WRITES: how many writes the image lets a run make (prober/sm.h), held to it by tests/test_s4_host.py; not a count of the part",
+    ("s4_judge.py", 28): "the address of a read in the low 28 bits of a word of the list, the prober's own format, and indices of the parameter block",
+    ("s4_judge.py", 36): "0x24: an outcome code of the prober's transfers, not a count",
+    ("s4_judge.py", 1280): "0x500: a status code of the prober, not a count",
     ("s3_1c_judge.py", 50): "LOG_ACCESSES: how many accesses the capture run's own list makes, the prober's first among them — a count of this "
                             "project's list, held to the plan by tests/test_s3_1_host.py; that a half has as many rows is chance",
 }
@@ -123,12 +127,13 @@ class TheProgramsOfS2(unittest.TestCase):
         numbers = numbers_of_the_part()
         self.assertTrue({36, 50, 1932, 3864, 1500} <= numbers, "what the census and the list of sites give is what is looked for")
         found = set()
-        for path in sorted([*(ROOT / "host").glob("s2_*.py"), *(ROOT / "host").glob("s3_*.py")]):   # and of S3 (docs/s3_plan.md, section 7)
+        for path in sorted([*(ROOT / "host").glob("s2_*.py"), *(ROOT / "host").glob("s3_*.py"), *(ROOT / "host").glob("s4_*.py")]):   # and of S3 (docs/s3_plan.md, section 7), and of S4 (docs/s4_plan.md, section 8)
             for n in ast.walk(ast.parse(path.read_text())):
                 if isinstance(n, ast.Constant) and type(n.value) is int and n.value in numbers:
                     found.add((path.name, n.value))
         self.assertTrue([p for p in (ROOT / "host").glob("s3_*.py")], "the programs of S3 are among those looked at")
-        self.assertEqual(found - set(LISTED), set(), "a number of the part in a program of S2 or S3 that nobody has said the source of")
+        self.assertTrue([p for p in (ROOT / "host").glob("s4_*.py")], "and the programs of S4")
+        self.assertEqual(found - set(LISTED), set(), "a number of the part in a program of S2, S3 or S4 that nobody has said the source of")
         self.assertEqual(set(LISTED) - found, set(), "and the list names nothing that is no longer there")
 
 

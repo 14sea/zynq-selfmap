@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""S4.0 and S4.1: what a run of stage 10 is given — docs/s4_plan.md, sections 14 and 15.
+
+    s4_1_states.py                 prints the three runs: states, accesses, reads, writes, and how large each result is
+
+The design is s2a (pl/s2a/design.json): a LUT RAM of 64 x 4 bits behind an address and a data register, four shift
+registers whose outputs can be read, a counter, and the design's own count of the writes user logic made.
+
+**The runs.** All of stage 10 (prober/sm.h): the list of reads and the list of accesses of stage 9, and for a run
+that writes, the write block.
+
+  * `none` (the set s4_0): no write. One state — the first state of S2.3's code run, made by the program that made
+    it then (s2_3_states): the RAM written to all zero through the design and read back, the frames, the RAM again.
+  * `loaded` (s4_1a): the first write, the RAM as the bitstream loaded it. Three states, before, the write, after.
+    Nothing writes the RAM; the design's count of writes must read 0 throughout.
+  * `set` (s4_1b): as `loaded`, but the first state begins by writing the RAM through the design to S2.3's code
+    state 0, and every reading of the RAM is held to that; the count of writes to 64.
+
+A state of the last two is: the readings — the RAM at all 64 addresses, the shift registers' outputs at all 32, the
+count of writes, each held by the prober to what it must be (A_EXPECT), and the counter read twice — then the frames,
+then the readings again. In the middle state the write stands between two sets of readings, before the frames.
+
+**The write** is one: the frame at the first of the addresses in which S2.3 found cells of the RAM, sent back as
+read, the frame at the next address after it. No bit is changed, and the block names no place that may be: a flip
+would be refused by the prober whatever a list said.
+
+**The list of reads**: the column of block type 0 in which the RAM's cells lie, read in threes as S2.3 read it; and
+for the two runs that write, the column in which the shift registers' places lie, the same way. Which addresses
+those are comes from the census and from what S2.3 and S2.4 stored (ram_map.json, srl_map.json), and from nowhere
+else. Nothing is computed from an address but which column of the census it lies in, and which address the census
+has next."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "host"))
+import s2_2_shares  # noqa: E402
+import s2_3_states as st9  # noqa: E402
+from s2_3_states import A_EXPECT, A_MARK, A_READ, A_WRITE, MARK_END, MARK_FRAMES  # noqa: E402,F401
+
+DESIGN = ROOT / "pl" / "s2a" / "design.json"
+RAM_MAP = ROOT / "evidence" / "s2_3_17A6_2026-11-23" / "ram_map.json"      # what S2.3 found: which bit is which cell of the RAM
+SRL_MAP = ROOT / "evidence" / "s2_4b_17A6_2026-11-23" / "srl_map.json"     # what S2.4 found: the places of the shift registers' outputs
+NONE, LOADED, SET = "none", "loaded", "set"
+KINDS = (NONE, LOADED, SET)
+# ---- what the prober has (prober/sm.h, stage 10)
+MARK_WRITE = 2                                         # a mark: this in the low byte of its value, the entry of the write list above it
+FLIP_NONE = 0xFFFFFFFF
+WBLK_MAGIC = 0x31574D53                                # "SMW1"
+MAX_WRITE_FARS, MAX_PLACES, MAX_WRITES = 4, 8, 128
+WB_FARS, WB_N_PLACES, WB_PLACES, WB_N_ENTRIES, WB_ENTRIES = 2, 6, 7, 31, 32
+FRAME_WORDS = 101
+REGS, WRITE_RECORDS = 5, 5                             # registers read before the first state and after the last; records of one write
+REC, FIXED_BLOCK = st9.REC, st9.FIXED_BLOCK
+RESULT_MAX_WORDS = st9.RESULT_MAX_WORDS
+
+
+def frames_of(found: dict) -> list[int]:
+    """The frame addresses in which a stored map has its places, in order. A map that is not one is refused."""
+    entries = found.get("entries") if isinstance(found, dict) else None
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("the stored map has no entries")
+    out = set()
+    for e in entries:
+        a = e.get("address") if isinstance(e, dict) else None
+        parts = a.split("/") if isinstance(a, str) else []
+        if len(parts) != 3 or not parts[0].startswith("0x"):
+            raise ValueError(f"an entry of the stored map has no address of the form frame/word/bit: {a!r}")
+        out.add(int(parts[0], 16))
+    return sorted(out)
+
+
+def column_of(census: dict, frames: list[int]) -> list[int]:
+    """The column of block type 0 of the census in which all the given frames lie."""
+    cols = [c for c in s2_2_shares.columns(s2_2_shares.layout(census)) if set(c) & set(frames)]
+    if len(cols) != 1 or not set(frames) <= set(cols[0]):
+        raise ValueError("the frames do not lie in one column of block type 0 of the census")
+    return cols[0]
+
+
+def target(census: dict, ram_map: dict) -> tuple[int, int]:
+    """The address a run of S4.1 writes, and the address the census has next: the first of the frames in which S2.3
+    found cells of the RAM. The next address must be one of those frames too (docs/s4_plan.md, section 4, point 2)."""
+    frames = frames_of(ram_map)
+    column = column_of(census, frames)
+    first = frames[0]
+    at = column.index(first)
+    if at + 1 >= len(column) or column[at + 1] not in frames:
+        raise ValueError("the address after the first frame with cells is not a frame with cells")
+    return first, column[at + 1]
+
+
+def reads(kind: str, census: dict, ram_map: dict, srl_map: dict) -> list[tuple[int, int]]:
+    out = s2_2_shares.reads_of(column_of(census, frames_of(ram_map)))
+    if kind != NONE:
+        out = out + s2_2_shares.reads_of(column_of(census, frames_of(srl_map)))
+    return out
+
+
+def mark_write(entry: int) -> tuple[int, int, int]:
+    if not 0 <= entry < MAX_WRITES:
+        raise ValueError(f"the write list has no entry {entry}")
+    return (A_MARK, 0, MARK_WRITE | entry << 8)
+
+
+def states(kind: str) -> list[dict]:
+    """The states of a run, each with what the RAM holds in it and whether the write is made in it."""
+    if kind == NONE:
+        return st9.code_run()[:1]                      # S2.3's first state: the base, all zero, written through the design
+    if kind not in (LOADED, SET):
+        raise ValueError(f"no run of the kind {kind!r}")
+    ram = st9.base() if kind == LOADED else st9.code(0)
+    return [{"name": name, "kind": kind, "ram": ram, "write": name == "the write"} for name in ("before", "the write", "after")]
+
+
+def accesses(kind: str, design: dict) -> list[tuple[int, int, int]]:
+    """The list of accesses of a run: (kind, address, value) an entry, the marks with address 0."""
+    if kind == NONE:
+        return st9.accesses(states(kind), design)      # as S2.3 made that state, entry for entry
+    reg = st9.registers(design)
+    srl = st9.srl_words(design)
+    run = states(kind)
+    ram = run[0]["ram"]
+    writes = 0
+    out: list[tuple[int, int, int]] = []
+
+    def readings() -> None:
+        for a in range(st9.DEPTH):
+            out.append((A_WRITE, reg["RAM_ADDR"], a))
+            out.append((A_EXPECT, reg["RAM_DATA"], ram[a]))
+        for a in range(st9.SRL_DEPTH):
+            out.append((A_WRITE, reg["SRL_ADDR"], a))
+            out.append((A_EXPECT, reg["SRL_DATA"], srl[a]))
+        out.append((A_EXPECT, reg["WRITES"], writes))  # the low half: writes to the RAM by user logic; the high half: shifts, none
+        out.append((A_READ, reg["COUNT"], 0))
+        out.append((A_READ, reg["COUNT"], 0))
+
+    if kind == SET:                                    # the RAM set through the design, every address, before anything is read
+        for a in range(st9.DEPTH):
+            out.append((A_WRITE, reg["RAM_ADDR"], a))
+            out.append((A_WRITE, reg["RAM_DATA"], ram[a]))
+            writes += 1
+    for state in run:
+        readings()
+        if state["write"]:
+            out.append(mark_write(0))
+            readings()
+        out.append((A_MARK, 0, MARK_FRAMES))
+        readings()
+        out.append((A_MARK, 0, MARK_END))
+    return out
+
+
+def write_block(fars: list[int], places: list[tuple[int, int, int]], entries: list[tuple[int, int]]) -> list[int]:
+    """The write block as the prober takes it: the addresses a run may write, the places it may flip — (address, word
+    of the frame, mask of the word's bits) — and the write list, an entry (address, flip). A run with no write has
+    no block: an empty list."""
+    if not entries:
+        if fars or places:
+            raise ValueError("a block with no write names addresses or places")
+        return []
+    if not 1 <= len(fars) <= MAX_WRITE_FARS or len(set(fars)) != len(fars):
+        raise ValueError(f"a block names one to {MAX_WRITE_FARS} addresses, each once")
+    if len(places) > MAX_PLACES or len(entries) > MAX_WRITES:
+        raise ValueError(f"a block has at most {MAX_PLACES} places and {MAX_WRITES} writes")
+    for far, word, mask in places:
+        if far not in fars or not 0 <= word < FRAME_WORDS or not 0 <= mask < 2 ** 32:
+            raise ValueError(f"({far:#x}, {word}, {mask:#x}) is no place of an address the block names")
+    for far, flip in entries:
+        if far not in fars:
+            raise ValueError(f"a write at {far:#010x}, which the block does not name")
+        if flip != FLIP_NONE and not any(p[0] == far and p[1] == flip >> 8 and (flip & 0xFF) < 32 and p[2] >> (flip & 0xFF) & 1 for p in places):
+            raise ValueError(f"a flip {flip:#x} at {far:#010x} that no place of the block allows")
+    words = [0] * (WB_ENTRIES + 2 * len(entries))
+    words[0], words[1] = WBLK_MAGIC, len(fars)
+    words[WB_FARS:WB_FARS + len(fars)] = fars
+    words[WB_N_PLACES] = len(places)
+    for i, p in enumerate(places):
+        words[WB_PLACES + 3 * i:WB_PLACES + 3 * i + 3] = list(p)
+    words[WB_N_ENTRIES] = len(entries)
+    for i, e in enumerate(entries):
+        words[WB_ENTRIES + 2 * i:WB_ENTRIES + 2 * i + 2] = list(e)
+    return words
+
+
+def n_writes(entries: list[tuple[int, int, int]]) -> int:
+    return sum(1 for kind, addr, value in entries if kind == A_MARK and addr == 0 and value & 0xFF == MARK_WRITE)
+
+
+def result_words(n_states: int, n_reads: int, n_log: int, writes: int) -> int:
+    """How many words the result of a run that went through has: the header, the PL block with its log, the records —
+    the reference frame twice, the five registers twice, the reads of every state, five records a write."""
+    return 64 + FIXED_BLOCK + 2 * n_log + (2 + 2 * REGS + n_states * n_reads + WRITE_RECORDS * writes) * REC
+
+
+def plan(kind: str, design: dict, census: dict, ram_map: dict, srl_map: dict) -> dict:
+    """Everything a run is given and held to: its states, the list of accesses, the list of reads, the write block."""
+    run = states(kind)
+    entries = accesses(kind, design)
+    rd = reads(kind, census, ram_map, srl_map)
+    log = st9.planned_log(entries, design)
+    writes = n_writes(entries)
+    if kind == NONE:
+        fars, wlist, at = [], [], None
+    else:
+        first, after = target(census, ram_map)
+        fars, wlist, at = [first], [(first, FLIP_NONE)], {"address": first, "next": after}
+    block = write_block(fars, [], wlist)               # no place: nothing may be flipped in S4.0 or S4.1
+    if writes != len(wlist):
+        raise ValueError(f"the list of accesses has {writes} writes and the write list {len(wlist)}")
+    words = result_words(len(run), len(rd), len(log), writes)
+    if words > RESULT_MAX_WORDS:
+        raise ValueError(f"the result would have {words} words; its area holds {RESULT_MAX_WORDS}")
+    return {"kind": kind, "states": run, "reads": rd, "entries": entries, "log": log, "may_write": st9.may_write(entries, design),
+            "acc": st9.acc_words(entries, design), "writes": writes, "write": at, "write_list": wlist, "wblk": block,
+            "hdr": 64 + FIXED_BLOCK + 2 * len(log), "records": 2 + 2 * REGS + len(run) * len(rd) + WRITE_RECORDS * writes,
+            "result_words": words}
+
+
+def main(argv: list[str]) -> int:
+    design = json.loads(DESIGN.read_text())
+    census = json.loads(s2_2_shares.CENSUS.read_text())
+    ram_map, srl_map = json.loads(RAM_MAP.read_text()), json.loads(SRL_MAP.read_text())
+    for kind in KINDS:
+        p = plan(kind, design, census, ram_map, srl_map)
+        at = "no write" if p["write"] is None else f"one write at {p['write']['address']:#010x}, {p['write']['next']:#010x} after it"
+        print(f"{kind}: {len(p['states'])} states, {len(p['entries'])} entries ({len(p['log'])} accesses), {len(p['reads'])} reads a state, "
+              f"{at}, may write {p['may_write']:#010x}, {p['records']} records, result {p['result_words']} words ({4 * p['result_words']} bytes)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -29,8 +29,10 @@ FAR, IDCODE, CTL0, STAT, COR0 = range(5)
 OPS6 = [(REF, 1, FAR), (REF, NONE, IDCODE), (REF, NONE, CTL0), (REF, NONE, STAT), (REF, NONE, COR0)]
 OPS7 = [(REF, NONE, IDCODE), (REF, NONE, CTL0), (REF, NONE, STAT), (REF, NONE, COR0)]
 # the image of S3.0: section 32's (8bf3799c…, 19,244 bytes) with the COR0 read added and nothing else
-IMAGE_SHA256 = "18cd254d4915518a369bccf4ed80cecb677b4c67bfc02abff2a224c8eccf5557"
-IMAGE_BYTES = 19260
+# The image S3.0 brought, and S3.0 to S3.4 ran on: the stored runs of those steps name it (tests/test_board_evidence.py).
+# The image the build makes now is S4's, pinned where its stage is tested; the sets written today name that one.
+IMAGE_OF_S3_0 = ("18cd254d4915518a369bccf4ed80cecb677b4c67bfc02abff2a224c8eccf5557", 19260)
+from test_prober_s4 import IMAGE_BYTES, IMAGE_SHA256  # noqa: E402
 
 
 def genreg(n: int) -> list[int]:
@@ -47,9 +49,9 @@ class TheRead(unittest.TestCase):
         self.assertEqual([genreg(k)[1] for k in range(4)], [0x28002001, 0x28018001, 0x2800A001, 0x2800E001], "the four before it are as they were")
 
     def test_the_guard_and_the_reader_take_it_and_still_nothing_else(self) -> None:
-        cor0, cor1, mask = ([0x20000000, h, 0x20000000, 0x20000000] for h in (0x28012001, 0x2801C001, 0x2800C001))
+        cor0, ctl1, mask = ([0x20000000, h, 0x20000000, 0x20000000] for h in (0x28012001, 0x28030001, 0x2800C001))
         self.assertEqual((guard(cor0, maxr=404), packets.readonly_problems(cor0, 0xB98, 0xB9A, 404)), (0, []))
-        for s, name in ((cor1, "COR1"), (mask, "MASK")):
+        for s, name in ((ctl1, "CTL1"), (mask, "MASK")):   # COR1 stood here until S4.0, which reads it (tests/test_prober_s4.py)
             self.assertNotEqual(guard(s, maxr=404), 0, name)
             self.assertTrue(packets.readonly_problems(s, 0xB98, 0xB9A, 404), name)
         two = [0x20000000, 0x28012002, 0x20000000, 0x20000000]
@@ -58,8 +60,8 @@ class TheRead(unittest.TestCase):
         self.assertNotEqual(guard(write, maxr=404), 0, "a write to COR0")
         self.assertIn("a write to COR0", " ".join(packets.readonly_problems(write, 0xB98, 0xB9A, 404)))
 
-    def test_a_register_beyond_cor0_is_refused_as_a_parameter(self) -> None:
-        r = Run(6, ops=OPS6[:4] + [(REF, NONE, 5)])
+    def test_a_register_beyond_the_list_is_refused_as_a_parameter(self) -> None:
+        r = Run(6, ops=OPS6[:4] + [(REF, NONE, 6)])          # 5 is COR1 since S4.0
         self.assertEqual((r.status, r.rc, r.n_records, r.dmas), (0x500, 0x500, 0, []), "nothing is sent")
         r = Run(6, ops=OPS6)
         self.assertEqual((r.rc, r.status, r.violations), (0, 1, []))
@@ -136,9 +138,12 @@ class TheSetsAndTheImage(unittest.TestCase):
         stage_designs.stage()                                    # the two designs, where a tree has none staged
         test_s1b2.the_set()                                      # the image and every set of it, written as the image's tests write them
 
-    def test_the_image_is_the_one_of_s3_0(self) -> None:
+    def test_the_build_s_image_is_no_longer_the_one_of_s3_0(self) -> None:
+        """S4 brought a new image (docs/s4_plan.md, section 14): the stage that can write. The sets of S3.0 as they are
+        written today name it; what S3.0 ran on is what its stored runs say."""
         image = (BUILD / "prober.bin").read_bytes()
         self.assertEqual((hashlib.sha256(image).hexdigest(), len(image)), (IMAGE_SHA256, IMAGE_BYTES))
+        self.assertNotEqual((IMAGE_SHA256, IMAGE_BYTES), IMAGE_OF_S3_0)
 
     def test_s3_0_is_the_set_of_s2_0_with_cor0_as_a_fifth_operation(self) -> None:
         a, b = (json.loads((BUILD / f"expected_{n}.json").read_text()) for n in ("s3_0", "s2_0"))

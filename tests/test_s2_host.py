@@ -195,10 +195,10 @@ class TheJudgeDoesNotTakeTheBoardsWord(unittest.TestCase):
         self.assertTrue(has(v, "CTL0 does not read the same every time"))
 
     def test_a_header_that_reads_another_register(self) -> None:
-        def change(w): w[self.at(self.r6, 3, 60)] = 0x2801C001   # COR1 in the place of CTL0 (COR0 may be read since S3.0)
+        def change(w): w[self.at(self.r6, 3, 60)] = 0x2800C001   # MASK in the place of CTL0 (COR0 may be read since S3.0, COR1 since S4.0)
         v = self.tampered(self.r6, change, 6)
         self.assertTrue(has(v, "record 3: the CTL0 read stream is not the pinned one"))
-        self.assertTrue(has(v, "is not read-only: word 1: a read of COR1"))
+        self.assertTrue(has(v, "is not read-only: word 1: a read of MASK"))
         def cor0(w): w[self.at(self.r6, 3, 60)] = 0x28012001     # COR0 there: on the list, and still not the stream the plan has
         v = self.tampered(self.r6, cor0, 6)
         self.assertTrue(has(v, "record 3: the CTL0 read stream is not the pinned one"))

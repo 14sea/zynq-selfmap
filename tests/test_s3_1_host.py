@@ -105,12 +105,12 @@ def pl_accesses(u) -> list[tuple[str, int, int]]:
 
 
 class TheSets(unittest.TestCase):
-    def test_the_image_is_the_image_of_s3_0(self) -> None:
+    def test_the_sets_name_the_image_the_build_makes(self) -> None:
         for name in ("s3_1r", "s3_1c"):
             exp = exp_of(name)
             self.assertEqual((exp["image_sha256"], exp["image_bytes"]), (IMAGE_SHA256, IMAGE_BYTES), name)
         image = (BUILD / "prober.bin").read_bytes()
-        self.assertEqual((hashlib.sha256(image).hexdigest(), len(image)), (IMAGE_SHA256, IMAGE_BYTES), "S3.1 changes nothing of the prober")
+        self.assertEqual((hashlib.sha256(image).hexdigest(), len(image)), (IMAGE_SHA256, IMAGE_BYTES), "the build's image — S4's since 2026-12-05; S3.1 ran on S3.0's, as its stored runs say")
 
     def test_s3_1r_is_the_set_of_s3_0_with_the_design_and_what_is_read_at_the_prompt(self) -> None:
         a, b = exp_of("s3_1r"), exp_of("s3_0")

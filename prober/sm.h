@@ -42,9 +42,17 @@
 #define W_RD_STAT_1        0x2800E001u
 /* S3.0 (docs/s3_plan.md, sections 5 and 12): one word of COR0 (01001, table 5-23), read the same way */
 #define W_RD_COR0_1        0x28012001u
-enum { REG_FAR, REG_IDCODE, REG_CTL0, REG_STAT, REG_COR0, N_REGS };   /* which register an operation reads after its frame read */
+/* S4.0 (docs/s4_plan.md, sections 13 and 14): one word of COR1 (01110, table 5-23), read the same way */
+#define W_RD_COR1_1        0x2801C001u
+enum { REG_FAR, REG_IDCODE, REG_CTL0, REG_STAT, REG_COR0, REG_COR1, N_REGS };   /* which register an operation reads after its frame read */
 #define CMD_RCFG           0x00000004u
 #define CMD_DESYNC         0x0000000Du
+/* S4 (docs/s4_plan.md, section 6): the words of a write, and of nothing else. No stage below 10 sends any of them. */
+#define W_WR_IDCODE_1      0x30018001u   /* write the IDCODE register, one word (table 5-23: 01100) */
+#define W_WR_FDRI_0        0x30004000u   /* the FDRI header of count 0 (table 5-19) */
+#define W_T2_WRITE         0x50000000u   /* the type-2 header that carries the count */
+#define CMD_WCFG           0x00000001u
+#define CMD_RCRC           0x00000007u
 #define FRAME_WORDS        101u
 #define READ_WORDS         202u          /* (frames to read + 1) x 101: the first frame out is a pad */
 #define STREAM_WORDS       43u
@@ -187,6 +195,55 @@ enum { PLC_OK, PLC_REFUSED, PLC_ID, PLC_SCRATCH, PLC_COUNT, PLC_RAM, PLC_SRL, PL
 #define MAX9_STATES        80u
 #define P9_USED            0xF70D82BFu   /* stage 8's words without the word of states, and the two above */
 
+/* ---- stage 10 (S4): a frame sent to the device (docs/s4_plan.md, sections 3 to 7 and 14) ----
+ * Stage 9 with one mark more. Among the entries of a state before its MARK_FRAMES an entry MARK_WRITE may stand: a
+ * mark whose value is MARK_WRITE in its low byte and the number of an entry of the write list above it. At such a
+ * mark the prober reads the frames at F and F + 1 in one read, reads them again, and ends the run if the two readings
+ * differ; builds the stream below in WR_BUF from the second reading — frame F with the entry's flip, frame F + 1 as
+ * read; holds the buffer to the write guard and to the run's bounds, and queues the transfer; reads both frames a
+ * third time and ends the run if they are not what was sent; reads STAT and ends the run if it is not what it read
+ * before the first state. Only then is the next entry of the list of accesses made.
+ *
+ * The write block is the host's, at WBLK_ADDR: the addresses that may be written, the places that may be flipped,
+ * and the write list. The image's own bounds are the four numbers below. A list with no MARK_WRITE needs no block
+ * and makes the accesses and the reads stage 9 would make, with five register reads where stage 9 has one.
+ *
+ * The stream is the one zynq-psmap sent on this board (docs/s4_plan.md, sections 2 and 6), word for word but for the
+ * IDCODE word, the address and the data: 231 words. */
+#define WR_BUF             0x10400000u   /* the buffer a write is built in, checked in, and sent from */
+#define WS_DUMMIES         8u
+#define WS_ID              15u           /* where the IDCODE word stands in the stream */
+#define WS_FAR             20u           /* where the address stands */
+#define WS_DATA            23u           /* where the two frames begin */
+#define WS_FRAMES          2u            /* the frame at F and the frame at F + 1 */
+#define WS_DATA_WORDS      (WS_FRAMES * FRAME_WORDS)                                      /* 202 */
+#define WS_TAIL            (WS_DATA + WS_DATA_WORDS)                                      /* 225: CMD, DESYNC, four NOOPs */
+#define WSTREAM_WORDS      (WS_TAIL + 6u)                                                 /* 231 */
+#define ID_MASK            0x0FFFFFFFu   /* IDCODE without its four highest bits: UG470's table of device codes calls them
+                                            the revision field, which "can vary" */
+#define MARK_WRITE         2u
+#define MARK_KIND(v)       ((v) & 0xFFu)
+#define MARK_ENTRY(v)      ((v) >> 8)
+#define WBLK_ADDR          0x101E0000u
+#define WBLK_MAGIC_VALUE   0x31574D53u   /* "SMW1" */
+#define MAX_WRITE_FARS     4u            /* addresses a run may write */
+#define MAX_PLACES_W       8u            /* places a run may flip: an address, a word of its frame, a mask of the word's bits */
+#define MAX_WRITES         128u          /* writes a run may make */
+#define FLIP_NONE          0xFFFFFFFFu   /* an entry that changes no bit; any other flip is (word << 8) | bit — one bit, never more */
+enum { WB_MAGIC, WB_N_FARS, WB_FARS, WB_N_PLACES = WB_FARS + MAX_WRITE_FARS, WB_PLACES,
+       WB_N_ENTRIES = WB_PLACES + 3u * MAX_PLACES_W, WB_ENTRIES };                        /* 0, 1, 2..5, 6, 7..30, 31, 32.. */
+#define WBLK_WORDS         (WB_ENTRIES + 2u * MAX_WRITES)                                 /* 288; an entry: the address, the flip */
+#define P_WRITES           20u           /* how many MARK_WRITE the list of accesses has: exactly this many */
+#define P_IDCODE           21u           /* what the IDCODE register must read, without its four highest bits */
+#define P_CTL0             22u           /* what CTL0 must read before the first write */
+#define P_COR1             23u           /* what COR1 must read before the first write */
+#define P10_USED           (P9_USED | 0x00F00000u)                                        /* 0xF7FD82BF */
+#define OP10_REG           0x200u        /* in R_OP: a read of the register in the low bits, which reads no frame */
+#define OP10_WREAD         0x400u        /* in R_OP: reading A of a write; + 1 reading B; + 2 reading C */
+#define KIND_WRITE         4u            /* in R_KIND: the record of a write — the stream as it stood in WR_BUF, from REC2_DATA on */
+#define REGS10             5u            /* IDCODE, CTL0, STAT, COR0, COR1: read before the first state and after the last */
+#define WRITE_RECORDS      5u            /* a write: reading A, reading B, the write, reading C, STAT */
+
 /* ---- result ---- */
 #define RESULT_MAGIC       0x31524D53u   /* "SMR1" */
 #define HDR_WORDS          64u
@@ -227,6 +284,12 @@ enum { KIND_TARGET = 0, KIND_HEALTH = 1, KIND_BASELINE = 2, KIND_FINAL = 3 };
 #define C_DONE_DROPPED     0x23u
 #define C_LATE             0x24u         /* stage 8: an error bit stood in INT_STS when a transfer was to begin (stage 8 clears none) */
 #define C_GUARD            0x30u         /* the generator produced something the guard refuses: a bug */
+/* stage 10, a write (docs/s4_plan.md, section 14): what ended the run at a MARK_WRITE, in the record it shows in */
+#define C_W_UNSTABLE       0x40u         /* reading B is not reading A: nothing was sent */
+#define C_W_REFUSED        0x41u         /* the write guard or the run's bounds refuse the buffer: nothing was sent */
+#define C_W_NOT_AS_SENT    0x42u         /* reading C is not what was sent */
+#define C_W_STAT           0x43u         /* STAT after the write is not STAT before the first state */
+#define C_W_GATE           0x44u         /* a gate of the first write did not hold: nothing was sent (R_GUARD says which) */
 #define IS_INTERFACE(c)    ((c) >= 0x20u)
 
 /* run status */
@@ -247,6 +310,7 @@ enum { KIND_TARGET = 0, KIND_HEALTH = 1, KIND_BASELINE = 2, KIND_FINAL = 3 };
 #define S_STOP_STUCK       0x800u        /* stage 4: the address the device named is not above the one it was asked about */
 #define S_STOP_STANDSTILLS 0x900u        /* stage 4: the register stood still at one address more than a pass may cross */
 #define S_STOP_PL          0xA00u        /* | PLC_*; stages 7 to 9: user logic did not answer as the design must, or as the list says */
+#define S_STOP_WRITE       0xB00u        /* | record code; stage 10: a write was not made, or was not as it must be. Nothing is written after it */
 
 /* ---- hardware access: the only doors (board: sm_board.c, host twin: twin_hal.c) ---- */
 uint32_t hal_rd(uint32_t addr);                 /* device register read */
@@ -266,6 +330,9 @@ void     sm_frames_stream(uint32_t far, uint32_t n_frames, uint32_t out[STREAM_W
 void     sm_far_read_stream(uint32_t out[FARRD_WORDS]);
 void     sm_reg_read_stream(uint32_t reg, uint32_t out[FARRD_WORDS]);
 uint32_t sm_guard(const uint32_t *w, uint32_t n, uint32_t far_lo, uint32_t far_hi, uint32_t max_read);
+void     sm_write_head(uint32_t id, uint32_t far, uint32_t out[WS_DATA]);
+void     sm_write_tail(uint32_t out[WSTREAM_WORDS - WS_TAIL]);
+uint32_t sm_guard_write(uint32_t n, uint32_t id, uint32_t far);
 uint32_t sm_run(void);
 
 #endif

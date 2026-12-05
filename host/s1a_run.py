@@ -76,8 +76,17 @@ import s3_3_states  # noqa: E402
 import s3_4_states  # noqa: E402
 import s3_4f_judge  # noqa: E402
 import s3_4w_judge  # noqa: E402
+import s4_0_judge  # noqa: E402
+import s4_1a_judge  # noqa: E402
+import s4_1b_judge  # noqa: E402
+import s4_1_states  # noqa: E402
+import s4_judge  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
+# S4: what earlier steps stored and a run of S4 is held to (docs/s4_plan.md, section 14)
+REGISTERS_UNDER_S2A = ROOT / "evidence" / "s3_0b_17A6_2026-11-29" / "run" / "verdict.json"   # IDCODE, CTL0, STAT, COR0 as S3.0 read them under s2a
+S2_3_CODE_RUN = ROOT / "evidence" / "s2_3_17A6_2026-11-23" / "run00" / "result.bin"         # whose first state S4.0 makes again
+S4_0_VERDICT = ROOT / "evidence" / "s4_0_17A6" / "run" / "verdict.json"                     # where S4.0's run is stored, once it is made: COR1
 STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           "s1b0": {"judge": s1b0_judge, "expected": ROOT / "build" / "prober" / "expected_s1b0.json"},
           "s1b0b": {"judge": s1b0b_judge, "expected": ROOT / "build" / "prober" / "expected_s1b0b.json"},
@@ -228,13 +237,27 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # A trailing n or r (2026-11-15): the same set with the wait that stores nothing while a transfer runs (n: the
           # limit still loaded from the stack on every poll; r: registers only, no memory touched).
           **{name: {"judge": s1b1_judge, "expected": ROOT / "build" / "prober" / f"expected_{name}.json"} for name in ("dxw0", "dxw6", "dxw8", "dxw0n", "dxw0r")},
-          **{name: {"judge": dx_judge, "expected": ROOT / "build" / "prober" / f"expected_{name}.json"} for name in ("dxs0", "dxs10", "dxs18", "dxs10n", "dxs10r")}}
+          **{name: {"judge": dx_judge, "expected": ROOT / "build" / "prober" / f"expected_{name}.json"} for name in ("dxs0", "dxs10", "dxs18", "dxs10n", "dxs10r")},
+          # S4.0 (docs/s4_plan.md, section 14): the image that can write, run with no write — stage 10 over the column of
+          # the RAM, one state, S2.3's first. The lists are the set's own, written with it. What its judge holds the run
+          # to: the design's record, the census, what S2.3 and S2.4 stored, the registers S3.0 read under this design,
+          # and the frames S2.3's code run stored for that state.
+          "s4_0": {"judge": s4_0_judge, "expected": ROOT / "build" / "prober" / "expected_s4_0.json", "known": ROOT / "pl" / "s2a" / "design.json",
+                   "census": s2_2_shares.CENSUS, "s4": s4_1_states.NONE},
+          # S4.1 (section 14): the first write — one frame sent back as read. s4_1a, the RAM as loaded; s4_1b, the RAM set
+          # by user logic first. Neither has a run until S4.0's result is stored: the word a write is held to for COR1 is
+          # the word S4.0 read, filled into the block of parameters at run time (with_cor1 below).
+          "s4_1a": {"judge": s4_1a_judge, "expected": ROOT / "build" / "prober" / "expected_s4_1a.json", "known": ROOT / "pl" / "s2a" / "design.json",
+                    "census": s2_2_shares.CENSUS, "s4": s4_1_states.LOADED, "s4_0": S4_0_VERDICT},
+          "s4_1b": {"judge": s4_1b_judge, "expected": ROOT / "build" / "prober" / "expected_s4_1b.json", "known": ROOT / "pl" / "s2a" / "design.json",
+                    "census": s2_2_shares.CENSUS, "s4": s4_1_states.SET, "s4_0": S4_0_VERDICT}}
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
 PL_ADDR, IMG_ADDR, RES_ADDR, PAR_ADDR, SCRATCH_ADDR = 0x04000000, 0x02000000, 0x10000000, 0x10100000, 0x11000000
 LIST_ADDR = 0x10180000                               # stage 8: where the prober looks for the list of reads (prober/sm.h)
 ACC_ADDR = 0x10190000                                # stage 9: where it looks for the list of accesses to the design
+WBLK_ADDR = 0x101E0000                               # stage 10: where it looks for the write block
 PAR_WORDS = 32
 MAX_RESULT_WORDS = max(m["judge"].HDR + m["judge"].MAX_RECORDS * m["judge"].REC for m in STAGES.values())
 PL_CARD_NAME = "carrier.bit"
@@ -304,13 +327,67 @@ def known_for(stage: str) -> dict:
         known = dict(known, ctl0_in_part_1=s3_4_states.ctl0_in_part_1(json.loads(STAGES[stage]["chain_of_s3_4_part_1"].read_text())))
     if "ram_places" in STAGES[stage]:                # S2.4: where the RAM's cells are, which no bit of the shift registers may be
         known = dict(known, ram_places=json.loads(STAGES[stage]["ram_places"].read_text()))
+    if "s4" in STAGES[stage]:                        # S4: what S2.3, S2.4 and S3.0 stored; for a run that writes, what S4.0 stored
+        known = dict(known, ram_map=json.loads(s4_1_states.RAM_MAP.read_text()), srl_map=json.loads(s4_1_states.SRL_MAP.read_text()),
+                     registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A))
+        if STAGES[stage]["s4"] == s4_1_states.NONE:
+            known = dict(known, frames_of_s2_3_state_0=s4_judge.frames_of_state_0(s4_judge.load(S2_3_CODE_RUN)))
+        else:
+            if not STAGES[stage]["s4_0"].is_file():
+                raise ValueError(f"{stage} writes, and no run that writes is made before S4.0's is stored ({STAGES[stage]['s4_0'].relative_to(ROOT)})")
+            s4_0 = json.loads(STAGES[stage]["s4_0"].read_text())
+            if not isinstance(s4_0, dict) or s4_0.get("verdict") != "PASS":
+                raise ValueError(f"{stage} writes, and the stored verdict of S4.0 is not PASS")
+            known = dict(known, cor1_in_s4_0=registers_read(s4_0, ("COR1",), STAGES[stage]["s4_0"])["COR1"])
     return known
+
+
+def registers_read(verdict: dict, names: tuple, path: Path) -> dict:
+    """From a stored verdict: the one value each of the named registers read, cleanly, every time. Anything else —
+    a register not read, read with two values, a word that is no word — is refused: nothing of S4 is held to it."""
+    regs = verdict.get("registers") if isinstance(verdict, dict) else None
+    out = {}
+    for name in names:
+        entry = regs.get(name) if isinstance(regs, dict) else None
+        value = entry.get("value") if isinstance(entry, dict) else None
+        values = entry.get("values") if isinstance(entry, dict) else None
+        if not isinstance(value, str) or not re.fullmatch(r"0x[0-9a-f]{8}", value) or not isinstance(values, dict) or list(values) != [value]:
+            raise ValueError(f"the stored verdict {path.relative_to(ROOT)} does not have one value of {name}")
+        out[name] = value
+    return out
+
+
+P_IDCODE, P_CTL0, P_COR1 = 21, 22, 23                # stage 10: the words a write is held to (prober/sm.h)
+
+
+def with_cor1(stage: str, exp: dict, known: dict | None = None) -> dict:
+    """The expected values of a set of S4 that writes, for a run: the word of the block of parameters that says what
+    COR1 must read is what S4.0 read — the set as the tests write it has none, since no test can know it. A word with
+    RBCRC_EN set is refused: no run that writes is made under it (docs/s4_plan.md, section 5)."""
+    if "s4_0" not in STAGES.get(stage, {}):
+        raise ValueError(f"{stage} is given no word for COR1 at run time")
+    known = known if known is not None else known_for(stage)
+    cor1 = int(known["cor1_in_s4_0"], 16)
+    if cor1 >> 8 & 1:
+        raise ValueError(f"COR1 as S4.0 read it ({cor1:#010x}) has RBCRC_EN set: no run that writes is made")
+    if int(exp["params"][P_COR1], 16):
+        raise ValueError(f"the set {stage} already names a word for COR1")
+    params = list(exp["params"])
+    params[P_COR1] = f"{cor1:08x}"
+    return dict(exp, params=params, cor1_from=str(STAGES[stage]["s4_0"].relative_to(ROOT)))
+
+
+def set_of(stage: str) -> dict:
+    """The set of a stage as a run is given it, where nothing but the stage says which run it is."""
+    exp = json.loads(STAGES[stage]["expected"].read_text())
+    return with_cor1(stage, exp) if "s4_0" in STAGES[stage] else exp
 
 
 def planned_words(exp: dict) -> list[int]:
     """What a judge is given as the plan: the words of the parameter block, after them the list of reads of a set
     that has one, and after that the list of accesses of a set that has one."""
-    return [int(w, 16) for w in exp["params"]] + [int(w, 16) for w in exp.get("list", [])] + [int(w, 16) for w in exp.get("acc", [])]
+    return ([int(w, 16) for w in exp["params"]] + [int(w, 16) for w in exp.get("list", [])] + [int(w, 16) for w in exp.get("acc", [])]
+            + [int(w, 16) for w in exp.get("wblk", [])])                # stage 10: and the write block of a run that writes
 
 
 class Stop(Exception):
@@ -433,6 +510,10 @@ def acc_bytes(exp: dict) -> bytes:
     return b"".join(struct.pack("<I", int(w, 16)) for w in exp["acc"])
 
 
+def wblk_bytes(exp: dict) -> bytes:
+    return b"".join(struct.pack("<I", int(w, 16)) for w in exp["wblk"])
+
+
 def before_go(exp: dict, pl_bytes: int, pl_crc: str) -> list[dict]:
     """The fixed steps up to and including `go`."""
     p: list[dict] = []
@@ -449,7 +530,7 @@ def before_go(exp: dict, pl_bytes: int, pl_crc: str) -> list[dict]:
     add("configure the PL", f"fpga loadb 0 {PL_ADDR:08x} {pl_bytes:x}", "no error", timeout=60)
     add("status after the load", "md.l f800700c 1", "bit 2 (PCFG_DONE) set", bit=(2, True))
     prompt = None
-    if int(exp["params"][P_STAGE], 16) in (7, 8, 9):
+    if int(exp["params"][P_STAGE], 16) in (7, 8, 9, 10):
         # S2.1 and every stage after it that touches user logic: the first access to it is made here, at the prompt, where a design that does not answer costs
         # a power cycle and nothing else. Before it, the PS side of the PL as the prober itself will want it: the four
         # words the set carries. The prober runs in U-Boot's context and mapping, so this read is the read it will make.
@@ -488,6 +569,14 @@ def before_go(exp: dict, pl_bytes: int, pl_crc: str) -> list[dict]:
         add(f"send the list of accesses ({len(exp['acc']) // 2} entries, {len(raw)} bytes) by YMODEM", f"loady {ACC_ADDR:08x}", "U-Boot reports the same size",
             ymodem=exp.get("acc_file", "<the list, written beside the run's record>"), size=len(raw))
         add("the list of accesses in RAM is the list", f"crc32 {ACC_ADDR:08x} {len(raw):x}", f"crc32 {acc_crc}", crc=acc_crc)
+    if exp.get("wblk"):
+        # S4: the write block of a run that writes — the addresses it may write, the places it may flip, the write list —
+        # where the prober looks for it, sent and held the same way. A run with no write has none, and none is sent.
+        raw = wblk_bytes(exp)
+        wblk_crc = f"{zlib.crc32(raw) & 0xFFFFFFFF:08x}"
+        add(f"send the write block ({(len(exp['wblk']) - 32) // 2} write(s), {len(raw)} bytes) by YMODEM", f"loady {WBLK_ADDR:08x}", "U-Boot reports the same size",
+            ymodem=exp.get("wblk_file", "<the block, written beside the run's record>"), size=len(raw))
+        add("the write block in RAM is the block", f"crc32 {WBLK_ADDR:08x} {len(raw):x}", f"crc32 {wblk_crc}", crc=wblk_crc)
     add("clear the result header", f"mw.l {RES_ADDR:08x} 0 40", "prompt")
     add(f"send the prober ({exp['image_bytes']} bytes) by YMODEM", f"loady {IMG_ADDR:08x}", "U-Boot reports the same size",
         ymodem=str(IMAGE), size=exp["image_bytes"])
@@ -641,7 +730,7 @@ def execute(con, exp: dict, out: Path, send_file, known: dict, pl_bytes: int, pl
         record["went"] = True
         m = re.search(r"## Application terminated, rc = 0x([0-9A-Fa-f]+)", go_text)
         record["return_code"] = f"0x{int(m.group(1), 16):x}" if m else None
-        record["console"] = [ln.strip() for ln in go_text.splitlines() if re.match(r"SM\d ", ln.strip())]   # the prober's lines, of whichever stage ran
+        record["console"] = [ln.strip() for ln in go_text.splitlines() if re.match(r"SM\d+ ", ln.strip())]   # the prober's lines, of whichever stage ran (stage 10 has two digits)
 
         # ---- from here on: save first, judge afterwards
         hdr = read(f"md.l {RES_ADDR:08x} 40", "the result header")
@@ -785,6 +874,11 @@ def main() -> int:
     ap.add_argument("--share", type=int, help="which share of the census's addresses (s2_2, s2_4f, s2_5f, s3_2, s3_4f), which run of the singles (s2_3s, s2_4s, s2_5s), or which share of part 1's reads (s3_4w); only for those sets")
     a = ap.parse_args()
     exp = json.loads(STAGES[a.stage]["expected"].read_text())
+    if "s4_0" in STAGES[a.stage]:                    # S4.1: the word for COR1 is what S4.0 read, and there is no run before that is stored
+        try:
+            exp = with_cor1(a.stage, exp)
+        except ValueError as e:
+            print(f"REFUSED: {e}"); return 2
     if a.stage in PLANS_AT_RUN_TIME:
         try:
             exp = with_plan(a.stage, exp, a.share)
@@ -849,6 +943,9 @@ def main() -> int:
     if "acc" in exp:                                 # and the list of accesses
         (a.out / "acc.bin").write_bytes(acc_bytes(exp))
         exp = dict(exp, acc_file=str(a.out / "acc.bin"))
+    if exp.get("wblk"):                              # and the write block of a run that writes
+        (a.out / "wblk.bin").write_bytes(wblk_bytes(exp))
+        exp = dict(exp, wblk_file=str(a.out / "wblk.bin"))
     os.environ["SELFMAP_CONSOLE_LOG"] = str(a.out / "console.log")
     from uboot_console import UB
     card_name = "s%07x.bin" % (int(time.time()) & 0xFFFFFFF)

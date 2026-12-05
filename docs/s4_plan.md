@@ -645,3 +645,213 @@ The owner: all ten points of section 14 as recommended.
 
 The host side is built next, in the order section 14 gives. Its account follows here as a section "as built"
 before anything is put to the owner for review.
+
+## 16. S4.0 and S4.1 as built (2026-12-05; host side, nothing on a board yet)
+
+What sections 14 and 15 asked for: the stage that can send a frame, with its guards; COR1 read; the lists and sets of
+the three runs; the judge; the run script's part; the twin.
+
+**Nothing of it has run on a board, and the mutant tool has judged none of the new mutants.** The whole suite has
+passed on this tree and in a copy made as the mutant tool makes its own, and every new mutant has been screened by
+its nearest tests, one at a time — see "Tests" and "Mutants" below for exactly what was run, and for what went wrong
+on the way.
+
+### What was built
+
+- **The prober** (`prober/sm.h`, `prober/sm_core.c`).
+  - *COR1*: the read header `W_RD_COR1_1` = `2801C001` (UG470's table 6-1 with COR1's address `01110` of table 5-23, one
+    word); `REG_COR1` the sixth choice of a register read; the read-only guard takes that header as the sixth of its
+    list and nothing more.
+  - *The words of a write*: `sm_write_head` (the 23 words before the two frames) and `sm_write_tail` (the six after
+    them), section 6's stream word for word. Five words are new to the image and belong to a write alone: the header
+    that writes IDCODE (`30018001`), the FDRI header of count 0 (`30004000`), the type-2 header with 202 words
+    (`500000CA`), and the two commands RCRC and WCFG.
+  - *The write guard* `sm_guard_write`: every word of the buffer that is not frame data held to the word it must be,
+    by its place, read from the buffer the transfer is made from. *The bounds* `write_bounds`: the address on the
+    block's list; the flip one a place allows; the first frame reading B's but for that one bit; the second frame
+    reading B's, every bit.
+  - *Stage 10*: `run_s9` runs both stages. A list with no write mark makes the accesses and the reads stage 9 makes,
+    with the five registers read where stage 9 reads CTL0 (a test holds the log and the frames of the two to each
+    other). At a `MARK_WRITE`: `write_op` — reading A, reading B and their comparison, the gates, the buffer built,
+    guard and bounds, the transfer, the stream copied into the record as it stood in the buffer, the status after
+    it (bit 5 cleared alone where it shows, as after a read of the list), reading C and its comparison, STAT and
+    its comparison. Five records a write.
+  - *What the stage refuses before anything is touched*: a write mark after the frames of its state, with an offset,
+    naming an entry the list has not, or not as many marks as word 20 says; an IDCODE word with one of its four
+    highest bits; a block without its magic, with no address or more than four, with an address that is not inside
+    the envelope with the one after it, with more than eight places, a place at an address it does not name or at a
+    word a frame has not, with no entry or more than 128, an entry at an address it does not name, a flip no place
+    allows; a result that would not lie in its area with the records of the writes counted. Stage 9 takes none of
+    this: a write mark in its list, or one of the words 20 to 23 set, is a refusal as before.
+- **A new image**: 23,256 bytes, sha256 `f553280390db577f4a794bde828d8f6c9edb57002c940db3482c1dd30d070fd7`, crc32 `1fd70230` (S3.0's was 19,260 bytes, `18cd254d…5557`).
+  Pinned in `tests/test_prober_s4.py` and nowhere else by its hash.
+- **The reader** (`host/packets.py`): COR1 is the sixth register a read-only stage may read one word of.
+  `write_problems`: the one stream a write may be, read by the fields of its headers — eight dummy words and the
+  sync word; then RCRC, the IDCODE word, WCFG, an address of the run's, the FDRI header of count 0, a type-2 header
+  with the words of two frames, DESYNC, with the no-ops where the plan has them and nothing before, between or after.
+  The read-only policy is as it was and refuses that stream.
+- **The lists** (`host/s4_1_states.py`): the three runs — `none` (S2.3's first state, made by the program that made
+  it then), `loaded`, `set` — their accesses, reads and write block. The address a run writes is not written in any
+  program: it is the first of the frames in which the stored `ram_map.json` has cells, and the census must have a
+  frame with cells next (on the board's records: `0x00401220`, `0x00401221` — a test).
+- **Three sets** (`tests/test_prober_image.py` writes them): `s4_0`, `s4_1a`, `s4_1b`, each with its three lists; the
+  IDCODE word and CTL0 are what S3.0 read under `s2a` (its stored verdict, read by `s1a_run.registers_read`); the word
+  for COR1 is zero in all three as written.
+- **The judge** (`host/s4_judge.py`; `host/s4_0_judge.py`, `s4_1a_judge.py`, `s4_1b_judge.py` say each run's layout). The
+  stage's part is written anew and not put into the judge of stage 9, so that nothing a stored run of S2 or S3 is
+  judged by has changed. Every record from its raw words as there; and of a write: **the stream made again** from
+  reading B, the write list and the IDCODE read before the first state, held word for word to the record's and read
+  by `write_problems`; A against B, C against what was sent, STAT, the gates worked out again; a code of a write
+  (`0x40` to `0x44`) on a record is taken only where the records before it earn it; what the header says against what
+  the records and the log imply. The step's part: the lists and the block the step's own; the RAM as the design
+  reads it worked out from the log's own writes (nothing is taken from what the list expects); the shift registers,
+  the count of writes, the counter; the five registers before and after, IDCODE, CTL0, STAT and COR0 held to S3.0's;
+  every frame of every state bit for bit against state 0's; for S4.0 the frames against what S2.3's code run stored
+  for that state (`frames_of_state_0` reads them from that run's raw result) and COR1 as the finding, with what
+  follows from it; for S4.1 the word for COR1 held to S4.0's and refused if `RBCRC_EN` is set; an edge of INIT in any
+  status word that the header did not have before the run; bit 5 where it showed.
+- **The run script** (`host/s1a_run.py`): the three sets; the write block sent by YMODEM to `101e0000` and held by its
+  checksum, for a run that writes and for no other; the first access to the design at the prompt for stage 10 as for
+  7 to 9; `known_for` gives the judges what earlier steps stored; **`with_cor1`**: a set that writes has no run
+  until S4.0's verdict is stored at `evidence/s4_0_17A6/run/verdict.json` and says PASS — then the word S4.0 read
+  for COR1 is filled into word 23, and refused if it has `RBCRC_EN` set.
+- **The twin** (`prober/twin_hal.c`): COR1 (`SM_CREG=…,cor1:V`, default `F0000000`); the write block (`SM_WBLK`); a model
+  of a write — after RCRC, an IDCODE word that is the device's but for its four highest bits, and WCFG, every frame
+  of an FDRI write but the last is written, a bit that is a place of the RAM or of a shift register's output sets
+  the cell; in any stage but 10 a write is a VIOLATION and nothing is written. Twenty faults: a write not taken,
+  the last frame written too, a bit changed in the frame written, in the next, in the one after; a cell, an output,
+  the count of writes changed; STAT changed, an edge of INIT, bit 5; an error bit, `PCFG_DONE` gone, a transfer that
+  does not end; CTL0 changed; a word of the buffer not what was written to it; the block changed after it was held;
+  the second frame of a reading flipped; one reading of the design changed.
+
+### Where it departs from section 14, and what was not known there
+
+1. **The gates are held at every write**, not at the first alone: the three register words are the ones read before
+   the first state, so nothing is read again for it, and a later write is as much a write as the first.
+2. **The buffer of a write is its own**, `WR_BUF` at `10400000` (where zynq-psmap put its stream), not the command
+   buffer: the twin's bounds on what a read-only stage may touch stay as tight as they were.
+3. **One thing in the bounds cannot be reached by any test**: that the address and the one after it lie in the read
+   envelope. Reading A reads those two frames, and the read-only guard refuses it first (a test: the stop is the
+   read's). The line stands; it has no mutant.
+4. **Two write marks may stand next to each other.** The stage does not ask that an access to the design lies between
+   two writes; a list that has none gives the prober no way to see that the design changed before it writes again
+   (found by a test of mine that expected otherwise). S4.1's lists have a whole set of readings on either side of
+   the one write, and the judge of the step holds the list to the step's.
+5. **The judge does not hold bit 5 to S2's pattern.** Where it shows is listed (`bit_5`); whether that is "a new
+   place" (outcome 20) is read off the list by whoever reads the result, as section 15, point 9, has it reported.
+6. **The compiler no longer puts the stages 2 to 7 into the function the later stages are in.** The image's test
+   that an address of the SLCR comes from one literal now finds it in two functions, the same word in both; the
+   test says so. Nothing in the source of those stages changed.
+7. **The run script did not keep the console lines of a stage of two digits** (`SM10 …`): found by the rehearsal, where
+   every run failed for a console that "showed nothing". Mended (`SM\d+`), with a mutant.
+8. **The twin's memory ended where the write buffer begins.** The first tests of stage 10 passed with the buffer
+   lying one word past it — the words went into whatever the compiler had put there, and the first sign was a
+   result whose header was overwritten. The memory is 5 MiB now, and a test runs every kind of run and five ways a
+   write ends on the twin built with the address and undefined-behaviour sanitizers.
+9. **S4.0's twin run cannot pass whole**: a twin's STAT and COR0 are made up so that they are not a board's, and its
+   frames are not the board's. The test of the set's own words on the twin holds that these are the only problems.
+
+### Tests
+
+`tests/test_prober_s4.py` (53 tests: the image, the sanitizers, the stream and the two guards, a run with no write, one
+write, what is refused, where a run stops, one bit) and `tests/test_s4_host.py` (62: the lists, the judge on the three
+runs and on every outcome a twin can meet, a run that changes a bit, results changed after the run, what the judge
+is given, the sets, the command line, the rehearsal through the run script on the pretend board, the word for COR1)
+are new.
+
+**The whole suite: 1,722 tests, OK (2 skipped), 975 s, on this tree, run alone; and 1,722, OK (5 skipped), in a copy made
+as the mutant tool makes its own** (the tool's `scratch()`: no `.git`, no `build/prober`, the compiler named, a
+directory of its own for what the tests put down).
+
+What went wrong on the way, and what is not known:
+
+- The first run of the whole suite was started while the tree was still being changed, beside a screening of the
+  mutants in ten scratch copies. The machine stopped both for lack of memory. That was my doing: two heavy things
+  at once.
+- A screening in four copies, with nothing beside it, was stopped the same way.
+- Neither was started again without the owner's word. With it, everything after that was run one thing at a time.
+- **The cause was not found.** I thought a mutant made a test build a list without end; the mutant I suspected, run
+  alone with its memory watched, held 100 MiB. Then every new mutant was run alone, the memory of each test run
+  watched and a run above 3 GB to be killed and named: none was; the most any held was 162 MiB. The whole suite,
+  watched from shortly after it began, held 1.1 GB at the most. The machine has 25 GB. What is known is only that
+  several at once were stopped twice and one at a time never was; the tool's own run of the complete set uses
+  several copies at once, and is made on the server (section 13, point 8), where it has run before.
+- One thing was changed for it all the same: the test harness of stage 10 read as many frames, and as many records,
+  as a word of the result said. A result whose records are not where the harness looks gives any number there. It
+  reads no more than a record, and a result, can hold.
+
+### Other tests changed
+
+- COR1 was the register several tests used as "one that may not be read": `tests/test_prober_packets.py` (the list
+  is six; CTL1 and MASK among those refused; a write to COR1, to CTL1, and the FDRI header are refused by the
+  read-only checks), `tests/test_prober_s3_0.py` (CTL1 in COR1's place; a register beyond the list is 6),
+  `tests/test_prober_s2.py`, `tests/test_s2_host.py` (MASK in COR1's place).
+- The image: `tests/test_prober_s3_0.py` and `tests/test_s3_1_host.py` held the build's image to be S3.0's. S3.0 to
+  S3.4 ran on that image and their stored runs say so (`tests/test_board_evidence.py` holds it); the build's image is
+  S4's, and those tests take the pin from `tests/test_prober_s4.py`.
+- `tests/test_prober_image.py`: the six new literals (`CONSTANTS_S4`), the addresses inside the write buffer, the two
+  functions with an SLCR literal; and a new test — the words of a write are made in one function and held in one,
+  the guard and the head are called from one place, the buffer's address as the source of a transfer is one
+  literal.
+- `tests/test_s2_numbers.py` looks at the programs of S4 too; four constants are listed with their reasons (128 the
+  image's bound on writes; 28, 36 and 1280 as in the judge of stage 9).
+
+### Mutants
+
+2,520 in the list, none stale by the tool's own rule (asked of every one, with the tool's own test of an anchor).
+
+- **41 older mutants** had anchors on lines that changed (the guard's list of registers, the reader's, the list of
+  registers in the header, the choice of the wait, what a transfer clears, the log's length, `run_s9`'s CTL0 reads and
+  its checks, the run script's stages at the prompt, its console lines). Their anchors follow the lines; each still
+  asks what it asked. Three have new names because what they asked of COR1 is now asked of another register:
+  "s2: the guard accepts a read of MASK too", "reader: CTL1 may be read", "s3.0: a register beyond COR1 is on the
+  list".
+- **234 are new**: 114 of the prober (the words of a write, the write guard word by word, the block, the bounds, the
+  gates, one write, the stage, COR1), 10 of the reader, 23 of the lists, 66 of the judge, 17 of the run script, 4 of
+  the layouts. Seven rules give them their nearest tests (`tests/test_prober_s4.py`, `tests/test_s4_host.py`).
+- **The tool has run none of them.** What was done is a screening, which is not the tool's verdict: one scratch copy
+  made by the tool's own `scratch()`; each mutant put in alone; its nearest test files run; the run read by the
+  tool's own reading of a test run and held to the count of tests of the unmutated run.
+  - Before it: eight of the new mutants did not build (a parameter or a function left unused, a comparison that is
+    always true) and were rewritten; then every mutant of the prober — the 114 new, and the 32 older ones whose
+    anchors moved — was built alone, twin and image: all build.
+  - The 236 that were then in the list: **210 killed, 26 lived, none broken.**
+- **Two of the 26 asked nothing and are gone**: "the stream made again has reading A's frames" and "the stream made
+  again has the IDCODE word the run was given". The judge makes the stream again only after it has held reading B
+  to reading A, and the IDCODE it read to the word the run was given; past those two lines the mutant's stream is
+  the same stream.
+- **Twenty-four showed something no test held.** Each has a test now; screened again the same way, the 24 are
+  killed, each by the test written for it.
+  - *The reader* (3): seven dummy words, or nine; an IDCODE word with its four highest bits where the stream carries
+    that same word; a stream whole in itself of one frame, or of three (the prober's guard is held to the same).
+  - *The lists* (1): a map whose frames lie in two columns where the first column has every frame of the RAM; a
+    frame the census does not have.
+  - *The judge of the stage* (13). **No run of the tests changed a bit**, so nothing held the stream made again to
+    the flip, nor reading C to what was sent and not to reading B: a run of S4.1's lists with one bit flipped, at a
+    place that is no cell of the RAM, is now judged — the stage passes it and names the flip, the step says it is no
+    run of S4.1 and that the frame differs in the two states after it. And results changed after the run: the
+    second frame of reading B; in a run a gate stopped, the gate the record names, a word of a stream, a transfer;
+    a code of a write on a read whose own transfer failed; the header's stop record; a write's record with a word
+    where a write has none; an error bit in the status after the write; bit 5 there with no clearing recorded; a
+    read's stream that is read-only and not the pinned one; the address register after a read. And the count of
+    records: a block of parameters whose result fits without the records of its writes and not with them.
+  - *The judge of the step* (5): a run with another list of reads; STAT that reads two values (said of the register,
+    beside the stop); a frame changed in the last state; the write that changes a bit, above; a stored record of
+    S2.3's run that is not a read of its first state read cleanly.
+  - *The run script* (2). "The registers S3.0 read are those of the carrier's run": S3.0's two runs read the same
+    four words, so no value tells one file from the other; the test holds the file to be that of the run whose
+    stage is given the design `s2a`. "The run of S4.1 with the RAM set is judged as the one with the RAM as loaded":
+    the table's word is looked at only for whether a run writes; the test holds it to the kind its judge has.
+- The complete set (section 13, point 8) is run on this tree after the review, as section 14 has it.
+
+### What is stored where, for the board
+
+- S4.0's run goes to `evidence/s4_0_17A6/run` (the run script is told `--out`); `with_cor1` and the judges of S4.1 look
+  for its verdict there and nowhere else. A stored verdict that is not PASS gives S4.1 no run.
+- The card holds `s2a.bit` already. The image, the lists and the write block go by YMODEM, as in every run.
+
+### For the board, when the owner says
+
+Not yet: by section 14 the review comes first, then the complete set of mutants on this tree, then the owner's word
+for S4.0. The procedure then is S3.0's: a precheck; the image and the set copied beside the run; one run of `s4_0`,
+its result stored and committed as it stands, read, and reported — COR1 first.

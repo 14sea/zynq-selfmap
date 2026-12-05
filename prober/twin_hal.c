@@ -6,7 +6,7 @@
  *
  *   twin gen <far-hex>                      print the readback stream and the cleanup stream
  *   twin genframes <far-hex> <n>            print the stream reading n frames (0: the pad alone; 15: no read), and the FAR-register read stream
- *   twin genreg <n>                         print the stream that reads one word of register n (0 FAR, 1 IDCODE, 2 CTL0, 3 STAT, 4 COR0)
+ *   twin genreg <n>                         print the stream that reads one word of register n (0 FAR, 1 IDCODE, 2 CTL0, 3 STAT, 4 COR0, 5 COR1)
  *   twin guard <lo> <hi> <max> <w0> <w1>..  run the guard on a stream; print its return value
  *   twin run <frames.txt> <params.txt> <result.bin>   run S1a; SM_FAULT selects injected faults
  *
@@ -133,6 +133,31 @@
  *   dstuck                           probe 2 of site 77 takes nothing that is written, and the design says so (bit 31)
  *   dkind                            driven, the sites of kind 2 stay as they were
  *
+ * S4 (docs/s4_plan.md, sections 6 and 14). The engine answers a one-word read of COR1 (SM_CREG=…,cor1:V); its default,
+ * F0000000, is bits UG470's table has reserved, so that no result of the twin is taken for a board's by it; RBCRC_EN is
+ * clear. `twin genwrite <id-hex> <far-hex>` prints the words of a write that stand before the two frames, and those
+ * after them; `twin guardwrite <id-hex> <far-hex> <w0> <w1>..` runs the write guard on a stream. The write block of
+ * stage 10 is SM_WBLK=<file> (hex words), put where the host puts it.
+ * A write is modelled, in stage 10 and in no other (in any other it is a VIOLATION and nothing is written): after RCRC,
+ * an IDCODE word that is the device's but for its four highest bits, and WCFG, the frames of an FDRI write but the
+ * last are written from the address in the register on — the last one stays in the frame buffer, which is general
+ * knowledge of the family and an assumption here. A written bit that is a place of the RAM (SM_RAMMAP) or of a shift
+ * register's output (SM_SRLMAP, registers 0 to 3) sets that cell; every other bit is kept and read back. An IDCODE
+ * word that is not the device's sets ID_ERROR in STAT and the frames are not written. Faults, K the number of the
+ * write, from 1:
+ *   wignored@K                       nothing is written
+ *   wpad@K                           the last frame of the data is written too, to the address after the others
+ *   wother@K wnext@K wfar@K          a bit of the frame written / of the frame after it / of the frame two after that changes with it
+ *   wram@K wsrl@K wcount@K           a cell of the RAM / an output of a shift register changes / the design's count of writes moves
+ *   wstat@K winit@K wbit5@K          STAT reads otherwise afterwards / INT_STS records a falling edge of INIT / bit 5 of INT_STS shows
+ *   werr@K wdrop@K wtimeout@K        the transfer ends with an error bit / takes PCFG_DONE away / never completes
+ *   wctl0@K                          CTL0 reads otherwise afterwards
+ *   wbuf@I                           word I of the buffer a write is built in holds a bit other than what was written to it
+ *   blkfar blkflip                   once a transfer has been made, the write block's first entry reads another address (the next) /
+ *                                    another flip (word 3, bit 5): the block changed after the prober held it to its form
+ *   flip2@R                          frame read R delivers one flipped bit in its second frame
+ *   plflip@N                         read N of a register of the design (from 1; s2a) gives a bit other than it holds
+ *
  * SM_DIRTY=1 (review of 5936a8e): memory holds something when the prober starts, as on a board, where the result of
  * the run before lies where this run's will. Every word then holds a word of its own, and a result that takes in a
  * word neither the prober nor the engine wrote in this run is not written out: the twin says STALE and ends with 4.
@@ -145,7 +170,7 @@
 #include "sm.h"
 
 #define DDR_BASE   0x10000000u
-#define DDR_WORDS  0x00100000u                         /* 4 MiB */
+#define DDR_WORDS  0x00140000u                         /* 5 MiB: the prober's four areas, and since S4 the buffer of a write above them (WR_BUF) */
 #define DIRTY(i)   (0xD1E70000u | ((uint32_t)(i) & 0xFFFFu))   /* SM_DIRTY: what a word holds that nothing has written */
 static uint32_t ddr[DDR_WORDS];
 static unsigned char wrote[DDR_WORDS];                    /* SM_DIRTY: the words the prober or the engine has written in this run */
@@ -177,7 +202,8 @@ static uint32_t shows(uint32_t position)
 static uint32_t queue[4096]; static unsigned q_n, q_at;
 
 /* configuration registers a read-only stage may read one word of, beside FAR (S2.0) */
-static uint32_t creg_idcode = 0x13722093u, creg_ctl0 = 0x00000501u, creg_stat = 0x401079FCu, creg_cor0 = 0xF2003FE5u;
+static uint32_t creg_idcode = 0x13722093u, creg_ctl0 = 0x00000501u, creg_stat = 0x401079FCu, creg_cor0 = 0xF2003FE5u, creg_cor1 = 0xF0000000u;
+static int stage10, wcfg, id_ok; static unsigned n_w, n_pl_rd, last_reg = 0xFFFFu;      /* S4: the write, and the number of the last one */
 static unsigned n_stat_reads; static int disturbed;
 
 /* the PS side of the PL, and the probe design s2a */
@@ -337,6 +363,68 @@ static const uint32_t *frame(uint32_t far)
     return changed;
 }
 
+/* S4: one frame written at an address. A bit that is a place of the RAM or of a shift register's output sets the cell
+ * (frame() gives such a place from the cell); the frame itself is kept, made new if the file of frames had none. */
+static void frame_store(uint32_t far, const uint32_t *words)
+{
+    unsigned i;
+    for (i = 0; i < n_places; i++)
+        if (place[i].far == far) {
+            uint32_t v = ((words[place[i].word] >> place[i].bit) & 1u) ^ place[i].inv;
+            pl_ram[place[i].addr] = (pl_ram[place[i].addr] & ~(1u << place[i].mem)) | v << place[i].mem;
+        }
+    for (i = 0; i < n_srl_places; i++)
+        if (srl_place[i].far == far && srl_place[i].mem < 4u) {
+            uint32_t v = ((words[srl_place[i].word] >> srl_place[i].bit) & 1u) ^ srl_place[i].inv;
+            pl_srl[srl_place[i].addr] = (pl_srl[srl_place[i].addr] & ~(1u << srl_place[i].mem)) | v << srl_place[i].mem;
+        }
+    for (i = 0; i < n_frames; i++) if (f_far[i] == far) break;
+    if (i == n_frames) {
+        if (n_frames >= MAX_FRAMES) { printf("VIOLATION more frames written than the twin has room for\n"); wild(); return; }
+        f_far[n_frames++] = far;
+    }
+    memcpy(f_words[i], words, sizeof f_words[i]);
+}
+static void frame_flip(uint32_t far, uint32_t word, uint32_t bit)            /* a fault: one bit of a kept frame changes */
+{
+    uint32_t now[FRAME_WORDS]; unsigned i;
+    memset(now, 0, sizeof now);
+    for (i = 0; i < n_frames; i++) if (f_far[i] == far) memcpy(now, f_words[i], sizeof now);
+    now[word] ^= 1u << bit;
+    for (i = 0; i < n_frames; i++) if (f_far[i] == far) break;
+    if (i == n_frames) { if (n_frames >= MAX_FRAMES) return; f_far[n_frames++] = far; }
+    memcpy(f_words[i], now, sizeof now);
+}
+
+/* S4: the data of an FDRI write, `count` words from `d` on */
+static void engine_write(const uint32_t *d, uint32_t count)
+{
+    uint32_t frames = count / FRAME_WORDS, j, f = far_reg, first = far_reg;
+    n_w++;
+    printf("WRITE %u far=%08x words=%u\n", n_w, far_reg, count);
+    if (!stage10) { printf("VIOLATION a write of frames in a stage that may not write\n"); return; }
+    if (count % FRAME_WORDS || frames < 2u) printf("VIOLATION a write of %u words is not whole frames and one more\n", count);
+    if (!wcfg) { printf("VIOLATION a write of frames without WCFG\n"); return; }
+    if (!id_ok) { creg_stat |= 0x00008000u; return; }                         /* ID_ERROR: nothing is written */
+    if (!fault_at("wignored", n_w)) {
+        for (j = 0; j + 1u < frames; j++, f = succ(f)) frame_store(f, d + FRAME_WORDS * j);
+        if (fault_at("wpad", n_w) && frames) frame_store(f, d + FRAME_WORDS * (frames - 1u));
+    }
+    far_reg = f;
+    if (fault_at("wother", n_w)) frame_flip(first, 3u, 16u);
+    if (fault_at("wnext", n_w))  frame_flip(succ(first), 3u, 16u);
+    if (fault_at("wfar", n_w))   frame_flip(succ(succ(first)), 3u, 16u);
+    if (fault_at("wram", n_w))   pl_ram[9] ^= 0x4u;
+    if (fault_at("wsrl", n_w))   pl_srl[3] ^= 0x1u;
+    if (fault_at("wcount", n_w)) pl_ram_writes = (pl_ram_writes + 1u) & 0xFFFFu;
+    if (fault_at("wstat", n_w))  creg_stat |= 0x00000001u;
+    if (fault_at("winit", n_w))  reg_sts |= 0x00000001u;
+    if (fault_at("wbit5", n_w))  reg_sts |= STS_SEU_ERR;
+    if (fault_at("werr", n_w))   reg_sts |= 0x00008000u;
+    if (fault_at("wdrop", n_w))  reg_sts &= ~STS_PCFG_DONE;
+    if (fault_at("wctl0", n_w))  creg_ctl0 |= 0x00000010u;
+}
+
 static void engine_feed(const uint32_t *w, uint32_t n)
 {
     uint32_t i = 0, x, type, op, reg, count, k, f;
@@ -350,20 +438,25 @@ static void engine_feed(const uint32_t *w, uint32_t n)
         type = x >> 29; op = (x >> 27) & 3u;
         if (type == 1u) {
             reg = (x >> 13) & 0x3FFFu; count = x & 0x7FFu;
+            last_reg = reg;
             if (op == 2u) {                              /* write */
+                if (reg == 2u && count == 0u && !stage10) printf("VIOLATION an FDRI header in a stage that may not write\n");
                 for (k = 0; k < count && i < n; k++, i++) {
                     if (reg == 4u) {
-                        if (w[i] == CMD_RCFG) rcfg = 1;
-                        else if (w[i] == CMD_DESYNC) { synced = 0; rcfg = 0; }
+                        if (w[i] == CMD_RCFG) { rcfg = 1; wcfg = 0; }
+                        else if (w[i] == CMD_DESYNC) { synced = 0; rcfg = 0; wcfg = 0; id_ok = 0; }
+                        else if (stage10 && w[i] == CMD_RCRC) ;                                   /* S4: nothing to model */
+                        else if (stage10 && w[i] == CMD_WCFG) { wcfg = 1; rcfg = 0; }
                         else printf("VIOLATION CMD %08x\n", w[i]);
                     } else if (reg == 1u) far_reg = w[i];
+                    else if (stage10 && reg == 12u) { id_ok = !((w[i] ^ creg_idcode) & ID_MASK); if (!id_ok) creg_stat |= 0x00008000u; }
                     else printf("VIOLATION write to register %u\n", reg);
                 }
             } else if (op == 1u) {                       /* read header */
                 if (reg == 1u && count == 1u) { q_n = q_at = 0; queue[q_n++] = shows(far_reg); }      /* the FAR register */
-                else if ((reg == 12u || reg == 5u || reg == 7u || reg == 9u) && count == 1u) {         /* IDCODE, CTL0, STAT, COR0 */
+                else if ((reg == 12u || reg == 5u || reg == 7u || reg == 9u || reg == 14u) && count == 1u) {   /* IDCODE, CTL0, STAT, COR0, COR1 */
                     q_n = q_at = 0;
-                    queue[q_n++] = reg == 12u ? creg_idcode : reg == 5u ? creg_ctl0 : reg == 9u ? creg_cor0
+                    queue[q_n++] = reg == 12u ? creg_idcode : reg == 5u ? creg_ctl0 : reg == 9u ? creg_cor0 : reg == 14u ? creg_cor1
                                  : creg_stat ^ (fault_on("statmoves") ? n_stat_reads++ << 4 : 0u);
                     if (fault_on("regdisturbs")) disturbed = 1;
                 }
@@ -371,6 +464,12 @@ static void engine_feed(const uint32_t *w, uint32_t n)
             } else printf("VIOLATION type-1 op %u\n", op);
         } else if (type == 2u) {
             count = x & 0x07FFFFFFu;
+            if (op == 2u && last_reg == 2u) {            /* S4: the data of an FDRI write */
+                if (i + count > n) { printf("VIOLATION a write of %u words runs past the end of the stream\n", count); return; }
+                engine_write(w + i, count);
+                i += count;
+                continue;
+            }
             if (op != 1u) { printf("VIOLATION type-2 op %u\n", op); continue; }
             if (!rcfg) printf("VIOLATION read without RCFG\n");
             q_n = q_at = 0;
@@ -393,7 +492,9 @@ static void dma_execute(uint32_t dlen)
     if (fault_at("err", n_dma)) { reg_sts |= 0x00040000u; return; }           /* RX_FIFO_OV */
     if (dma_dst == PCAP_ENDPOINT && (dma_src & 3u) == DMA_HOLD_TAG && dlen == 0u) {
         uint32_t a = dma_src & ~3u;
-        if (!in(a, CMD_BUF, 64u)) printf("VIOLATION command source %08x\n", a);
+        if (a == WR_BUF && dma_slen == WSTREAM_WORDS) {                       /* S4: a write comes from its own buffer, whole */
+            if (fault_at("wtimeout", n_w + 1u)) { n_w++; return; }                /* never completes; nothing reaches the engine */
+        } else if (!in(a, CMD_BUF, 64u)) printf("VIOLATION command source %08x\n", a);
         engine_feed(&ddr[(a - DDR_BASE) / 4u], dma_slen);
     } else if (dma_src == PCAP_ENDPOINT && (dma_dst & 3u) == DMA_HOLD_TAG && dma_slen == 0u) {
         uint32_t a = dma_dst & ~3u;
@@ -413,6 +514,7 @@ static void dma_execute(uint32_t dlen)
             for (i = 0; i < n && q_at < q_n; i++) { ddr[(a - DDR_BASE) / 4u + i] = queue[q_at++]; wrote[(a - DDR_BASE) / 4u + i] = 1; }
             if (fault_at("padnz", n_read_dma)) { ddr[(a - DDR_BASE) / 4u + 7u] = 0x00000100u; wrote[(a - DDR_BASE) / 4u + 7u] = 1; }
             if (fault_at("flip", n_read_dma)) ddr[(a - DDR_BASE) / 4u + FRAME_WORDS + 3u] ^= 0x00010000u;
+            if (fault_at("flip2", n_read_dma) && dlen >= 3u * FRAME_WORDS) ddr[(a - DDR_BASE) / 4u + 2u * FRAME_WORDS + 3u] ^= 0x00010000u;
             if (fault_at("flip3", n_read_dma) && dlen >= 4u * FRAME_WORDS) ddr[(a - DDR_BASE) / 4u + 3u * FRAME_WORDS + 3u] ^= 0x00010000u;
         }
     } else {
@@ -584,6 +686,7 @@ uint32_t hal_rd(uint32_t a)
     case PL_BASE + PL_WRITES:   v = (pl_ram_writes + (fault_on("plcount") ? 1u : 0u)) | pl_srl_shifts << 16; break;
     default:             v = 0; printf("VIOLATION read %08x\n", a); wild(); break;
     }
+    if (a >= PL_BASE && a < PL_BASE + PL_SPAN && fault_at("plflip", ++n_pl_rd)) v ^= 0x1u;
     if (a != DEVCFG_INT_STS) wait_over();
     printf("R %08x %08x\n", a, v);
     return v;
@@ -637,16 +740,21 @@ uint32_t hal_mem_rd(uint32_t a)
 {
     wait_over();
     if (!(in(a, RESULT_ADDR, RESULT_MAX_WORDS) || in(a, PARAM_ADDR, PARAM_WORDS) || in(a, DST_BUF, DATA2_WORDS)
-          || in(a, LIST_ADDR, LIST_MAX) || in(a, ACC_ADDR, 2u * ACC_MAX)))
+          || in(a, LIST_ADDR, LIST_MAX) || in(a, ACC_ADDR, 2u * ACC_MAX)
+          || (stage10 && (in(a, WBLK_ADDR, WBLK_WORDS) || in(a, WR_BUF, WSTREAM_WORDS)))))
         { printf("VIOLATION memory read %08x\n", a); wild(); return 0; }
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * WB_ENTRIES && fault_on("blkfar")) return ddr[(a - DDR_BASE) / 4u] + 1u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (WB_ENTRIES + 1u) && fault_on("blkflip")) return 3u << 8 | 5u;
     return ddr[(a - DDR_BASE) / 4u];
 }
 
 void hal_mem_wr(uint32_t a, uint32_t v)
 {
     wait_over();
-    if (!(in(a, RESULT_ADDR, RESULT_MAX_WORDS) || in(a, CMD_BUF, STREAM_WORDS) || in(a, DST_BUF, DATA2_WORDS)))
+    if (!(in(a, RESULT_ADDR, RESULT_MAX_WORDS) || in(a, CMD_BUF, STREAM_WORDS) || in(a, DST_BUF, DATA2_WORDS)
+          || (stage10 && in(a, WR_BUF, WSTREAM_WORDS))))
         { printf("VIOLATION memory write %08x\n", a); wild(); return; }
+    if (stage10 && in(a, WR_BUF, WSTREAM_WORDS) && fault_at("wbuf", (a - WR_BUF) / 4u)) v ^= 0x00000100u;   /* S4: the buffer does not hold what was written to it */
     ddr[(a - DDR_BASE) / 4u] = v;
     wrote[(a - DDR_BASE) / 4u] = 1;
 }
@@ -683,6 +791,19 @@ int main(int argc, char **argv)
         uint32_t f[FARRD_WORDS];
         sm_reg_read_stream((uint32_t)strtoul(argv[2], 0, 10), f);
         for (i = 0; i < FARRD_WORDS; i++) printf("%08x%c", f[i], i + 1 < FARRD_WORDS ? ' ' : '\n');
+        return 0;
+    }
+    if (argc >= 4 && !strcmp(argv[1], "genwrite")) {    /* S4: the words of a write before the two frames, and those after them */
+        uint32_t h[WS_DATA], t[WSTREAM_WORDS - WS_TAIL];
+        sm_write_head((uint32_t)strtoul(argv[2], 0, 16), (uint32_t)strtoul(argv[3], 0, 16), h); sm_write_tail(t);
+        for (i = 0; i < WS_DATA; i++) printf("%08x%c", h[i], i + 1 < WS_DATA ? ' ' : '\n');
+        for (i = 0; i < WSTREAM_WORDS - WS_TAIL; i++) printf("%08x%c", t[i], i + 1 < WSTREAM_WORDS - WS_TAIL ? ' ' : '\n');
+        return 0;
+    }
+    if (argc >= 4 && !strcmp(argv[1], "guardwrite")) {  /* S4: the write guard on a stream, put where a write is built */
+        stage10 = 1;
+        for (i = 0; i + 4 < (unsigned)argc + 0u && i < WSTREAM_WORDS + 8u; i++) ddr[(WR_BUF - DDR_BASE) / 4u + i] = (uint32_t)strtoul(argv[4 + i], 0, 16);
+        printf("%08x\n", sm_guard_write(i, (uint32_t)strtoul(argv[2], 0, 16), (uint32_t)strtoul(argv[3], 0, 16)));
         return 0;
     }
     if (argc >= 5 && !strcmp(argv[1], "guard")) {
@@ -726,6 +847,8 @@ int main(int argc, char **argv)
         if (load_words(argv[3], &ddr[(PARAM_ADDR - DDR_BASE) / 4u], PARAM_WORDS) < 0) return 2;
         if (getenv("SM_LIST") && load_words(getenv("SM_LIST"), &ddr[(LIST_ADDR - DDR_BASE) / 4u], LIST_MAX + 8u) < 0) return 2;
         if (getenv("SM_ACC") && load_words(getenv("SM_ACC"), &ddr[(ACC_ADDR - DDR_BASE) / 4u], 2u * ACC_MAX + 8u) < 0) return 2;
+        if (getenv("SM_WBLK") && load_words(getenv("SM_WBLK"), &ddr[(WBLK_ADDR - DDR_BASE) / 4u], WBLK_WORDS + 8u) < 0) return 2;
+        stage10 = ddr[(PARAM_ADDR - DDR_BASE) / 4u + P_MAGIC] == PARAM_MAGIC && ddr[(PARAM_ADDR - DDR_BASE) / 4u + P_STAGE] == 10u;
         shifts_allowed = getenv("SM_SHIFTS") && !strcmp(getenv("SM_SHIFTS"), "allowed");
         if (getenv("SM_RAMMAP")) {
             FILE *m = fopen(getenv("SM_RAMMAP"), "r"); unsigned long a, b, c, d, e, g;
@@ -834,7 +957,7 @@ int main(int argc, char **argv)
             const char *s = getenv("SM_CREG"); char *e;
             while (*s) {
                 uint32_t *which = !strncmp(s, "idcode:", 7) ? &creg_idcode : !strncmp(s, "ctl0:", 5) ? &creg_ctl0 : !strncmp(s, "stat:", 5) ? &creg_stat
-                                : !strncmp(s, "cor0:", 5) ? &creg_cor0 : 0;
+                                : !strncmp(s, "cor0:", 5) ? &creg_cor0 : !strncmp(s, "cor1:", 5) ? &creg_cor1 : 0;
                 if (!which) return 2;
                 *which = (uint32_t)strtoul(strchr(s, ':') + 1, &e, 16);
                 s = *e == ',' ? e + 1 : e;

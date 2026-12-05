@@ -35,7 +35,7 @@ The commit of the prediction is earlier than the run on the board.
 | S1b | Census of the frame addresses | Complete. Grading: no difference. |
 | S2 | Position of the bits of LUT RAM and of shift registers | Complete. All six steps, S2.0 to S2.5, are complete on the board. Grading: no difference. The owner closed S2 on 2026-11-26, after the review in `docs/s2_review.md`. |
 | S3 | State of flip-flops (not mandatory) | Complete. All five steps, S3.0 to S3.4, are complete on the board. Grading: no measured place differs; the rule is incorrect at 700 sites that were not measured. The owner closed S3 on 2026-12-04. The record of each step is in `docs/s3_plan.md`. |
-| S4 | First write to the configuration memory | Planned. The owner agreed the plan on 2026-12-05 (`docs/s4_plan.md`). No program for S4 is written, and no board run is made. |
+| S4 | First write to the configuration memory | In work. The owner agreed the plan on 2026-12-05 (`docs/s4_plan.md`). The programs for the first two steps (S4.0, S4.1) are written and tested on the host (section 16 of the plan). No board run is made, and nothing is written to the configuration memory. |
 | S5 | LUTs of SLICEL sites | Not started |
 | S6 | Grading and report | Not started |
 
@@ -157,7 +157,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 1,606 tests. They take approximately 14 minutes.
+There are 1,722 tests. They take approximately 16 minutes.
 
 These tools are necessary:
 

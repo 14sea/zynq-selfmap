@@ -1,0 +1,919 @@
+"""S4.0 and S4.1 on the host — docs/s4_plan.md, sections 14 and 15: the lists a run is given, the three sets, the judge
+of stage 10 and of the step, and the run script's part.
+
+The device is the made-up one of the twin's tests (tests/test_prober_s2_2.py): the RAM's 256 cells lie in three frames
+of a column of seven, the shift registers' places in four frames of a column of six. What the judge is given as
+"stored by earlier steps" is made up to fit it, in the form the stored documents have."""
+from __future__ import annotations
+
+import json
+import struct
+import subprocess
+import sys
+import unittest
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "host"))
+sys.path.insert(0, str(ROOT / "tests"))
+import s1a_run  # noqa: E402
+import s2_2_shares  # noqa: E402
+import s2_3_states as st9  # noqa: E402
+import s4_0_judge  # noqa: E402
+import s4_1_states as st  # noqa: E402
+import s4_1a_judge  # noqa: E402
+import s4_1b_judge  # noqa: E402
+import s4_judge  # noqa: E402
+import test_prober_s2_2 as T8  # noqa: E402
+import test_prober_s2_3 as T9  # noqa: E402
+import test_prober_s4 as T  # noqa: E402
+import test_s2_2_host as H8  # noqa: E402
+import test_s2_3_host as H9  # noqa: E402
+import scratch_dirs  # noqa: E402
+from test_prober_s2_3 import DESIGN  # noqa: E402
+from test_prober_s4 import F, IMAGE_BYTES, IMAGE_SHA256, Run  # noqa: E402
+
+BUILD = ROOT / "build" / "prober"
+CENSUS = T8.census()
+CELLS = T9.ram_map()                                   # (RAM address, memory, frame address, word, bit, inverted): frames 0xa03 to 0xa05
+SRL_FRAMES = (0xB02, 0xB03, 0xB04, 0xB05)
+
+
+def srl_cells() -> list[tuple[int, int, int, int, int, int]]:
+    """Where the 128 outputs of the shift registers show: one place each, in four frames of the third column."""
+    return [(a, k, SRL_FRAMES[k], 7 + a, (3 * a + k) % 32, 0) for k in range(4) for a in range(st9.SRL_DEPTH)]
+
+
+def as_stored(cells) -> dict:
+    """A map as an earlier step stored it, as far as S4 reads it: entries with an address frame/word/bit."""
+    return {"entries": [{"address": f"{far:#010x}/{word}/{bit}"} for _, _, far, word, bit, _ in cells]}
+
+
+RAM_MAP, SRL_MAP = as_stored(CELLS), as_stored(srl_cells())
+UNDER = {"IDCODE": "0x13722093", "CTL0": "0x00000501", "STAT": "0x401079fc", "COR0": "0xf2003fe5"}   # what the twin's registers read
+COR1 = "0xf0000000"
+_memo: dict = {}
+
+
+def once(name, make):
+    if name not in _memo:
+        _memo[name] = make()
+    return _memo[name]
+
+
+def plan(kind: str) -> dict:
+    return st.plan(kind, DESIGN, CENSUS, RAM_MAP, SRL_MAP)
+
+
+def base_frames() -> dict:
+    """What a run of S2.3's first state stored on this device: the frames of the RAM's column, by address."""
+    def make():
+        r = T9.Run(states=st9.code_run()[:1], reads=plan(st.NONE)["reads"], cells=CELLS, srl_cells=srl_cells())
+        assert r.status == 1, r.status
+        return s4_judge.frames_of_state_0(r.words)
+    return once("base frames", make)
+
+
+def known(kind: str, **over) -> dict:
+    k = dict(DESIGN, census=CENSUS, ram_map=RAM_MAP, srl_map=SRL_MAP, registers_under_s2a=dict(UNDER))
+    if kind == st.NONE:
+        k["frames_of_s2_3_state_0"] = base_frames()
+    else:
+        k["cor1_in_s4_0"] = COR1
+    k.update(over)
+    return {a: b for a, b in k.items() if b is not None}
+
+
+def twin(kind: str, fault: str = "", creg: str = "", **over) -> tuple[dict, Run]:
+    p = plan(kind)
+    words = {} if kind != st.NONE else {"w23": 0}
+    words.update(over)
+    return p, Run(kind, fault=fault, creg=creg, entries=p["entries"], wblk=p["wblk"], reads=p["reads"], cells=CELLS, srl_cells=srl_cells(), **words)
+
+
+def planned(p: dict, r: Run) -> list[int]:
+    return list(r.params) + s2_2_shares.list_words(p["reads"]) + p["acc"] + p["wblk"]
+
+
+def judged(kind: str, p: dict, r: Run, kn: dict | None = None, words=None, plan_words=None) -> dict:
+    return s4_judge.judge_kind(r.words if words is None else words, known(kind) if kn is None else kn, planned(p, r) if plan_words is None else plan_words, kind)
+
+
+def clean(kind: str) -> tuple[dict, Run, dict]:
+    def make():
+        p, r = twin(kind)
+        return p, r, judged(kind, p, r)
+    return once(("clean", kind), make)
+
+
+def has(v: dict, text: str) -> bool:
+    return any(text in p for p in v["problems"])
+
+
+class Plan(unittest.TestCase):
+    def test_the_run_with_no_write_is_the_first_state_of_s2_3_s_code_run(self):
+        p = plan(st.NONE)
+        self.assertEqual(p["entries"], st9.accesses(st9.code_run()[:1], DESIGN))
+        self.assertEqual((len(p["states"]), p["writes"], p["wblk"], p["write"], p["write_list"]), (1, 0, [], None, []))
+        self.assertEqual(p["reads"], s2_2_shares.reads_of(T9.COLUMN), "the column of the RAM alone")
+        self.assertEqual(p["records"], 2 + 10 + len(p["reads"]))
+
+    def test_the_two_runs_that_write(self):
+        for kind, ram, made in ((st.LOADED, st9.base(), 0), (st.SET, st9.code(0), st9.DEPTH)):
+            p = plan(kind)
+            e = p["entries"]
+            marks = [(i, v) for i, (k, a, v) in enumerate(e) if k == st.A_MARK]
+            self.assertEqual([v for _, v in marks], [st.MARK_FRAMES, st.MARK_END, st.MARK_WRITE, st.MARK_FRAMES, st.MARK_END, st.MARK_FRAMES, st.MARK_END],
+                             "three states; the write in the middle one, before its frames")
+            self.assertEqual([s["name"] for s in p["states"]], ["before", "the write", "after"])
+            self.assertEqual((p["writes"], p["write_list"], p["write"]), (1, [(F, st.FLIP_NONE)], {"address": F, "next": F + 1}))
+            reg = st9.registers(DESIGN)
+            data_writes = [i for i, (k, a, v) in enumerate(e) if k == st.A_WRITE and a == reg["RAM_DATA"]]
+            self.assertEqual(len(data_writes), made)
+            self.assertTrue(all(i < marks[0][0] for i in data_writes), "the RAM is set before anything is read")
+            self.assertEqual({v for k, a, v in e if k == st.A_EXPECT and a == reg["WRITES"]}, {made})
+            readings = [v for k, a, v in e if k == st.A_EXPECT and a == reg["RAM_DATA"]]
+            self.assertEqual(len(readings), 7 * st9.DEPTH, "seven sets of readings: two a state, and one more around the write")
+            self.assertEqual(readings, ram * 7)
+            self.assertEqual(sum(1 for k, a, v in e if k == st.A_READ and a == reg["COUNT"]), 14, "the counter twice in every set of readings")
+            self.assertEqual(p["may_write"], st9.may_write(e, DESIGN))
+            self.assertFalse(p["may_write"] >> 0x18 & 1, "no run shifts")
+            self.assertEqual(p["reads"], s2_2_shares.reads_of(T9.COLUMN) + s2_2_shares.reads_of([0xB00 + m for m in range(6)]), "both columns")
+            self.assertEqual(p["records"], 2 + 10 + 3 * len(p["reads"]) + 5)
+            self.assertEqual(p["result_words"], p["hdr"] + p["records"] * 480)
+
+    def test_the_block_of_a_run_that_writes_names_one_address_one_write_and_no_place(self):
+        b = plan(st.LOADED)["wblk"]
+        self.assertEqual(b, [st.WBLK_MAGIC, 1, F, 0, 0, 0, 0] + [0] * 24 + [1, F, st.FLIP_NONE])
+        self.assertEqual(len(b), 34)
+
+    def test_the_address_written_is_the_first_frame_with_cells_and_the_next_is_one_too(self):
+        self.assertEqual(st.target(CENSUS, RAM_MAP), (F, F + 1))
+        with self.assertRaises(ValueError):
+            st.target(CENSUS, as_stored([c for c in CELLS if c[2] != F + 1]))    # the frame after the first has no cell
+        with self.assertRaises(ValueError):
+            st.target(CENSUS, as_stored([(0, 0, 0xA06, 1, 1, 0)]))               # the last of its column: nothing after it
+        with self.assertRaises(ValueError):
+            st.target(CENSUS, as_stored([(0, 0, 0xA03, 1, 1, 0), (0, 1, 0xA81, 1, 1, 0)]))   # two columns
+        with self.assertRaises(ValueError):
+            st.target(CENSUS, as_stored(CELLS + srl_cells()[:1]))                # every frame of the RAM, and one place in another column
+        with self.assertRaises(ValueError):
+            st.target(CENSUS, as_stored(CELLS + [(0, 0, 0x00C00000, 1, 1, 0)]))  # and one in a frame the census does not have
+        for no_map in ({}, {"entries": []}, {"entries": [{"address": "a03/1/1"}]}, {"entries": [{}]}, [], None):
+            with self.assertRaises(ValueError):
+                st.frames_of(no_map)
+
+    def test_on_the_board_s_own_records_the_write_is_at_the_first_frame_of_the_ram(self):
+        """From the census and what S2.3 and S2.4 stored, and from nothing written in a program: the address the plan
+        names (docs/s4_plan.md, section 13, point 6) and the two columns of 36 frames."""
+        census = json.loads(s2_2_shares.CENSUS.read_text())
+        ram, srl = json.loads(st.RAM_MAP.read_text()), json.loads(st.SRL_MAP.read_text())
+        self.assertEqual(st.target(census, ram), (0x00401220, 0x00401221))
+        self.assertEqual(st.frames_of(ram), [0x00401220, 0x00401221, 0x00401222, 0x00401223])
+        r = st.reads(st.LOADED, census, ram, srl)
+        self.assertEqual((len(r), sum(n for _, n in r)), (24, 72))
+        self.assertEqual((r[0][0], r[11][0] + r[11][1] - 1, r[12][0], r[23][0] + r[23][1] - 1), (0x00401200, 0x00401223, 0x00001800, 0x00001823))
+        self.assertEqual(st.reads(st.NONE, census, ram, srl), r[:12])
+
+    def test_a_block_that_cannot_be_is_not_made(self):
+        ok = st.write_block([F], [(F, 3, 0x20)], [(F, 3 << 8 | 5)])
+        self.assertEqual((ok[6], ok[7:10], ok[31:]), (1, [F, 3, 0x20], [1, F, 3 << 8 | 5]))
+        for fars, places, entries in (([], [], [(F, st.FLIP_NONE)]), ([F] * 2, [], [(F, st.FLIP_NONE)]), ([F, F + 1, F + 2, F + 3, F + 4], [], [(F, st.FLIP_NONE)]),
+                                      ([F], [(F + 1, 3, 1)], [(F, st.FLIP_NONE)]), ([F], [(F, 101, 1)], [(F, st.FLIP_NONE)]), ([F], [], [(F + 1, st.FLIP_NONE)]),
+                                      ([F], [], [(F, 3 << 8 | 5)]), ([F], [(F, 3, 0x20)], [(F, 3 << 8 | 4)]), ([F], [(F, 3, 0x20)], [(F, 4 << 8 | 5)]),
+                                      ([F], [], [(F, st.FLIP_NONE)] * 129), ([F], [(F, 0, 1)] * 9, [(F, st.FLIP_NONE)]), ([F], [], [])):
+            with self.assertRaises(ValueError, msg=f"{fars} {places} {entries[:2]}"):
+                st.write_block(fars, places, entries)
+        self.assertEqual(st.write_block([], [], []), [])
+
+    def test_the_bounds_and_the_layout_of_the_block_are_the_image_s(self):
+        """What this program holds of the prober's is what prober/sm.h has: the four bounds, the mark, the block."""
+        h = (ROOT / "prober" / "sm.h").read_text()
+        import re
+        def define(name: str) -> int:
+            return int(re.search(rf"#define {name}\s+(0x[0-9A-Fa-f]+|\d+)u", h).group(1), 0)
+        self.assertEqual((st.MAX_WRITE_FARS, st.MAX_PLACES, st.MAX_WRITES, st.MARK_WRITE, st.FLIP_NONE, st.WBLK_MAGIC),
+                         tuple(define(n) for n in ("MAX_WRITE_FARS", "MAX_PLACES_W", "MAX_WRITES", "MARK_WRITE", "FLIP_NONE", "WBLK_MAGIC_VALUE")))
+        self.assertEqual((st.REGS, st.WRITE_RECORDS, st.FRAME_WORDS), (define("REGS10"), define("WRITE_RECORDS"), define("FRAME_WORDS")))
+        self.assertEqual((st.WB_FARS, st.WB_N_PLACES, st.WB_PLACES, st.WB_N_ENTRIES, st.WB_ENTRIES), (2, 2 + st.MAX_WRITE_FARS, 3 + st.MAX_WRITE_FARS,
+                                                                                                      3 + st.MAX_WRITE_FARS + 3 * st.MAX_PLACES, 4 + st.MAX_WRITE_FARS + 3 * st.MAX_PLACES))
+        self.assertIn("enum { WB_MAGIC, WB_N_FARS, WB_FARS, WB_N_PLACES = WB_FARS + MAX_WRITE_FARS, WB_PLACES,", h)
+        self.assertEqual((s4_judge.P_USED, s4_judge.STAGE, s4_judge.C_W_UNSTABLE, s4_judge.C_W_GATE), (0xF7FD82BF, 10, define("C_W_UNSTABLE"), define("C_W_GATE")))
+        self.assertEqual((s4_judge.OP_REG, s4_judge.OP_WREAD, s4_judge.KIND_WRITE, s4_judge.WS_WORDS, s4_judge.WS_DATA),
+                         (define("OP10_REG"), define("OP10_WREAD"), define("KIND_WRITE"), 231, define("WS_DATA")))
+
+    def test_no_run_of_another_kind(self):
+        for what in (st.states, lambda k: st.accesses(k, DESIGN)):
+            with self.assertRaises(ValueError):
+                what("both")
+
+
+class TheJudge(unittest.TestCase):
+    def test_the_three_runs_pass_on_the_twin(self):
+        for kind in st.KINDS:
+            p, r, v = clean(kind)
+            self.assertEqual((v["verdict"], v["problems"]), ("PASS", []), kind)
+            self.assertEqual((v["run"]["went_through"], v["run"]["kind"], r.n_records), (True, kind, p["records"]))
+            self.assertEqual(v["expected_console"], ["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (p["records"], p["result_words"])])
+            self.assertEqual(len(v["writes"]), 0 if kind == st.NONE else 1)
+            self.assertEqual(v["frames"]["bits_that_differ"], 0)
+
+    def test_what_the_verdict_of_a_write_says(self):
+        for kind in (st.LOADED, st.SET):
+            p, r, v = clean(kind)
+            w = v["writes"][0]
+            self.assertEqual((w["address"], w["flip"], w["sent"], w["b_is_a"], w["stream_is_the_plan_s"], w["c_is_what_was_sent"], w["whole"]),
+                             (f"{F:#010x}", None, True, True, True, True, True))
+            self.assertEqual(len(w["records"]), 5)
+            self.assertEqual(w["stat_after"], UNDER["STAT"])
+            self.assertIn("that a frame was written", v["run"]["what_it_cannot_show"])
+            self.assertEqual(v["registers_held_to"], dict(UNDER, COR1=COR1))
+            self.assertEqual(v["pl"]["writes_to_the_ram_by_user_logic"], 0 if kind == st.LOADED else 64)
+
+    def test_s4_0_reports_cor1_and_what_follows_from_it(self):
+        p, r, v = clean(st.NONE)
+        self.assertEqual((v["finding"]["COR1"], v["finding"]["RBCRC_EN"]), (COR1, 0))
+        self.assertIn("it is not zero", v["finding"]["what_follows"])
+        self.assertEqual(v["frames"]["held_to_s2_3_s_first_state"], 7)
+        p, r = twin(st.NONE, creg="cor1:00000000")
+        v = judged(st.NONE, p, r)
+        self.assertEqual((v["verdict"], v["finding"]["COR1"], v["finding"]["what_follows"]), ("PASS", "0x00000000", "the word S4.1's runs are given for COR1"))
+        p, r = twin(st.NONE, creg="cor1:00000100")
+        v = judged(st.NONE, p, r)
+        self.assertEqual((v["verdict"], v["finding"]["RBCRC_EN"]), ("PASS", 1), "the run passes: the judge has no known answer for COR1 (outcome 2)")
+        self.assertIn("S4 STOPS HERE", v["finding"]["what_follows"])
+        self.assertEqual(v["registers"]["COR1"]["fields"]["RBCRC_EN"], 1)
+
+    def test_a_register_that_does_not_read_what_s3_0_read(self):
+        for creg, name in (("ctl0:00000401", "CTL0"), ("cor0:02003fe5", "COR0"), ("stat:401079fd", "STAT"), ("idcode:13722094", "IDCODE")):
+            p, r = twin(st.NONE, creg=creg)
+            v = judged(st.NONE, p, r)
+            self.assertEqual(v["verdict"], "FAIL", creg)
+            self.assertTrue(has(v, f"{name} reads "), creg)
+
+    def test_s4_0_a_frame_that_is_not_what_s2_3_stored(self):
+        p, r, _ = clean(st.NONE)
+        base = {k: list(v) for k, v in base_frames().items()}
+        base[f"{0xA04:#010x}"][17] ^= 1 << 9
+        v = judged(st.NONE, p, r, known(st.NONE, frames_of_s2_3_state_0=base))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertTrue(has(v, "the frame 0x00000a04 differs from what S2.3's code run stored for that state in 1 bit(s): word 17 bit 9"))
+        del base[f"{0xA06:#010x}"]
+        v = judged(st.NONE, p, r, known(st.NONE, frames_of_s2_3_state_0=base))
+        self.assertTrue(has(v, "S2.3's code run has no reading of 0x00000a06"))
+
+
+REC, DATA, FARBLK = 480, 76, 68
+
+
+class TheJudgeAndAFlip(unittest.TestCase):
+    def test_a_run_that_changes_a_bit_is_held_to_its_flip_by_the_stage_and_is_no_run_of_s4_1(self):
+        """The flip the image has from the start (S4.2's), in the lists of S4.1: the judge of the stage makes the stream
+        again from reading B with the flip, and holds reading C to what was sent; the step says the run is not its own."""
+        p = plan(st.LOADED)
+        cells = {(c[2], c[3], c[4]) for c in CELLS}
+        word, bit = next((w, b) for w in range(1, 101) for b in range(32) if (F, w, b) not in cells)   # a bit of the frame that is no cell of the RAM
+        wblk = st.write_block([F], [(F, word, 1 << bit)], [(F, word << 8 | bit)])
+        r = Run(st.LOADED, entries=p["entries"], wblk=wblk, reads=p["reads"], cells=CELLS, srl_cells=srl_cells())
+        self.assertEqual((r.status, r.violations), (1, []))
+        words = list(r.params) + s2_2_shares.list_words(p["reads"]) + p["acc"] + wblk
+        v = s4_judge.judge(r.words, known(st.LOADED), words)
+        self.assertEqual((v["verdict"], v["problems"]), ("PASS", []))
+        w = v["writes"][0]
+        self.assertEqual((w["flip"], w["b_is_a"], w["stream_is_the_plan_s"], w["c_is_what_was_sent"]), ({"word": word, "bit": bit}, True, True, True))
+        at = r.write_at()
+        sent, b = r.rec(at)["stream"][23:225], r.rec(at - 1)["frames"][0] + r.rec(at - 1)["frames"][1]
+        self.assertEqual([(j, sent[j] ^ b[j]) for j in range(202) if sent[j] != b[j]], [(word, 1 << bit)], "what was sent is reading B with that one bit changed")
+        v = s4_judge.judge_kind(r.words, known(st.LOADED), words, st.LOADED)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertTrue(has(v, "the write in state 1 changes a bit: no run of S4.0 or S4.1 does"), v["problems"][:4])
+        self.assertTrue(has(v, f"state 1: the frame {F:#010x} differs from its reading in state 0 in 1 bit(s)"))
+        self.assertTrue(has(v, f"state 2: the frame {F:#010x} differs from its reading in state 0 in 1 bit(s)"))
+
+    def test_the_records_of_the_writes_count_in_what_the_result_s_area_holds(self):
+        par = list(clean(st.LOADED)[1].params)
+
+        def with_writes(n: int) -> list[int]:
+            q = list(par); q[7], q[16], q[18], q[20] = 3, 170, 6 + n, n      # three states of 170 reads; the list is its marks alone
+            return q
+        self.assertEqual((s4_judge.n_records(with_writes(4)), s4_judge.hdr_words(with_writes(4))), (12 + 510 + 20, 82))
+        self.assertTrue(s4_judge.params_valid(with_writes(4)), "542 records after a header of 82 words: 260,242 words")
+        self.assertFalse(s4_judge.params_valid(with_writes(5)), "547 records: 262,642 words; the area holds 262,144")
+        self.assertLess(82 + (12 + 510) * REC, st.RESULT_MAX_WORDS, "it is the records of the writes that do not fit")
+
+    def test_the_frames_of_s2_3_s_first_state_are_taken_from_records_that_are_its_reads_read_cleanly(self):
+        r = T9.Run(states=st9.code_run()[:1], reads=plan(st.NONE)["reads"], cells=CELLS, srl_cells=srl_cells())
+        hdr = r.words[7]
+        self.assertEqual(s4_judge.frames_of_state_0(r.words), base_frames())
+        for word, value in ((1, 2), (2, 0x10), (12, 1), (15, 0)):          # another kind, a code, another state, another read of the list
+            words = list(r.words); words[hdr + 3 * REC + word] = value
+            with self.assertRaisesRegex(ValueError, "record 3 of the stored result is not read 1 of its first state"):
+                s4_judge.frames_of_state_0(words)
+
+
+def tampered(kind: str, change, fault: str = "") -> dict:
+    """The verdict on a result with words changed after the run: `change(words, at)`, `at(record, word)` the place of a
+    word of a record."""
+    p, r = twin(kind, fault=fault) if fault else clean(kind)[:2]
+    words = list(r.words)
+    change(words, lambda rec, word: r.hb + rec * REC + word)
+    return judged(kind, p, r, words=words)
+
+
+class TheJudgeAndWhatWentWrong(unittest.TestCase):
+    """Every outcome section 14 names beforehand that a twin can meet: the verdict, and that the judge's own reading of
+    the raw words agrees with where the prober stopped (nothing is said of a header that does not fit its records)."""
+
+    def test_the_outcomes(self):
+        base = clean(st.LOADED)[1]
+        b_read = 1 + len(base.reads) + 2               # the frame reads up to reading B: the reference, state 0's, reading A, reading B
+        for fault, creg, status, said in (
+                ("wother@1", "", 0xB42, "reading C was not what was sent"), ("wnext@1", "", 0xB42, "reading C was not what was sent"),
+                ("wstat@1", "", 0xB43, "STAT after the write was not STAT before the first state"),
+                ("werr@1", "", 0x221, "the run did not complete: status 0x221"), ("wdrop@1", "", 0x223, "the run did not complete: status 0x223"),
+                ("wtimeout@1", "", 0x222, "the run did not complete: status 0x222"),
+                ("wram@1", "", 0xA0A, "the RAM reads 0x4 at address 9; by the log user logic left 0x0 there — after the write"),
+                ("wsrl@1", "", 0xA0A, "the shift registers read 0xe at address 3; the design loads 0xf"),
+                ("wcount@1", "", 0xA0A, "the design counted 1 write(s) and 0 shift(s); the log has 0 write(s)"),
+                ("", "idcode:13722094", 0xB44, "a gate of the write did not hold"), ("", "ctl0:00000401", 0xB44, "a gate of the write did not hold"),
+                ("", "cor1:f0000100", 0xB44, "a gate of the write did not hold"),
+                (f"flip@{b_read}", "", 0xB40, "reading B was not reading A: nothing was sent"),
+                ("wbuf@30", "", 0xB41, "the prober refused the buffer: nothing was sent"), ("wbuf@11", "", 0xB41, "the prober refused the buffer"),
+                ("wfar@1", "", 1, "state 1: the frame 0x00000a05 differs from its reading in state 0 in 1 bit(s)"),
+                ("winit@1", "", 1, "an edge of INIT is recorded in INT_STS"), ("wctl0@1", "", 1, "CTL0 does not read the same every time"),
+                ("countstuck", "", 1, "the design's clock did not go on")):
+            with self.subTest(fault or creg):
+                p, r = twin(st.LOADED, fault=fault, creg=creg)
+                v = judged(st.LOADED, p, r)
+                self.assertEqual((r.status, v["verdict"]), (status, "FAIL"))
+                self.assertTrue(has(v, said), v["problems"][:3])
+                self.assertFalse([x for x in v["problems"] if "the header's" in x or "by its raw words" in x or "A STREAM" in x or "schedule" in x], v["problems"][:4])
+                self.assertEqual(v["run"]["went_through"], status == 1, "a run that went through and is failed by what it read is still whole")
+
+    def test_stat_that_read_otherwise_after_the_write_is_said_of_the_register_too(self):
+        p, r = twin(st.LOADED, fault="wstat@1")
+        self.assertTrue(has(judged(st.LOADED, p, r), "STAT does not read the same every time"))
+
+    def test_which_gate_and_that_nothing_was_sent(self):
+        for creg, name in (("idcode:13722094", "IDCODE"), ("ctl0:00000401", "CTL0"), ("cor1:f0000100", "COR1")):
+            p, r = twin(st.LOADED, creg=creg)
+            v = judged(st.LOADED, p, r)
+            self.assertEqual((v["writes"][0]["gate_that_did_not_hold"], v["writes"][0]["sent"]), (name, False))
+
+    def test_what_passes_and_is_reported(self):
+        """Bit 5 after the write: recorded, cleared alone, no stop (outcome 20). A write that is not taken, and a second
+        frame that is written too: nothing S4.1 reads tells them from a clean run."""
+        p, r = twin(st.LOADED, fault="wbit5@1")
+        v = judged(st.LOADED, p, r)
+        w = r.write_at()
+        self.assertEqual((v["verdict"], v["bit_5"]["shown_after_records"], v["bit_5"]["cleared_after_records"]), ("PASS", [w], [w]))
+        p, r = twin(st.LOADED, fault="bit5@3")
+        v = judged(st.LOADED, p, r)
+        self.assertEqual((v["verdict"], len(v["bit_5"]["shown_after_records"])), ("PASS", 1))
+        for fault in ("wignored@1", "wpad@1"):
+            p, r = twin(st.LOADED, fault=fault)
+            v = judged(st.LOADED, p, r)
+            self.assertEqual((v["verdict"], v["problems"]), ("PASS", []), fault)
+
+    def test_the_other_run_is_judged_the_same_way(self):
+        for fault, said in (("wother@1", "reading C was not what was sent"), ("wram@1", "the RAM reads")):
+            p, r = twin(st.SET, fault=fault)
+            v = judged(st.SET, p, r)
+            self.assertEqual(v["verdict"], "FAIL")
+            self.assertTrue(has(v, said))
+
+
+class TheJudgeDoesNotTakeTheBoardsWord(unittest.TestCase):
+    def w(self) -> int:
+        return clean(st.LOADED)[1].write_at()
+
+    def test_a_stream_in_the_record_that_is_not_the_plan_s(self):
+        w = self.w()
+        for word, value, also in ((DATA + 23 + 5, None, ""), (DATA + 23 + 101 + 7, None, ""), (DATA + 17, 0x0000000A, "not CMD = WCFG"), (DATA + 20, T.F + 1, ""),
+                                  (DATA + 226, 0x00000005, "not CMD = DESYNC"), (DATA + 15, 0x13722093, "")):
+            def change(words, at, word=word, value=value):
+                words[at(w, word)] = words[at(w, word)] ^ 0x10 if value is None else value
+            v = tampered(st.LOADED, change)
+            self.assertEqual(v["verdict"], "FAIL")
+            self.assertTrue(has(v, f"record {w}: A STREAM WAS SENT THAT IS NOT THE ONE A WRITE MAY BE"), (word, v["problems"][:2]))
+            if also:
+                self.assertTrue(has(v, also), v["problems"][:2])
+            self.assertEqual(v["writes"][0]["stream_is_the_plan_s"], False)
+
+    def test_a_reading_changed_and_the_code_left(self):
+        w = self.w()
+        for rec, word, code, why in ((w - 1, DATA + 101 + 3, 0x40, "reading B was not reading A"), (w - 1, DATA + 202 + 9, 0x40, "reading B was not reading A"),
+                                     (w + 1, DATA + 101 + 3, 0x42, "reading C was not what was sent"),
+                                     (w + 1, DATA + 202 + 9, 0x42, "reading C was not what was sent")):
+            def change(words, at, rec=rec, word=word):
+                words[at(rec, word)] ^= 0x4
+            v = tampered(st.LOADED, change)
+            self.assertTrue(has(v, f"record {rec}: code 0x0; by its raw words and the records before it, it is {code:#x} ({why}"), v["problems"][:3])
+            self.assertTrue(has(v, f"the header's status is 0x1; the records and the log imply {0xB00 | code:#x}"))
+
+    def test_stat_after_the_write_changed_and_the_code_left(self):
+        w = self.w()
+        def change(words, at):
+            words[at(w + 2, FARBLK + 4)] ^= 1
+        v = tampered(st.LOADED, change)
+        self.assertTrue(has(v, f"record {w + 2}: code 0x0; by its raw words and the records before it, it is 0x43"))
+
+    def test_a_code_of_a_write_said_of_a_record_that_does_not_earn_it(self):
+        w = self.w()
+        for rec, code in ((w - 1, 0x40), (w, 0x41), (w + 1, 0x42), (w + 2, 0x43), (w, 0x44), (3, 0x42)):
+            def change(words, at, rec=rec, code=code):
+                words[at(rec, 2)] = code
+            v = tampered(st.LOADED, change)
+            self.assertEqual(v["verdict"], "FAIL")
+            self.assertTrue(has(v, f"record {rec}: code {code:#x}"), (rec, code, v["problems"][:2]))
+
+    def test_a_code_of_a_write_said_of_a_read_whose_own_transfer_failed(self):
+        def change(words, at):
+            words[at(7, 3)] |= 0x40; words[at(7, 2)] = 0x42            # a read of the list: an error bit in its first transfer's status
+        self.assertTrue(has(tampered(st.LOADED, change), "record 7: code 0x42, but its raw words say 0x21"))
+
+    def test_a_write_s_record_with_words_where_a_write_has_none(self):
+        w = self.w()
+        for word in (5, 16, FARBLK, FARBLK + 6, DATA + 231):
+            def change(words, at, word=word):
+                words[at(w, word)] = 1
+            self.assertTrue(has(tampered(st.LOADED, change), f"record {w}: a write's record holds words where a write has none"), word)
+
+    def test_the_status_after_the_write_changed_and_the_code_left(self):
+        w = self.w()
+        def error(words, at):
+            words[at(w, FARBLK + 7)] |= 0x40                           # an error bit
+        v = tampered(st.LOADED, error)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertTrue(has(v, f"record {w}: code 0x0; by its raw words and the records before it, it is 0x21"), v["problems"][:3])
+        def bit5(words, at):
+            words[at(w, FARBLK + 7)] |= 0x20
+        v = tampered(st.LOADED, bit5)
+        self.assertTrue(has(v, f"record {w}: bit 5 shows in the status after the write"), v["problems"][:3])
+
+    def test_a_gate_that_did_not_hold_and_a_record_that_says_otherwise(self):
+        p, r = twin(st.LOADED, creg="idcode:13722094")
+        w = r.write_at()
+        for word, value, said in ((13, 2, f"record {w}: the gate recorded is 0x2; by the registers read before the first state it is 1 (IDCODE)"),
+                                  (DATA + 3, 0xFFFFFFFF, f"record {w}: A WRITE WAS SENT, OR A STREAM BUILT, ALTHOUGH A GATE DID NOT HOLD"),
+                                  (4, 1, f"record {w}: A WRITE WAS SENT, OR A STREAM BUILT, ALTHOUGH A GATE DID NOT HOLD")):
+            words = list(r.words); words[r.hb + w * REC + word] = value
+            v = judged(st.LOADED, p, r, words=words)
+            self.assertTrue(has(v, said), (word, v["problems"][:3]))
+
+    def test_a_read_s_stream_and_the_address_register_after_it(self):
+        def stream(words, at):
+            words[at(7, 60)] = 0x2800E001                              # the header that reads STAT, where a read of the list reads the address register
+        self.assertTrue(has(tampered(st.LOADED, stream), "record 7: the FAR read stream is not the pinned one"))
+        def register(words, at):
+            words[at(7, FARBLK + 4)] ^= 1
+        self.assertTrue(has(tampered(st.LOADED, register), "record 7: the address register reads"))
+
+    def test_the_flip_the_record_names(self):
+        w = self.w()
+        def change(words, at):
+            words[at(w, FARBLK + 4)] = 3 << 8 | 5
+        self.assertTrue(has(tampered(st.LOADED, change), f"record {w}: the write's record names the flip 0x305; the write list has 0xffffffff"))
+
+    def test_a_write_recorded_as_not_sent_and_the_run_going_on(self):
+        w = self.w()
+        def change(words, at):
+            words[at(w, 4)] = 0; words[at(w, 3)] = 0
+        v = tampered(st.LOADED, change)
+        self.assertTrue(has(v, f"record {w}: a write that was neither refused nor sent"))
+
+    def test_a_guard_word_on_a_write_that_went(self):
+        w = self.w()
+        def change(words, at):
+            words[at(w, 13)] = 0x124
+        v = tampered(st.LOADED, change)
+        self.assertTrue(has(v, f"record {w}: the prober refused (guard word 0x124) a buffer that is the stream of the plan"))
+        self.assertTrue(has(v, f"record {w}: a transfer was queued although the guard refused"))
+
+    def test_the_header_of_a_run_that_stopped_said_to_be_done(self):
+        def change(words, at):
+            words[2] = 1; words[4] = 0; words[18] = 0xFFFFFFFF
+        v = tampered(st.LOADED, change, fault="wother@1")
+        self.assertTrue(has(v, "the header's status is 0x1; the records and the log imply 0xb42"))
+        self.assertTrue(has(v, "the header counts 0 anomalies; the records show 1"))
+        self.assertTrue(has(v, "the header's stop record is 0xffffffff; the records imply"))
+
+    def test_a_frame_a_register_and_a_status_word_changed(self):
+        p, r, _ = clean(st.LOADED)
+        after = 6 + len(r.reads) + 5                    # the first read of the list in state 1: after the reference, the five registers, state 0's reads, the write's five
+        def frame(words, at):
+            words[at(after + 1, DATA + 101 + 40)] ^= 1 << 13
+        v = tampered(st.LOADED, frame)
+        self.assertTrue(has(v, "state 1: the frame 0x00000a03 differs from its reading in state 0 in 1 bit(s)"))
+        self.assertEqual(v["frames"]["differ"][0]["listed"], [{"word": 40, "bit": 13}])
+        def last(words, at):
+            words[at(after + len(r.reads) + 1, DATA + 101 + 40)] ^= 1 << 13
+        self.assertTrue(has(tampered(st.LOADED, last), "state 2: the frame 0x00000a03 differs from its reading in state 0 in 1 bit(s)"), "the last state is held as the others")
+        def cor1(words, at):
+            words[at(r.n_records - 2, FARBLK + 4)] ^= 0x100
+        self.assertTrue(has(tampered(st.LOADED, cor1), "COR1 does not read the same every time"))
+        def init(words, at):
+            words[at(after + 2, FARBLK + 7)] |= 2
+        self.assertTrue(has(tampered(st.LOADED, init), f"an edge of INIT is recorded in INT_STS") )
+        def echo(words, at):
+            words[32 + 23] ^= 1
+        self.assertTrue(has(tampered(st.LOADED, echo), "the parameters the prober echoed are not the planned ones (word(s) [23])"))
+
+    def test_the_log_changed(self):
+        p, r, _ = clean(st.LOADED)
+        def reading(words, at):
+            words[64 + 16 + 2 * 700 + 1] ^= 1          # a value read in the log, somewhere after the write
+        v = tampered(st.LOADED, reading)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertTrue([x for x in v["problems"] if x.startswith("PL access") or "the log" in x or "PL block" in x], v["problems"][:3])
+
+    def test_records_after_a_stop(self):
+        """A run that stopped at reading C and has the records of one that went on: the judge says where it had to end."""
+        p, r, _ = clean(st.LOADED)
+        w = r.write_at()
+        def change(words, at):
+            words[at(w + 1, DATA + 101 + 3)] ^= 1
+            words[at(w + 1, 2)] = 0x42
+        v = tampered(st.LOADED, change)
+        self.assertTrue(has(v, "record(s) after the point where the schedule ends"))
+        self.assertTrue(has(v, "access(es) to the design after the point where the list ends or the run must have ended"))
+
+
+class WhatTheJudgeIsGiven(unittest.TestCase):
+    def test_what_is_missing_is_said(self):
+        p, r, _ = clean(st.LOADED)
+        for gone, said in (("ram_map", "what S2.3 and S2.4 stored was not given"), ("srl_map", "what S2.3 and S2.4 stored was not given"),
+                           ("census", "the census was not given"), ("registers_under_s2a", "what IDCODE, CTL0, STAT and COR0 read under this design in S3.0 was not given"),
+                           ("cor1_in_s4_0", "what COR1 read in S4.0 was not given")):
+            v = judged(st.LOADED, p, r, known(st.LOADED, **{gone: None}))
+            self.assertEqual(v["verdict"], "FAIL", gone)
+            self.assertTrue(has(v, said), (gone, v["problems"][:2]))
+        for nothing in (None, True, [], "s2a"):
+            v = s4_judge.judge_kind(r.words, nothing, planned(p, r), st.LOADED)
+            self.assertEqual(v["verdict"], "FAIL")
+        p0, r0, _ = clean(st.NONE)
+        v = judged(st.NONE, p0, r0, known(st.NONE, frames_of_s2_3_state_0=None))
+        self.assertTrue(has(v, "the frames S2.3's code run stored for its first state were not given"))
+
+    def test_the_words_the_run_was_given_are_held_to_what_was_stored(self):
+        p, r, _ = clean(st.LOADED)
+        v = judged(st.LOADED, p, r, known(st.LOADED, cor1_in_s4_0="0xf0000001"))
+        self.assertTrue(has(v, "the COR1 word the run was given is f0000000; S4.0 read 0xf0000001"))
+        v = judged(st.LOADED, p, r, known(st.LOADED, registers_under_s2a=dict(UNDER, CTL0="0x00000401")))
+        self.assertTrue(has(v, "the CTL0 word the run was given is 00000501; S3.0 read 0x00000401"))
+        v = judged(st.LOADED, p, r, known(st.LOADED, registers_under_s2a=dict(UNDER, IDCODE="0x13722094")))
+        self.assertTrue(has(v, "the IDCODE word the run was given is 03722093"))
+        v = judged(st.LOADED, p, r, known(st.LOADED, registers_under_s2a=dict(UNDER, STAT=None)))
+        self.assertTrue(has(v, "was not given"))
+
+    def test_no_run_that_writes_under_a_cor1_with_readback_crc_enabled(self):
+        p, r = twin(st.LOADED, creg="cor1:f0000100", w23=0xF0000100)
+        self.assertEqual(r.status, 1, "the prober knows no bit of COR1: it holds the word it was given")
+        v = judged(st.LOADED, p, r, known(st.LOADED, cor1_in_s4_0="0xf0000100"))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertTrue(has(v, "COR1 as S4.0 read it has RBCRC_EN set: no run of S4.1 is made under it"))
+
+    def test_a_run_with_another_list_of_reads(self):
+        p = plan(st.LOADED)
+        fewer = p["reads"][:-1]
+        r = Run(st.LOADED, entries=p["entries"], wblk=p["wblk"], reads=fewer, cells=CELLS, srl_cells=srl_cells())
+        v = s4_judge.judge_kind(r.words, known(st.LOADED), list(r.params) + s2_2_shares.list_words(fewer) + p["acc"] + p["wblk"], st.LOADED)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertTrue(has(v, "the list of reads is not the one the step has"))
+
+    def test_a_run_of_one_kind_judged_as_another(self):
+        p, r, _ = clean(st.LOADED)
+        v = judged(st.SET, p, r)
+        self.assertTrue(has(v, "the list of accesses is not the one the step has for this design"))
+        p0, r0, _ = clean(st.NONE)
+        v = s4_judge.judge_kind(r0.words, known(st.LOADED), planned(p0, r0), st.LOADED)
+        self.assertEqual(v["verdict"], "FAIL")
+
+    def test_a_block_with_a_place_is_not_the_step_s(self):
+        p = plan(st.LOADED)
+        wblk = st.write_block([F], [(F, 3, 1)], [(F, st.FLIP_NONE)])
+        r = Run(st.LOADED, entries=p["entries"], wblk=wblk, reads=p["reads"], cells=CELLS, srl_cells=srl_cells())
+        self.assertEqual(r.status, 1)
+        v = s4_judge.judge_kind(r.words, known(st.LOADED), list(r.params) + s2_2_shares.list_words(p["reads"]) + p["acc"] + wblk, st.LOADED)
+        self.assertTrue(has(v, "the write block is not the one the step has"))
+        self.assertTrue(has(v, "the write block names a place that may be flipped: no run of S4.0 or S4.1 changes a bit"))
+
+    def test_a_plan_that_is_not_a_plan(self):
+        p, r, _ = clean(st.LOADED)
+        good = planned(p, r)
+        for words, said in ((good[:-1], "the planned write block is not one the prober takes"), (good + [0], "the planned write block is not one the prober takes"),
+                            (good[:32 + len(p["reads"])], "the plan has"), (good[:-34], "the planned write block is not one the prober takes")):
+            v = judged(st.LOADED, p, r, plan_words=words)
+            self.assertEqual(v["verdict"], "INVALID")
+            self.assertTrue(has(v, said), v["problems"])
+        p0, r0, _ = clean(st.NONE)
+        v = judged(st.NONE, p0, r0, plan_words=planned(p0, r0) + [st.WBLK_MAGIC])
+        self.assertTrue(has(v, "a run with no write was planned with a write block"))
+
+    def test_a_buffer_that_is_no_result(self):
+        p, r, _ = clean(st.LOADED)
+        for words in ([], r.words[:63], [0] * len(r.words), r.words[:-1], r.words + [0]):
+            self.assertEqual(judged(st.LOADED, p, r, words=words)["verdict"], "INVALID")
+
+
+class TheSets(unittest.TestCase):
+    def setUp(self):
+        import test_s1b2
+        import stage_designs
+        subprocess.run(["make", "-s", "-C", str(ROOT / "prober"), "all"], check=True)
+        stage_designs.stage()
+        test_s1b2.the_set()                             # the image and every set of it, written as the image's tests write them
+
+    def real(self, kind: str) -> dict:
+        return st.plan(kind, json.loads(st.DESIGN.read_text()), json.loads(s2_2_shares.CENSUS.read_text()), json.loads(st.RAM_MAP.read_text()),
+                       json.loads(st.SRL_MAP.read_text()))
+
+    def test_each_set_is_the_plan_s_lists_and_the_words_that_count_them(self):
+        design = json.loads(st.DESIGN.read_text())
+        for name, kind in (("s4_0", st.NONE), ("s4_1a", st.LOADED), ("s4_1b", st.SET)):
+            exp, p = json.loads((BUILD / f"expected_{name}.json").read_text()), self.real(kind)
+            par = [int(w, 16) for w in exp["params"]]
+            self.assertEqual((par[0], par[1], par[2], par[5], par[9], par[15]), (0x31504D53, 1, 10, 0xB99, 0x00200000, 2 << 8), name)
+            self.assertEqual((par[7], par[16], par[18], par[19], par[20]), (len(p["states"]), len(p["reads"]), len(p["entries"]), p["may_write"], p["writes"]), name)
+            self.assertEqual((par[21], par[22], par[23]), (0x03722093, 0x00000501, 0), "IDCODE without its four highest bits and CTL0 as S3.0 read them; no word for COR1")
+            self.assertEqual((par[24], par[25], par[26]), (0x40000000, 0x4000001F, int(design["id"], 16)))
+            self.assertEqual([k for k in range(32) if par[k] and not s4_judge.P_USED >> k & 1], [])
+            self.assertTrue(s4_judge.params_valid(par), name)
+            self.assertEqual([int(w, 16) for w in exp["list"]], s2_2_shares.list_words(p["reads"]))
+            self.assertEqual([int(w, 16) for w in exp["acc"]], p["acc"])
+            self.assertEqual([int(w, 16) for w in exp["wblk"]], p["wblk"])
+            self.assertEqual((exp["records"], exp["result_words"]), (p["records"], p["result_words"]))
+            self.assertEqual(exp["console"], ["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (p["records"], p["result_words"])])
+            self.assertEqual((exp["image_sha256"], exp["image_bytes"], exp["pl_design"]["card_name"]), (IMAGE_SHA256, IMAGE_BYTES, "s2a.bit"))
+            self.assertEqual(s1a_run.planned_words(exp), par + [int(w, 16) for w in exp["list"]] + p["acc"] + p["wblk"])
+
+    def test_the_block_of_the_two_sets_that_write_is_one_address_one_write_no_place(self):
+        for name in ("s4_1a", "s4_1b"):
+            b = [int(w, 16) for w in json.loads((BUILD / f"expected_{name}.json").read_text())["wblk"]]
+            self.assertEqual(b, [st.WBLK_MAGIC, 1, 0x00401220, 0, 0, 0, 0] + [0] * 24 + [1, 0x00401220, 0xFFFFFFFF], name)
+        self.assertEqual(json.loads((BUILD / "expected_s4_0.json").read_text())["wblk"], [])
+
+    def test_each_judge_has_the_layout_of_its_run_and_no_other_stage_has_it(self):
+        for name, kind, module in (("s4_0", st.NONE, s4_0_judge), ("s4_1a", st.LOADED, s4_1a_judge), ("s4_1b", st.SET, s4_1b_judge)):
+            p = self.real(kind)
+            self.assertEqual((module.LOG_ACCESSES, module.HDR, module.KIND, module.STAGE, module.REC), (len(p["log"]), p["hdr"], kind, 10, 480))
+            self.assertIs(s1a_run.STAGES[name]["judge"], module)
+            self.assertEqual(s1a_run.STAGES[name]["s4"], kind, "the run script's table names the run its judge judges")
+            self.assertEqual(s1a_run.STAGES[name]["expected"], BUILD / f"expected_{name}.json")
+            self.assertGreaterEqual(module.MAX_RECORDS, p["records"])
+            same = [other for other, m in s1a_run.STAGES.items() if (m["judge"].HDR, m["judge"].REC) == (module.HDR, module.REC)]
+            self.assertEqual(same, [name], "the run script knows a result by its layout")
+
+    def test_what_the_judges_are_given_is_what_earlier_steps_stored(self):
+        k = s1a_run.known_for("s4_0")
+        self.assertEqual(k["registers_under_s2a"], {"IDCODE": "0x13722093", "CTL0": "0x00000501", "STAT": "0x46107ffc", "COR0": "0x02003fe5"})
+        self.assertEqual(sorted(k["frames_of_s2_3_state_0"]), [f"{0x00401200 + m:#010x}" for m in range(36)])
+        self.assertTrue(all(len(f) == 101 for f in k["frames_of_s2_3_state_0"].values()))
+        self.assertEqual(st.frames_of(k["ram_map"]), [0x00401220 + m for m in range(4)])
+        self.assertEqual(st.frames_of(k["srl_map"]), [0x00001820 + m for m in range(4)])
+        self.assertNotIn("cor1_in_s4_0", k)
+        run = json.loads((s1a_run.REGISTERS_UNDER_S2A.parent / "run.json").read_text())
+        self.assertEqual((run["stage"], s1a_run.STAGES[run["stage"]].get("known")), ("s3_0b", st.DESIGN), "the registers are those S3.0 read under the design S4's runs are made under")
+
+    def test_the_twin_run_of_s4_0_with_the_set_s_own_words_passes_but_for_what_the_twin_cannot_be(self):
+        """The set's own lists on the twin, with the RAM's cells where S2.3 found them: the judge the run script has for
+        the stage passes everything but the two things a twin is not — its frames are not the board's, and its STAT
+        and COR0 are made up so that they are not taken for a board's."""
+        exp = json.loads((BUILD / "expected_s4_0.json").read_text())
+        k = s1a_run.known_for("s4_0")
+        ram = json.loads(st.RAM_MAP.read_text())
+        cells = [(e["ram_address"], e["memory"], *[int(x, 0) if i == 0 else int(x) for i, x in enumerate(e["address"].split("/"))], 0) for e in ram["entries"]]
+        import test_s2_2_host as H8
+        reads = [(int(w, 16) & 0x0FFFFFFF, int(w, 16) >> 28) for w in exp["list"]]
+        dev = H8.device(k["census"], reads)
+        r = T.Run(st.NONE, entries=self.real(st.NONE)["entries"], reads=reads, cells=cells, device=dev, **{f"w{i}": int(w, 16) for i, w in enumerate(exp["params"])})
+        v = s1a_run.STAGES["s4_0"]["judge"].judge(r.words, k, s1a_run.planned_words(exp))
+        self.assertEqual(r.status, 1)
+        self.assertEqual(v["expected_console"], exp["console"])
+        left = [x for x in v["problems"] if not (x.startswith("STAT reads") or x.startswith("COR0 reads") or "differs from what S2.3's code run stored" in x)]
+        self.assertEqual(left, [])
+        self.assertEqual(v["finding"]["COR1"], COR1)
+
+
+class FromTheCommandLine(unittest.TestCase):
+    def test_the_lists_program_prints_the_three_runs(self):
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_1_states.py")], capture_output=True, text=True)
+        lines = p.stdout.splitlines()
+        self.assertEqual((p.returncode, len(lines)), (0, 3), p.stderr)
+        self.assertTrue(lines[0].startswith("none: 1 states, 517 entries (516 accesses), 12 reads a state, no write,"))
+        self.assertIn("loaded: 3 states, 1372 entries (1366 accesses), 24 reads a state, one write at 0x00401220, 0x00401221 after it", lines[1])
+        self.assertIn("set: 3 states, 1500 entries (1494 accesses), 24 reads a state, one write at 0x00401220, 0x00401221 after it", lines[2])
+
+    def test_a_judge_run_on_a_file(self):
+        H9.prepared()
+        exp = json.loads((BUILD / "expected_s4_0.json").read_text())
+        k = s1a_run.known_for("s4_0")
+        cells = [(e["ram_address"], e["memory"], int(e["address"].split("/")[0], 16), int(e["address"].split("/")[1]), int(e["address"].split("/")[2]), 0)
+                 for e in k["ram_map"]["entries"]]
+        reads = [(int(w, 16) & 0x0FFFFFFF, int(w, 16) >> 28) for w in exp["list"]]
+        r = T.Run(st.NONE, reads=reads, cells=cells, device=H8.device(k["census"], reads), **{f"w{i}": int(w, 16) for i, w in enumerate(exp["params"])})
+        d = Path(scratch_dirs.mkdtemp(prefix="sms4cli_"))
+        (d / "result.bin").write_bytes(struct.pack("<%dI" % len(r.words), *r.words))
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_0_judge.py"), str(d / "result.bin")], capture_output=True, text=True)
+        v = json.loads(p.stdout)
+        self.assertEqual((p.returncode, v["verdict"], v["run"]["kind"], v["finding"]["COR1"]), (1, "FAIL", "none", COR1), "a twin's STAT and COR0 are not the board's")
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_judge.py"), str(d / "result.bin"), "none"], capture_output=True, text=True)
+        self.assertEqual(json.loads(p.stdout)["problems"], v["problems"])
+        for args in ([str(d / "no_such_file")], []):
+            p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_0_judge.py"), *args], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 2, args)
+        (d / "odd.bin").write_bytes(b"abc")
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_0_judge.py"), str(d / "odd.bin")], capture_output=True, text=True)
+        self.assertEqual((p.returncode, p.stdout.strip()), (2, "the result is not a whole number of words"))
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_judge.py"), str(d / "result.bin"), "both"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2)
+
+
+class Board10(H9.Board9):
+    """The pretend board of the stage-9 tests with the write block where the run script sends it."""
+
+    def c_go(self, w):
+        tmp = Path(scratch_dirs.mkdtemp(prefix="smwblk_"))
+        blob = self.blobs.get(s1a_run.WBLK_ADDR, b"")
+        (tmp / "wblk.txt").write_text("\n".join(f"{x:x}" for x in struct.unpack("<%dI" % (len(blob) // 4), blob)) + "\n")
+        self.q["env"] = dict(self.q.get("env", {}), SM_WBLK=str(tmp / "wblk.txt"))
+        return super().c_go(w)
+
+    def load(self, loady: str, path: str):
+        reply = super().load(loady, path)
+        if self.q.get("corrupt_wblk") and f"{s1a_run.WBLK_ADDR:08x}" in loady:
+            blob = self.blobs[s1a_run.WBLK_ADDR]; self.blobs[s1a_run.WBLK_ADDR] = blob[:8] + bytes([blob[8] ^ 1]) + blob[9:]
+        return reply
+
+
+NAMES = {st.NONE: "s4_0", st.LOADED: "s4_1a", st.SET: "s4_1b"}
+
+
+def the_set(kind: str) -> dict:
+    """The set of a run as the build writes it, with the lists of the made-up device in the place of the board's: the
+    words that count them, and for a run that writes the word for COR1 as the run script fills it in."""
+    H9.prepared()
+    name, p = NAMES[kind], plan(kind)
+    exp = json.loads(s1a_run.STAGES[name]["expected"].read_text())
+    if kind != st.NONE:
+        exp = s1a_run.with_cor1(name, exp, known(kind))
+    par = list(exp["params"])
+    for k, v in ((7, len(p["states"])), (16, len(p["reads"])), (18, len(p["entries"])), (19, p["may_write"]), (20, p["writes"])):
+        par[k] = f"{v:08x}"
+    return dict(exp, params=par, list=[f"{w:08x}" for w in s2_2_shares.list_words(p["reads"])], acc=[f"{w:08x}" for w in p["acc"]],
+                wblk=[f"{w:08x}" for w in p["wblk"]], records=p["records"], result_words=p["result_words"],
+                console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (p["records"], p["result_words"])])
+
+
+def run10(kind: str, fault: str = "", env: dict | None = None, out: Path | None = None, **quirks):
+    """A run of S4.0 or S4.1 through the run script, on the pretend board, over the made-up device."""
+    name, p = NAMES[kind], plan(kind)
+    exp = the_set(kind)
+    out = Path(scratch_dirs.mkdtemp(prefix="smout10_")) if out is None else out
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "list.bin").write_bytes(s1a_run.list_bytes(exp))
+    (out / "acc.bin").write_bytes(s1a_run.acc_bytes(exp))
+    exp = dict(exp, list_file=str(out / "list.bin"), acc_file=str(out / "acc.bin"))
+    if exp["wblk"]:
+        (out / "wblk.bin").write_bytes(s1a_run.wblk_bytes(exp))
+        exp = dict(exp, wblk_file=str(out / "wblk.bin"))
+    srl = Path(scratch_dirs.mkdtemp(prefix="smsrl10_")) / "srlmap.txt"
+    srl.write_text("".join("%d %d %x %d %d %d\n" % c for c in srl_cells()))
+    pl = s1a_run.pl_file(exp).read_bytes()
+    u = Board10(fault, far_rule="skip", card_has_s2a=True, cells=CELLS, env=dict({"SM_SRLMAP": str(srl)}, **(env or {})),
+                **H8.device(CENSUS, p["reads"]), **quirks)
+    rec = s1a_run.execute(u, exp, out, lambda con, cmd, path: con.load(cmd, path), known(kind), len(pl), f"{zlib.crc32(pl) & 0xFFFFFFFF:08x}", "s4000000.bin", name)
+    return rec, u, out
+
+
+class ThroughTheRunScript(unittest.TestCase):
+    """The rehearsal: each run made, stored and judged as a board's would be."""
+
+    def test_the_three_runs_pass_and_are_stored_whole(self):
+        for kind in st.KINDS:
+            with self.subTest(kind):
+                rec, u, out = run10(kind)
+                self.assertEqual((rec["verdict"], rec["problems"], rec.get("stop")), ("PASS", [], None))
+                self.assertEqual(rec["result_layout"], NAMES[kind])
+                v = json.loads((out / "verdict.json").read_text())
+                self.assertEqual((v["verdict"], v["run"]["kind"]), ("PASS", kind))
+                sent = [c for c in u.commands if c.startswith("loady")]
+                self.assertEqual(f"loady {s1a_run.WBLK_ADDR:08x}" in sent, kind != st.NONE, "the write block goes to the board for a run that writes, and for no other")
+                self.assertEqual((out / "wblk.bin").is_file(), kind != st.NONE)
+                self.assertTrue(all((out / n).is_file() for n in ("result.bin", "run.json", "header.bin", "list.bin", "acc.bin")))
+                if kind != st.NONE:
+                    self.assertLess(sent.index(f"loady {s1a_run.WBLK_ADDR:08x}"), sent.index("loady 02000000"), "before the prober")
+                    crc = f"{zlib.crc32((out / 'wblk.bin').read_bytes()) & 0xFFFFFFFF:08x}"
+                    self.assertIn(f"crc32 {s1a_run.WBLK_ADDR:08x} {(out / 'wblk.bin').stat().st_size:x}", u.commands)
+                    self.assertIn(crc, json.dumps(rec))
+
+    def test_the_first_access_to_the_design_is_made_at_the_prompt(self):
+        rec, u, out = run10(st.NONE)
+        self.assertIn("md.l 40000000 1", u.commands)
+        self.assertLess(u.commands.index("md.l 40000000 1"), u.commands.index("go 02000000"))
+
+    def test_a_write_block_that_does_not_arrive_whole_and_the_prober_is_not_started(self):
+        rec, u, out = run10(st.LOADED, corrupt_wblk=True)
+        self.assertNotEqual(rec["verdict"], "PASS")
+        self.assertNotIn("go 02000000", u.commands)
+        self.assertIn("the write block in RAM is the block", json.dumps(rec))
+
+    def test_a_run_that_stops_at_the_write_is_stored_whole_and_fails(self):
+        for fault, said in (("wother@1", "reading C was not what was sent"), ("werr@1", "the run did not complete: status 0x221")):
+            rec, u, out = run10(st.LOADED, fault=fault)
+            self.assertEqual((rec["verdict"], rec["judge"]), ("FAIL", "FAIL"), fault)
+            self.assertTrue((out / "result.bin").is_file() and (out / "verdict.json").is_file())
+            self.assertTrue(any(said in x for x in json.loads((out / "verdict.json").read_text())["problems"]))
+
+    def test_a_register_that_reads_otherwise_under_the_run_script(self):
+        rec, u, out = run10(st.LOADED, env={"SM_CREG": "cor1:f0000100"})
+        self.assertEqual((rec["verdict"], rec["judge"]), ("FAIL", "FAIL"))
+        v = json.loads((out / "verdict.json").read_text())
+        self.assertTrue(any("a gate of the write did not hold" in x for x in v["problems"]))
+        self.assertEqual(v["writes"][0]["gate_that_did_not_hold"], "COR1")
+
+
+class TheWordForCor1(unittest.TestCase):
+    """A run that writes is given, for COR1, the word S4.0 read; and there is no such run before S4.0's is stored."""
+
+    def stored(self, verdict) -> Path:
+        d = Path(scratch_dirs.mkdtemp(prefix="sms40_"))
+        (d / "verdict.json").write_text(json.dumps(verdict))
+        return d / "verdict.json"
+
+    def with_stored(self, verdict, what):
+        H9.prepared()
+        old = {n: s1a_run.STAGES[n]["s4_0"] for n in ("s4_1a", "s4_1b")}
+        try:
+            for n in old:
+                s1a_run.STAGES[n]["s4_0"] = ROOT / "evidence" / "no_such_run" / "verdict.json" if verdict is None else self.stored(verdict)
+                if verdict is not None:                     # registers_read names the file relative to the tree
+                    s1a_run.STAGES[n]["s4_0"] = self.inside(verdict)
+            return what()
+        finally:
+            for n, path in old.items():
+                s1a_run.STAGES[n]["s4_0"] = path
+
+    def inside(self, verdict) -> Path:
+        d = ROOT / "build" / "prober" / "s4_0_made_up"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "verdict.json").write_text(json.dumps(verdict))
+        return d / "verdict.json"
+
+    def verdict(self, cor1: str = "0x00000000", verdict: str = "PASS") -> dict:
+        return {"verdict": verdict, "registers": {"COR1": {"values": {cor1: [5, 22]}, "value": cor1}}}
+
+    def test_no_run_that_writes_before_s4_0_is_stored(self):
+        for name in ("s4_1a", "s4_1b"):
+            with self.assertRaisesRegex(ValueError, "no run that writes is made before S4.0's is stored"):
+                self.with_stored(None, lambda: s1a_run.known_for(name))
+            with self.assertRaisesRegex(ValueError, "no run that writes is made before S4.0's is stored"):
+                self.with_stored(None, lambda: s1a_run.set_of(name))
+        self.assertNotIn("s4_0", s1a_run.STAGES["s4_0"], "S4.0 itself waits for nothing")
+        self.assertEqual(s1a_run.set_of("s4_0")["params"][23], "00000000")
+
+    def test_the_word_is_what_s4_0_read(self):
+        for cor1 in ("0x00000000", "0x00020003"):
+            exp = self.with_stored(self.verdict(cor1), lambda: s1a_run.set_of("s4_1a"))
+            self.assertEqual(exp["params"][23], cor1[2:])
+            self.assertEqual(exp["cor1_from"], "build/prober/s4_0_made_up/verdict.json")
+            k = self.with_stored(self.verdict(cor1), lambda: s1a_run.known_for("s4_1b"))
+            self.assertEqual(k["cor1_in_s4_0"], cor1)
+            self.assertNotIn("frames_of_s2_3_state_0", k)
+
+    def test_a_stored_s4_0_that_is_not_a_pass_or_has_no_one_word_or_has_readback_crc_on(self):
+        for verdict, said in ((self.verdict(verdict="FAIL"), "the stored verdict of S4.0 is not PASS"), (True, "the stored verdict of S4.0 is not PASS"),
+                              ({"verdict": "PASS"}, "does not have one value of COR1"),
+                              ({"verdict": "PASS", "registers": {"COR1": {"values": {"0x00000000": [5], "0x00000001": [22]}, "value": "0x00000000"}}}, "does not have one value of COR1"),
+                              ({"verdict": "PASS", "registers": {"COR1": {"values": {"0x0": [5]}, "value": "0x0"}}}, "does not have one value of COR1"),
+                              (self.verdict("0x00000100"), "has RBCRC_EN set: no run that writes is made")):
+            with self.assertRaisesRegex(ValueError, said):
+                self.with_stored(verdict, lambda: s1a_run.set_of("s4_1a"))
+
+    def test_a_set_that_already_names_a_word_and_a_stage_that_is_given_none(self):
+        exp = json.loads(s1a_run.STAGES["s4_1a"]["expected"].read_text())
+        exp["params"][23] = "00000001"
+        with self.assertRaisesRegex(ValueError, "already names a word for COR1"):
+            s1a_run.with_cor1("s4_1a", exp, {"cor1_in_s4_0": "0x00000000"})
+        for stage in ("s4_0", "s3_1c", "nothing"):
+            with self.assertRaisesRegex(ValueError, "is given no word for COR1 at run time"):
+                s1a_run.with_cor1(stage, exp, {"cor1_in_s4_0": "0x00000000"})
+
+    def test_the_dry_run_of_s4_0_and_of_a_run_that_writes(self):
+        H9.prepared()
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s1a_run.py"), "--stage", "s4_0", "--dry-run"], capture_output=True, text=True)
+        self.assertEqual((p.returncode, p.stdout.strip().splitlines()[-1]), (0, "Dry run: nothing was sent."), p.stderr)
+        self.assertIn(f"image {IMAGE_SHA256}  ({IMAGE_BYTES} bytes)", p.stdout)
+        self.assertIn("mw.l 10100008 0000000a 1", p.stdout)
+        self.assertNotIn("101e0000", p.stdout, "no write block for a run with no write")
+        steps = s1a_run.before_go(the_set(st.LOADED), 100, "00000000")
+        cmds = [x["cmd"] for x in steps]
+        self.assertIn("loady 101e0000", cmds)
+        self.assertEqual(cmds[cmds.index("loady 101e0000") + 1], "crc32 101e0000 88")
+        self.assertIn("mw.l 1010005c f0000000 1", cmds, "the word for COR1, as the made-up S4.0 read it")
+        self.assertIn("md.l 40000000 1", cmds)
+
+
+if __name__ == "__main__":
+    unittest.main()

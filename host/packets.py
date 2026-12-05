@@ -16,8 +16,13 @@ CMD = {0: "NULL", 1: "WCFG", 2: "MFW", 3: "DGHIGH", 4: "RCFG", 5: "START", 6: "R
 OPS = {0: "nop", 1: "read", 2: "write", 3: "reserved"}
 # The registers a read-only stage may read one word of. FAR since S1b.0; IDCODE, CTL0 and STAT since S2.0 (owner,
 # 2026-11-20: docs/s2_plan.md, section 12, point 2); COR0 since S3.0 (owner, 2026-11-26: docs/s3_plan.md, section 12,
-# point 4). UG470's table 5-23 calls all five readable. No other is on the list, MASK and COR1 among those that are not.
-READABLE = ("FAR", "IDCODE", "CTL0", "STAT", "COR0")
+# point 4); COR1 since S4.0 (owner, 2026-12-05: docs/s4_plan.md, section 13, point 9). UG470's table 5-23 calls all six
+# readable. No other is on the list, MASK among those that are not.
+READABLE = ("FAR", "IDCODE", "CTL0", "STAT", "COR0", "COR1")
+# S4 (docs/s4_plan.md, section 6): the one stream that writes. Eight dummy words and the sync word; then these packets
+# and no other, in this order; `far` an address the run may write, `id` the IDCODE word without its four highest bits.
+WRITE_DUMMIES, WRITE_FRAMES = 8, 2
+ID_MASK = 0x0FFFFFFF
 
 
 def decode(words: list[int]) -> list[dict]:
@@ -122,3 +127,55 @@ def readonly_problems(words: list[int], far_lo: int, far_hi: int, max_read: int)
     if pending_read:
         problems.append("the stream ends on the FDRO read header")
     return problems
+
+
+def write_problems(words: list[int], fars, id_word: int) -> list[str]:
+    """Why a stream is not the one write stage 10 may send; empty when it is. Read by the fields of its headers, as
+    everything here: what the stream is made of, packet by packet, held to what the plan says a write is made of —
+    RCRC; the IDCODE word; WCFG; the address, one of `fars`; an FDRI header of count 0 and a type-2 header with the
+    words of two frames; DESYNC — with the no-ops where the plan has them, and nothing before, between or after.
+    What the two frames hold is not looked at here: that is held to a reading by whoever has the reading."""
+    problems: list[str] = []
+    if id_word & ~ID_MASK:
+        problems.append(f"the IDCODE word {id_word:#010x} has bits among its four highest")
+    ps = decode(words)
+    lead = [p for p in ps if p["kind"] in ("dummy", "sync")]
+    if [p["kind"] for p in lead] != ["dummy"] * WRITE_DUMMIES + ["sync"]:
+        problems.append(f"the stream does not begin with {WRITE_DUMMIES} dummy words and the sync word")
+    rest = ps[len(lead):]
+    if any(p["kind"] == "error" for p in rest):
+        return problems + [f"word {p['at']}: {p['why']}" for p in rest if p["kind"] == "error"]
+
+    def nop(p) -> bool:
+        return p["kind"] == "type1" and p["op"] == "nop" and p["reg"] == 0 and p["count"] == 0
+
+    def one(p, reg: str, value) -> bool:
+        return p["kind"] == "type1" and p["op"] == "write" and p["reg_name"] == reg and p["count"] == 1 and (value is None or p["payload"] == [value])
+
+    def cmd(name: str):
+        return lambda p: one(p, "CMD", [k for k, v in CMD.items() if v == name][0])
+
+    plan = [("a no-op", nop), ("CMD = RCRC", cmd("RCRC")), ("a no-op", nop), ("a no-op", nop),
+            ("the IDCODE word", lambda p: one(p, "IDCODE", id_word)), ("CMD = WCFG", cmd("WCFG")), ("a no-op", nop),
+            ("an address the run may write", lambda p: one(p, "FAR", None) and p["payload"][0] in fars),
+            ("the FDRI header of count 0", lambda p: p["kind"] == "type1" and p["op"] == "write" and p["reg_name"] == "FDRI" and p["count"] == 0),
+            (f"the type-2 header with {WRITE_FRAMES} frames", lambda p: p["kind"] == "type2" and p["op"] == "write" and p["reg_name"] == "FDRI"
+             and p["count"] == WRITE_FRAMES * FRAME_WORDS and len(p["payload"]) == p["count"]),
+            ("CMD = DESYNC", cmd("DESYNC")), ("a no-op", nop), ("a no-op", nop), ("a no-op", nop), ("a no-op", nop)]
+    for i, (what, holds) in enumerate(plan):
+        if i >= len(rest):
+            problems.append(f"the stream ends before {what}")
+            break
+        if not holds(rest[i]):
+            problems.append(f"word {rest[i]['at']}: not {what}")
+    if len(rest) > len(plan):
+        problems.append(f"word {rest[len(plan)]['at']}: something after the last no-op")
+    return problems
+
+
+def write_frames(words: list[int]) -> tuple[int, list[list[int]]]:
+    """The address and the frames of a stream that write_problems has passed."""
+    ps = [p for p in decode(words) if p["kind"] in ("type1", "type2")]
+    far = [p["payload"][0] for p in ps if p["op"] == "write" and p["reg_name"] == "FAR"][0]
+    data = [p["payload"] for p in ps if p["kind"] == "type2"][0]
+    return far, [data[i:i + FRAME_WORDS] for i in range(0, len(data), FRAME_WORDS)]

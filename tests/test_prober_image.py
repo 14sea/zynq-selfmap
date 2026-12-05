@@ -35,6 +35,14 @@ CONSTANTS_S2_2 = {0xF70382BF}
 CONSTANTS_S2_3 = {0xF70D82BF, 0x01111010, 0xFEEEEFEF}
 # S3.0 (docs/s3_plan.md, section 5): the read header of COR0
 CONSTANTS_S3_0 = {0x28012001}
+# S4 (docs/s4_plan.md, sections 6 and 14): the read header of COR1; the three words of a write that no read has — the
+# header that writes the IDCODE register, the FDRI header of count 0, the type-2 header with the words of two frames;
+# the words of the parameter block stage 10 has a use for (P10_USED); the magic of the write block
+CONSTANTS_S4 = {0x2801C001, 0x30018001, 0x30004000, 0x500000CA, 0xF7FD82BF, 0x31574D53}
+# and the buffer a write is built in, checked in and sent from: 231 words above the prober's four areas. The write guard
+# reads it word by word at fixed places, so the compiler holds addresses inside it; the one past its end is a loop's
+# bound; the buffer's address with the low bit set is the source of the write's one transfer
+WRITE_BUFFER = range(0x10400000, 0x10400000 + 4 * 231 + 1)
 PL_BASE = 0x40000000
 
 
@@ -49,6 +57,8 @@ class Image(unittest.TestCase):
         rows = re.findall(r"^\s*[0-9a-f]+:\s+([0-9a-f]{8})\s+(.*)$", cls.dis, re.M)
         cls.insns = [text.strip() for _, text in rows if not text.strip().startswith(".word")]
         cls.literals = [int(word, 16) for word, text in rows if text.strip().startswith(".word")]
+        cls.literals_at = {int(at, 16): int(word, 16) for at, word, text in re.findall(r"^\s*([0-9a-f]+):\s+([0-9a-f]{8})\s+(.*)$", cls.dis, re.M)
+                           if text.strip().startswith(".word")}
 
     def test_the_entry_is_the_first_instruction_at_the_load_address(self) -> None:
         self.assertIn("02000000 <selfmap_entry>:", self.dis)
@@ -130,14 +140,15 @@ class Image(unittest.TestCase):
         """Each word the compiler placed in a literal pool is one of: an address inside the image, an address inside
         the prober's four DDR areas, a device register on the list, or a known data constant. Nothing else. Since
         S2.1 the list has four registers of the SLCR (read only: the next test), and the image reaches into the PL —
-        through one place, which the test after that holds."""
+        through one place, which the test after that holds. Since S4 there is a fifth area, the buffer of a write."""
         self.assertGreater(len(self.literals), 20)
         for value in self.literals:
             ok = (0x02000000 <= value < 0x02008000 or 0x10000000 <= value < 0x10400000
                   or value in DEVICE_ADDRESSES or value in SLCR_READ or value in CONSTANTS or value in CONSTANTS_S2 or value in CONSTANTS_S2_2
-                  or value in CONSTANTS_S2_3 or value in CONSTANTS_S3_0)
+                  or value in CONSTANTS_S2_3 or value in CONSTANTS_S3_0 or value in CONSTANTS_S4 or value in WRITE_BUFFER)
             self.assertTrue(ok, f"{value:#010x} is not accounted for")
-        pl = [f"{v:#010x}" for v in self.literals if 0x40000000 <= v < 0xC0000000 and v not in CONSTANTS | CONSTANTS_S2 | CONSTANTS_S2_2 | CONSTANTS_S2_3 | CONSTANTS_S3_0]
+        pl = [f"{v:#010x}" for v in self.literals if 0x40000000 <= v < 0xC0000000
+              and v not in CONSTANTS | CONSTANTS_S2 | CONSTANTS_S2_2 | CONSTANTS_S2_3 | CONSTANTS_S3_0 | CONSTANTS_S4]
         self.assertFalse(pl, "no word of a literal pool is an address in the PL: the few that lie in that range are the data constants above")
 
     def function_of(self, address: int) -> str:
@@ -147,8 +158,9 @@ class Image(unittest.TestCase):
     def test_an_address_in_the_slcr_or_the_pl_is_formed_in_one_place_each(self) -> None:
         """Read from the machine code. The base of the PL is formed by one instruction, in the function that gives
         an address of the PL or refuses to (since stage 9 it is asked from two places: by the function every access to
-        the PL goes through, and by the check of a list before anything is touched); an address of the SLCR comes from one literal, in the function that makes the four gate
-        reads (the compiler derives the other three from it), and that function writes none of them: every write it
+        the PL goes through, and by the check of a list before anything is touched); an address of the SLCR comes from one literal in each function that makes the four gate
+        reads (the compiler derives the other three from it) — since S4 there are two such functions, the stages 2 to 7
+        being no longer compiled into the one the stages 8 to 10 are in — and neither writes any of them: every write it
         makes to a device register goes through hal_wr with an address that is not of the SLCR — which the twin's log
         holds for every run (tests/test_prober_s2.py)."""
         rows = re.findall(r"^\s*([0-9a-f]+):\s+[0-9a-f]{8}\s+(.*)$", self.dis, re.M)
@@ -159,11 +171,29 @@ class Image(unittest.TestCase):
         self.assertEqual(sorted(calls), ["pl_access", "sm_run"], "who asks for an address of the PL: the access, and stage 9's check of its list (the stages are compiled into sm_run)")
         self.assertRegex(pl[0][1].split("@")[0].strip(), r"^add\s+(r\d+|sl|fp|ip), (r\d+|sl|fp|ip), #1073741824$")   # a register by number or by its other name
         slcr = [int(at, 16) for at, text in rows if text.strip().startswith(".word") and int(text.split()[1], 16) in SLCR_READ]
-        self.assertEqual(len(slcr), 1, [f"{a:#x}" for a in slcr])
-        self.assertEqual(self.function_of(slcr[0]), "sm_run")
+        self.assertEqual(sorted(self.function_of(a) for a in slcr), ["run_s2", "sm_run"], [f"{a:#x}" for a in slcr])
+        self.assertEqual({self.literals_at[a] for a in slcr}, {0xF800010C}, "the same one word in both; the other three are derived from it")
         other = [text for at, text in rows if not text.strip().startswith(".word") and re.search(r"@ 0xf8000[0-9a-f]{3}\b", text)
                  and int(re.search(r"@ (0x[0-9a-f]+)", text).group(1), 16) not in SLCR_READ | {0xF8000000}]
         self.assertFalse(other, "no other address of the SLCR is formed by an instruction")
+
+    def test_a_write_is_built_checked_and_sent_from_one_place(self) -> None:
+        """S4 (docs/s4_plan.md, section 7). Read from the machine code: the words of a write are made by two functions
+        and held by one, each called from one place, in the function the stages 8 to 10 are compiled into; the
+        buffer's address as the source of a transfer is one literal, there; and the functions of the read-only
+        stages that are their own — the stages 2 to 7, the walk's operation, the reads — call none of the three."""
+        rows = re.findall(r"^\s*([0-9a-f]+):\s+[0-9a-f]{8}\s+(.*)$", self.dis, re.M)
+        for name in ("sm_write_head", "sm_write_tail", "sm_guard_write"):
+            calls = [self.function_of(int(at, 16)) for at, text in rows if re.search(rf"\bbl\s+[0-9a-f]+ <{name}>", text)]
+            self.assertEqual(calls, [] if name == "sm_write_tail" else ["sm_run"], name)   # the six words of the tail are put where they are used: no call
+        source = [int(at, 16) for at, text in rows if text.strip().startswith(".word") and int(text.split()[1], 16) == 0x10400001]
+        self.assertEqual([self.function_of(a) for a in source], ["sm_run"], "the write buffer as the source of a transfer")
+        inside = [(self.function_of(int(at, 16)), int(text.split()[1], 16)) for at, text in rows if text.strip().startswith(".word")
+                  and int(text.split()[1], 16) in WRITE_BUFFER]
+        self.assertEqual({f for f, _ in inside}, {"sm_run", "sm_guard_write"}, "no other function holds an address of the write buffer")
+        heads = [(self.function_of(int(at, 16)), int(text.split()[1], 16)) for at, text in rows if text.strip().startswith(".word")
+                 and int(text.split()[1], 16) in (0x30018001, 0x30004000, 0x500000CA)]
+        self.assertEqual({f for f, _ in heads}, {"sm_write_head", "sm_guard_write"}, "the three words only a write has: made in one function, held in one")
 
     def test_expected_values_are_written_for_the_board_run(self) -> None:
         known = json.loads((ROOT / "data" / "known_frames_17A6.json").read_text())
@@ -492,6 +522,36 @@ class Image(unittest.TestCase):
                            ("s3_4w", "S3.4, part 2: reads of the frames in which part 1 found its places, as loaded and after 70 captures — every word of the probes twice")):
             (BUILD / f"expected_{name}.json").write_text(json.dumps(dict(
                 e22, stage=what, params=[f"{w:08x}" for w in p34], pl_design=pl_3b), indent=1) + "\n")
+        # S4.0 and S4.1 (docs/s4_plan.md, sections 14 and 15): stage 10, the design s2a, the image that can write. All
+        # three lists of a run are made by host/s4_1_states.py — from the design's record, the census and what S2.3 and
+        # S2.4 stored — and written here with the set: nothing of these runs is planned at run time. The words a write
+        # is held to: IDCODE without its four highest bits and CTL0, as S3.0 read them under this design (its stored
+        # verdict); COR1 has none here — nothing has read it — and the run script fills in what S4.0 read, when that is
+        # stored (s1a_run.with_cor1). s4_0 makes no write and is held to none of the three.
+        import s1a_run
+        import s4_1_states
+        under = s1a_run.registers_read(json.loads(s1a_run.REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0"), s1a_run.REGISTERS_UNDER_S2A)
+        census = json.loads(s2_2_shares.CENSUS.read_text())
+        maps = [json.loads(f.read_text()) for f in (s4_1_states.RAM_MAP, s4_1_states.SRL_MAP)]
+        pl_2a = {"sha256": built["bitstream"]["sha256"], "bytes": built["bitstream"]["bytes"], "file": "build/pl/s2a.bit", "card_name": "s2a.bit",
+                 "note": "the probe design s2a (pl/s2a), built here and loaded as an opaque file"}
+        for name, kind, what in (("s4_0", s4_1_states.NONE, "S4.0: the image that can write, run with no write — S2.3's first state over the column of the RAM, and COR1 read"),
+                                 ("s4_1a", s4_1_states.LOADED, "S4.1, the RAM as loaded: one frame of the RAM sent back as read, the frame after it with it"),
+                                 ("s4_1b", s4_1_states.SET, "S4.1, the RAM set by user logic first: the same write of a frame that is not the frame loaded")):
+            plan_4 = s4_1_states.plan(kind, design, census, *maps)
+            p40 = [0] * 32
+            p40[0:10] = [0x31504D53, 1, 10, min(block0), max(block0), 0xB99, 0, len(plan_4["states"]), 0, 0x00200000]
+            p40[15] = 2 << 8
+            p40[16], p40[18], p40[19] = len(plan_4["reads"]), len(plan_4["entries"]), plan_4["may_write"]
+            p40[20], p40[21], p40[22] = plan_4["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+            p40[24], p40[25], p40[26] = PL_BASE, PL_BASE + 0x1F, int(design["id"], 16)
+            p40[28:32] = slcr
+            (BUILD / f"expected_{name}.json").write_text(json.dumps(dict(
+                e22, stage=what, params=[f"{w:08x}" for w in p40], pl_design=pl_2a,
+                list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_4["reads"])], acc=[f"{w:08x}" for w in plan_4["acc"]],
+                wblk=[f"{w:08x}" for w in plan_4["wblk"]], records=plan_4["records"], result_words=plan_4["result_words"],
+                console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_4["records"], plan_4["result_words"])]),
+                indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

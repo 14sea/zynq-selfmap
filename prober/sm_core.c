@@ -1271,7 +1271,7 @@ static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t 
         hal_mem_wr(WR_BUF + 4u * i, head[i]);
     for (i = 0; i < WS_DATA_WORDS; i++) {               /* the two frames of reading B, the first with the flip */
         v = r2_rd(b, REC2_DATA + FRAME_WORDS + i);
-        if (i < FRAME_WORDS && flip != FLIP_NONE && i == flip >> 8)
+        if (i < FRAME_WORDS && flip != FLIP_NONE && i == flip >> 8 && (flip & 0xFFu) < 32u)   /* a bit that is none: nothing is flipped, and the bounds refuse it below */
             v ^= 1u << (flip & 0xFFu);
         hal_mem_wr(WR_BUF + 4u * (WS_DATA + i), v);
     }
@@ -1326,7 +1326,7 @@ static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t 
 
 static uint32_t run_s9(void)
 {
-    uint32_t i, k, s, w, v, g, x, at, phase, code, rec = 0u, ten = par(P_STAGE) == 10u, marks = 0u, used = 0u;
+    uint32_t i, k, s, w, v, g, x, at, phase, code, rec = 0u, ten = par(P_STAGE) == 10u, marks = 0u, used = 0u, begun = 0u;
     uint32_t lo = par(P_FAR_LO), hi = par(P_FAR_HI), ref = par(P_REF_FAR), n_states = par(P_REPEATS);
     uint32_t n_list = par(P_LIST_N), n_acc = par(P_ACC_N), limit = par(P_POLL_LIMIT);
 
@@ -1436,6 +1436,13 @@ static uint32_t run_s9(void)
                 if (A_KIND(w) == A_MARK && ten && MARK_KIND(v) == MARK_WRITE) {
                     if (plb_rd(PLB_CODE) != PLC_OK)     /* nothing is written after a reading that was not as it must be */
                         break;
+                    /* The lists lie in memory, and the check at the start is not this moment: the mark is held again
+                     * as it is met — before the frames of its state, an entry the block has, and no more writes begun
+                     * than the marks counted at the start (`marks`: the number the result's size was held to, kept
+                     * here and not read again). A mark that is not: nothing is read for it, nothing built, no record. */
+                    if (A_OFF(w) || phase || begun >= marks || MARK_ENTRY(v) >= wb(WB_N_ENTRIES) || MARK_ENTRY(v) >= MAX_WRITES)
+                        return finish2(S_STOP_WRITE | C_W_MARK, rec, 1u, 0xFFFFFFFFu);
+                    begun++;
                     code = write_op(rec, MARK_ENTRY(v), s, ref, lo, hi, limit, &used);
                     rec += used;
                     if (code != C_OK)

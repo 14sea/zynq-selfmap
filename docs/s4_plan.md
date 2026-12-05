@@ -648,6 +648,9 @@ before anything is put to the owner for review.
 
 ## 16. S4.0 and S4.1 as built (2026-12-05; host side, nothing on a board yet)
 
+*(A review of this commit found faults, and the image, the judge and the counts of this section are no longer the
+tree's: section 17. This section is left as it was written.)*
+
 What sections 14 and 15 asked for: the stage that can send a frame, with its guards; COR1 read; the lists and sets of
 the three runs; the judge; the run script's part; the twin.
 
@@ -855,3 +858,118 @@ What went wrong on the way, and what is not known:
 Not yet: by section 14 the review comes first, then the complete set of mutants on this tree, then the owner's word
 for S4.0. The procedure then is S3.0's: a precheck; the image and the set copied beside the run; one run of `s4_0`,
 its result stored and committed as it stands, read, and reported — COR1 first.
+
+## 17. The review of `92d2d3f`, and what was changed for it (2026-12-05)
+
+The owner had the host side as committed reviewed from outside and passed the review on. It names its points in
+three ranks. Each was held to the source; the three it says it had tried were made again on the twin before
+anything was changed — the first of them is a run the judge passed that it must fail. **Every point holds as a fact.**
+Where this section does not follow the review is said at each point. Nothing was run on a board.
+
+### The points of the first rank
+
+1. **The counter that went back was not looked for** (outcome 16 of section 14 has two halves: "did not go on, or
+   went back"; the judge had the first). Made again: the run with the RAM as loaded, its readings of the counter after
+   the write set to 1, 2, 3 — **verdict PASS, no problem.** In that run nothing else can show a design that began
+   again: the cells are zero, the count of writes is zero, the shift registers hold what they load. My omission; and
+   no mutant could have found it, since no line was wrong — one was missing.
+   - *Changed.* Between one reading of the counter and the next, the step (the difference, modulo 2^32) must be above
+     zero and at most `COUNTER_STEP_MAX`, 2^24. The readings, the largest step and the places where a step was none
+     are in the verdict (`pl.counter`, `counter_largest_step`, `counter_not_a_step_at`), as S2.3's judge has them.
+   - *Where the bound is from.* The largest step between two readings in the five stored runs of S2.3 — whose list
+     of reads these runs have — is 1,152,954; the bound is fourteen times that. A test holds the number to the
+     stored runs.
+   - *Not the review's formulas.* It offers two. "Lower than the reading before" fails a counter that passes 2^32,
+     which this one does once in 2^32 clocks whatever the run does. "The difference is 2^31 or more" does not fail
+     a design that began again while the counter stood above 2^31 — and in S2.3's stored runs it stood at
+     `7ce2afe7` and near `9b5…`: the reading after would be small, the difference about `64a90000`, and the run would
+     pass.
+   - *What the bound cannot tell.* A design that began again while the reading before stood within 2^24 below
+     2^32: that reads as a step. One part in 256 of the counter's range. And a run on the board whose own steps
+     are above the bound fails with the step named; the bound is then the thing to look at, not the design.
+   - The twin: `wreset@K`, the counter from zero at write K and nothing else of the design changed.
+2. **(a) The budget was held once, at the start, and the write guard did not hold it** — against section 7, point 6,
+   and section 14 ("the write guard is held to that buffer (…, the budget)"). A departure section 16 did not list.
+   The lists lie in memory; `run_s9` reads every entry again as it comes to it. A list that changed after the check
+   could bring more write marks than the start had counted — each still a write the guard and the bounds pass, so
+   never a frame that is not reading B with an allowed flip, but more of them than the run was given, and their
+   records beyond the size the result was held to (the door to the result has no bound of its own).
+   - *Changed.* A write mark is held again when it is met: no offset, before the frames of its state, an entry
+     below the block's count and below the image's bound, and no more writes begun than the marks counted at the
+     start — that count kept in the function, not read again from the block of parameters. A mark that is not: the
+     run ends with status `B45` (`C_W_MARK`, a code no record carries), **nothing read for it, nothing built,
+     nothing sent, no record written.** The judge names the stop; the records no longer fit the plan's schedule, and
+     it says that too.
+   - *Not as the review words it:* it asks for the count in the write guard. It is held at the mark, before reading
+     A, so that an over-budget mark costs no record at all.
+   - The twin: `accmark@I`, `accoff@I`, `accentry@I`, `accbeyond@I`, `blkn`.
+   **(b) `1u << (flip & 0xFF)` when the buffer is built**, before the bounds look at the flip: with a block changed
+   after the check and a bit of 32 or more, a shift the language does not define. Holds. (The bounds refused such a
+   flip afterwards in any case, and nothing was sent.) *Changed:* the shift is made only for a bit below 32; the
+   bounds refuse the flip as before. The twin: `blkbit` (bit 40), run under the sanitizers too — which halt on it
+   as the tests start them, as the review says.
+3. **A write never queued because INT_STS read zero** was given no outcome by the judge: it then said the record's
+   code was wrong, and that the write was "neither refused nor sent". Made again. Holds; **but the run failed in any
+   case** ("did not complete: status 0x223"), with two sentences that were not true of an honest record — no
+   verdict was wrong. The second rank would have been its place. *Changed:* a write with no poll and no guard word
+   is read by the status that stood before it, whatever that was. "Neither refused nor sent" is now said where it
+   is true: no poll, and a status that keeps no transfer from being queued. The smaller point — bit 5 after a write
+   held by the code the record carries — is changed to the judge's own reading of the raw words. And one thing
+   more, found on the way: a refused write, or one a gate stopped, with a status of a transfer in its record is said.
+   The twin: `wgone@K`.
+
+### The points of the second rank
+
+4. **COR1 as the run read it was not held to S4.0's** — only the word the run was given. In a run that comes to its
+   write the gate holds the reading to that word; in one that stops before, nothing did. Made again: COR1 reading
+   `00000100` (RBCRC_EN set) in a run stopped in its first state — the problems said only that the run did not
+   complete. *Changed:* every value the run read of COR1 is held to S4.0's, and RBCRC_EN set is said in capitals.
+5. **Edges of INIT** were looked for in the status words of the records, not in the header's last one, nor in those
+   of a write that was not sent. *Changed:* both are looked at. And the review's remark holds: an edge bit stays
+   once set, the run script clears only bit 2 before the load, so an edge standing before the run hides one of its
+   kind after the write. *Changed:* the verdict says which edge bits stood before the run
+   (`init_edges_before_the_run`), and **a run that writes fails if any did** — the check of outcome 13 cannot be
+   made. S4.0, which writes nothing, will show whether they stand. Clearing them at the prompt would be a change to
+   what is sent to the board before `go`; that is the owner's to decide if S4.0 shows them set (in every stored run
+   the header's first status word is `50021004`: neither).
+6. **`cor1_from` was written into the set and read by nothing.** *Changed:* `run.json` has the word and the stored
+   verdict it was taken from (`cor1`), and the dry run prints both.
+
+### The points of the third rank
+
+- The test of the word for COR1 made a directory it did not use, and put a made-up verdict into `build/prober/`,
+  which stayed. *Changed:* a file is named from the tree's root where it lies in the tree and whole where it does
+  not (`named`); the test uses scratch directories only, and holds that the directory is not there.
+- `packets.write_frames`: called by nothing. Removed.
+- Two branches of `registers_of` that said the same. One now.
+- The twin took a transfer from the write buffer as a write's in any stage. It asks for stage 10 now. (No test: no
+  stage but 10 can bring the prober there, and in any other the twin's memory refuses the buffer already.)
+- `proposal.md` still said nothing of S4 was built. Brought to date.
+- The complete set of mutants on this tree before S4.0: unchanged, section 13, point 8. The list is longer now.
+
+### What stands now
+
+- **The image is a new one**: 23,392 bytes, sha256 `413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189`,
+  crc32 `23e6e958`. Section 16's (23,256 bytes, `f5532803…0fd7`) was on no board and is gone.
+- **Tests: 1,740, OK (2 skipped), 981 s**, the whole suite on this tree, run alone. `tests/test_prober_s4.py` has 56
+  (three more: a flip whose bit is none; the write mark held again, six ways; the transfer never queued),
+  `tests/test_s4_host.py` 77 (fifteen more: the counter, five; what the review found in the judge, eight; the run
+  script's naming of a file, and its record and dry run saying where the word for COR1 is from).
+- **Mutants: 2,557 in the list, none stale.** Five older ones follow lines that changed; "STAT reading two values
+  is not said" went with its branch; 38 are new (12 of the prober, 21 of the judge, 5 of the run script).
+  **The tool has judged none of the 43.** They were screened as section 16 describes — one scratch copy, one
+  mutant at a time, the nearest test files: **43 killed, none lived.** Three of them were first killed by a test
+  that ended in an error and not in an assertion; those three tests assert now, and the three were screened again:
+  killed. Unmutated, the two test files of S4 passed in that scratch copy (133 tests); the whole suite was not run
+  in a copy this time.
+- Two lines of the changes have no mutant, and why: the twin's `stage10` (above); and in the prober, that the
+  budget is the count made at the start and not the word of the block of parameters read again — the two are the
+  same number unless that block changes during a run, and the twin has no such fault.
+
+### For the owner
+
+1. The bound of the counter's step (2^24) and what it cannot tell (point 1).
+2. A run that writes fails if an edge of INIT stood before it (point 5). If S4.0 shows such a bit, whether the run
+   script may clear it at the prompt is asked then.
+3. The order of section 14 is as it was: this review answered, then the complete set of mutants on this tree, then
+   the owner's word for S4.0.

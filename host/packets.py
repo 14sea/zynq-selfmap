@@ -172,10 +172,3 @@ def write_problems(words: list[int], fars, id_word: int) -> list[str]:
         problems.append(f"word {rest[len(plan)]['at']}: something after the last no-op")
     return problems
 
-
-def write_frames(words: list[int]) -> tuple[int, list[list[int]]]:
-    """The address and the frames of a stream that write_problems has passed."""
-    ps = [p for p in decode(words) if p["kind"] in ("type1", "type2")]
-    far = [p["payload"][0] for p in ps if p["op"] == "write" and p["reg_name"] == "FAR"][0]
-    data = [p["payload"] for p in ps if p["kind"] == "type2"][0]
-    return far, [data[i:i + FRAME_WORDS] for i in range(0, len(data), FRAME_WORDS)]

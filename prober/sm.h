@@ -290,6 +290,7 @@ enum { KIND_TARGET = 0, KIND_HEALTH = 1, KIND_BASELINE = 2, KIND_FINAL = 3 };
 #define C_W_NOT_AS_SENT    0x42u         /* reading C is not what was sent */
 #define C_W_STAT           0x43u         /* STAT after the write is not STAT before the first state */
 #define C_W_GATE           0x44u         /* a gate of the first write did not hold: nothing was sent (R_GUARD says which) */
+#define C_W_MARK           0x45u         /* a write mark was met that the check at the start had not let through: nothing was read, built or sent; no record has this code */
 #define IS_INTERFACE(c)    ((c) >= 0x20u)
 
 /* run status */

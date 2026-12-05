@@ -68,6 +68,8 @@ C_W_UNSTABLE, C_W_REFUSED, C_W_NOT_AS_SENT, C_W_STAT, C_W_GATE = 0x40, 0x41, 0x4
 WRITE_CODES = {C_W_UNSTABLE: "reading B was not reading A: nothing was sent", C_W_REFUSED: "the prober refused the buffer: nothing was sent",
                C_W_NOT_AS_SENT: "reading C was not what was sent", C_W_STAT: "STAT after the write was not STAT before the first state",
                C_W_GATE: "a gate of the write did not hold: nothing was sent"}
+C_W_MARK = 0x45                                        # in the header's status only: no record carries it
+MARK_STOP = "a write mark was met that the check at the start had not let through: the lists changed during the run; nothing was read for it, built or sent"
 GATES = {1: "IDCODE", 2: "CTL0", 3: "COR1"}
 # configuration options register 1, as UG470's table 5-33 names its fields: (name, lowest bit, width). Reported;
 # RBCRC_EN is the finding of S4.0 (docs/s4_plan.md, section 5): whether the device reads itself back in the background.
@@ -75,6 +77,13 @@ COR1_FIELDS = (("PERSIST_DEASSERT_AT_DESYNC", 17, 1), ("RBCRC_ACTION", 15, 2), (
                ("BPI_1ST_READ_CYCLE", 2, 2), ("BPI_PAGE_SIZE", 0, 2))
 STAT_NAMED = {15: "ID_ERROR", 0: "CRC_ERROR"}          # the two bits of STAT section 14 names (UG470's table of STAT)
 INIT_EDGES = 0x3                                       # devcfg.INT_STS bits 1 and 0: a rising and a falling edge of INIT
+# The design's counter, between one reading and the next (section 17, point 1): it must have gone on, and by no more
+# than this. A counter of 32 bits passes 2^32 and reads lower afterwards — that is a step like any other; a design
+# that began again reads lower too, and that is a step no run makes. The largest step between two readings in the
+# stored runs of S2.3, whose list of reads S4.0 and S4.1 have, is 1,152,954 (evidence/s2_3_17A6_2026-11-23); the bound
+# is fourteen times that. What it cannot tell apart is said in the plan: a counter that began again while the reading
+# before stood within the bound below 2^32.
+COUNTER_STEP_MAX = 1 << 24
 BITS_LISTED = 64
 
 
@@ -372,12 +381,15 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
                     own = 0xFF
                 if r[4] > poll_limit:
                     bad(f"record {i}: {r[4]} polls, above the limit {poll_limit}")
-            elif r[3] and not r[13] and code not in (C_W_GATE,):
-                own = _command_outcome(r[3], 0, poll_limit)   # never queued: a status that stood before it
+            elif not r[13]:                                # no gate and no refusal, and never queued: the status that stood before it, whatever it read
+                own = _command_outcome(r[3], 0, poll_limit)
                 if own < 0:
+                    bad(f"record {i}: a write that was neither refused nor sent: the status before it ({r[3]:08x}) kept no transfer from being queued")
                     own = 0xFF
                 if own == 0x20 and r[3] & ERR_MASK:
                     own = 0x24
+            if not sent and r[13] and r[3]:
+                bad(f"record {i}: a status of a transfer ({r[3]:08x}) in a write that was refused, or that a gate stopped")
             cleared = r[10]
             if cleared != 0xFFFFFFFF:
                 if not after & SEU_ERR:
@@ -386,15 +398,16 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
                     bad(f"record {i}: bit 5 was cleared ({cleared:08x}) after a write that was not clean (status after it {after:08x})")
             rec.update(sent=sent, own=own or (idle_status(after) if sent else 0) or (idle_status(cleared) if sent and cleared != 0xFFFFFFFF else 0),
                        after=after, cleared=cleared)
-            if sent:
-                status_words += [(i, "the write's transfer", r[3]), (i, "after the write", after)] + ([(i, "after bit 5 was cleared", cleared)] if cleared != 0xFFFFFFFF else [])
+            # every word of INT_STS the record has, sent or not: a word never read is zero and shows no edge
+            status_words += ([(i, "the write's transfer" if sent else "before a write that was not sent", r[3]), (i, "after the write" if sent else "after a write that was not sent", after)]
+                             + ([(i, "after bit 5 was cleared", cleared)] if cleared != 0xFFFFFFFF else []))
             if after & SEU_ERR:
                 bit5["shown_after_records"].append(i)
                 if cleared != 0xFFFFFFFF:
                     bit5["cleared_after_records"].append(i)
                     if cleared & SEU_ERR:
                         bit5["still_set_after_clearing"].append(i)
-                elif sent and code == 0:
+                elif sent and rec["own"] == 0:
                     bad(f"record {i}: bit 5 shows in the status after the write ({after:08x}), and nothing is recorded of its clearing")
             entry = {"index": i, "far": f"{far:#010x}", "kind": "write", "entry_of_the_write_list": op, "state": r[12], "code": f"{code:#x}",
                      "guard_word": f"{r[13]:#x}", "sent": sent, "int_sts": f"{r[3]:08x}", "polls": r[4], "int_sts_after": f"{after:08x}",
@@ -670,8 +683,6 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
                 said(wr, wr["own"])
                 if wr["own"] != 0:
                     implied = (0x200 | wr["own"] if wr["own"] >= 0x20 else 0x400, 1, i - 1); break
-                if not wr["sent"]:
-                    bad(f"record {wr['i']}: a write that was neither refused nor sent"); implied = (-2, 0, 0); break
                 c = expect(i, 0, far, WS_FRAMES, state, OP_WREAD + 2)
                 if c is None:
                     implied = (-1, 0, 0); break
@@ -732,6 +743,7 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
         if plb[3] != (len(log) if plb[2] else 0xFFFFFFFF):
             bad(f"the PL block says it stopped at access {plb[3]:#x}; with {len(log)} accesses and code {plb[2]:#x} that is not so")
     out["writes"] = [{k: v for k, v in w.items()} for w in writes]
+    status_words.append((n, "the header, after the run", sts1))
 
     c = {"out": out, "known": known, "par": par, "status": status, "anomalies": anomalies, "plb": plb, "log": log, "todo": todo,
          "passes_made": passes_made, "n_states": n_states, "n_list": n_list, "reads": reads, "entries": entries, "block": block, "recs": recs,
@@ -752,10 +764,8 @@ def registers_of(seen: dict, bad, whole: bool) -> dict:
     for r in FIVE:
         values = seen[r]
         entry: dict = {"values": {f"{v:#010x}": where for v, where in sorted(values.items())}}
-        if len(values) > 1 and r != REG_STAT:
+        if len(values) > 1:
             bad(f"{REG_NAME[r]} does not read the same every time: " + ", ".join(f"{v:#010x} in record(s) {where}" for v, where in sorted(values.items())))
-        if len(values) > 1 and r == REG_STAT:
-            bad("STAT does not read the same every time: " + ", ".join(f"{v:#010x} in record(s) {where}" for v, where in sorted(values.items())))
         if len(values) == 1:
             v = next(iter(values))
             entry["value"] = f"{v:#010x}"
@@ -822,6 +832,7 @@ def step(c: dict, kind: str) -> dict:
         ram_addr = srl_addr = None
         made = 0
         counter: list[int] = []
+        back: list[int] = []
         stood = 0
         for at in range(1, len(log)):
             word, value = log[at]
@@ -854,10 +865,16 @@ def step(c: dict, kind: str) -> dict:
                 if counter and value == counter[-1]:
                     stood += 1
                     bad(f"PL access {at}: the counter read {value:#010x} twice running: the design's clock did not go on")
+                elif counter and (value - counter[-1]) % 2 ** 32 > COUNTER_STEP_MAX:
+                    back.append(at)
+                    bad(f"PL access {at}: the counter read {counter[-1]:#010x} and then {value:#010x} — "
+                        + ("it went back" if value < counter[-1] else f"it went on by {value - counter[-1]}, more than {COUNTER_STEP_MAX}")
+                        + ": the design began again, or its clock is not the one it had" + (" — after the write" if any(w.get("sent") for w in writes) else ""))
                 counter.append(value)
             else:
                 bad(f"PL access {at}: {'a write to' if write else 'a read of'} {addr:#010x}, which no run of this step makes")
-        pl.update(writes_to_the_ram_by_user_logic=made, counter_readings=len(counter), counter_stood=stood,
+        pl.update(writes_to_the_ram_by_user_logic=made, counter_readings=len(counter), counter_stood=stood, counter_not_a_step_at=back,
+                  counter=[f"{v:#010x}" for v in counter], counter_largest_step=max(((b - a) % 2 ** 32 for a, b in zip(counter, counter[1:])), default=None),
                   ram_held=[f"{v:x}" if v is not None else "?" for v in ram])
         if whole and kind != st.NONE and made != (st9.DEPTH if kind == st.SET else 0):
             bad(f"user logic made {made} write(s) to the RAM; the run `{kind}` makes {st9.DEPTH if kind == st.SET else 0}")
@@ -900,6 +917,10 @@ def step(c: dict, kind: str) -> dict:
                 bad(f"the COR1 word the run was given is {par[P_COR1]:08x}; S4.0 read {in_s4_0}")
             if int(in_s4_0, 16) >> 8 & 1:
                 bad("COR1 as S4.0 read it has RBCRC_EN set: no run of S4.1 is made under it (docs/s4_plan.md, section 5)")
+            for got in registers["COR1"]["values"]:       # every value this run read, also in a run that never came to its write
+                if int(got, 16) != int(in_s4_0, 16):
+                    bad(f"COR1 reads {got}; S4.0 read {in_s4_0}" + (" — RBCRC_EN IS SET: the device reads itself back in the background, and S4 stops (docs/s4_plan.md, section 5)"
+                                                                       if int(got, 16) >> 8 & 1 else ""))
             out["registers_held_to"]["COR1"] = in_s4_0
 
     # ---- the frames: every frame of the list, in every state, bit for bit against the first state's
@@ -966,6 +987,11 @@ def step(c: dict, kind: str) -> dict:
     # ---- the status words: an edge of INIT, where the header had none before the run
     edges = [(i, what, sts) for i, what, sts in c["status_words"] if sts & INIT_EDGES & ~c["status_words"][0][2]]
     out["init_edges"] = [{"record": i, "where": what, "int_sts": f"{sts:08x}"} for i, what, sts in edges[:BITS_LISTED]]
+    stood_before = c["status_words"][0][2] & INIT_EDGES
+    out["init_edges_before_the_run"] = f"{stood_before:#x}"
+    if stood_before and kind != st.NONE:
+        bad(f"INT_STS before the run ({c['status_words'][0][2]:08x}) already records an edge of INIT (bits {stood_before:#x}): the bit stays, "
+            "and an edge of that kind after the write cannot be seen in it")
     if edges:
         first = edges[0]
         bad(f"an edge of INIT is recorded in INT_STS ({first[2]:08x}, {first[1]}, record {first[0]}) that was not there before the run"
@@ -978,6 +1004,7 @@ def step(c: dict, kind: str) -> dict:
         code = status & 0xFF
         bad(f"the run did not complete: status {status:#x}"
             + (f" ({WRITE_CODES[code]})" if status & 0xF00 == 0xB00 and code in WRITE_CODES else
+               f" ({MARK_STOP})" if status == 0xB00 | C_W_MARK else
                f" ({PL_CODES[code]})" if status & 0xF00 == 0xA00 and code in PL_CODES else ""))
     if anomalies and status == 1:
         bad(f"{anomalies} anomalous read(s)")

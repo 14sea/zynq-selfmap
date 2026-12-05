@@ -334,12 +334,17 @@ def known_for(stage: str) -> dict:
             known = dict(known, frames_of_s2_3_state_0=s4_judge.frames_of_state_0(s4_judge.load(S2_3_CODE_RUN)))
         else:
             if not STAGES[stage]["s4_0"].is_file():
-                raise ValueError(f"{stage} writes, and no run that writes is made before S4.0's is stored ({STAGES[stage]['s4_0'].relative_to(ROOT)})")
+                raise ValueError(f"{stage} writes, and no run that writes is made before S4.0's is stored ({named(STAGES[stage]['s4_0'])})")
             s4_0 = json.loads(STAGES[stage]["s4_0"].read_text())
             if not isinstance(s4_0, dict) or s4_0.get("verdict") != "PASS":
                 raise ValueError(f"{stage} writes, and the stored verdict of S4.0 is not PASS")
             known = dict(known, cor1_in_s4_0=registers_read(s4_0, ("COR1",), STAGES[stage]["s4_0"])["COR1"])
     return known
+
+
+def named(path: Path) -> str:
+    """A file as a message or a record names it: from the tree's root where it lies in the tree, whole where it does not."""
+    return str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path)
 
 
 def registers_read(verdict: dict, names: tuple, path: Path) -> dict:
@@ -352,7 +357,7 @@ def registers_read(verdict: dict, names: tuple, path: Path) -> dict:
         value = entry.get("value") if isinstance(entry, dict) else None
         values = entry.get("values") if isinstance(entry, dict) else None
         if not isinstance(value, str) or not re.fullmatch(r"0x[0-9a-f]{8}", value) or not isinstance(values, dict) or list(values) != [value]:
-            raise ValueError(f"the stored verdict {path.relative_to(ROOT)} does not have one value of {name}")
+            raise ValueError(f"the stored verdict {named(path)} does not have one value of {name}")
         out[name] = value
     return out
 
@@ -374,7 +379,7 @@ def with_cor1(stage: str, exp: dict, known: dict | None = None) -> dict:
         raise ValueError(f"the set {stage} already names a word for COR1")
     params = list(exp["params"])
     params[P_COR1] = f"{cor1:08x}"
-    return dict(exp, params=params, cor1_from=str(STAGES[stage]["s4_0"].relative_to(ROOT)))
+    return dict(exp, params=params, cor1={"word": f"{cor1:08x}", "from": named(STAGES[stage]["s4_0"])})
 
 
 def set_of(stage: str) -> dict:
@@ -646,6 +651,8 @@ def execute(con, exp: dict, out: Path, send_file, known: dict, pl_bytes: int, pl
         record["share"] = exp["share"]
     if "plan" in exp:                                # S2.3: which run of the step it is
         record["plan"] = exp["plan"]
+    if "cor1" in exp:                                # S4: the word a run that writes was given for COR1, and the stored run it was taken from
+        record["cor1"] = exp["cor1"]
 
     def link(call):
         """Everything that goes over the serial line goes through here, and nothing else does. A failure of the line is
@@ -912,7 +919,8 @@ def main() -> int:
                  f"{exp['share']['first']} .. {exp['share']['last']}" if "share" in exp else "")
               + (f", {ONE_RUN[exp['plan']['kind']].split(' is ')[0] if exp['plan']['kind'] in ONE_RUN else ('part 1, share %d' if exp['plan']['kind'] == 'find' else 'part 2, share %d' if exp['plan']['kind'] == s3_4_states.WHICH else 'the singles, run %d') % exp['plan']['share']}: {exp['plan']['states']} states, "
                  f"{exp['plan']['entries']} entries in the list of accesses, {exp['plan']['reads']} reads a state, {exp['plan']['first']} .. {exp['plan']['last']}"
-                 if "plan" in exp else ""))
+                 if "plan" in exp else "")
+              + (f", the word for COR1 {exp['cor1']['word']} ({exp['cor1']['from']})" if "cor1" in exp else ""))
         print(f"image {exp['image_sha256']}  ({exp['image_bytes']} bytes)")
         print(f"PL    {exp['pl_design']['sha256']}  ({len(pl)} bytes)\n")
         steps = before_go(exp, len(pl), pl_crc)

@@ -152,9 +152,16 @@
  *   wstat@K winit@K wbit5@K          STAT reads otherwise afterwards / INT_STS records a falling edge of INIT / bit 5 of INT_STS shows
  *   werr@K wdrop@K wtimeout@K        the transfer ends with an error bit / takes PCFG_DONE away / never completes
  *   wctl0@K                          CTL0 reads otherwise afterwards
+ *   wreset@K                         the design begins again: its counter from zero, and nothing else of it changes
+ *   wgone@K                          once the buffer of write K is built, INT_STS reads zero: the transfer is never queued
  *   wbuf@I                           word I of the buffer a write is built in holds a bit other than what was written to it
  *   blkfar blkflip                   once a transfer has been made, the write block's first entry reads another address (the next) /
  *                                    another flip (word 3, bit 5): the block changed after the prober held it to its form
+ *   blkbit blkn                      the same, and the first entry's flip names word 3 and a bit that is none (40) / the
+ *                                    block says it has 4096 entries
+ *   accmark@I accoff@I               once a transfer has been made, entry I of the list of accesses reads as a write mark
+ *   accentry@I accbeyond@I           of the block's entry 0 / such a mark with an offset / one that names entry 7 / entry 200:
+ *                                    the list changed after the prober held it to its form
  *   flip2@R                          frame read R delivers one flipped bit in its second frame
  *   plflip@N                         read N of a register of the design (from 1; s2a) gives a bit other than it holds
  *
@@ -203,7 +210,7 @@ static uint32_t queue[4096]; static unsigned q_n, q_at;
 
 /* configuration registers a read-only stage may read one word of, beside FAR (S2.0) */
 static uint32_t creg_idcode = 0x13722093u, creg_ctl0 = 0x00000501u, creg_stat = 0x401079FCu, creg_cor0 = 0xF2003FE5u, creg_cor1 = 0xF0000000u;
-static int stage10, wcfg, id_ok; static unsigned n_w, n_pl_rd, last_reg = 0xFFFFu;      /* S4: the write, and the number of the last one */
+static int stage10, wcfg, id_ok; static unsigned n_w, n_built, n_pl_rd, last_reg = 0xFFFFu;      /* S4: the write, and the number of the last one */
 static unsigned n_stat_reads; static int disturbed;
 
 /* the PS side of the PL, and the probe design s2a */
@@ -423,6 +430,7 @@ static void engine_write(const uint32_t *d, uint32_t count)
     if (fault_at("werr", n_w))   reg_sts |= 0x00008000u;
     if (fault_at("wdrop", n_w))  reg_sts &= ~STS_PCFG_DONE;
     if (fault_at("wctl0", n_w))  creg_ctl0 |= 0x00000010u;
+    if (fault_at("wreset", n_w)) pl_count = 0u;
 }
 
 static void engine_feed(const uint32_t *w, uint32_t n)
@@ -492,7 +500,7 @@ static void dma_execute(uint32_t dlen)
     if (fault_at("err", n_dma)) { reg_sts |= 0x00040000u; return; }           /* RX_FIFO_OV */
     if (dma_dst == PCAP_ENDPOINT && (dma_src & 3u) == DMA_HOLD_TAG && dlen == 0u) {
         uint32_t a = dma_src & ~3u;
-        if (a == WR_BUF && dma_slen == WSTREAM_WORDS) {                       /* S4: a write comes from its own buffer, whole */
+        if (stage10 && a == WR_BUF && dma_slen == WSTREAM_WORDS) {                       /* S4: a write comes from its own buffer, whole */
             if (fault_at("wtimeout", n_w + 1u)) { n_w++; return; }                /* never completes; nothing reaches the engine */
         } else if (!in(a, CMD_BUF, 64u)) printf("VIOLATION command source %08x\n", a);
         engine_feed(&ddr[(a - DDR_BASE) / 4u], dma_slen);
@@ -745,6 +753,15 @@ uint32_t hal_mem_rd(uint32_t a)
         { printf("VIOLATION memory read %08x\n", a); wild(); return 0; }
     if (stage10 && n_dma && a == WBLK_ADDR + 4u * WB_ENTRIES && fault_on("blkfar")) return ddr[(a - DDR_BASE) / 4u] + 1u;
     if (stage10 && n_dma && a == WBLK_ADDR + 4u * (WB_ENTRIES + 1u) && fault_on("blkflip")) return 3u << 8 | 5u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (WB_ENTRIES + 1u) && fault_on("blkbit")) return 3u << 8 | 40u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * WB_N_ENTRIES && fault_on("blkn")) return 4096u;
+    if (stage10 && n_dma && in(a, ACC_ADDR, 2u * ACC_MAX)) {                  /* S4: the list of accesses changed after it was held to its form */
+        unsigned e = (a - ACC_ADDR) / 8u; int second = (a - ACC_ADDR) / 4u & 1u;
+        if (fault_at("accmark", e))   return second ? MARK_WRITE : A_MARK;
+        if (fault_at("accoff", e))    return second ? MARK_WRITE : (0x100u | A_MARK);
+        if (fault_at("accentry", e))  return second ? (MARK_WRITE | 7u << 8) : A_MARK;
+        if (fault_at("accbeyond", e)) return second ? (MARK_WRITE | 200u << 8) : A_MARK;
+    }
     return ddr[(a - DDR_BASE) / 4u];
 }
 
@@ -757,6 +774,7 @@ void hal_mem_wr(uint32_t a, uint32_t v)
     if (stage10 && in(a, WR_BUF, WSTREAM_WORDS) && fault_at("wbuf", (a - WR_BUF) / 4u)) v ^= 0x00000100u;   /* S4: the buffer does not hold what was written to it */
     ddr[(a - DDR_BASE) / 4u] = v;
     wrote[(a - DDR_BASE) / 4u] = 1;
+    if (stage10 && a == WR_BUF + 4u * (WSTREAM_WORDS - 1u) && fault_at("wgone", ++n_built)) reg_sts = 0u;   /* S4: the buffer of a write is built, and the status is gone */
 }
 
 uint32_t hal_cpu(int which) { wait_over(); return which == CPU_SCTLR ? sctlr : 0xC0DE0000u | (uint32_t)which; }

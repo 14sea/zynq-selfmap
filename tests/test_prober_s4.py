@@ -29,8 +29,8 @@ from test_prober_s2_2 import HI, ID_WORD, LO, PL, REF, SLCR_WORDS, successors  #
 from test_prober_s2_3 import COLUMN, COLUMN_READS, DESIGN, once, ram_map  # noqa: E402
 
 # The image of S4: the first that can send a frame. Pinned here, and nowhere else by its hash.
-IMAGE_SHA256 = "f553280390db577f4a794bde828d8f6c9edb57002c940db3482c1dd30d070fd7"
-IMAGE_BYTES = 23256
+IMAGE_SHA256 = "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"
+IMAGE_BYTES = 23392
 BUILD = ROOT / "build" / "prober"
 REC, FARBLK, DATA, FRAME, FIXED = 480, 68, 76, 101, 16
 NONE = 15                                              # a read that reads no frame
@@ -41,7 +41,7 @@ IDCODE, ID_SENT, CTL0, COR1 = 0x13722093, 0x03722093, 0x00000501, 0xF0000000    
 WR_BUF, WBLK_ADDR = 0x10400000, 0x101E0000
 S_DONE, S_BAD_PARAMS, S_STOP_INTERFACE, S_STOP_PL, S_STOP_WRITE = 0x001, 0x500, 0x200, 0xA00, 0xB00
 C_DEVERR, C_TIMEOUT, C_DONE_DROPPED = 0x21, 0x22, 0x23
-C_W_UNSTABLE, C_W_REFUSED, C_W_NOT_AS_SENT, C_W_STAT, C_W_GATE = 0x40, 0x41, 0x42, 0x43, 0x44
+C_W_UNSTABLE, C_W_REFUSED, C_W_NOT_AS_SENT, C_W_STAT, C_W_GATE, C_W_MARK = 0x40, 0x41, 0x42, 0x43, 0x44, 0x45
 SEU_ERR = 0x20
 # The made-up device of the stage-9 tests: the RAM's 256 cells lie in three frames of a column of seven. A write goes
 # to the first of the three, and the frame after it is one of them too — as on the board (docs/s4_plan.md, section 4).
@@ -208,6 +208,8 @@ class UnderTheSanitizers(unittest.TestCase):
 
         try:
             plain = {(kind, fault): seen(Run(kind, fault=fault)) for kind in st.KINDS for fault in ("", "wother@1", "wbuf@30", "wtimeout@1", "wpad@1")}
+            # and the block changed after it was held to its form: a flip whose bit is none is no shift the language defines (review, section 17)
+            plain.update({(st.LOADED, fault): seen(Run(st.LOADED, fault=fault)) for fault in ("blkbit", "blkflip", "blkfar")})
             TWIN = ROOT / "build" / "prober" / "twin_asan"
             os.environ["ASAN_OPTIONS"] = "detect_stack_use_after_return=1:abort_on_error=0:exitcode=99"
             os.environ["UBSAN_OPTIONS"] = "halt_on_error=1:exitcode=98"
@@ -624,6 +626,64 @@ class Stops(unittest.TestCase):
             w = r.write_at()
             self.assertEqual((r.status, r.written, r.rec(w)["code"], r.rec(w)["guard"]), (S_STOP_WRITE | C_W_REFUSED, [], C_W_REFUSED, 1 << 8 | reason), fault)
             self.assertFalse([e for e in r.dmas if e[2] == f"src={WR_BUF | 1:08x}"])
+
+    def test_a_flip_whose_bit_is_none_flips_nothing_and_is_refused(self):
+        """The block changed after the prober held it to its form, and the flip of the write names bit 40 of a word: the
+        buffer is built as reading B, no bit of it changed, and the bounds refuse it (docs/s4_plan.md, section 17)."""
+        r = Run(fault="blkbit")
+        w = r.write_at()
+        self.assertEqual((r.status, r.written, r.rec(w)["code"], r.rec(w)["guard"], r.violations), (S_STOP_WRITE | C_W_REFUSED, [], C_W_REFUSED, 1 << 8 | 0x23, []))
+        self.assertEqual(r.rec(w)["value"], 3 << 8 | 40, "the record names the flip the block had")
+        b = r.rec(w - 1)["frames"]
+        self.assertEqual(r.rec(w)["stream"][AT_DATA:AT_TAIL], b[0] + b[1], "the buffer is reading B, every bit")
+
+    def test_a_write_mark_is_held_again_when_it_is_met(self):
+        """The list of accesses changed after the prober held it to its form (docs/s4_plan.md, section 17): a write mark
+        that the check at the start did not count, that stands after the frames of a state, that has an offset, or
+        that names an entry the block does not have. The run ends there: nothing is read for the mark, nothing built,
+        nothing sent, and no record is written for it."""
+        clean = Run()
+        entries = clean.entries
+        k = [i for i, e in enumerate(entries) if e[0] == st.A_MARK and e[2] & 0xFF == st.MARK_WRITE][0]
+        frames0 = [i for i, e in enumerate(entries) if e[0] == st.A_MARK and e[2] == st.MARK_FRAMES][0]
+        self.assertLess(frames0, k, "the write of this list stands in the second state")
+        w = clean.write_at()
+
+        def stopped(r: Run, written: list, records: int, what: str) -> None:
+            self.assertEqual((r.status, r.written, r.n_records, r.stop_record, r.n_anomalies, r.violations), (S_STOP_WRITE | C_W_MARK, written, records, 0xFFFFFFFF, 1, []), what)
+            self.assertFalse([x for x in r.recs() if x["code"] == C_W_MARK], "no record carries the code")
+            self.assertEqual(len([e for e in r.dmas if e[2] == f"src={WR_BUF | 1:08x}"]), len(written), what)
+            self.assertEqual(r.uart.splitlines()[-1], "SM10 end status=%08x records=%08x anomalies=00000001 words=%08x" % (r.status, records, r.hb + records * REC))
+
+        # one mark more than the start counted, after the write of the list: the write was made, the second is not begun
+        r = Run(fault=f"accmark@{k + 3}")
+        stopped(r, [(F, 202)], w + 3, "a second write mark")
+        self.assertEqual([x["op"] for x in r.recs()[w - 2:]], [OP_WREAD, OP_WREAD + 1, 0, OP_WREAD + 2, OP_REG | REG_STAT], "the five records of the one write, and nothing after them")
+        # the same before the write of the list, in the first state: it is the one write the run makes, and the list's own is not begun
+        r = Run(fault=f"accmark@{frames0 - 3}")
+        first = r.write_at()
+        self.assertEqual((r.rec(first)["state"], r.rec(first)["code"]), (0, 0), "the mark that came first was the run's one write, and a write like any other")
+        stopped(r, [(F, 202)], r.n_records, "the list's own mark, the second the run met")
+        self.assertEqual(len([x for x in r.recs() if x["kind"] == KIND_WRITE]), 1)
+        # a mark after the frames of a state; a mark with an offset; a mark that names an entry the block has not
+        for fault, what in ((f"accmark@{frames0 + 3}", "after the frames of the first state"), (f"accoff@{k}", "with an offset"), (f"accentry@{k}", "naming entry 7"),
+                            (f"blkn,accbeyond@{k}", "naming entry 200, the block saying it has 4096")):
+            r = Run(fault=fault)
+            stopped(r, [], r.n_records, what)
+            self.assertFalse([x for x in r.recs() if x["kind"] == KIND_WRITE or x["op"] in (OP_WREAD, OP_WREAD + 1)], f"{what}: nothing was read for it")
+        self.assertEqual(Run(fault=f"accentry@{k}").n_records, w - 2, "the records up to the mark, and none for it")
+
+    def test_a_transfer_that_is_never_queued_because_the_status_is_gone(self):
+        """Once the buffer of the write is built, INT_STS reads zero — PCFG_DONE gone, and every other bit with it: the
+        transfer is not queued, the record has no status and no poll, and the run ends as it does when PCFG_DONE drops."""
+        r = Run(fault="wgone@1")
+        w = r.write_at()
+        x = r.rec(w)
+        self.assertEqual((r.status, r.written, r.n_records, r.stop_record), (S_STOP_INTERFACE | C_DONE_DROPPED, [], w + 1, w))
+        self.assertEqual((x["code"], x["sts"], x["polls"], x["guard"], x["after"]), (C_DONE_DROPPED, 0, 0, 0, 0))
+        self.assertFalse([e for e in r.dmas if e[2] == f"src={WR_BUF | 1:08x}"])
+        b = r.rec(w - 1)["frames"]
+        self.assertEqual(x["stream"][AT_DATA:AT_TAIL], b[0] + b[1], "the buffer was built and held, and stands in the record")
 
     def test_nothing_is_written_after_a_reading_of_the_design_that_was_not_as_it_must_be(self):
         """One reading of the design gives another value, in the readings just before the write: the run ends as a stop

@@ -11,6 +11,7 @@ import struct
 import subprocess
 import sys
 import unittest
+import unittest.mock
 import zlib
 from pathlib import Path
 
@@ -342,7 +343,8 @@ class TheJudgeAndWhatWentWrong(unittest.TestCase):
                 ("wbuf@30", "", 0xB41, "the prober refused the buffer: nothing was sent"), ("wbuf@11", "", 0xB41, "the prober refused the buffer"),
                 ("wfar@1", "", 1, "state 1: the frame 0x00000a05 differs from its reading in state 0 in 1 bit(s)"),
                 ("winit@1", "", 1, "an edge of INIT is recorded in INT_STS"), ("wctl0@1", "", 1, "CTL0 does not read the same every time"),
-                ("countstuck", "", 1, "the design's clock did not go on")):
+                ("countstuck", "", 1, "the design's clock did not go on"),
+                ("wreset@1", "", 1, "it went back: the design began again, or its clock is not the one it had — after the write")):
             with self.subTest(fault or creg):
                 p, r = twin(st.LOADED, fault=fault, creg=creg)
                 v = judged(st.LOADED, p, r)
@@ -479,9 +481,23 @@ class TheJudgeDoesNotTakeTheBoardsWord(unittest.TestCase):
     def test_a_write_recorded_as_not_sent_and_the_run_going_on(self):
         w = self.w()
         def change(words, at):
-            words[at(w, 4)] = 0; words[at(w, 3)] = 0
+            words[at(w, 4)] = 0; words[at(w, 3)] = 0x50020004   # no poll, and a status that keeps no transfer from being queued
         v = tampered(st.LOADED, change)
-        self.assertTrue(has(v, f"record {w}: a write that was neither refused nor sent"))
+        self.assertTrue(has(v, f"record {w}: a write that was neither refused nor sent: the status before it"))
+        def gone(words, at):
+            words[at(w, 4)] = 0; words[at(w, 3)] = 0    # no poll and no status: by the raw words, PCFG_DONE was gone before it
+        v = tampered(st.LOADED, gone)
+        self.assertTrue(has(v, f"record {w}: code 0x0; by its raw words and the records before it, it is 0x23"))
+        self.assertTrue(has(v, "the header's status is 0x1; the records and the log imply 0x223"))
+        self.assertFalse(has(v, "neither refused nor sent"))
+
+    def test_a_status_of_a_transfer_in_a_write_that_was_refused(self):
+        def change(words, at):
+            words[at(self.w(), 3)] = 0x50021004
+        v = tampered(st.LOADED, change, fault="wbuf@30")
+        self.assertTrue(has(v, f"record {self.w()}: a status of a transfer (50021004) in a write that was refused, or that a gate stopped"))
+        p, r = twin(st.LOADED, fault="wbuf@30")
+        self.assertFalse(has(judged(st.LOADED, p, r), "a status of a transfer"))
 
     def test_a_guard_word_on_a_write_that_went(self):
         w = self.w()
@@ -538,6 +554,156 @@ class TheJudgeDoesNotTakeTheBoardsWord(unittest.TestCase):
         v = tampered(st.LOADED, change)
         self.assertTrue(has(v, "record(s) after the point where the schedule ends"))
         self.assertTrue(has(v, "access(es) to the design after the point where the list ends or the run must have ended"))
+
+
+def with_counter(change, kind: str = st.LOADED) -> dict:
+    """The verdict on a clean run whose readings of the counter in the log are changed: `change(values) -> values`."""
+    p, r, _ = clean(kind)
+    words = list(r.words)
+    count = st9.registers(known(kind))["COUNT"]
+    at = [64 + s4_judge.FIXED + 2 * i for i in range(words[64 + 1]) if words[64 + s4_judge.FIXED + 2 * i] == count]
+    for a, value in zip(at, change([words[a + 1] for a in at])):
+        words[a + 1] = value % 2 ** 32
+    return judged(kind, p, r, words=words)
+
+
+class TheCounter(unittest.TestCase):
+    """Outcome 16 of section 14, both halves (the review of 92d2d3f, docs/s4_plan.md, section 17): the counter did not
+    go on, or went back."""
+
+    def test_its_readings_are_in_the_verdict(self):
+        p, r, v = clean(st.LOADED)
+        count = st9.registers(known(st.LOADED))["COUNT"]
+        read = [value for addr, write, value in r.pl_log() if addr == count and not write]
+        self.assertGreater(len(read), 10)
+        self.assertEqual(v["pl"]["counter"], [f"{x:#010x}" for x in read])
+        self.assertEqual((v["pl"]["counter_readings"], v["pl"]["counter_largest_step"], v["pl"]["counter_stood"], v["pl"]["counter_not_a_step_at"]), (len(read), 37, 0, []))
+
+    def test_a_design_that_began_again_at_the_write_shows_in_nothing_else(self):
+        """The run with the RAM as loaded: its cells are zero, the design has counted no write, the shift registers
+        hold what they are loaded with — a design that begins again reads the same in all of that."""
+        p, r = twin(st.LOADED, fault="wreset@1")
+        v = judged(st.LOADED, p, r)
+        self.assertEqual((r.status, v["verdict"], len(v["problems"])), (1, "FAIL", 1), v["problems"])
+        self.assertEqual(len(v["pl"]["counter_not_a_step_at"]), 1)
+        at = v["pl"]["counter_not_a_step_at"][0]
+        self.assertTrue(v["problems"][0].startswith(f"PL access {at}: the counter read 0x000"), v["problems"])
+        self.assertIn("and then 0x00000000 — it went back", v["problems"][0])
+        self.assertGreater(v["pl"]["counter_largest_step"], 2 ** 31)
+        self.assertEqual(clean(st.LOADED)[2]["verdict"], "PASS")
+
+    def test_a_counter_that_passes_2_to_the_32_went_on(self):
+        v = with_counter(lambda values: [0xFFFFFF00 + 37 * k for k in range(len(values))])
+        self.assertEqual((v["verdict"], v["problems"], v["pl"]["counter_largest_step"]), ("PASS", [], 37))
+        self.assertLess(int(v["pl"]["counter"][-1], 16), int(v["pl"]["counter"][0], 16), "the readings do pass it")
+
+    def test_a_step_is_at_most_the_bound(self):
+        bound = s4_judge.COUNTER_STEP_MAX
+        ok = with_counter(lambda values: [v if k < 5 else v + bound - 37 for k, v in enumerate(values)])
+        self.assertEqual((ok["verdict"], ok["pl"]["counter_largest_step"]), ("PASS", bound))
+        v = with_counter(lambda values: [v if k < 5 else v + bound - 36 for k, v in enumerate(values)])
+        self.assertEqual((v["verdict"], len(v["problems"]), v["pl"]["counter_largest_step"]), ("FAIL", 1, bound + 1))
+        self.assertIn(f"it went on by {bound + 1}, more than {bound}", v["problems"][0])
+        back = with_counter(lambda values: [v if k < 5 else v - 38 for k, v in enumerate(values)])
+        self.assertTrue(has(back, "it went back"), "one count back")
+        self.assertEqual(back["pl"]["counter_stood"], 0)
+        stood = with_counter(lambda values: [v if k < 5 else v - 37 for k, v in enumerate(values)])
+        self.assertTrue(has(stood, "twice running: the design's clock did not go on"))
+        self.assertEqual((stood["pl"]["counter_stood"], stood["pl"]["counter_not_a_step_at"]), (1, []))
+
+    def test_the_bound_stands_above_every_step_the_stored_runs_of_s2_3_show(self):
+        """Where the bound is from: the largest step between two readings of the counter in S2.3's stored runs, whose
+        list of reads S4.0 and S4.1 have. The number in the judge's comment is that number."""
+        largest = 0
+        runs = sorted((ROOT / "evidence" / "s2_3_17A6_2026-11-23").glob("run*/verdict.json"))
+        self.assertEqual(len(runs), 5)
+        for f in runs:
+            values = [int(x, 16) for x in json.loads(f.read_text())["pl"]["counter"]]
+            largest = max([largest] + [(b - a) % 2 ** 32 for a, b in zip(values, values[1:])])
+        self.assertEqual(largest, 1152954)
+        self.assertIn("is 1,152,954 (evidence/s2_3_17A6_2026-11-23)", (ROOT / "host" / "s4_judge.py").read_text())
+        self.assertEqual((s4_judge.COUNTER_STEP_MAX, s4_judge.COUNTER_STEP_MAX // largest), (1 << 24, 14))
+
+
+class WhatTheReviewFound(unittest.TestCase):
+    """The review of 92d2d3f (docs/s4_plan.md, section 17), the judge's part of it."""
+
+    def test_a_write_never_queued_because_the_status_read_zero(self):
+        """PCFG_DONE gone before the transfer, and every other bit of INT_STS with it: the record has no status and no
+        poll, and its code is the prober's own. The judge reads the same out of the raw words."""
+        p, r = twin(st.LOADED, fault="wgone@1")
+        v = judged(st.LOADED, p, r)
+        w = r.write_at()
+        self.assertEqual((r.status, r.rec(w)["sts"], r.rec(w)["polls"], r.rec(w)["code"]), (0x223, 0, 0, 0x23))
+        self.assertEqual((v["verdict"], v["problems"]), ("FAIL", ["the run did not complete: status 0x223"]))
+        self.assertEqual((v["writes"][0]["sent"], v["records"][w]["sent"]), (False, False))
+
+    def test_bit_5_after_a_write_is_held_by_the_raw_words_and_not_by_the_code(self):
+        p, r = twin(st.LOADED, fault="wbit5@1")
+        w = r.write_at()
+        self.assertNotEqual(r.rec(w)["cleared"], 0xFFFFFFFF, "the prober cleared it")
+        def change(words, at):
+            words[at(w, 10)] = 0xFFFFFFFF; words[at(w, 2)] = 0x21     # the clearing taken out of the record, and a code put in that the words do not bear
+        v = tampered(st.LOADED, change, fault="wbit5@1")
+        self.assertTrue(has(v, f"record {w}: bit 5 shows in the status after the write"), v["problems"][:4])
+
+    def test_cor1_as_the_run_read_it_is_held_to_s4_0_s_also_when_the_run_never_came_to_its_write(self):
+        for creg, more in (("cor1:00000100", " — RBCRC_EN IS SET: the device reads itself back in the background, and S4 stops"), ("cor1:f0000001", "")):
+            p, r = twin(st.LOADED, fault="timeout@30", creg=creg)
+            v = judged(st.LOADED, p, r)
+            self.assertEqual((r.status, v["writes"]), (0x222, []), "the run stopped in the first state")
+            said = [x for x in v["problems"] if x.startswith("COR1 reads")]
+            self.assertEqual(said, [f"COR1 reads 0x{creg[5:]}; S4.0 read {COR1}" + (more + " (docs/s4_plan.md, section 5)" if more else "")])
+        p, r = twin(st.LOADED, fault="timeout@30")
+        self.assertFalse(has(judged(st.LOADED, p, r), "COR1 reads"))
+        self.assertFalse(has(clean(st.LOADED)[2], "COR1 reads"))
+        def last(words, at):                             # the reading after the last state alone: both values are held
+            words[at(clean(st.LOADED)[1].n_records - 2, FARBLK + 4)] ^= 0x100
+        v = tampered(st.LOADED, last)
+        self.assertTrue(has(v, "COR1 reads 0xf0000100; S4.0 read 0xf0000000 — RBCRC_EN IS SET"))
+
+    def test_an_edge_of_init_in_the_header_s_last_status_word(self):
+        p, r, _ = clean(st.LOADED)
+        def change(words, at):
+            words[16] |= 2
+        v = tampered(st.LOADED, change)
+        self.assertEqual(v["init_edges"], [{"record": r.n_records, "where": "the header, after the run", "int_sts": f"{r.words[16] | 2:08x}"}])
+        self.assertTrue(has(v, "an edge of INIT is recorded in INT_STS") and has(v, "the header, after the run"))
+        self.assertEqual(clean(st.LOADED)[2]["init_edges"], [])
+
+    def test_an_edge_of_init_in_the_words_of_a_write_that_was_not_sent(self):
+        p, r = twin(st.LOADED, fault="wbuf@30")
+        w = r.write_at()
+        def after(words, at):
+            words[at(w, FARBLK + 7)] |= 1
+        v = tampered(st.LOADED, after, fault="wbuf@30")
+        self.assertEqual([(e["record"], e["where"]) for e in v["init_edges"]][:1], [(w, "after a write that was not sent")])
+        def before(words, at):
+            words[at(w, 3)] = 1                          # PCFG_DONE gone, and an edge of INIT standing: what the prober read before it would have queued
+        v = tampered(st.LOADED, before, fault="wgone@1")
+        self.assertEqual([(e["record"], e["where"]) for e in v["init_edges"]][:1], [(w, "before a write that was not sent")])
+        self.assertFalse(has(v, "by its raw words"), "and the code is still the record's own")
+
+    def test_an_edge_that_stood_before_the_run_hides_one_after_the_write(self):
+        def change(words, at):
+            words[10] |= 1
+        v = tampered(st.LOADED, change)
+        self.assertEqual((v["verdict"], v["init_edges_before_the_run"], v["init_edges"]), ("FAIL", "0x1", []))
+        self.assertTrue(has(v, "already records an edge of INIT (bits 0x1): the bit stays, and an edge of that kind after the write cannot be seen in it"))
+        self.assertEqual(clean(st.LOADED)[2]["init_edges_before_the_run"], "0x0")
+        v = tampered(st.NONE, change)
+        self.assertEqual(v["init_edges_before_the_run"], "0x1")
+        self.assertFalse(has(v, "already records an edge of INIT"), "a run with no write has nothing an edge could follow")
+
+    def test_a_write_mark_the_start_had_not_let_through(self):
+        p, r = twin(st.LOADED)
+        k = [i for i, e in enumerate(p["entries"]) if e[0] == st.A_MARK and e[2] & 0xFF == st.MARK_WRITE][0]
+        p, r = twin(st.LOADED, fault=f"accmark@{k + 3}")
+        v = judged(st.LOADED, p, r)
+        self.assertEqual((r.status, v["verdict"]), (0xB45, "FAIL"))
+        self.assertTrue(has(v, "the run did not complete: status 0xb45 (a write mark was met that the check at the start had not let through"))
+        self.assertTrue(has(v, "the log of PL accesses ends after"), v["problems"][:4])
+        self.assertEqual(v["run"]["went_through"], False)
 
 
 class WhatTheJudgeIsGiven(unittest.TestCase):
@@ -848,18 +1014,11 @@ class TheWordForCor1(unittest.TestCase):
         try:
             for n in old:
                 s1a_run.STAGES[n]["s4_0"] = ROOT / "evidence" / "no_such_run" / "verdict.json" if verdict is None else self.stored(verdict)
-                if verdict is not None:                     # registers_read names the file relative to the tree
-                    s1a_run.STAGES[n]["s4_0"] = self.inside(verdict)
+            self.at = s1a_run.STAGES["s4_1a"]["s4_0"]
             return what()
         finally:
             for n, path in old.items():
                 s1a_run.STAGES[n]["s4_0"] = path
-
-    def inside(self, verdict) -> Path:
-        d = ROOT / "build" / "prober" / "s4_0_made_up"
-        d.mkdir(parents=True, exist_ok=True)
-        (d / "verdict.json").write_text(json.dumps(verdict))
-        return d / "verdict.json"
 
     def verdict(self, cor1: str = "0x00000000", verdict: str = "PASS") -> dict:
         return {"verdict": verdict, "registers": {"COR1": {"values": {cor1: [5, 22]}, "value": cor1}}}
@@ -877,7 +1036,7 @@ class TheWordForCor1(unittest.TestCase):
         for cor1 in ("0x00000000", "0x00020003"):
             exp = self.with_stored(self.verdict(cor1), lambda: s1a_run.set_of("s4_1a"))
             self.assertEqual(exp["params"][23], cor1[2:])
-            self.assertEqual(exp["cor1_from"], "build/prober/s4_0_made_up/verdict.json")
+            self.assertEqual(exp["cor1"], {"word": cor1[2:], "from": str(self.at)}, "a file outside the tree is named whole")
             k = self.with_stored(self.verdict(cor1), lambda: s1a_run.known_for("s4_1b"))
             self.assertEqual(k["cor1_in_s4_0"], cor1)
             self.assertNotIn("frames_of_s2_3_state_0", k)
@@ -890,6 +1049,28 @@ class TheWordForCor1(unittest.TestCase):
                               (self.verdict("0x00000100"), "has RBCRC_EN set: no run that writes is made")):
             with self.assertRaisesRegex(ValueError, said):
                 self.with_stored(verdict, lambda: s1a_run.set_of("s4_1a"))
+
+    def test_a_file_is_named_from_the_tree_s_root_where_it_lies_in_the_tree(self):
+        self.assertEqual(s1a_run.named(ROOT / "evidence" / "s4_0_17A6" / "run" / "verdict.json"), "evidence/s4_0_17A6/run/verdict.json")
+        self.assertEqual(s1a_run.named(Path("/nowhere/verdict.json")), "/nowhere/verdict.json")
+        self.assertEqual(s1a_run.STAGES["s4_1a"]["s4_0"], ROOT / "evidence" / "s4_0_17A6" / "run" / "verdict.json")
+        with self.assertRaisesRegex(ValueError, r"is stored \(evidence/s4_0_17A6/run/verdict.json\)"):
+            s1a_run.known_for("s4_1a")
+        self.assertFalse((ROOT / "build" / "prober" / "s4_0_made_up").exists(), "no test puts a made-up verdict into the tree")
+
+    def test_the_run_s_record_and_the_dry_run_say_where_the_word_for_cor1_is_from(self):
+        rec, u, out = run10(st.LOADED)
+        stored = json.loads((out / "run.json").read_text())
+        self.assertEqual(stored.get("cor1"), the_set(st.LOADED)["cor1"])
+        self.assertEqual(the_set(st.LOADED)["cor1"]["word"], COR1[2:])
+        self.assertNotIn("cor1", json.loads((run10(st.NONE)[2] / "run.json").read_text()), "a run with no write is given no word")
+        printed: list[str] = []
+        def dry():
+            with unittest.mock.patch.object(sys, "argv", ["s1a_run.py", "--stage", "s4_1a", "--dry-run"]), \
+                    unittest.mock.patch("builtins.print", lambda *a: printed.append(" ".join(map(str, a)))):
+                return s1a_run.main()
+        self.assertEqual(self.with_stored(self.verdict("0x00020003"), dry), 0, printed[-3:])
+        self.assertEqual(printed[0], f"stage s4_1a, the word for COR1 00020003 ({self.at})")
 
     def test_a_set_that_already_names_a_word_and_a_stage_that_is_given_none(self):
         exp = json.loads(s1a_run.STAGES["s4_1a"]["expected"].read_text())

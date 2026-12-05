@@ -26,7 +26,7 @@ No program and no judge uses it.
 Where a prediction is possible, the project makes the prediction before the measurement.
 The commit of the prediction is earlier than the run on the board.
 
-## Status on 2026-12-04
+## Status on 2026-12-05
 
 | Stage | Subject | Status |
 |---|---|---|
@@ -35,7 +35,7 @@ The commit of the prediction is earlier than the run on the board.
 | S1b | Census of the frame addresses | Complete. Grading: no difference. |
 | S2 | Position of the bits of LUT RAM and of shift registers | Complete. All six steps, S2.0 to S2.5, are complete on the board. Grading: no difference. The owner closed S2 on 2026-11-26, after the review in `docs/s2_review.md`. |
 | S3 | State of flip-flops (not mandatory) | Complete. All five steps, S3.0 to S3.4, are complete on the board. Grading: no measured place differs; the rule is incorrect at 700 sites that were not measured. The owner closed S3 on 2026-12-04. The record of each step is in `docs/s3_plan.md`. |
-| S4 | First write to the configuration memory | Not started |
+| S4 | First write to the configuration memory | Planned. The owner agreed the plan on 2026-12-05 (`docs/s4_plan.md`). No program for S4 is written, and no board run is made. |
 | S5 | LUTs of SLICEL sites | Not started |
 | S6 | Grading and report | Not started |
 
@@ -123,7 +123,7 @@ The grading was on 2026-12-04. Before the grading, a document gave the compariso
 - The rule: the half, the word and the frame are correct for all the 4,400 SLICEM and SLICEL sites in the database. The 22 measured columns are correct. At the 110 sites that S2.5 also measured, the flip-flops are one frame before the LUT RAM, as the rule says.
 - For the 1,978 sites that are not measured but are in measured columns, the rule gives the same positions as the database: 15,824 flip-flops.
 - One difference. The rule gives one set of eight bits for each type of site. But in the database the bits depend on the position of the site in its tile: the first site or the second site. Each measured SLICEM site was the first site of its tile, and each measured SLICEL site was the second. Thus the measurement could not show the difference. At the 700 SLICEL sites that are the first site of a tile with two SLICEL sites, the rule is incorrect by one bit at each position. These sites were not measured.
-- The grading does not show that a write to these bits changes a flip-flop. That is the subject of S4.
+- The grading does not show that a write to these bits changes a flip-flop. *(2026-12-05: S4 does not write these bits. UG470 says that GRESTORE gives the flip-flops their initial state, and this project does not send GRESTORE. See `docs/s4_plan.md`, section 9.)*
 
 ## Equipment
 
@@ -193,6 +193,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/s1a_plan.md`, `docs/s1b_plan.md` and `docs/s1b_review.md` are the records of S1.
 - `docs/s2_plan.md` is the record of S2. The first paragraphs tell you the status. `docs/s2_review.md` is the review of S2 as a whole.
 - `docs/s3_plan.md` is the plan for S3 and the record of its steps. The owner agreed the plan on 2026-11-26. Section 54 tells how S3 closed.
+- `docs/s4_plan.md` is the plan for S4, the first write to the configuration memory. The owner agreed the plan on 2026-12-05.
 - `census/README.md` describes the census.
 
 The plans are in time sequence. A later section can correct an earlier section.

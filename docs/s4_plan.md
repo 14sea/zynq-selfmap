@@ -1,4 +1,4 @@
-# S4 — the first write to configuration memory: plan (2026-12-05; proposed, not yet agreed)
+# S4 — the first write to configuration memory: plan (2026-12-05; agreed by the owner the same day, all thirteen points as recommended — section 13)
 
 S2 found where the cells of LUT RAM and of shift registers lie in configuration memory, by
 letting user logic write them and reading configuration memory back. S4 goes the other way:
@@ -377,3 +377,37 @@ and `s2b` have no `CAPTUREE2`. Bit 5 is recorded after every read and cleared al
 If this is agreed, the proposal gets its dated notes (the head, section 7's row of S4), this
 document a section of decisions, and the next thing written is the proposal of S4.0 and S4.1
 in detail — the stage, the lists, the outcomes said beforehand — before anything is built.
+
+## 13. Decisions (owner, 2026-12-05)
+
+The owner: all thirteen points of section 12 as recommended.
+
+1. **S4 is begun.** This is the go-ahead the proposal's section 6 reserves for the first stage
+   that writes configuration memory. It covers this plan; every board run needs the owner's
+   word for that step, as before.
+2. **The steps** as in section 5: S4.0, S4.1, S4.2, S4.3, S4.4; the last three each with a
+   proposal of its own.
+3. **"Only bits that S2 located"** means what section 3 says: only located bits are changed;
+   every other bit of a frame is sent as it was read a moment before; only the frames in which
+   S2 found cells are ever the target of a write.
+4. **The stream** of section 6: zynq-psmap's, word for word but for the address and the data;
+   no CRC word; nothing of the list of what is never sent.
+5. **The second frame of a write** is the frame at the next address, as read; one address a
+   session.
+6. **The design** `s2a` as it is, for S4.0 to S4.3; the first target `0x00401220`.
+7. **After a stop in a run that wrote**: nothing more is written, nothing is put back, the
+   board is switched off and on.
+8. **The complete set of mutants once, before S4.0**, on the tree with the image of S4 built
+   and reviewed; after that the rule of section 8.
+9. **COR1 is read** in S4.0, one word, and added to the registers a stage may read.
+10. **The prober compares and stops** as section 7 says.
+11. **Flip-flop cells are not written in S4.** The README's sentence that named S4 for them
+    has a dated note.
+12. **No grading of S4.** Whether what S4.3 shows is written in the copied schema's form is a
+    point of S4.3's proposal.
+13. **Documents**: UG470, UG585, the records of zynq-psmap, zynq-psoracle and zynq-xpart named
+    in section 2, and Vivado's simulation model of `RAM64X1S`.
+
+The proposal has its dated notes (the head, section 6, section 7's row of S4). Nothing is
+built yet. What is written next is the proposal of S4.0 and S4.1 in detail, as a section
+here, for the owner; only after it is agreed is the host side built.

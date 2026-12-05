@@ -1054,8 +1054,8 @@ class TheWordForCor1(unittest.TestCase):
         self.assertEqual(s1a_run.named(ROOT / "evidence" / "s4_0_17A6" / "run" / "verdict.json"), "evidence/s4_0_17A6/run/verdict.json")
         self.assertEqual(s1a_run.named(Path("/nowhere/verdict.json")), "/nowhere/verdict.json")
         self.assertEqual(s1a_run.STAGES["s4_1a"]["s4_0"], ROOT / "evidence" / "s4_0_17A6" / "run" / "verdict.json")
-        with self.assertRaisesRegex(ValueError, r"is stored \(evidence/s4_0_17A6/run/verdict.json\)"):
-            s1a_run.known_for("s4_1a")
+        with self.assertRaisesRegex(ValueError, r"is stored \(evidence/no_such_run/verdict.json\)"):   # whether S4.0's own run is stored or not
+            self.with_stored(None, lambda: s1a_run.known_for("s4_1a"))
         self.assertFalse((ROOT / "build" / "prober" / "s4_0_made_up").exists(), "no test puts a made-up verdict into the tree")
 
     def test_the_run_s_record_and_the_dry_run_say_where_the_word_for_cor1_is_from(self):

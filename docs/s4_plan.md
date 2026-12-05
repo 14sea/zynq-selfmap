@@ -411,3 +411,214 @@ The owner: all thirteen points of section 12 as recommended.
 The proposal has its dated notes (the head, section 6, section 7's row of S4). Nothing is
 built yet. What is written next is the proposal of S4.0 and S4.1 in detail, as a section
 here, for the owner; only after it is agreed is the host side built.
+
+## 14. S4.0 and S4.1 — the new image, and a frame sent back as read (proposal, 2026-12-05; not yet agreed)
+
+This section is the proposal section 13 announces. Nothing of it is built. Every statement about the prober is
+checked against the source at `f2c5304` (`prober/sm_core.c`, `run_s9`, `read_op`, `s8_read`, `dma`; `prober/sm.h`),
+every one about the design against `pl/s2a/`, every one about S2.3's runs against `host/s2_3_states.py` and what it
+prints. The points for the owner are at the end.
+
+### What the two steps ask, and what they cannot
+
+**S4.0**: does the image that has the write stage in it do, with no write on its list, what the image before it
+did; and what does COR1 hold under `s2a`?
+
+**S4.1**: is the stream of section 6 taken by the device when the frame in it is the frame just read — the
+transfer ends, no error bit stands, STAT is what it was — and is everything S4.1 looks at afterwards as it was
+before: the two frames of the write, the rest of the RAM's column, the shift registers' column, the registers, and
+the design as it answers from its own side?
+
+**What S4.1 cannot show: that anything was written.** A frame sent back as read and taken leaves the same
+readings as a frame sent and ignored. zynq-psoracle's stale stream (section 2) ended "`D_P_DONE` set, no error
+bits" with nothing configured. So S4.1's pass says: this stream does no harm that S4.1 can see. That a write
+lands is S4.2's to show, with one bit.
+
+### Stage 10
+
+A new stage of the prober: stage 9 (the host's list of accesses to the design, the host's list of reads) with a
+third mark.
+
+- **The mark.** Among the entries of a state before its `MARK_FRAMES`, an entry `MARK_WRITE` may stand, with the
+  number of an entry of the *write list*. A list with no such mark makes the accesses and the reads stage 9 would
+  make.
+- **The write list** (the host's, beside the two lists there are): for each write the address F, and the flips —
+  none, or one: a word of the frame and a bit of it.
+- **The run's bounds**, the host's words inside the image's own: the addresses that may be written (the image: at
+  most four), the places that may be flipped — an address, a word, a mask of its bits (the image: at most eight),
+  the number of writes (the image: at most 128), the flips of one write (the image: at most one). The word the
+  IDCODE register must read without its four highest bits; the words CTL0 and COR1 must read.
+- **At a `MARK_WRITE`**, in this order, each a record of the result:
+  1. the frames at F and F + 1, in one read (reading A);
+  2. the same again (reading B). **A and B differ in any word of the two frames: the run ends, nothing is sent.**
+  3. The stream of section 6 is built in the buffer the transfer is made from: frame F of reading B with the
+     flip, frame F + 1 of reading B. The write guard is held to that buffer (form, address, content against
+     reading B and the places, the budget), and the transfer is queued with nothing between. The record: the
+     stream as it stood in the buffer, the guard's word, the status and the polls of the transfer.
+  4. the frames at F and F + 1 again (reading C). **C is not what was sent, in any word: the run ends.**
+  5. STAT, one word. **It is not what STAT read before the first state: the run ends.**
+- **Before the first state and after the last**, where stage 9 reads CTL0: IDCODE, CTL0, STAT, COR0, COR1, a word
+  each. The gates of a write (section 7, point 5) are held when the first `MARK_WRITE` is met, against the words
+  read before the first state; a run with no write is held to none of them — S4.0 can read a COR1 nobody has
+  seen.
+- **After a write, the configuration port is asked before the design is.** Reading C and STAT come first; each
+  transfer holds `PCFG_DONE` as every transfer does. Only when they have passed is the next entry of the list
+  made. If the PL has lost its configuration, no access to the design is tried.
+- **Nothing else changes.** Stages 1 to 9 are as they are and cannot reach the code that builds or sends a write
+  (a test). The read-only guard gains one header, COR1's (`2801C001`), and nothing else; the host's read-only policy
+  gains COR1 among the registers a stage may read. The write guard is a function of its own.
+
+### The runs
+
+All under `s2a`, loaded anew before each. The list of reads, for each state: the RAM's column as S2.3 read it
+(twelve reads of three frames, `0x00401200` to `0x00401223`), and for S4.1 the shift registers' column the same way
+(`0x00001800` to `0x00001823`) — 36 frames each, as the census has them.
+
+**S4.0, the set `s4_0`: no write.** One state: the first state of S2.3's code run, made as that run made it — the
+RAM written to all zero through the design and read back, the counter, the frames, the RAM again, the count of
+writes, the shift registers. The judge holds the 36 frames to what S2.3's code run stored for that state
+(`evidence/s2_3_17A6_2026-11-23/run00`), word for word, and the registers to what S2 and S3 read; COR1 has no
+known answer and is the finding.
+
+**S4.1, the set `s4_1a`: the first write, the RAM as loaded.** Nothing writes the RAM (`s2a` loads it with zero;
+the design's count of writes must read 0 throughout). Three states:
+
+- *State 0, before.* The RAM read at all 64 addresses, each must read 0. The shift registers' outputs at all 32,
+  each must read what the design loads. The count of writes must read 0. The counter read twice. *The frames are
+  read.* The same readings again.
+- *State 1, the write.* The same readings. **`MARK_WRITE`: F = `0x00401220`, no flip.** The same readings — the RAM
+  and the shift registers must read as before, the count of writes 0; the counter is recorded. *The frames are
+  read.* The same readings again.
+- *State 2, after.* As state 0.
+
+**S4.1, the set `s4_1b`: the frame is not the frame that was loaded.** As `s4_1a`, but state 0 begins by writing
+the RAM through the design to S2.3's code state 0 (every cell holds bit 0 of its number), and every reading of
+the RAM is held to that state, the count of writes to 64. The frame read at `0x00401220` and sent back then
+holds cells user logic set.
+
+"Must read" is the prober's own check (`A_EXPECT`), as in stage 9: the first reading that is not so ends the run
+and nothing more is accessed. In `s4_1a` and `s4_1b` the run may write one address, one time, and **no place may be
+flipped at all**: the list of places is empty, so a flip on the write list is refused by the image whatever the
+host sent.
+
+The judges are new (`s4_0_judge`, `s4_1_judge`). From the raw words: the stream that was sent is derived again from
+reading B and held to the record of it, word for word, and replayed through the host's write policy; A against B,
+C against what was sent; every frame of the two columns in state 0, state 1 (after the write) and state 2, bit
+for bit; the log of accesses against the list; the counter going on in every state; the ten register words; every
+status word, the two bits that record an edge of INIT (`devcfg.INT_STS` bits 0 and 1) and bit 5 among them.
+
+### What may come out, said beforehand
+
+*S4.0:*
+
+1. **Pass.** The frames are S2.3's, the registers the known words, COR1 has `RBCRC_EN` clear. (UG470's sample
+   writes COR1 as zero; what ours reads is not known.)
+2. **COR1 has `RBCRC_EN` set.** The run passes — the judge has no known answer for COR1 — and that is its finding.
+   S4 stops (section 5); what next is a proposal of its own.
+3. **COR1 is not zero elsewhere.** A finding, recorded; S4.1 waits for the owner.
+4. **The read of COR1 does not deliver a word, or raises an error bit.** The run ends there as any register read
+   does. A finding: the register is taken off the list again or S4 is thought over, the owner's choice.
+5. **A frame differs from S2.3's, or a register from its known word.** The judge fails the run. Something changed
+   between the images or on the board; nothing is written until it is understood.
+
+*S4.1, either run:*
+
+6. **Pass.** No error bit, STAT as before, both frames as sent, the columns bit for bit as in state 0, the design
+   as before. S4.2 is proposed.
+7. **The guard refuses the stream** (nothing is sent). A fault of ours, in the host's lists or the prober.
+8. **A gate fails at the first mark** — IDCODE, CTL0 or COR1 is not the word named, an error bit stands. Nothing is
+   sent.
+9. **A and B differ.** Nothing is sent. A frame of the RAM is not still though nothing writes it: a finding, and
+   S4 does not go on until it is understood.
+10. **The transfer does not end, or ends with an error bit, or `PCFG_DONE` drops.** The run ends there; no access
+    to the design follows. The board is switched off and on. A finding of weight: the stream this board took in
+    2026-08 is not taken here. S4 stops.
+11. **C is not what was sent.** The run ends there, every record taken; the judge lists the bits. With no bit
+    changed by us this means a frame cannot be sent back as read, or the write did not land where it was sent.
+    S4 stops as planned.
+12. **STAT after the write is another word.** The run ends there. `ID_ERROR` would say the IDCODE word was not
+    taken (and so, by UG470, the frame was not); `CRC_ERROR` that a check we did not ask for failed.
+13. **An edge of INIT is recorded in `INT_STS`** (bits 0 or 1) after the write. The prober does not stop for it —
+    they are not error bits of a transfer — and the judge fails the run. UG470 has INIT_B fall on a CRC error.
+14. **A reading through the design is not as before** — a cell of the RAM, an output of the shift registers, the
+    count of writes, the identification. The prober stops at that reading. A write disturbs the design.
+15. **An access to the design after the write does not return.** The prober says `SM10 start` and nothing more;
+    the result is lost with the power. The console log and the fact are stored. A finding of weight; S4 stops.
+16. **The counter did not go on, or went back.** The judge fails the run: the design was reset or its clock
+    stopped.
+17. **A frame of the two columns outside the write differs after it**, or a frame differs between state 1 and
+    state 2. The judge fails the run and lists the bits.
+18. **CTL0, COR0, COR1 or IDCODE at the end is not what it was at the start.** The judge fails the run.
+19. **The reference frame differs at the end.** A health stop, as in every stage.
+20. **Bit 5 shows where S2 did not see it** — after a read of a frame whose content S2 read without it. Recorded
+    and cleared alone as always; the run passes, and it is reported with the result before S4.2 is proposed.
+    Nothing rests on bit 5.
+
+### The twin
+
+- **A model of a write.** A stream of the form of section 6 changes the twin's frame at F to the first frame of
+  the data; where the twin's map says a bit of that frame is a cell of the RAM, the RAM as the twin's design reads
+  it follows. The twin's STAT, and its IDCODE check: a stream with another IDCODE word sets `ID_ERROR` and writes
+  nothing.
+- **A switch for each outcome the prober or the judge can meet**: a write that is not taken (11 cannot be met by
+  it with no flip — that is S4.2's use of the switch); one that also writes the second frame to F + 1; one that
+  changes another bit of F, of F + 1, of another frame of the column (11, 17); a frame that reads otherwise the
+  second time (9); a transfer that does not end, each error bit, `PCFG_DONE` gone (10); STAT changed (12); an edge of
+  INIT (13); a cell or an output changed, the count moved (14); a counter that stands (16); a register changed at
+  the end (18); bit 5 (20). An access that never returns (15) is the pretend board's, in the run script's tests.
+- **COR1's default in the twin: `F0000000`** — bits UG470's table has reserved, so that a result of the twin cannot
+  be taken for a board's by its COR1, as its COR0 is `F2003FE5` (`docs/s3_plan.md`, section 17). `RBCRC_EN` clear:
+  the twin's default is a device that does not read itself back.
+
+### What has to be built, and in what order
+
+1. The prober: stage 10, the write's generator and guard, the comparisons, COR1's read. The host's write policy
+   and COR1 in the read-only one. The twin. **The image is new**; the tests that pin the image, and those that
+   hold a stored run against a set built today, are looked at first (as in S3.0).
+2. The three sets and their lists, the two judges, the run script's entries. `tests/test_s2_numbers.py` extended to
+   the programs of S4. Tests; mutants of everything new and changed, each caught by a rule of the tool.
+3. The "as built" section here; the owner's review, an external one with it.
+4. **The complete set of mutants** on that tree (section 13, point 8), on the owner's server unless the owner says
+   otherwise; its record to `evidence/host_checks/`.
+5. On the owner's word: S4.0 on the board. Its result stored, read, reported.
+6. On the owner's word: S4.1.
+
+The image is meant to serve S4.2 and S4.3 as it stands — the flip, the places and the budget are in it from the
+start, and tested from the start. If a later step needs it changed, section 8's rule holds: the mutants of what
+changed, and again every mutant of the prober and of the write guards.
+
+Board time: S4.0 one short run; S4.1 two. Minutes.
+
+### What S4.0 and S4.1 will not show
+
+- That a write lands (above).
+- That a write leaves alone what was not read: every frame outside the two columns. A pass over all of block type
+  0 after a write is a chain of runs, each with a write of its own; whether one is made is a point of S4.3's
+  proposal, when a write has been shown to land.
+- That the second frame of the stream is or is not written: it is what was there either way.
+- Anything of a write while the design is being written or read by user logic: every write here is made with the
+  design idle, between two accesses.
+
+### For the owner
+
+1. **The cut**: S4.0 one run (`s4_0`, no write); S4.1 two runs (`s4_1a`, the RAM as loaded; `s4_1b`, the RAM set by
+   user logic to S2.3's code state 0 first). I recommend it. *The other way:* `s4_1a` alone, leaving a frame that
+   differs from the loaded one to S4.2, where it would be met together with the first changed bit.
+2. **Stage 10** as above: stage 9 with a mark for a write; at the mark two readings, the comparison, the stream,
+   the guard, the transfer, a third reading, STAT.
+3. **The image's bounds**: four addresses, eight places, 128 writes a run, one flip a write. **S4.1's sets: one
+   address, one write, no place.**
+4. **The prober ends the run when STAT after a write is not STAT before it** — one comparison more than section 7
+   named. I recommend it: a changed STAT after a write is nothing a further write should follow.
+5. **After a write the configuration port is asked first**, the design only after it has answered.
+6. **What is read around a write**: the RAM's column and the shift registers' column, 72 frames, before and
+   after; not all of block type 0. I recommend it for S4.1; the wider pass is put off as said above.
+7. **S4.1 cannot show that a frame was written**, and is not asked to.
+8. **The twin's COR1 `F0000000`.**
+9. **Bit 5 in a new place is reported and is no stop** (outcome 20).
+10. **Words for the board**: S4.0 on one. S4.1 on one: `s4_1a`, and `s4_1b` only if `s4_1a` passed, its result
+    stored and committed first — otherwise the report and nothing more. *The other way:* a word for each of the
+    three runs.
+
+If this is agreed, the host side is built in the order above, and its "as built" section is what the owner sees
+next. Nothing goes on the board before the review, the complete set of mutants, and the owner's word.

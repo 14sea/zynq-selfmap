@@ -1015,3 +1015,41 @@ Where this section does not follow the review is said at each point. Nothing was
 The order is otherwise that of section 14: the run of point 2 ended and read, then the owner's word for S4.0.
 *(The run has ended and is read: all killed. What S4.0 waits for now is the owner's word.)*
 
+## 19. S4.0 on the board (2026-12-05): PASS; COR1 is zero, and the new image reads what the old one read
+
+On the owner's word for this step, given with the word to push section 18 ("S4.0 may go on the board; check that
+the device is there"). One run of the set `s4_0` on `17A6`, `s2a` loaded from the card, the image of section 17
+(`413c28e3…6189`). The account is `evidence/s4_0_17A6/RESULT.md`. The run was committed as stored (`ca9edd8`) before
+its result was read.
+
+- **COR1 reads `0x00000000`, twice. RBCRC_EN is clear**: the device does not read itself back in the background,
+  and the stop section 5 names for that case does not come about. No bit is set at all, so outcome 3 of section 14
+  (a word that is not zero waits for the owner) does not either. **The word S4.1's runs are given for COR1 is
+  zero**; the run script's dry run of `s4_1a` now says so and names this run's verdict as where it is from.
+- **IDCODE, CTL0, STAT and COR0** are what S3.0 read under this design: `0x13722093`, `0x00000501`, `0x46107ffc`,
+  `0x02003fe5`. The two gates of a write that are not COR1 would hold on these words.
+- **The 36 frames of the RAM's column are, bit for bit, what S2.3's code run stored for the same state** twelve
+  days ago with another image: 0 of 116,352 bits differ. The stage that can send a frame, sending none, reads as
+  stage 9 read.
+- **No edge of INIT stood before the run** (`init_edges_before_the_run` `0x0`, the header's first status word
+  `50021004`), and none in any of the 122 status words. So the rule of section 17, point 5 — a run that writes
+  fails where one stood before it — does not bite on this board as it starts, and nothing has to be asked about
+  clearing such a bit. (The status at the bare prompt, before the design is loaded, is `a802000a` with bit 1 set;
+  the load clears it.)
+- **The counter's step across the frames of the state was 1,749,024** — more than the 1,152,954 of S2.3's stored
+  runs, from which the bound of section 17 (2^24) was taken, and a tenth of that bound. S4.1's runs read the same
+  frames between two readings of the counter and have, beside them, the five records of a write; the bound stands.
+- No error bit, bit 5 never shown, the reference frame the same first and last; the design's side as its list has
+  it. No write mark in the list, no write in the verdict, nothing sent to the device but reads.
+
+Before it: the rehearsal of storing in a scratch copy (the whole suite there showed that storing changes four
+counts of the audit and nothing else) and the precheck with one reset. One test of section 17's own
+(`tests/test_s4_host.py`) assumed that this run was not stored; it no longer does, and that change is in the commit
+that stored the run. The suite with the run stored: 1,740 OK (2 skipped). The audit's counts are 284 runs, 278 with
+a result of their own, 238 PASS.
+
+**What comes next, on the owner's word and not before: S4.1** — `s4_1a` (the RAM as loaded) and then `s4_1b` (the
+RAM set), each the first frame of the RAM sent back as it was read, with the frame after it. That is the first
+time this project sends a frame to the device. The board stands at the U-Boot prompt with `s2a` loaded; each run
+of the run script loads the design again.
+

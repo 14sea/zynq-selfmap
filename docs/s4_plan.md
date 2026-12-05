@@ -412,7 +412,7 @@ The proposal has its dated notes (the head, section 6, section 7's row of S4). N
 built yet. What is written next is the proposal of S4.0 and S4.1 in detail, as a section
 here, for the owner; only after it is agreed is the host side built.
 
-## 14. S4.0 and S4.1 — the new image, and a frame sent back as read (proposal, 2026-12-05; not yet agreed)
+## 14. S4.0 and S4.1 — the new image, and a frame sent back as read (proposal, 2026-12-05; agreed the same day — section 15)
 
 This section is the proposal section 13 announces. Nothing of it is built. Every statement about the prober is
 checked against the source at `f2c5304` (`prober/sm_core.c`, `run_s9`, `read_op`, `s8_read`, `dma`; `prober/sm.h`),
@@ -622,3 +622,26 @@ Board time: S4.0 one short run; S4.1 two. Minutes.
 
 If this is agreed, the host side is built in the order above, and its "as built" section is what the owner sees
 next. Nothing goes on the board before the review, the complete set of mutants, and the owner's word.
+
+## 15. Decisions on S4.0 and S4.1 (owner, 2026-12-05)
+
+The owner: all ten points of section 14 as recommended.
+
+1. **The cut**: S4.0 one run (`s4_0`, no write); S4.1 two runs, `s4_1a` (the RAM as loaded) and `s4_1b` (the RAM set
+   by user logic to S2.3's code state 0 first).
+2. **Stage 10**: stage 9 with a mark for a write; at the mark two readings and their comparison, the stream, the
+   guard, the transfer, a third reading and its comparison, STAT.
+3. **The image's bounds**: four addresses, eight places, 128 writes a run, one flip a write. S4.1's sets: one
+   address, one write, no place.
+4. **The prober ends the run when STAT after a write is not STAT before it.**
+5. **After a write the configuration port is asked first**, the design only after it has answered.
+6. **Read around a write**: the RAM's column and the shift registers' column, before and after; not all of block
+   type 0. The wider pass is a point of S4.3's proposal.
+7. **S4.1 is not asked to show that a frame was written.**
+8. **The twin's COR1 is `F0000000`.**
+9. **Bit 5 in a new place is reported and is no stop.**
+10. **Words for the board**: S4.0 on one; S4.1 on one — `s4_1a`, and `s4_1b` only if `s4_1a` passed and its result is
+    stored and committed.
+
+The host side is built next, in the order section 14 gives. Its account follows here as a section "as built"
+before anything is put to the owner for review.

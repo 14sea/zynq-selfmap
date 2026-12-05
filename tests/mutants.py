@@ -696,7 +696,7 @@ MUTANTS = [
     (SEEN, "seen: bit 5 is taken for usual", "USUAL = 0x50033004 ", "USUAL = 0x50033024 "),
     (SEEN, "seen: the header's readings are passed over", '    if "int_sts_initial" in header:', "    if False:"),
     (SEEN, "seen: the header's last reading is passed over", '    if "int_sts_final" in header:', "    if False:"),
-    (SEEN, "seen: only the last status word of a record is looked at", '        words += [(int(x, 16), where) for x in r.get("int_sts") or []]', '        words += [(int(x, 16), where) for x in (r.get("int_sts") or [])[-1:]]'),
+    (SEEN, "seen: only the last status word of a record is looked at", '        words += [(int(x, 16), where) for x in sts]', '        words += [(int(x, 16), where) for x in sts[-1:]]'),
     (SEEN, "seen: a bit that went away again is said to have stayed", '"stayed_once_it_showed": all(has[first:])', '"stayed_once_it_showed": True'),
     (SEEN, "seen: the bit is said to be there at the end whenever it showed", '"in_the_last_word": has[-1]}', '"in_the_last_word": True}'),
     (SEEN, "seen: every directory inside a directory is taken for a run", '    return sorted(p for p in arg.glob("run[0-9][0-9]/verdict.json"))', '    return sorted(p for p in arg.glob("*/verdict.json"))'),
@@ -2676,6 +2676,7 @@ MUTANTS = [
     (RUN, 'run s4: the console lines of a stage of two digits are not kept', 'if re.match(r"SM\\d+ ", ln.strip())]', 'if re.match(r"SM\\d ", ln.strip())]'),
     (RUN, 'run s4: the set of a run that writes is given without its word for COR1', '    return with_cor1(stage, exp) if "s4_0" in STAGES[stage] else exp', '    return exp'),
     (RUN, 'run s4: the run of S4.1 with the RAM set is judged as the one with the RAM as loaded', '"census": s2_2_shares.CENSUS, "s4": s4_1_states.SET, "s4_0": S4_0_VERDICT}', '"census": s2_2_shares.CENSUS, "s4": s4_1_states.LOADED, "s4_0": S4_0_VERDICT}'),
+    ("host/status_seen.py", 'seen: a status written as one word is read letter by letter', 'sts = [sts] if isinstance(sts, str) else list(sts)', 'sts = list(sts)'),
     # ---- what the review of 92d2d3f found (docs/s4_plan.md, section 17)
     (CORE, 's4 core: a flip whose bit is none is shifted all the same', ' && i == flip >> 8 && (flip & 0xFFu) < 32u)   /* a bit that is none', ' && i == flip >> 8)   /* a bit that is none'),
     (CORE, 's4 core: a write mark is not held again when it is met', '                    if (A_OFF(w) || phase || begun >= marks || MARK_ENTRY(v) >= wb(WB_N_ENTRIES) || MARK_ENTRY(v) >= MAX_WRITES)\n                        return finish2(S_STOP_WRITE | C_W_MARK, rec, 1u, 0xFFFFFFFFu);', '                    if (0)\n                        return finish2(S_STOP_WRITE | C_W_MARK, rec, 1u, 0xFFFFFFFFu);'),

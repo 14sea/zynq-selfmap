@@ -67,6 +67,28 @@ class TheBitsListed(unittest.TestCase):
                          {"where": "a record", "record": 0, "status_words": ["50033024"]})
 
 
+class AStatusWrittenAsOneWord(unittest.TestCase):
+    """2026-12-05, the first run of S4.1: the judge of stage 10 writes the status of a write's transfer as one word,
+    where every other record has a list of them. Read as a list, the word `50033004` was eight "status words" —
+    its letters — and three of them had bit 0 and two bit 1: the two bits that record an edge of INIT, in a run
+    that had none."""
+
+    def test_it_is_one_status_word(self) -> None:
+        v = {"records": [{"int_sts": ["50033004"]}, {"kind": "write", "int_sts": "50033004"}, {"int_sts": ["50033004"]}]}
+        self.assertEqual(status_seen.seen(v), {"status_words": 3, "bits": []})
+        v["records"][1]["int_sts"] = "50033024"
+        (b,) = status_seen.seen(v)["bits"]
+        self.assertEqual((b["bit"], b["words_with_it"], b["words"], b["first"]), (5, 1, 3, {"where": "a record", "record": 1, "kind": "write", "status_words": ["50033024"]}))
+
+    def test_the_first_run_of_s4_1_has_bit_5_and_no_other(self) -> None:
+        v = json.loads((ROOT / "evidence" / "s4_1a_17A6" / "run" / "verdict.json").read_text())
+        write = [r for r in v["records"] if r["kind"] == "write"]
+        self.assertEqual([r["int_sts"] for r in write], ["50033004"], "the one write, its transfer's status one word")
+        s = status_seen.seen(v)
+        self.assertEqual([(b["bit"], b["stayed_once_it_showed"]) for b in s["bits"]], [(5, False)])
+        self.assertEqual(v["init_edges"], [], "and the judge, from the raw words, found no edge of INIT")
+
+
 class OverTheStoredRuns(unittest.TestCase):
     READ_COLUMNS_2_TO_4 = ("s1b4_17A6_2026-11-18", "sbit_17A6_2026-11-19")      # the directories whose runs read such frames of block type 1
     S2_2_RUN = "s2_2_17A6_2026-11-22/run03"                                     # and the one run of S2.2 that has such a bit and read none of them

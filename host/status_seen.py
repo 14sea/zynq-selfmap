@@ -34,9 +34,10 @@ def seen(verdict: dict) -> dict:
     if "int_sts_initial" in header:
         words.append((int(header["int_sts_initial"], 16), {"where": "the header's first reading"}))
     for i, r in enumerate(verdict.get("records") or []):
-        where = {"where": "a record", "record": i, **{k: r[k] for k in ("kind", "far", "frames") if k in r},
-                 "status_words": list(r.get("int_sts") or [])}
-        words += [(int(x, 16), where) for x in r.get("int_sts") or []]
+        sts = r.get("int_sts") or []
+        sts = [sts] if isinstance(sts, str) else list(sts)     # the record of a write has the one word of its transfer, written as a word and not as a list (host/s4_judge.py)
+        where = {"where": "a record", "record": i, **{k: r[k] for k in ("kind", "far", "frames") if k in r}, "status_words": sts}
+        words += [(int(x, 16), where) for x in sts]
     if "int_sts_final" in header:
         words.append((int(header["int_sts_final"], 16), {"where": "the header's last reading"}))
     other = 0xFFFFFFFF & ~(ERR_MASK | USUAL)

@@ -973,3 +973,34 @@ Where this section does not follow the review is said at each point. Nothing was
    script may clear it at the prompt is asked then.
 3. The order of section 14 is as it was: this review answered, then the complete set of mutants on this tree, then
    the owner's word for S4.0.
+
+## 18. Decisions after the review (owner, 2026-12-05)
+
+1. **The corrections of section 17 stand.** The owner looked at `4151e1e` and found nothing to change; the three
+   points left for the owner there (the bound of the counter's step, a run that writes failing where an edge of
+   INIT stood before it, the order) are taken as written.
+2. **Not the complete set of mutants before S4.0** — this changes point 8 of section 13. The owner asked whether
+   the complete set had ever found anything; the record (`docs/s2_plan.md`, section 35, and what came after):
+   - New mutants in their first run have found something nearly every time — in this step 24 things no test held
+     (section 16), one of them that no test let the judge see a write that changes a bit.
+   - The set run again over mutants already killed has never found a fault of a program: all killed, time after
+     time; the last time two days ago, 1,753 and 171 of the older steps (`docs/s3_plan.md`, section 48).
+   - No mutant finds a check that was never written. The gravest fault of this step — a counter that went back,
+     passed — was found by the review.
+   What is run instead is what section 35 there names as the least ("every mutant of the prober and of what guards
+   a write"), and the run script with it: **every mutant of `prober/sm_core.c`, `prober/sm.h`, `host/packets.py`
+   and `host/s1a_run.py`, and every mutant of S4** (those the tool's rules give `tests/test_s4_host.py`) — **832 of
+   the 2,557**: 472, 16, 16 and 215 of the four files, 113 more of S4's own files. Among them are the 271 of S4 the
+   tool has judged none of, and every older mutant of a file the two commits of S4 changed.
+   - *What is left out:* 1,725 mutants of the judges, the lists and the chains of the steps before S4. None is in a
+     file S4 changed. 143 of them have among their nearest tests a test file S4 changed
+     (`tests/test_s3_1_host.py`, 81; `tests/test_s2_host.py`, 44; `tests/test_prober_s3_0.py`, 18): what changed
+     there is which register stands for "one that may not be read" (COR1 is read now; MASK and CTL1 stand in its
+     place) and where the build's image is pinned. They are not run; this is said so that it is known.
+   - *How it is run:* on the owner's server, tree `4151e1e` as pushed, two at a time, by the tool's own `main()`
+     with its choice of mutants replaced and nothing else (the few lines that do so are kept with the record).
+     Begun 2026-12-05T17:24:18Z. Its record goes to `evidence/host_checks/` when it has ended.
+3. **`9486a53`, `92d2d3f` and `4151e1e` are pushed.**
+
+The order is otherwise that of section 14: the run of point 2 ended and read, then the owner's word for S4.0.
+

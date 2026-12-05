@@ -1053,3 +1053,52 @@ RAM set), each the first frame of the RAM sent back as it was read, with the fra
 time this project sends a frame to the device. The board stands at the U-Boot prompt with `s2a` loaded; each run
 of the run script loads the design again.
 
+## 20. S4.1 on the board (2026-12-05): both runs pass; the first frame sent is taken — and the second run did not test what section 14 said it would
+
+On the owner's word for S4.1, given when S4.0 was reported ("S4.1 may go on the board"). Two runs on `17A6`, each
+under `s2a` loaded anew, the image of S4.0, each committed as stored before it was read (`e19b0f6`, `ea12c45`). The
+accounts are `evidence/s4_1a_17A6/RESULT.md` and `evidence/s4_1b_17A6/RESULT.md`.
+
+**`s4_1a`, the RAM as loaded: PASS.** The frame at `0x00401220`, sent back as read with the frame after it: the
+readings before the same; the stream the plan's; the transfer done in 37 polls, status `50033004`, no error bit;
+the reading after what was sent; STAT `0x46107ffc` as before; no edge of INIT; none of the 232,704 bits of the two
+columns other than in the first state; the five registers as S3.0 and S4.0 read them; the design reading as before
+the write — RAM, shift registers, count of writes, counter. This is outcome 6 of section 14. None of the outcomes 7
+to 19 came about. Bit 5 showed after the two reads where S2.2 saw it and nowhere new (outcome 20 does not apply).
+
+**`s4_1b`, the RAM set: PASS on all of the same — and its question is not answered.** Section 14 says the frame
+sent back in this run "holds cells user logic set". It does not: the state sets the cells at odd addresses, and the
+frame `0x00401220` holds, by S2.3's map, only cells at even addresses. **The frame written in the second run is bit
+for bit the frame written in the first.** The frame that differs is the second of the stream, `0x00401221`. The
+fault is mine, in section 14: I named the state and the address without holding one to the other, and nothing in
+the lists, the judge or the tests asks that the frame written holds a cell the state sets. What the run still adds
+is said in its account: user-set cells in the frames beside the one written are left as they were, and a stream
+whose second frame is not the loaded one is taken.
+
+**So what S4.1 has shown**: the stream is taken by this board; a frame sent back as read, where it is the frame as
+loaded, changes nothing that is read afterwards — frames, registers, status, or the design. **What it has not
+shown**: the same for a frame that differs from the loaded one (the aim of the second run), and — as section 14
+said beforehand — that a frame is written at all.
+
+### On the way: the listing of status bits
+
+Before the first run's result was read, `host/status_seen.py` named bits 0 and 1 of `INT_STS` for it — the edges of
+INIT — while the judge had passed the run. The second run was held back and the owner told. The listing was at
+fault, not the run: the judge writes a write's status as one word, the listing read it as a list, letter by letter.
+Corrected in `48675e0` with tests and a mutant (2,558 in the list; that mutant and the one whose anchor moved were
+tried by hand and are killed; the tool has judged neither). That the judge writes the status of a write in another
+form than that of a read is left as it is — the stored verdicts are the judge's word as it is now — and is said
+here so that the next program to read a verdict does not meet it unawares. The rehearsal of storing had shown the
+same two bits for the twin's runs; I took them for bit 5 without looking, which was wrong.
+
+### For the owner
+
+1. **The second run's question, again or not.** *I recommend a third run of S4.1 before S4.2 is proposed*: as
+   `s4_1b`, with a state that sets cells in the frame written — the simplest is every cell of the RAM set to one,
+   so that all four frames differ from the loaded ones. It needs a new set (a few lines of the lists), a check in
+   the lists that the frame written holds a cell the state sets (the check that would have caught this), their
+   tests and mutants, the suite, and the owner's word for the board. *The other way:* go to S4.2 and let its first
+   changed bit be in a frame that already differs from the loaded one — two new things at once, which the cut of
+   section 14 (point 1) was made to avoid.
+2. Nothing else is asked. The board stands at the U-Boot prompt with `s2a` loaded; S4.2 is not proposed yet.
+

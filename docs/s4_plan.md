@@ -1000,7 +1000,18 @@ Where this section does not follow the review is said at each point. Nothing was
    - *How it is run:* on the owner's server, tree `4151e1e` as pushed, two at a time, by the tool's own `main()`
      with its choice of mutants replaced and nothing else (the few lines that do so are kept with the record).
      Begun 2026-12-05T17:24:18Z. Its record goes to `evidence/host_checks/` when it has ended.
+   - *And on a Colab machine, on the owner's word the same evening:* the same 832, the same commit, the same few
+     lines, twelve at a time, 17:40:04Z to 20:56:04Z. **832 judged, 832 killed; none survived, none broken, none
+     stale.** The unmutated tree passed there with 1,740 tests (5 skipped), all 37 sets of nearest tests passed,
+     and the twelve copies, restored, passed again. 829 were killed by their nearest tests; three were let live
+     by them and killed by the whole suite — "stage 3: stage 2 accepts the new operations too", "stage 3: the pad
+     alone or no read may be asked for outside the envelope", "s2: the prober may write the shift registers' data
+     register" — the same three that went to the whole suite when the older mutants were run on 2026-12-03, so
+     nothing of S4 changed how they are killed. The record is
+     `evidence/host_checks/mutants_2026-12-05_s4_chosen.txt`. The server's run of the same 832 was left running,
+     to be held against this one line for line when it ends.
 3. **`9486a53`, `92d2d3f` and `4151e1e` are pushed.**
 
 The order is otherwise that of section 14: the run of point 2 ended and read, then the owner's word for S4.0.
+*(The run has ended and is read: all killed. What S4.0 waits for now is the owner's word.)*
 

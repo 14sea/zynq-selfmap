@@ -1,0 +1,34 @@
+# The one mutant that survived the tool's run of the 112 (evidence/host_checks/mutants_2026-12-06_s4_2.txt), on the tree with the test written for it
+#   (docs/s4_plan.md, section 28).
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=1 python3 -B s42_one.py     (run from the tree's root; the script is below)
+#   on the machine the work is done on: x86_64, 20 cores, Ubuntu 24.04.5 under WSL2, Python 3.12.3, Icarus Verilog 12.0.
+# started 2026-12-06T15:56:39Z on f68637b with a working tree of nothing changed or new; one job
+# ended 2026-12-06T16:35:59Z, exit 0: the unmutated tree 1,797 OK (5 skipped) and the nearest tests pass; 1 judged, 1 killed, by its nearest tests, by a failed
+#   assertion of the new test; the copy restored and passing with the 1,797 tests of the unmutated tree.
+# The script (sha256 db21774d077c43e86f40f241d8b5f19afd5d0b648d74b67997b0e195581e8e68): the tool's own main(), its choice of mutants replaced.
+#   | """The mutant tool's own main(), with one thing replaced: which mutants it takes. Run from the tree's root.
+#   |
+#   | The one mutant that survived the tool's run of the 112 (docs/s4_plan.md, section 28), on the tree with the test
+#   | written for it. Everything else of the tool is as it is."""
+#   | import importlib.util
+#   | import sys
+#   | from pathlib import Path
+#   |
+#   | spec = importlib.util.spec_from_file_location("mutants", Path("tests/mutants.py").resolve())
+#   | m = importlib.util.module_from_spec(spec)
+#   | spec.loader.exec_module(m)
+#   | chosen = [mu for mu in m.MUTANTS if mu[1] == "judge s4: S4.2: what stands at an access is taken after it"]
+#   | assert len(chosen) == 1
+#   | print(f"chosen: {len(chosen)} of the {len(m.MUTANTS)} in the list — the one that survived the run of the 112", flush=True)
+#   | m.taken = lambda only, start, end=None: chosen
+#   | sys.argv = sys.argv[:1]
+#   | sys.exit(m.main())
+# What follows is the run's output as it was written (sha256 ce0ea538f9dc0c53fb649cf0447923c841d5e38d0b5367050c4cd9348077409f), nothing changed.
+chosen: 1 of the 2697 in the list — the one that survived the run of the 112
+unmutated: Ran 1797 OK (skipped=5); 0 test(s): 
+unmutated, test_s4_host.py: Ran 122 OK; 0 test(s): 
+KILLED   judge s4: S4.2: what stands at an access is taken after it     Ran 122 FAILED (failures=1); 1 test(s): a_write_is_counted_from_the_first_access_to [test_s4_host.py]
+restored: Ran 1797 OK (skipped=5); 0 test(s):  (1 copies)
+judged by their nearest tests alone: 1; by the whole suite: 0
+1 mutants, 0 survived
+exit=0

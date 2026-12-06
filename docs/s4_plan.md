@@ -1844,7 +1844,17 @@ the first access the log has after the write. The mutant turns it over one acces
   failed by them still.
 - The image is unchanged: sha256 `413c28e3…6189`.
 
+### The tool on the one mutant, and the server's run
+
+- **The tool, on `f68637b`, the tree with the test**
+  (`evidence/host_checks/mutants_2026-12-06_s4_2_one.txt`, 15:56:39Z to 16:35:59Z): the unmutated tree 1,797 OK;
+  the mutant **killed** by its nearest tests, by one failed assertion of the new test; the copy restored and passing.
+- **The server's run of the 112** (`evidence/host_checks/mutants_2026-12-06_s4_2_server.txt`, 14:13:10Z to
+  16:29:08Z, two jobs): line for line the output of the run here, but for the count of copies in the line
+  `restored`. **The same 112 verdicts, by the same tests: 111 killed, the same one survived.** Two machines of
+  different make, two versions of Python.
+- So every one of the 112 is killed by the tool: 111 on `0b93907`, on both machines, and the one on `f68637b`.
+
 ### What is next
 
-The tool, for this one mutant, on the tree with the test. The server's record, when its run ends, and the
-comparison. Then the board, on the owner's word.
+The board, on the owner's word: `s4_2a`, and `s4_2b` only as point 10 of section 25 has it.

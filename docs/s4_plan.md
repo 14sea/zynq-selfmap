@@ -1800,5 +1800,51 @@ Stated here so that it is not lost; none of it is a fault in a result.
 
 As section 26 has it, the review now being made: the tool, on the server, for the mutants it has not judged — the
 81 of section 26, the 14 of this section, and the 17 older ones whose lines the two builds changed, 112 in all — and
-then the
-board, on the owner's word.
+then the board, on the owner's word.
+
+## 28. The tool's run of the 112, and the one that survived (2026-12-06)
+
+The tool was started on the owner's server for the 112 mutants of section 27, on `0b93907`. The owner then asked
+whether this machine would be quicker, and had the same 112 run here too, the server's run left to go on. This
+section is of the run here. The server's record is to follow, and is to be compared with this one line for line.
+
+### The run
+
+- `evidence/host_checks/mutants_2026-12-06_s4_2.txt`: started 14:15:29Z, ended 15:36:27Z, four jobs, no board.
+- The unmutated tree: 1,796 tests OK, and both sets of nearest tests pass.
+- **112 judged: 111 killed, each by its nearest tests. One survived its nearest tests and the whole suite.** None
+  broken, none stale. The four copies were restored and pass.
+
+### The one that survived
+
+`judge s4: S4.2: what stands at an access is taken after it`. The judge turns a cell over in its own RAM before
+the first access the log has after the write. The mutant turns it over one access later.
+
+- **Why no test saw it.** The first access after a write sets the RAM's address. It reads nothing. One access
+  later the cell is turned over in the program and in the mutant alike, so every reading is held to the same
+  thing. The two differ only for a log that ends at that one access: the program counts the write among the bits
+  turned over, the mutant does not. The prober does not stop between setting the address and the read that
+  follows, so no run makes such a log.
+- **What it could not do.** It could not pass a run that should fail: for every log a run can make, the mutant and
+  the program give the same verdict.
+- **Why it was not seen before the tool.** Section 26's screening killed it. The correction of section 27 changed
+  what follows this line in the judge — where the log ends, only the frames are now taken, and a write there is
+  left — and after it only the 18 new, rewritten or moved mutants were screened again, not all of the judge's. The
+  screening is the author's own; the tool's run before the board is what is held to, and it found this.
+- **The test.** `test_a_write_is_counted_from_the_first_access_to_the_design_after_it`, in `tests/test_s4_host.py`:
+  for each run and each of its two writes the log is said to end at the write, one access after it and two after
+  it, and the count of bits turned over is held to what the program gives: not counted, counted, counted. It says
+  where the line of section 27's second correction is drawn. No program other than the test was changed.
+
+### Tests and mutants
+
+- **The whole suite: 1,797 tests, OK (2 skipped), 1,061 s**, with the new test, run alone, with no board.
+- **Screened, which is not the tool's verdict**: the mutant is killed by the new test, by a failed assertion.
+- A test was added and no program was changed, so the 111 verdicts stand: a mutant its nearest tests fail is
+  failed by them still.
+- The image is unchanged: sha256 `413c28e3…6189`.
+
+### What is next
+
+The tool, for this one mutant, on the tree with the test. The server's record, when its run ends, and the
+comparison. Then the board, on the owner's word.

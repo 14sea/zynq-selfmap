@@ -1710,6 +1710,23 @@ class TheOutcomesOfS42(unittest.TestCase):
                 self.assertEqual(([w["sent"] for w in v["writes"]], v["pl"]["bits_turned_over_by_writes"]), (sent, counted), (kind, fault or creg))
             self.assertEqual(clean(kind)[2]["pl"]["bits_turned_over_by_writes"], 2)
 
+    def test_a_write_is_counted_from_the_first_access_to_the_design_after_it(self):
+        """Where the line of the test above is drawn: the bit is turned over before the first access the log has
+        after the write, whatever that access is — in these runs it sets the RAM's address — and not one access
+        later. No run of the prober ends its log there; the log is said to be shorter than the run made it."""
+        for kind in st.FLIPS:
+            p, r, _ = clean(kind)
+            e = p["entries"]
+            the_writes = [i for i, (k, a, x) in enumerate(e) if s4_judge.is_write_mark(k, x)]
+            self.assertEqual(len(the_writes), 2)
+            for nth, i in enumerate(the_writes):
+                before = sum(1 for k, a, x in e[:i] if k != st.A_MARK)          # the prober's own access is one more
+                for after, counted in ((0, nth), (1, nth + 1), (2, nth + 1)):
+                    words = list(r.words)
+                    words[64 + 1] = before + 1 + after
+                    v = judged(kind, p, r, words=words)
+                    self.assertEqual((v["pl"]["accesses"], v["pl"]["bits_turned_over_by_writes"]), (before + 1 + after, counted), (kind, nth, after))
+
     def test_frames_of_a_state_that_the_log_does_not_come_to(self):
         """A result whose log is said to be shorter than the run made it: the frames of the states past its end are
         held to nothing, and the judge says so of each."""

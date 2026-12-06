@@ -1,0 +1,72 @@
+{
+ "error_mask": "0x00f4c840",
+ "usual": "0x50033004",
+ "runs": 1,
+ "runs_with_such_a_bit": [
+  "evidence/s4_2a_17A6/run"
+ ],
+ "bits": [
+  5
+ ],
+ "runs_with_such_a_bit_after_a_record": [
+  "evidence/s4_2a_17A6/run"
+ ],
+ "bits_after_records": [
+  5
+ ],
+ "by_run": [
+  {
+   "run": "evidence/s4_2a_17A6/run",
+   "status_words": 584,
+   "bits": [
+    {
+     "bit": 5,
+     "name": "PCFG_SEU_ERR (UG585, devcfg.INT_STS: triggers when PL detects POST_CRC or ECC error)",
+     "first": {
+      "where": "a record",
+      "record": 28,
+      "kind": "target",
+      "far": "0x0000181e",
+      "frames": 3,
+      "status_words": [
+       "50033004",
+       "50033024",
+       "50033024",
+       "50033024",
+       "50033024"
+      ]
+     },
+     "words_with_it": 48,
+     "words": 584,
+     "stayed_once_it_showed": false,
+     "in_the_last_word": false
+    }
+   ],
+   "after_records": {
+    "status_words": 130,
+    "bits": [
+     {
+      "bit": 5,
+      "name": "PCFG_SEU_ERR (UG585, devcfg.INT_STS: triggers when PL detects POST_CRC or ECC error)",
+      "after_records": [
+       28,
+       29,
+       33,
+       45,
+       57,
+       58,
+       59,
+       60,
+       86,
+       87,
+       110,
+       111
+      ],
+      "of_them_with_it_in_no_status_word_of_the_record": [],
+      "still_there_after_bit_5_was_cleared": []
+     }
+    ]
+   }
+  }
+ ]
+}

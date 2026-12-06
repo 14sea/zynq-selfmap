@@ -1858,3 +1858,36 @@ the first access the log has after the write. The mutant turns it over one acces
 ### What is next
 
 The board, on the owner's word: `s4_2a`, and `s4_2b` only as point 10 of section 25 has it.
+
+## 29. S4.2 on the board, the first run: PASS — the cell follows the write, and bit 5 shows in new places (2026-12-06)
+
+On the owner's word for the push and the board, after `badd5b0` was pushed. `evidence/s4_2a_17A6/`; its `RESULT.md`
+has the whole of it. Stored and committed as it came (`1f701a1`) before it was read.
+
+### The result
+
+- **Outcome 1 of section 24.** At both writes the frame at `0x00401220` read back with the one bit changed and
+  nothing else; the design read `1` at address 8 while the bit was turned over and `0` before and after, and
+  nothing else it read changed; after the second write the frames, the registers and the design are as in state 0.
+- **The first bit this project has changed by a write.** For cell 8, the bit S2.3 located by reading is the cell.
+  And what S4.1 could not show is shown: a frame sent through PCAP is written.
+- The prober stopped nowhere; the judge lists no problem; the audit judges the stored run PASS again.
+
+### Bit 5 (outcome 16): shown where it had not been
+
+- After the two reads of the shift registers' column, in each of the four states: 8 of 8, as in S4.1.
+- **After every read that takes in `0x00401220` while its bit is turned over**: reading C of the first write, the
+  read of the RAM's column in state 1, readings A and B of the second write — 4 of 4.
+- After no read of that frame while it is as loaded (0 of 6), after neither write's transfer, after no other
+  record. Cleared each time.
+- What raises it is not established. UG585 names the bit `PCFG_SEU_ERR`, raised when the PL "detects POST_CRC or
+  ECC error".
+- The check of where bit 5 showed was made by hand from the verdict's records, as section 26 says it would be.
+
+### What follows
+
+- **`s4_2b` waits for the owner** (section 25, point 10): bit 5 showed in a place other than S4.1's.
+- If it is made, what is said beforehand of bit 5 in it, by this run: after the two reads at `0x0000181e` and
+  `0x00001821` in each state; after reading C of the first write, the read from `0x0040121e` in state 1 and
+  readings A and B of the second write; and after no other record. Anything else is reported.
+- The suite's counts of stored runs moved by one with this run (`1f701a1`): 1,797 tests, OK.

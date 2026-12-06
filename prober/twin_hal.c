@@ -150,6 +150,8 @@
  *                                    then on a place of the RAM in such a frame reads what was written there and not what
  *                                    its cell holds, until a later write that the cells do follow (S4.2, sections 24 and 25)
  *   wpad@K                           the last frame of the data is written too, to the address after the others
+ *   wstray@K                         the last frame of the data is written too, to the address one below the first: a second
+ *                                    frame that went astray (S4.3, docs/s4_plan.md, section 31)
  *   wother@K wnext@K wfar@K          a bit of the frame written / of the frame after it / of the frame two after that changes with it
  *   wram@K wsrl@K wcount@K           a cell of the RAM / an output of a shift register changes / the design's count of writes moves
  *   wstat@K winit@K wbit5@K          STAT reads otherwise afterwards / INT_STS records a falling edge of INIT / bit 5 of INT_STS shows
@@ -167,6 +169,10 @@
  *                                    the list changed after the prober held it to its form
  *   flip2@R                          frame read R delivers one flipped bit in its second frame
  *   plflip@N                         read N of a register of the design (from 1; s2a) gives a bit other than it holds
+ * SM_BIT5=rule (S4.3): bit 5 of INT_STS shows where the board showed it in S2.2 and S4.2, and nowhere else — after a
+ * read of frames that takes in a frame with a place of a shift register's output (SM_SRLMAP), or a frame of which a bit
+ * stands changed by a write: for every frame the twin keeps which bits the writes have turned over, and a bit turned
+ * over twice stands as it was. What raises the bit on the device is not established; this is what was seen, as a model.
  *
  * SM_DIRTY=1 (review of 5936a8e): memory holds something when the prober starts, as on a board, where the result of
  * the run before lies where this run's will. Every word then holds a word of its own, and a result that takes in a
@@ -192,6 +198,8 @@ static char uart[4096]; static unsigned uart_n;
 /* frames */
 #define MAX_FRAMES 400
 static uint32_t f_far[MAX_FRAMES], f_words[MAX_FRAMES][FRAME_WORDS]; static unsigned n_frames;
+static uint32_t f_turned[MAX_FRAMES][FRAME_WORDS];        /* S4.3, SM_BIT5=rule: the bits of a frame that stand changed by writes */
+static int bit5_rule, bit5_due;
 
 /* engine */
 static int synced, rcfg; static uint32_t far_reg;
@@ -378,7 +386,10 @@ static const uint32_t *frame(uint32_t far)
  * (frame() gives such a place from the cell); the frame itself is kept, made new if the file of frames had none. */
 static void frame_store(uint32_t far, const uint32_t *words, int deaf)
 {
-    unsigned i;
+    unsigned i, k;
+    uint32_t turned[FRAME_WORDS];
+    const uint32_t *was = frame(far);                    /* as a read would have delivered it before this write */
+    for (k = 0; k < FRAME_WORDS; k++) turned[k] = was[k] ^ words[k];
     for (i = 0; i < n_places; i++)
         if (place[i].far == far) {
             uint32_t v = ((words[place[i].word] >> place[i].bit) & 1u) ^ place[i].inv;
@@ -398,6 +409,17 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
         f_far[n_frames++] = far;
     }
     memcpy(f_words[i], words, sizeof f_words[i]);
+    for (k = 0; k < FRAME_WORDS; k++) f_turned[i][k] ^= turned[k];
+}
+/* SM_BIT5=rule: whether a read that takes in this frame is followed by bit 5 */
+static int raises_bit5(uint32_t far)
+{
+    unsigned i, k;
+    for (i = 0; i < n_srl_places; i++) if (srl_place[i].far == far) return 1;
+    for (i = 0; i < n_frames; i++)
+        if (f_far[i] == far)
+            for (k = 0; k < FRAME_WORDS; k++) if (f_turned[i][k]) return 1;
+    return 0;
 }
 static void frame_flip(uint32_t far, uint32_t word, uint32_t bit)            /* a fault: one bit of a kept frame changes */
 {
@@ -423,6 +445,7 @@ static void engine_write(const uint32_t *d, uint32_t count)
     if (!fault_at("wignored", n_w)) {
         for (j = 0; j + 1u < frames; j++, f = succ(f)) frame_store(f, d + FRAME_WORDS * j, fault_at("wdeaf", n_w));
         if (fault_at("wpad", n_w) && frames) frame_store(f, d + FRAME_WORDS * (frames - 1u), fault_at("wdeaf", n_w));
+        if (fault_at("wstray", n_w) && frames) frame_store(first - 1u, d + FRAME_WORDS * (frames - 1u), 0);
     }
     far_reg = f;
     if (fault_at("wother", n_w)) frame_flip(first, 3u, 16u);
@@ -489,8 +512,10 @@ static void engine_feed(const uint32_t *w, uint32_t n)
             if (!rcfg) printf("VIOLATION read without RCFG\n");
             q_n = q_at = 0;
             for (k = 0; k < FRAME_WORDS && q_n < count; k++) queue[q_n++] = 0u;          /* the pad frame */
-            for (f = far_reg; q_n < count; f = succ(f))
+            for (f = far_reg; q_n < count; f = succ(f)) {
+                if (bit5_rule && raises_bit5(f)) bit5_due = 1;
                 for (k = 0; k < FRAME_WORDS && q_n < count; k++) queue[q_n++] = frame(f)[k];
+            }
             far_reg = (far_skips && !(far_skips_data_only && count <= FRAME_WORDS)) ? succ(f) : f;   /* the register moves on as frames are read; by which rule is the open question */
         } else printf("VIOLATION header %08x\n", x);
     }
@@ -525,6 +550,7 @@ static void dma_execute(uint32_t dlen)
             if (fault_at("ramdisturb", n_read_dma)) pl_ram[9] ^= 0x4u;
             if (fault_at("bdisturb", n_read_dma)) b_ram[3][9] ^= 0x2u;
             if (fault_at("bit5", n_read_dma)) reg_sts |= STS_SEU_ERR;
+            if (bit5_due) { reg_sts |= STS_SEU_ERR; bit5_due = 0; }           /* SM_BIT5=rule: the frames this transfer delivers raise it */
             if (fault_at("short", n_read_dma)) n = dlen > 150u ? 150u : dlen / 2u;
             for (i = 0; i < n && q_at < q_n; i++) { ddr[(a - DDR_BASE) / 4u + i] = queue[q_at++]; wrote[(a - DDR_BASE) / 4u + i] = 1; }
             if (fault_at("padnz", n_read_dma)) { ddr[(a - DDR_BASE) / 4u + 7u] = 0x00000100u; wrote[(a - DDR_BASE) / 4u + 7u] = 1; }
@@ -840,6 +866,7 @@ int main(int argc, char **argv)
         static uint32_t all[MAX_FRAMES * (FRAME_WORDS + 1)];
         FILE *f; unsigned long rc; uint32_t total;
         fault = getenv("SM_FAULT");
+        bit5_rule = getenv("SM_BIT5") && !strcmp(getenv("SM_BIT5"), "rule");
         if (getenv("SM_DIRTY"))                         /* memory as a board has it: not zero when the prober starts */
             for (i = 0; i < DDR_WORDS; i++) ddr[i] = DIRTY(i);
         far_skips_data_only = getenv("SM_FAR_RULE") && !strcmp(getenv("SM_FAR_RULE"), "skipdata");

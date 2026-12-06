@@ -83,6 +83,8 @@ import s4_1c_judge  # noqa: E402
 import s4_2a_judge  # noqa: E402
 import s4_2b_judge  # noqa: E402
 import s4_1_states  # noqa: E402
+import s4_3_judge  # noqa: E402
+import s4_3_states  # noqa: E402
 import s4_judge  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
@@ -265,7 +267,15 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           "s4_2a": {"judge": s4_2a_judge, "expected": ROOT / "build" / "prober" / "expected_s4_2a.json", "known": ROOT / "pl" / "s2a" / "design.json",
                     "census": s2_2_shares.CENSUS, "s4": s4_1_states.UP, "s4_0": S4_0_VERDICT},
           "s4_2b": {"judge": s4_2b_judge, "expected": ROOT / "build" / "prober" / "expected_s4_2b.json", "known": ROOT / "pl" / "s2a" / "design.json",
-                    "census": s2_2_shares.CENSUS, "s4": s4_1_states.DOWN, "s4_0": S4_0_VERDICT}}
+                    "census": s2_2_shares.CENSUS, "s4": s4_1_states.DOWN, "s4_0": S4_0_VERDICT},
+          # S4.3 (sections 31 and 32): every cell of one word of one frame turned over by a write and turned back by a
+          # second, one after the other — eight runs a part, two parts. s4_3u0 to s4_3u7, the RAM as loaded; s4_3d0 to
+          # s4_3d7, every cell set by user logic first. All three lists of each are the set's own, written with it. What
+          # their judge holds a run to is what S4.2's is held to, and where the address after the frame written lies in
+          # another column, the frame S2.2 stored for that address (known_for below).
+          **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": ROOT / "pl" / "s2a" / "design.json",
+                    "census": s2_2_shares.CENSUS, "s4": layout.KIND, "s4_3": layout.RUN, "s4_0": S4_0_VERDICT}
+             for name, layout in s4_3_judge.SETS.items()}}
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -354,6 +364,10 @@ def known_for(stage: str) -> dict:
             if not isinstance(s4_0, dict) or s4_0.get("verdict") != "PASS":
                 raise ValueError(f"{stage} writes, and the stored verdict of S4.0 is not PASS")
             known = dict(known, cor1_in_s4_0=registers_read(s4_0, ("COR1",), STAGES[stage]["s4_0"])["COR1"])
+        if "s4_3" in STAGES[stage]:                  # S4.3: where the address after the frame written is in another column, the frame S2.2 stored for it
+            run = s4_3_states.runs(known["census"], known["ram_map"])[STAGES[stage]["s4_3"]]
+            if run["column_after"] is not None:
+                known = dict(known, frame_after_in_s2_2=s4_3_judge.stored_by_s2_2(s4_3_states.S2_2, run["next"]))
     return known
 
 

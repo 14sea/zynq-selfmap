@@ -557,6 +557,27 @@ class Image(unittest.TestCase):
                 wblk=[f"{w:08x}" for w in plan_4["wblk"]], records=plan_4["records"], result_words=plan_4["result_words"],
                 console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_4["records"], plan_4["result_words"])]),
                 indent=1) + "\n")
+        # S4.3 (docs/s4_plan.md, sections 31 and 32): the sixteen sets, written whole as S4.1's and S4.2's are — the
+        # block of parameters as theirs, the three lists from host/s4_3_states.py for that run of that part.
+        import s4_3_states
+        for kind, before in ((s4_3_states.UP, "the RAM as loaded"), (s4_3_states.DOWN, "every cell of the RAM set to one by user logic first")):
+            for run in s4_3_states.runs(census, maps[0]):
+                plan_43 = s4_3_states.plan(kind, run["run"], design, census, *maps)
+                p43 = [0] * 32
+                p43[0:10] = [0x31504D53, 1, 10, min(block0), max(block0), 0xB99, 0, len(plan_43["states"]), 0, 0x00200000]
+                p43[15] = 2 << 8
+                p43[16], p43[18], p43[19] = len(plan_43["reads"]), len(plan_43["entries"]), plan_43["may_write"]
+                p43[20], p43[21], p43[22] = plan_43["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+                p43[24], p43[25], p43[26] = PL_BASE, PL_BASE + 0x1F, int(design["id"], 16)
+                p43[28:32] = slcr
+                (BUILD / f"expected_{s4_3_states.set_name(kind, run['run'])}.json").write_text(json.dumps(dict(
+                    e22, stage=f"S4.3, {before}, run {run['run']}: every cell of word {run['word']} of the frame at {run['address']:#010x} turned over "
+                               "by a write and turned back by a second, one after the other",
+                    params=[f"{w:08x}" for w in p43], pl_design=pl_2a,
+                    list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_43["reads"])], acc=[f"{w:08x}" for w in plan_43["acc"]],
+                    wblk=[f"{w:08x}" for w in plan_43["wblk"]], records=plan_43["records"], result_words=plan_43["result_words"],
+                    console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_43["records"], plan_43["result_words"])]),
+                    indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

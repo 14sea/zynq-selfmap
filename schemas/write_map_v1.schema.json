@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "write_map 1 — which bit of configuration memory, written, sets and clears which cell of a probe design's LUT RAM",
+  "description": "zynq-selfmap, S4.3 (docs/s4_plan.md, sections 31 and 32). Written by host/s4_3_table.py from the verdicts of the stored runs of one part. A schema of its own and not self_map_v2: what is related here is a place in configuration memory and a cell of a RAM as user logic addresses it, shown from the write side — the bit turned over by a write through the configuration port, the design read, the bit turned back, the design read again. Nothing says that the address is the index of a LUT's truth table. Closed-book: nothing in a document of this form comes from a database or from a bitstream.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "label", "what", "design", "part", "the_ram_before", "numbering", "not_said", "cells", "held_to", "counts", "runs", "entries"],
+  "properties": {
+    "schema": {"const": "write_map"},
+    "schema_version": {"const": 1},
+    "label": {"const": "closed-book"},
+    "what": {"type": "string"},
+    "design": {"type": "string", "description": "the probe design whose RAM this is (its name in its own record, pl/<name>/design.json)"},
+    "part": {"enum": ["up", "down"], "description": "up: the RAM as loaded, every cell from zero to one and back; down: every cell set through the design first, every cell from one to zero and back"},
+    "the_ram_before": {"type": "string"},
+    "numbering": {"type": "string", "description": "how a cell's number is made from the design's side"},
+    "not_said": {"type": "string", "description": "what a document of this form does not claim"},
+    "cells": {"type": "integer", "minimum": 1},
+    "held_to": {"type": "string", "description": "the stored map of S2.3 every entry was held to"},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["follows", "does_not_follow"],
+      "properties": {"follows": {"type": "integer", "minimum": 0}, "does_not_follow": {"type": "integer", "minimum": 0}}
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dir", "run", "address", "word", "cells", "result_sha256"],
+        "properties": {
+          "dir": {"type": "string"},
+          "run": {"type": "integer", "minimum": 0},
+          "address": {"type": "string", "pattern": "^0x[0-9a-f]{8}$", "description": "the frame address the run wrote"},
+          "word": {"type": "integer", "minimum": 0, "description": "the word of the frame whose cells the run turned over"},
+          "cells": {"type": "integer", "minimum": 1},
+          "result_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["address", "cell", "memory", "ram_address", "inverted", "state", "bit", "the_design_read", "evidence", "in_the_map_of_s2_3"],
+        "properties": {
+          "address": {"type": "string", "pattern": "^0x[0-9a-f]{8}/[0-9]+/[0-9]+$", "description": "frame address / word / bit"},
+          "cell": {"type": "integer", "minimum": 0},
+          "memory": {"type": "integer", "minimum": 0},
+          "ram_address": {"type": "integer", "minimum": 0},
+          "inverted": {"type": "boolean", "description": "the place reads the opposite of what the cell holds, by S2.3's map"},
+          "state": {"enum": ["follows", "does_not_follow"]},
+          "bit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["before_the_first_write", "after_the_first_write", "before_the_second_write", "after_the_second_write"],
+            "properties": {
+              "before_the_first_write": {"$ref": "#/$defs/bit", "description": "the bit at the place in reading B of the cell's first write"},
+              "after_the_first_write": {"$ref": "#/$defs/bit", "description": "in reading C of it"},
+              "before_the_second_write": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/bit"}, "description": "in readings A and B of the cell's second write"},
+              "after_the_second_write": {"$ref": "#/$defs/bit", "description": "in reading C of it"}
+            }
+          },
+          "the_design_read": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["before", "between", "after"],
+            "properties": {
+              "before": {"$ref": "#/$defs/bit", "description": "the cell as the design last read it before the first write"},
+              "between": {"type": "array", "items": {"enum": [0, 1]}, "description": "every reading of it between the two writes"},
+              "after": {"$ref": "#/$defs/bit", "description": "the first reading of it after the second write"}
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["run", "writes", "records"],
+            "properties": {
+              "run": {"type": "string", "description": "the directory of the run"},
+              "writes": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}, "description": "the two entries of the run's write list"},
+              "records": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["first_write", "second_write"],
+                "properties": {
+                  "first_write": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "the records of the first write: reading A, reading B, the write, reading C, STAT"},
+                  "second_write": {"type": "array", "items": {"type": "integer", "minimum": 0}}
+                }
+              }
+            }
+          },
+          "in_the_map_of_s2_3": {
+            "oneOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["address", "confidence"],
+                "properties": {"address": {"type": "string"}, "confidence": {"oneOf": [{"type": "integer"}, {"type": "null"}]}}
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "bit": {"oneOf": [{"enum": [0, 1]}, {"type": "null"}]}
+  }
+}

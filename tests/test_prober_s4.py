@@ -97,7 +97,7 @@ class Run:
     """One run of stage 10 on the twin. `kind`: which of the lists of S4.0, S4.1 and S4.2; or `entries` given."""
 
     def __init__(self, kind: str = st.LOADED, fault: str = "", entries=None, wblk=None, cells=None, creg: str = "", reads=None,
-                 n_states=None, srl_cells=None, device=None, **over) -> None:
+                 n_states=None, srl_cells=None, device=None, frames=None, bit5: bool = False, **over) -> None:
         subprocess.run(["make", "-s", "-C", str(ROOT / "prober"), "twin"], check=True)
         tmp = Path(scratch_dirs.mkdtemp(prefix="smtwin10_"))
         self.reads = READS if reads is None else reads
@@ -114,14 +114,15 @@ class Run:
         self.acc = st9.acc_words(self.entries, DESIGN)
         self.n_states = sum(1 for k, a, v in self.entries if k == st.A_MARK and v == st.MARK_END) if n_states is None else n_states
         self.params = params(len(self.list), self.n_states, len(self.entries), st9.may_write(self.entries, DESIGN), self.writes, **over)
-        (tmp / "frames.txt").write_text("\n".join(" ".join(f"{x:x}" for x in [far] + words) for far, words in FRAMES.items()) + "\n")
+        held = {**FRAMES, **(frames or {})}             # `frames`: what other frames of the made-up device hold, {address: 101 words}
+        (tmp / "frames.txt").write_text("\n".join(" ".join(f"{x:x}" for x in [far] + words) for far, words in held.items()) + "\n")
         (tmp / "params.txt").write_text("\n".join(f"{x:x}" for x in self.params) + "\n")
         (tmp / "list.txt").write_text("\n".join(f"{x:x}" for x in self.list) + "\n")
         (tmp / "acc.txt").write_text("\n".join(f"{x:x}" for x in self.acc) + "\n")
         (tmp / "wblk.txt").write_text("\n".join(f"{x:x}" for x in self.wblk) + "\n")
         (tmp / "rammap.txt").write_text("".join("%d %d %x %d %d %d\n" % c for c in self.cells))
         env = dict(os.environ)
-        for name in ("SM_FAULT", "SM_CREG", "SM_SHIFTS", "SM_SRLMAP", "SM_DESIGN", "SM_BINIT", "SM_BMAP", "SM_FFMAP", "SM_DMAP"):
+        for name in ("SM_FAULT", "SM_CREG", "SM_SHIFTS", "SM_SRLMAP", "SM_DESIGN", "SM_BINIT", "SM_BMAP", "SM_FFMAP", "SM_DMAP", "SM_BIT5"):
             env.pop(name, None)
         env["SM_DIRTY"] = "1"                           # memory that holds something, as on a board
         env["SM_FAR_RULE"] = "skip"
@@ -134,6 +135,8 @@ class Run:
             env["SM_FAULT"] = fault
         if creg:
             env["SM_CREG"] = creg
+        if bit5:                                        # S4.3: bit 5 of the status as the board showed it in S2.2 and S4.2 (prober/twin_hal.c)
+            env["SM_BIT5"] = "rule"
         if srl_cells is not None:                       # where outputs of the shift registers show, in the form of the RAM's places
             (tmp / "srlmap.txt").write_text("".join("%d %d %x %d %d %d\n" % c for c in srl_cells))
             env["SM_SRLMAP"] = str(tmp / "srlmap.txt")

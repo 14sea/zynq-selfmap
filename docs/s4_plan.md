@@ -1930,3 +1930,403 @@ has the whole of it. Stored and committed as it came (`67f02c8`) before it was r
 ### What is next
 
 By outcome 1 of section 24, S4.3 is proposed: more cells than two. Its plan is the owner's to ask for.
+
+## 31. S4.3 — every cell of the slice, from the write side (proposal, 2026-12-06)
+
+The owner's word of 2026-12-06: the plan of S4.3 — more cells than two — is to be proposed. This section is that
+proposal, as section 24 was for S4.2. Every statement about the prober is checked against the source at `7f99b32`
+(`prober/sm.h`, stage 10; `prober/sm_core.c`, `wblock_bad`, `w_flip_ok`, `write_bounds`, `write_op`, `run_s9`); the
+image is section 17's, unchanged. Every statement about a cell's place is checked against what S2.3 stored
+(`evidence/s2_3_17A6_2026-11-23/ram_map.json`), every one about an address and the address after it against the
+census (`census/frame_census_17A6.json`), every one about what a frame holds against the stored run named with it.
+The numbers of a run were worked out with the functions of `host/s4_1_states.py`, in a scratch computation that is
+no part of the tree; they are to be confirmed when the lists are made. The points for the owner are at the end.
+**Nothing is built before the owner has agreed, and nothing goes on the board without the owner's word for it.**
+
+### What S4.3 asks, and what it rests on
+
+**The question** (sections 1 and 5): S2.3 located 256 bits of configuration memory, one for each cell of `s2a`'s LUT
+RAM, by letting user logic write the cells and reading configuration memory back. S4.2 wrote two of them through
+the configuration port, and the design read those two cells changed. S4.3 asks it of all 256: is each bit S2.3
+located the cell — set by a write and cleared by a write, as the design reads it, with no write by user logic?
+Section 5 called it S2.3's singles turned round: there user logic set one cell and the frames were read; here one
+bit of a frame is written and the design is read.
+
+What S4.2 leaves for it to stand on, on this board and with this image:
+
+- a frame with one located bit changed is taken as a frame sent back as read is — four such writes, no error bit,
+  STAT as before, no edge of INIT;
+- the bit then reads changed, the design reads that cell changed, and nothing else that was read changed: 72
+  frames, five registers, every reading of the design; a second write of the same bit undoes it;
+- bit 5 of the status showed after every read that took in the frame while a bit of it stood changed by a write,
+  after no read of it otherwise, and cleared each time (sections 29 and 30).
+
+Not known, and S4.3's to find:
+
+- the other 254 cells: 62 more in the frame S4.2 wrote, and the 192 in three frames that no write has had as its
+  target;
+- **more than two writes in a run.** A run of S4.3 makes 64; whether the sixty-fourth is taken as the first was;
+- **the frame at `0x00401223`**, the last of its column: the address after it is no frame of the RAM (below).
+
+### What bounds a run
+
+- The image (section 15, point 3): four addresses, eight places, 128 writes, one flip a write. The lists: 80
+  states, 178 reads, 32,768 entries of accesses.
+- **The result's area holds 262,144 words, and a write is five records of 480 words**, 2,400 words. 128 writes
+  would be 307,200 words of write records alone: the image's bound on writes cannot be reached by any list. In the
+  shape proposed below the area holds 39 cells a run (78 writes, 260,618 words) and not 40.
+- By the stored map each of the four frames has 64 cells: all 32 bits of word 61 (memories 1 and 2) and all 32 bits
+  of word 62 (memories 0 and 3).
+
+So: **a run is one word of one frame — 32 cells, 64 writes.** Eight runs for the 256 cells, and the eight places
+the image's bound was made for (sections 7 and 14).
+
+### A run
+
+Under `s2a`, loaded anew before each run. Three states. "The readings" are what they were in S4.1 and S4.2: the
+RAM at all 64 addresses, the shift registers' outputs at all 32 and the count of writes, each held by the prober to
+what it must be, and the counter twice.
+
+- *State 0, before.* The readings. The frames of both columns, 72. The readings again.
+- *State 1, the cells.* The readings. Then for each of the first 31 cells of the run, in turn:
+  **`MARK_WRITE`, F with the cell's bit flipped**; the readings, held to the RAM with that one cell changed;
+  **`MARK_WRITE`, F with the same bit flipped again**; the readings, held to the RAM as it was. Then the 32nd cell:
+  `MARK_WRITE`, the flip; the readings, with that cell changed; **the frames, read while that cell is turned over**;
+  the readings again.
+- *State 2, after.* The readings, the last cell still changed. `MARK_WRITE`, the flip back. The readings, as in
+  state 0. The frames. The readings again.
+
+So a run has 64 writes, 70 sets of readings, and the frames three times: before, with one cell turned over, and
+after every cell is back. A write is what stage 10 makes of a mark, unchanged: reading A, reading B, their
+comparison, the gates, the stream built from reading B with the flip, the guard and the bounds, the transfer,
+reading C held to what was sent, STAT held to what it read before the first state.
+
+What every cell gets:
+
+- reading B before its first write, with the bit as the cell holds it, and reading C after it, held by the prober
+  to the frame that was sent — the bit changed, and no other word of the two frames;
+- a set of readings of the design while it is turned over: its address reads the changed value, every other
+  address what it read before, the shift registers and the count of writes as before;
+- readings A and B of its second write — the frame with the bit changed, twice the same — and reading C, the bit
+  back;
+- a set of readings after it, everything as before.
+
+The last cell of a run gets besides what the two cells of S4.2 got: both columns read while it is turned over.
+What a cell of the first 31 does not get: any frame but the one written and the one after it read while it is
+turned over (point 2 below).
+
+By the lists' own arithmetic, to be confirmed when they are made:
+
+| | part 1 (below) | part 2 |
+|---|---|---|
+| entries of the list of accesses, accesses | 13,720, 13,651 | 13,848, 13,779 |
+| records, words of the result | 404, 221,302 | 404, 221,558 |
+| the two runs at `0x00401223` (36 reads a state, below) | 440, 238,582 | 440, 238,838 |
+
+A run on the board: about seven minutes, by the runs of S2.2 whose results were of this size (255,440 words; 7 min
+24 s from one run's start to the next); eight runs, about an hour. Stored, such a run is about 5 MB (S2.2's: 5.5
+MB), a part about 45 MB.
+
+### The eight runs of a part, and the order of the cells
+
+Fixed here, before anything is built, and worked out by the lists' program from the stored map and the census — no
+address, word or bit is written in a program:
+
+- the frames in which the map has cells, in the order of their addresses;
+- in a frame, the words in which it has cells, the lower first;
+- in a word, the cells in the order of their numbers (cell = 64 x memory + address in the RAM).
+
+By the stored map:
+
+| run | frame | word | its cells, first to last | memories | the address after the frame |
+|---|---|---|---|---|---|
+| 0 | `0x00401220` | 61 | 72 to 190 | 1, 2 | `0x00401221` |
+| 1 | `0x00401220` | 62 | 8 to 254 | 0, 3 | `0x00401221` |
+| 2 | `0x00401221` | 61 | 73 to 191 | 1, 2 | `0x00401222` |
+| 3 | `0x00401221` | 62 | 9 to 255 | 0, 3 | `0x00401222` |
+| 4 | `0x00401222` | 61 | 64 to 182 | 1, 2 | `0x00401223` |
+| 5 | `0x00401222` | 62 | 0 to 246 | 0, 3 | `0x00401223` |
+| 6 | `0x00401223` | 61 | 65 to 183 | 1, 2 | `0x00401280` |
+| 7 | `0x00401223` | 62 | 1 to 247 | 0, 3 | `0x00401280` |
+
+The two cells S4.2 wrote are written again: cell 190 is the last of run 0, the one both columns are read with,
+and cell 8 the first of run 1.
+
+### Two parts
+
+| part | the RAM before | each cell | count of writes by user logic |
+|---|---|---|---|
+| 1, the kind `up` | as the bitstream loaded it, all zero | from 0 to 1 and back | 0 throughout |
+| 2, the kind `down` | every cell set to one through the design | from 1 to 0 and back | 64 throughout |
+
+In both parts every cell goes both ways. What parts them is what stands round the cell. With every other cell
+zero, a write that cleared another cell would not be seen, in a frame or by the design; with every other cell one,
+a write that set another would not. And in part 2 the frame that is written is not the frame that was loaded.
+S4.2 made the same cut for its two cells. In part 1 nothing in a run writes the RAM from the design's side: a one
+the design reads, the configuration port put there.
+
+Part 2 is the same programs given the other kind. It costs an hour of the board and 45 MB of stored runs.
+
+### The bounds of a run
+
+The tightest block that lets a run do what it is for:
+
+- **one address** that may be written, F;
+- **one place**: F, the run's word, and a mask of those bits of the word that the map has as cells — by the stored
+  map all 32. A flip in the frame's other word, or at another address, is refused by the image whatever a list
+  says;
+- **64 entries** of the write list: each cell's flip twice, in the order above.
+
+This is wider than S4.2's one bit: within the run's word the image would let a list flip any bit. Every one of them
+is a cell by S2.3's map, and which is flipped at which write is held by the judge to the rule above.
+
+### The frame at `0x00401223`
+
+Section 5 left it for this proposal: its next address is not one of the RAM's frames.
+
+What is known:
+
+- By the census the address after `0x00401223` is `0x00401280`, the first frame of the next column (36 frames, to
+  `0x004012a3`).
+- The prober does no arithmetic on addresses. Readings A, B and C are reads of two frames from F: what the device
+  delivers second is the frame at the address its register names next. S1b's chains read three frames in one read
+  across the edges of columns, and what was delivered was held to the frames the walk had read one by one
+  (`docs/s1b_plan.md`, section 25; the census is made from those chains).
+- The image takes `0x00401223` as an address to write as it stands: what `wblock_bad` and `write_bounds` ask is that
+  the address, and the number one above it, lie in the run's envelope, and the envelope of every set of S4 is the
+  whole of block type 0.
+- So the stream of a write at `0x00401223` is the frame at `0x00401223` with the flip, and after it **the frame at
+  `0x00401280` as read**.
+- **Under `s2a` the frame at `0x00401280` is all zero.** S2.2 read it in three states of the RAM, 101 zero words each
+  time (`evidence/s2_2_17A6_2026-11-22/run06`, records 36, 208 and 380); bit 5 showed after no read of that column
+  there. No run of S4 has read it.
+- UG470, of the address register: "The address can be written directly or can be auto-incremented at the end of
+  each frame. The typical bitstream starts at address 0 and auto-increments to the final count."
+
+What is not known:
+
+- whether the second frame of a write is written at all (section 2);
+- if it is, where the device puts it when the first frame is the last of a column. This project has seen the
+  register step over a column's edge in reads only; the write of two frames zynq-psmap made lay inside a column.
+
+What section 3 says, held to this: "No other address is ever the target of a write" stands — the target is
+`0x00401223`. "Only frames in which S2 found cells are sent" does not stand for the second frame of this write;
+section 5 said so. It is point 7.
+
+Proposed: the two runs at `0x00401223` are made as the six before them, with this besides:
+
+- their list of reads has the column after as well: 36 frames more, 108 in each of the three states;
+- the judge holds the second frame of every reading A, B and C to the frame S2.2 stored for `0x00401280`, and the
+  36 frames of that column to be the same in the three states;
+- they are the last two runs of a part, and are made on a word of their own, when the six before them are stored
+  and read.
+
+What a second frame gone astray would show. Written to `0x00401280`: zeros where zeros stood, nothing. Written
+anywhere else: zeros over what stood there. That is seen if it is one of the 108 frames, or if the design then
+reads otherwise than planned (the prober stops, the board is switched off and on). **It is not seen** if it is a
+frame the run does not read and the design does not show. The next load clears the configuration (section 10).
+
+### What the prober holds, and where it stops
+
+Everything stage 10 holds already, and through the list of accesses every reading of the design (`A_EXPECT`), as
+in S4.2:
+
+- **A cell that does not follow ends the run at that reading.** No further write is made; that cell's bit stays
+  as written until the board is switched off.
+- So each of the 64 writes is made only when the write before it has answered (reading C, STAT) *and* the design
+  has read as planned after it, at all 64 addresses, the 32 outputs and the count.
+
+### What the judge holds, from the raw words
+
+Of every write what the stage's judge holds already — the stream made again from reading B and the write list, A
+against B, C against what was sent, STAT, the gates, the codes. Of the step:
+
+1. **The lists and the block are the step's own**: one address, one place with the mask of the word's cells, 64
+   entries, the cells and their order those the rule gives for the stored map; three states; the list of reads.
+2. **At each of the 64 writes**: the bit at the place, as reading B has it, is what the cell holds before the
+   flip; reading C differs from reading B in that one bit and in no other of the 202 words.
+3. **The design, from the log alone**: the judge keeps its own RAM, turns a cell over where the schedule has a
+   write — which cell, from the write list and S2.3's map — and holds every reading of the RAM to it. So each cell
+   reads changed in the sets of readings between its two writes and in no other, and no other cell reads changed
+   at any time. The count of writes 0 (64) in every reading; the shift registers as loaded; the counter going on;
+   the identification.
+4. **The frames**: state 1 against state 0, exactly one bit of the frames differs, the place of the run's last
+   cell; state 2 against state 0, none. And each state against what S2.3 stored for the RAM all zero: the bits
+   that differ are the cells the RAM then holds set, and no other — 0, 1, 0 in part 1; 256, 255, 256 in part 2.
+5. **The run's table**, a line a cell: the cell, its memory and address, its place; the bit as readings B and C
+   have it at both of its writes; what the design read at the cell's address before, between and after; the
+   records. A cell *follows* when all of it is as the rule says. A run that passes has 32 of 32.
+6. The five registers before and after; every status word, the two bits that record an edge of INIT among them.
+7. **Bit 5 held to what is said beforehand** (outcome 16) — by the program. In S4.2 that was a check by hand
+   (section 26). The verdict says whether bit 5 showed after exactly the records the rule names. A run in which it
+   did not is not failed for that; the chain does not go on (point 8).
+8. In the two runs at `0x00401223`: what is said above of the frame after it and of its column.
+
+### The chain
+
+A part is a chain of its eight runs (a program beside `host/s2_3_chain.py`, made as that one is):
+
+- the state of the chain is the stored runs and nothing else; each stored run is judged again from its raw words,
+  against the plan of that run, before it is relied on;
+- **run 0 is made alone.** The chain makes no further run before run 0 is committed as it stands; it is read and
+  reported before the chain is taken up again;
+- then run after run, as long as each went through, passes, has 32 of 32 in its table, and showed bit 5 where it
+  was said and nowhere else;
+- runs 6 and 7 are made only when the chain is told to, on the command line — the owner's word for them;
+- anything else halts it, and nothing is run again. After a halt in a run that wrote, the board is switched off
+  and on by hand before anything else is done with it (section 13, point 7);
+- it is complete when the eight runs are stored and all 256 cells follow. Then the document is written (below).
+
+### What is written at the end
+
+A document of the part, 256 entries: for each cell its place (address, word, bit), its memory and address in the
+RAM, what the bit read before, between and after its two writes, what the design read at its address, and the
+records it rests on; and it is held, entry for entry, to S2.3's `ram_map.json`.
+
+Section 13, point 12, left to this proposal whether it is written in the copied schema's form
+(`schemas/self_map_v2.schema.json`). **I propose that it is not**, and that it has a schema of its own
+(`schemas/write_map_v1.schema.json`), as S2.3's and S2.5's have. The one relation the copied schema has is `lut_init`
+with an `init_index`: that the bit is entry *n* of a LUT's truth table. What S4.3 shows is that the bit sets the cell
+the design reads at address *a* of memory *k*. Which input of the LUT a bit of that address goes to is a matter of
+the design's routing; nothing here measures it, and no report of Vivado is opened. S5, with LUTs used as logic,
+is the stage that shows what the relation claims (the proposal's section 4).
+
+### What may come out, said beforehand
+
+1. **Pass.** A run: 64 writes taken, 32 of 32 cells follow, the frames and the design as said, bit 5 as said. A
+   part: 256 of 256. Both parts: for every cell of the slice the bit S2.3 located is the cell — set and cleared by
+   a write, among zeros and among ones. S2.3's table holds from the write side. Whether S4 then goes on to S4.4 or
+   closes is the owner's to decide (section 5).
+2. **Outcomes 2 to 8 of section 24, at any of the 64 writes**: the guard, the bounds or a gate refuse (a fault of
+   ours); A and B differ; the transfer does not end, ends with an error bit, or `PCFG_DONE` drops; reading C is
+   reading B; reading C has another bit changed; STAT is another word; an edge of INIT is recorded. Each as there.
+   What is new: it may come at a later write, after others were taken. Then the number of the write belongs to
+   the finding — something that builds up over the writes of a run. The chain halts; S4 stops for the owner.
+3. **A cell does not follow**: the frame has the bit changed and the design reads the old value at the cell's
+   address. The prober stops at that reading; the chain halts. With the cells that followed before it, a finding
+   about that cell: S2.3's place for it is what readback shows of it and not what sets it, or S2.3's table is
+   wrong there. Which, the run cannot say.
+4. **The design reads the changed value, and something else through the design is not as planned.** Another
+   address of the RAM — the judge says whether it is the cell's own address in another memory, another address of
+   its memory, or neither — an output of the shift registers, the count of writes, the identification. The prober
+   stops at that reading.
+5. **After a cell's second write the frame is as before and the design still reads the changed value**, or the
+   other way round. The prober stops at reading C or at the design's reading, whichever fails first.
+6. **An access to the design after a write does not return.** `SM10 start` and nothing more; the console log and
+   the fact are stored.
+7. **The counter did not go on, or went back.** The judge fails the run.
+8. **A frame differs where it should not**: more than the one bit in state 1, any bit in state 2. The judge fails
+   the run and lists the bits; the prober does not see this.
+9. **A register at the end is not what it was at the start**, or **the reference frame differs**: as in S4.1.
+10. **Bit 5**, by what S4.2's two runs showed. It is said to show, in every run, after these records and no
+    other, and to clear each time — 103 of a run's records:
+    - the two reads at `0x0000181e` and `0x00001821`, in each of the three states (6);
+    - reading C of each cell's first write (32), and readings A and B of each cell's second (64);
+    - in state 1, the one read of the list that takes in F while the last cell is turned over (1): the read of
+      three frames from `0x0040121e` in runs 0 and 1, the read from `0x00401221` in runs 2 to 7.
+
+    After no transfer of a write, no reading C of a second write, no reading A or B of a first, and no read of the
+    column after. **If it shows anywhere else, or not where it is said**: recorded and cleared alone as always, the
+    run not failed for it, the chain halted, and it is reported; going on is the owner's to say. If it does not
+    clear, the run ends there as in every stage. What raises it stays not established.
+11. **In the runs at `0x00401223`:** the frame after it is not the frame S2.2 stored (the judge fails the run; the
+    prober has by then sent it as read, as it sends every second frame); reading C's second frame is not what was
+    sent (the prober stops, `0xb42`); a frame of the column after differs between two states (the judge fails the
+    run); the design reads otherwise, or no longer answers, after the first write there (the prober stops, or
+    outcome 6). Each halts the chain, and the board is switched off and on.
+12. **A cell follows in one part and not in the other.** Both are recorded; a finding of its own.
+13. **Cell 8 or cell 190 is otherwise than in S4.2.** Reported with the result.
+
+### What S4.3 will not show
+
+- Whether the second frame of the stream is written, and that a write leaves alone what the run does not read:
+  every frame outside the two columns (three, in the runs at `0x00401223`).
+- Frames other than the one written and the one after it, while a cell of the first 31 of a run is turned over.
+- Two located bits of a frame changed at once.
+- A write while user logic reads or writes the RAM: every write is made with the design idle.
+- That the cell is entry *n* of a LUT's truth table, or which input of a LUT a bit of the address is (above).
+- The shift registers and the sites of `s2b` (S4.4); a LUT used as logic (S5); flip-flops; another die.
+- What raises bit 5.
+
+### Two things section 14 and the runs of S4.2 left open, and why they are not in this step
+
+- **The pass over all of block type 0 after a write** (section 15, point 6: "a point of S4.3's proposal"). Every
+  run begins with a load, so it is a chain of eight runs, each with a write of its own and a share of the 3,864
+  addresses read before and after it; a chain and a judge of their own. It asks another question than S4.3 — not
+  "is the bit the cell" but "what else did a write touch" — and I propose it as a step of its own after S4.3, if
+  the owner wants it, with the write at `0x00401223` among those it reads round. It is point 16.
+- **What raises bit 5.** S4.3 records where it shows and holds that to the rule; it makes no run for the cause.
+  A step for it would be a proposal of its own.
+
+### What has to be built, and in what order
+
+1. **The lists** (a program beside `host/s4_1_states.py`, on its functions): the rule for the runs and the cells,
+   the three states, the block with its one place. **Sixteen sets**, written whole with the others
+   (`tests/test_prober_image.py`), four of them with the longer list of reads. **The judge** of the step, on
+   `host/s4_judge.py`: the eight points above. **The table and the document**, with its schema. **The chain.** The
+   run script's entries. `tests/test_s2_numbers.py` goes on holding that no number of the part stands in a program.
+2. **The twin**: the model of a write is there, and its faults name the write they act at. What is missing is
+   added — at the least a second frame put at another address at a column's edge, and the column after in the
+   twin's memory. The twin is not part of the image.
+3. **The image is meant to stay as it is** (`413c28e3…6189`). If building shows it must change, that is reported
+   before anything else is done, and section 8's rule holds.
+4. Tests; mutants of everything new and changed. **Every mutant of a file that is changed is screened again, not
+   the new ones alone** (section 28).
+5. The rehearsal: a run of the twin's stored in a scratch copy as a board's run would be, and the whole suite on
+   it — the suite counts the stored runs in five places.
+6. The "as built" section here, and the review (point 13).
+7. The mutant tool on what it has not judged and on every mutant of each file changed (point 12).
+8. On the owner's word: the board, as point 14 has it.
+
+### For the owner
+
+1. **The cut: a run is one word of one frame — 32 cells, 64 writes; eight runs a part.** The result's area does
+   not hold more than 39 cells in a run of this shape, and a word is the unit the map gives.
+2. **Three states a run; the frames are read before, with the run's last cell turned over, and after.** Every cell
+   has the frame written read three times while it is turned over (reading C, readings A and B), and the design
+   read. *The other way:* every cell a state of its own, both columns read while it is turned over, as in S4.2 —
+   12 cells a run by the same arithmetic, 22 runs a part, some two and a half hours. I advise against it: S4.2
+   made that reading for two cells, each run here makes it for one more, and what the others would add is 70
+   frames more round each cell.
+   *A third way:* two states, the frames before and after only — a simpler run that reads no frame but the
+   written one with a bit changed.
+3. **Two parts**: `up` (the RAM as loaded, each cell from 0 to 1 and back) and `down` (every cell set by user
+   logic, each from 1 to 0 and back). I recommend both, part 2 when part 1 is complete and read. *The other way:*
+   part 1 alone; a write that clears another cell is then not looked for.
+4. **The runs and the order of the cells by the rule above** — frames by address, words the lower first, cells
+   by number.
+5. **The bounds**: one address, one place — the run's word, all its cells — 64 writes.
+6. **A cell that does not follow ends the run and halts the chain**, as in S4.2 (section 25, point 5). *The other
+   way:* it is recorded and the run goes on; the prober then writes on after a write that did not do what was
+   planned. I advise against it.
+7. **The frame at `0x00401223` is written**, with the frame at `0x00401280` after it as read — all zero under
+   `s2a` by S2.2's stored run — in the last two runs of a part, with the column after read in every state. This
+   sets aside, for that one frame, section 3's "only frames in which S2 found cells are sent". *The other way:*
+   it is left out: 192 cells, and S4.3 says so. *A third way:* a run of S4.1's kind there first, the frame sent
+   back with no bit changed; I do not see what it would tell of the second frame that a run with a flip does
+   not.
+8. **Bit 5 is held to the rule of outcome 10 by the judge, and a run in which it shows otherwise passes and halts
+   the chain.** *The other way:* by hand, as in S4.2, each run read before the next is made.
+9. **The chain**: run 0 alone, committed and read; then the runs to 5; runs 6 and 7 when it is told to; a halt at
+   anything unplanned, nothing run again.
+10. **The document has a schema of its own** (`write_map_v1`); the copied schema is not used in S4.3 and stays for
+    S5. *The other way:* the copied schema, with `init_index` the RAM's address — it would say more than was
+    shown.
+11. **The image is not changed**; if it has to be, the owner hears of it first.
+12. **Mutants**: the new ones, and every mutant of each file that is changed, judged by the tool before the board;
+    not the complete set. The list has 2,697 today, and the complete set has not been run on a tree of S4
+    (section 18). *The other way:* the complete set once, on the tree as built and reviewed — of the order of two
+    days on the owner's server (section 8 reckoned a day and a half for 2,286). Where the tool runs, and its cost
+    then, is put to the owner when the list is known.
+13. **An external review of the "as built" commit**, before the mutants and the board. The reviews of S4.0/S4.1
+    and of S4.2 each found faults (sections 17 and 27). Whether one is made is the owner's to say.
+14. **Words for the board**, three: part 1, runs 0 to 5 — run 0 alone, stored, committed and read, then the chain;
+    part 1, runs 6 and 7, when the six are read; part 2, when part 1 is complete and read — its runs 6 and 7
+    with it, if part 1's passed. *The other way:* one word for all of it, or one for each run.
+15. **After a stop in a run that wrote**, the board is switched off and on by hand; that is asked of the owner.
+16. **No pass over all of block type 0 in this step**, and no run for the cause of bit 5; each a step of its own,
+    proposed after S4.3 if the owner wants it.
+17. **What S4.3 will not show**, as listed.
+
+If this is agreed, the host side is built in the order above and its "as built" section is what the owner sees
+next.

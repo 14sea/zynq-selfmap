@@ -1266,3 +1266,35 @@ The owner's word of 2026-12-06 on section 20: the tool first (section 21), then 
 3. What the run can show if it passes: a frame that differs from the loaded one in 64 bits, sent back as read, is
    taken, and nothing that is read afterwards changes. If a reading changes, section 14's outcomes say what stops.
 
+## 23. The third run of S4.1 on the board (2026-12-06): PASS — a frame that is not the frame loaded is taken back as read
+
+On the owner's word of 2026-12-06 ("push, then the board"), after sections 21 and 22 were pushed (`97142b2`). One
+run of the set `s4_1c` on `17A6`, the image of every run of S4. The account is `evidence/s4_1c_17A6/RESULT.md`. The
+run was committed as stored (`93804c3`) before its result was read.
+
+- **The frame sent was not the frame loaded.** Against the 36 frames S2.3 stored for the RAM all zero, in each of
+  the three states: 256 bits differ, all 256 the cells this run sets, at the places of S2.3's map; 64 of them in the
+  frame written, `0x00401220`; no other bit. The frame's digest is `8e251eef…`, where the first two runs had
+  `8eed31a8…`.
+- **The device took the stream and nothing read afterwards is other than it was**: A is B; the stream the plan's,
+  the guard's word 0; 37 polls, `50033004`; C is what was sent; STAT after the write `0x46107ffc`; no edge of INIT;
+  0 of 232,704 bits differ between a state and the first; the five registers as before and as S3.0 and S4.0 read
+  them; the design reads `f` at every address before and after; the counter went on; bit 5 where the first two
+  runs had it, and no other bit.
+- One piece of the result was pulled twice over the console; the checksums of the board and the host agree. That
+  is common in the stored runs (111 of 261) and is said in the account.
+
+**S4.1 has now shown what it was cut to show** (section 14, point 1): the stream is taken by this board, and a
+frame sent back as read — the frame as loaded, and a frame the design had changed — changes nothing that is read
+afterwards. The fault of section 20 is closed. **What it has not shown, and cannot**: that a frame is written at
+all. That is S4.2's question: the first bit changed by a write.
+
+### For the owner
+
+1. Nothing is asked about S4.1. Three runs, three accounts; the commits of this run are local until the owner says
+   push.
+2. **S4.2 is not proposed yet.** It is the first write that changes a bit, and its plan — which bit, in which frame,
+   how it is seen from the design's side, what stops it — is to be written and agreed before anything of it is
+   built. I recommend that as the next thing.
+3. The board stands at the U-Boot prompt with `s2a` loaded and every cell of the RAM one.
+

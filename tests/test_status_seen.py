@@ -154,7 +154,7 @@ class TheStatusReadAfterARecord(unittest.TestCase):
                 self.assertEqual(b["after_records"], v["bit_5"]["shown_after_records"], f)
             if not a["bits"]:
                 self.assertEqual((v.get("bit_5") or {}).get("shown_after_records", []), [], f)
-        self.assertEqual((have, with_bit_5), (97, 54))
+        self.assertEqual((have, with_bit_5), (98, 55))
 
 
 class OverTheStoredRuns(unittest.TestCase):
@@ -169,7 +169,7 @@ class OverTheStoredRuns(unittest.TestCase):
     S3_4 = [f"s3_4_part1_17A6/run{k:02d}" for k in (3, 4, 6, 7, 8, 9, 12, 13, 15, 16, 17, 18)]  # and the twelve of the nineteen runs of S3.4, part 1 (2026-12-03) that the chain's closing lists under bit_5
     S3_4_PART_2 = [f"s3_4_part2_17A6/run{k:02d}" for k in (0, 1)]               # and both runs of S3.4, part 2 (2026-12-04)
     S4_1 = ["s4_1a_17A6/run", "s4_1b_17A6/run", "s4_1c_17A6/run"]               # and the runs of S4.1 (two on 2026-12-05, the third on 2026-12-06), which read the shift registers' column
-    S4_2 = ["s4_2a_17A6/run"]                                                   # and of S4.2 (2026-12-06), which reads it too
+    S4_2 = ["s4_2a_17A6/run", "s4_2b_17A6/run"]                                 # and the two of S4.2 (2026-12-06), which read it too
 
     def test_no_other_stored_run_has_such_a_bit(self) -> None:
         files = sorted(p for p in (ROOT / "evidence").rglob("verdict.json") if not set(self.READ_COLUMNS_2_TO_4) & set(p.parts))

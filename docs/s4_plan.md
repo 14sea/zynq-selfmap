@@ -1298,7 +1298,7 @@ all. That is S4.2's question: the first bit changed by a write.
    built. I recommend that as the next thing.
 3. The board stands at the U-Boot prompt with `s2a` loaded and every cell of the RAM one.
 
-## 24. S4.2 — one located bit changed, there and back (proposal, 2026-12-06; nothing of it is built)
+## 24. S4.2 — one located bit changed, there and back (proposal, 2026-12-06; agreed the same day — section 25)
 
 The owner's word of 2026-12-06: the plan of S4.2 is written. This section is that proposal, as section 14 was for
 S4.0 and S4.1. Every statement about the prober is checked against the source at `3197d49` (`prober/sm.h`, stage 10;
@@ -1519,4 +1519,27 @@ against what was sent, STAT, the gates, the codes — and of the step:
 
 If this is agreed, the host side is built in the order above and its "as built" section is what the owner sees
 next.
+
+## 25. Decisions on S4.2 (owner, 2026-12-06)
+
+The owner: all twelve points of section 24 as recommended, and the host side is to be built.
+
+1. **Two runs**: `s4_2a` (the RAM as loaded; a cell from 0 to 1 and back) and `s4_2b` (every cell set by user logic; a
+   cell from 1 to 0 and back).
+2. **Four states and two writes a run**; the same bit flipped twice; both columns read in every state.
+3. **The cells by the rule of section 24**: the lowest-numbered cell of the frame written, and the highest-numbered
+   in its other word.
+4. **The bounds**: one address, one place of one bit, two writes.
+5. **A cell that does not follow ends the run**: every reading of the design is held by the prober.
+6. **The judge holds the six points**, the frames of every state against S2.3's in both runs among them.
+7. **The image is not changed**; if it has to be, the owner hears of it first.
+8. **Mutants**: the new and the moved ones judged by the tool on the server before the board; not the complete set.
+9. **An external review of the "as built" commit before the board.**
+10. **Words for the board**: S4.2 on one; `s4_2b` only if `s4_2a`'s verdict is PASS, it is stored and committed, and its
+    result has been read with nothing in it that waits for the owner.
+11. **After a stop in a run that wrote**, the board is switched off and on by hand.
+12. **What S4.2 will not show** is as section 24 lists it.
+
+`d230b4f` is pushed. The host side is built next, in the order section 24 gives; its "as built" section follows here
+before anything is put to the owner for review.
 

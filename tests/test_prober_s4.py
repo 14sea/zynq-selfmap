@@ -94,17 +94,22 @@ READS = COLUMN_READS                                   # (0xa00, 3), (0xa03, 3),
 
 
 class Run:
-    """One run of stage 10 on the twin. `kind`: which of the three lists of S4.0 and S4.1; or `entries` given."""
+    """One run of stage 10 on the twin. `kind`: which of the lists of S4.0, S4.1 and S4.2; or `entries` given."""
 
     def __init__(self, kind: str = st.LOADED, fault: str = "", entries=None, wblk=None, cells=None, creg: str = "", reads=None,
                  n_states=None, srl_cells=None, device=None, **over) -> None:
         subprocess.run(["make", "-s", "-C", str(ROOT / "prober"), "twin"], check=True)
         tmp = Path(scratch_dirs.mkdtemp(prefix="smtwin10_"))
-        self.entries = st.accesses(kind, DESIGN) if entries is None else entries
-        self.writes = st.n_writes(self.entries)
-        self.wblk = (block() if self.writes else []) if wblk is None else wblk
         self.reads = READS if reads is None else reads
         self.cells = ram_map() if cells is None else cells
+        cell = None
+        if kind in st.FLIPS and entries is None:        # S4.2: the cell by the step's rule, from the map of the device the run is made on
+            cell = st.the_cell(kind, {"entries": [{"address": f"{far:#010x}/{word}/{bit}", "cell": st9.DEPTH * k + a, "inverted": bool(inv)}
+                                                  for a, k, far, word, bit, inv in self.cells]}, F)
+        self.entries = st.accesses(kind, DESIGN, cell) if entries is None else entries
+        self.writes = st.n_writes(self.entries)
+        own = block() if cell is None else block(places=((F, cell["word"], 1 << cell["bit"]),), entries=((F, cell["word"] << 8 | cell["bit"]),) * 2)
+        self.wblk = (own if self.writes else []) if wblk is None else wblk
         self.list = s2_2_shares.list_words(self.reads)
         self.acc = st9.acc_words(self.entries, DESIGN)
         self.n_states = sum(1 for k, a, v in self.entries if k == st.A_MARK and v == st.MARK_END) if n_states is None else n_states
@@ -207,7 +212,7 @@ class UnderTheSanitizers(unittest.TestCase):
             return r.status, r.n_records, r.violations, r.written, [x["code"] for x in r.recs()], r.pl_log()
 
         try:
-            plain = {(kind, fault): seen(Run(kind, fault=fault)) for kind in st.KINDS for fault in ("", "wother@1", "wbuf@30", "wtimeout@1", "wpad@1")}
+            plain = {(kind, fault): seen(Run(kind, fault=fault)) for kind in st.KINDS for fault in ("", "wother@1", "wbuf@30", "wtimeout@1", "wpad@1", "wdeaf@1")}
             # and the block changed after it was held to its form: a flip whose bit is none is no shift the language defines (review, section 17)
             plain.update({(st.LOADED, fault): seen(Run(st.LOADED, fault=fault)) for fault in ("blkbit", "blkflip", "blkfar")})
             TWIN = ROOT / "build" / "prober" / "twin_asan"

@@ -1,5 +1,5 @@
-"""S4.0 and S4.1 on the host — docs/s4_plan.md, sections 14 and 15: the lists a run is given, the three sets, the judge
-of stage 10 and of the step, and the run script's part.
+"""S4.0, S4.1 and S4.2 on the host — docs/s4_plan.md, sections 14, 15, 22, 24 and 25: the lists a run is given, the
+sets, the judge of stage 10 and of the step, and the run script's part.
 
 The device is the made-up one of the twin's tests (tests/test_prober_s2_2.py): the RAM's 256 cells lie in three frames
 of a column of seven, the shift registers' places in four frames of a column of six. What the judge is given as
@@ -26,6 +26,8 @@ import s4_1_states as st  # noqa: E402
 import s4_1a_judge  # noqa: E402
 import s4_1b_judge  # noqa: E402
 import s4_1c_judge  # noqa: E402
+import s4_2a_judge  # noqa: E402
+import s4_2b_judge  # noqa: E402
 import s4_judge  # noqa: E402
 import test_prober_s2_2 as T8  # noqa: E402
 import test_prober_s2_3 as T9  # noqa: E402
@@ -49,8 +51,8 @@ def srl_cells() -> list[tuple[int, int, int, int, int, int]]:
 
 def as_stored(cells) -> dict:
     """A map as an earlier step stored it, as far as S4 reads it: entries with an address frame/word/bit, and the
-    number S2.3 gave the cell (64 x memory + RAM address)."""
-    return {"entries": [{"address": f"{far:#010x}/{word}/{bit}", "cell": st9.DEPTH * k + a} for a, k, far, word, bit, _ in cells]}
+    number S2.3 gave the cell (64 x memory + RAM address), and whether the place reads the cell inverted."""
+    return {"entries": [{"address": f"{far:#010x}/{word}/{bit}", "cell": st9.DEPTH * k + a, "inverted": bool(inv)} for a, k, far, word, bit, inv in cells]}
 
 
 RAM_MAP, SRL_MAP = as_stored(CELLS), as_stored(srl_cells())
@@ -80,7 +82,7 @@ def base_frames() -> dict:
 
 def known(kind: str, **over) -> dict:
     k = dict(DESIGN, census=CENSUS, ram_map=RAM_MAP, srl_map=SRL_MAP, registers_under_s2a=dict(UNDER))
-    if kind in (st.NONE, st.ONES):
+    if kind in (st.NONE, st.ONES) + st.FLIPS:
         k["frames_of_s2_3_state_0"] = base_frames()
     if kind != st.NONE:
         k["cor1_in_s4_0"] = COR1
@@ -170,8 +172,8 @@ class Plan(unittest.TestCase):
                 st.written(kind, ram, RAM_MAP, F)
         with self.assertRaisesRegex(ValueError, "has no cell of the RAM in the frame written, 0x00000a07"):
             st.written(st.ONES, [15] * st9.DEPTH, RAM_MAP, 0xA07)
-        self.assertEqual(st.SET_IN_THE_FRAME_WRITTEN, {st.LOADED: "none", st.ONES: "all"})
-        self.assertEqual(st.SETS_THE_RAM, (st.SET, st.ONES))
+        self.assertEqual(st.SET_IN_THE_FRAME_WRITTEN, {st.LOADED: "none", st.ONES: "all", st.UP: "none", st.DOWN: "all"})
+        self.assertEqual((st.SETS_THE_RAM, st.FLIPS, st.KINDS), ((st.SET, st.ONES, st.DOWN), (st.UP, st.DOWN), (st.NONE, st.LOADED, st.SET, st.ONES, st.UP, st.DOWN)))
 
     def test_a_map_whose_entries_name_no_cell_is_refused(self):
         first, second, *rest = [e for e in RAM_MAP["entries"] if e["address"].startswith(f"{F:#010x}/")]
@@ -263,8 +265,9 @@ class TheJudge(unittest.TestCase):
             self.assertEqual((v["verdict"], v["problems"]), ("PASS", []), kind)
             self.assertEqual((v["run"]["went_through"], v["run"]["kind"], r.n_records), (True, kind, p["records"]))
             self.assertEqual(v["expected_console"], ["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (p["records"], p["result_words"])])
-            self.assertEqual(len(v["writes"]), 0 if kind == st.NONE else 1)
-            self.assertEqual(v["frames"]["bits_that_differ"], 0)
+            self.assertEqual(len(v["writes"]), 0 if kind == st.NONE else 2 if kind in st.FLIPS else 1)
+            self.assertEqual(v["frames"]["bits_that_differ"], 1 if kind in st.FLIPS else 0, "the bit a run of S4.2 turns over, while it is turned over")
+            self.assertEqual("turned_over" in v["frames"], kind in st.FLIPS, "the verdicts of the runs made before S4.2 keep their form")
 
     def test_what_the_verdict_of_a_write_says(self):
         for kind in (st.LOADED, st.SET, st.ONES):
@@ -985,7 +988,7 @@ class TheSets(unittest.TestCase):
 
     def test_each_set_is_the_plan_s_lists_and_the_words_that_count_them(self):
         design = json.loads(st.DESIGN.read_text())
-        for name, kind in (("s4_0", st.NONE), ("s4_1a", st.LOADED), ("s4_1b", st.SET), ("s4_1c", st.ONES)):
+        for name, kind in (("s4_0", st.NONE), ("s4_1a", st.LOADED), ("s4_1b", st.SET), ("s4_1c", st.ONES), ("s4_2a", st.UP), ("s4_2b", st.DOWN)):
             exp, p = json.loads((BUILD / f"expected_{name}.json").read_text()), self.real(kind)
             par = [int(w, 16) for w in exp["params"]]
             self.assertEqual((par[0], par[1], par[2], par[5], par[9], par[15]), (0x31504D53, 1, 10, 0xB99, 0x00200000, 2 << 8), name)
@@ -1008,8 +1011,31 @@ class TheSets(unittest.TestCase):
             self.assertEqual(b, [st.WBLK_MAGIC, 1, 0x00401220, 0, 0, 0, 0] + [0] * 24 + [1, 0x00401220, 0xFFFFFFFF], name)
         self.assertEqual(json.loads((BUILD / "expected_s4_0.json").read_text())["wblk"], [])
 
+    def test_the_block_of_the_two_sets_that_turn_a_bit_over_is_one_address_one_place_of_one_bit_two_writes(self):
+        """Section 24, the bounds of a run: the tightest block that lets it do what it is for. By the map S2.3 stored
+        the place is word 62, bit 31 (the lowest-numbered cell of the frame, cell 8) and word 61, bit 16 (the
+        highest-numbered in the frame's other word, cell 190)."""
+        for name, word, bit in (("s4_2a", 62, 31), ("s4_2b", 61, 16)):
+            b = [int(w, 16) for w in json.loads((BUILD / f"expected_{name}.json").read_text())["wblk"]]
+            self.assertEqual(b, [st.WBLK_MAGIC, 1, 0x00401220, 0, 0, 0, 1, 0x00401220, word, 1 << bit] + [0] * 21 + [2] + [0x00401220, word << 8 | bit] * 2, name)
+
+    def test_the_cells_of_s4_2_by_the_map_s2_3_stored(self):
+        """Section 24, "which cell": cell 8 — memory 0 at RAM address 8 — and cell 190 — memory 2 at RAM address 62;
+        they differ in memory, address, word and bit. No place of the stored map is inverted."""
+        up, down = self.real(st.UP), self.real(st.DOWN)
+        self.assertEqual(up["write"], {"address": 0x00401220, "next": 0x00401221, "cells": 64, "cells_set": 0, "flip": 62 << 8 | 31, "bit_before": 0,
+                                       "cell": {"cell": 8, "word": 62, "bit": 31, "inverted": False, "memory": 0, "ram_address": 8}})
+        self.assertEqual(down["write"], {"address": 0x00401220, "next": 0x00401221, "cells": 64, "cells_set": 64, "flip": 61 << 8 | 16, "bit_before": 1,
+                                         "cell": {"cell": 190, "word": 61, "bit": 16, "inverted": False, "memory": 2, "ram_address": 62}})
+        self.assertEqual([(len(p["states"]), p["writes"], p["records"], len(p["log"]), p["result_words"]) for p in (up, down)],
+                         [(4, 2, 118, 1951, 60622), (4, 2, 118, 2079, 60878)])
+        self.assertEqual((up["states"][1]["ram"][8], down["states"][1]["ram"][62]), (1, 0xB), "what the design must read at the cell's address between the two writes")
+        self.assertEqual({e["inverted"] for e in json.loads(st.RAM_MAP.read_text())["entries"]}, {False})
+        self.assertLess(max(up["result_words"], down["result_words"]), st.RESULT_MAX_WORDS // 4 + 1)
+
     def test_each_judge_has_the_layout_of_its_run_and_no_other_stage_has_it(self):
-        for name, kind, module in (("s4_0", st.NONE, s4_0_judge), ("s4_1a", st.LOADED, s4_1a_judge), ("s4_1b", st.SET, s4_1b_judge), ("s4_1c", st.ONES, s4_1c_judge)):
+        for name, kind, module in (("s4_0", st.NONE, s4_0_judge), ("s4_1a", st.LOADED, s4_1a_judge), ("s4_1b", st.SET, s4_1b_judge), ("s4_1c", st.ONES, s4_1c_judge),
+                                   ("s4_2a", st.UP, s4_2a_judge), ("s4_2b", st.DOWN, s4_2b_judge)):
             p = self.real(kind)
             self.assertEqual((module.LOG_ACCESSES, module.HDR, module.KIND, module.STAGE, module.REC), (len(p["log"]), p["hdr"], kind, 10, 480))
             self.assertIs(s1a_run.STAGES[name]["judge"], module)
@@ -1019,7 +1045,7 @@ class TheSets(unittest.TestCase):
             same = [other for other, m in s1a_run.STAGES.items() if (m["judge"].HDR, m["judge"].REC) == (module.HDR, module.REC)]
             # the two runs that set the RAM make the same accesses but for the values written, and have one layout: the run
             # script takes a result for the run it made where several have its layout (s1a_run.execute)
-            self.assertEqual(same, ["s4_1b", "s4_1c"] if kind in st.SETS_THE_RAM else [name], "the run script knows a result by its layout")
+            self.assertEqual(same, ["s4_1b", "s4_1c"] if kind in (st.SET, st.ONES) else [name], "the run script knows a result by its layout")
 
     def test_what_the_frame_written_holds_by_the_map_s2_3_stored(self):
         """Section 20, as a number: by S2.3's map the frame the runs write has 64 cells of the RAM, those at the even
@@ -1044,6 +1070,9 @@ class TheSets(unittest.TestCase):
         k1 = s1a_run.known_for("s4_1c")                 # the run that sets every cell is held to those frames too, and as a run that writes to S4.0's COR1
         self.assertEqual((k1["frames_of_s2_3_state_0"], k1["cor1_in_s4_0"]), (k["frames_of_s2_3_state_0"], "0x00000000"))
         self.assertEqual([n for n in ("s4_1a", "s4_1b") if "frames_of_s2_3_state_0" in s1a_run.known_for(n)], [])
+        for name in ("s4_2a", "s4_2b"):                 # the runs that turn a bit over: every state of theirs is held to those frames
+            k2 = s1a_run.known_for(name)
+            self.assertEqual((k2.get("frames_of_s2_3_state_0"), k2.get("cor1_in_s4_0")), (k["frames_of_s2_3_state_0"], "0x00000000"), name)
         run = json.loads((s1a_run.REGISTERS_UNDER_S2A.parent / "run.json").read_text())
         self.assertEqual((run["stage"], s1a_run.STAGES[run["stage"]].get("known")), ("s3_0b", st.DESIGN), "the registers are those S3.0 read under the design S4's runs are made under")
 
@@ -1124,10 +1153,16 @@ class TheStoredRunsOfS41(unittest.TestCase):
 
 
 class FromTheCommandLine(unittest.TestCase):
-    def test_the_lists_program_prints_the_four_runs(self):
+    def test_the_lists_program_prints_the_six_runs(self):
         p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_1_states.py")], capture_output=True, text=True)
         lines = p.stdout.splitlines()
-        self.assertEqual((p.returncode, len(lines)), (0, 4), p.stderr)
+        self.assertEqual((p.returncode, len(lines)), (0, 6), p.stderr)
+        self.assertEqual(lines[4], "up: 4 states, 1960 entries (1951 accesses), 24 reads a state, 2 writes at 0x00401220 (0 of its 64 cells of the RAM set), 0x00401221 after it, "
+                                   "each with word 62 bit 31 turned over — cell 8, memory 0 at RAM address 8; the bit reads 0 before the first, may write 0x00101000, "
+                                   "118 records, result 60622 words (242488 bytes)")
+        self.assertEqual(lines[5], "down: 4 states, 2088 entries (2079 accesses), 24 reads a state, 2 writes at 0x00401220 (64 of its 64 cells of the RAM set), 0x00401221 after it, "
+                                   "each with word 61 bit 16 turned over — cell 190, memory 2 at RAM address 62; the bit reads 1 before the first, may write 0x00111000, "
+                                   "118 records, result 60878 words (243512 bytes)")
         self.assertTrue(lines[0].startswith("none: 1 states, 517 entries (516 accesses), 12 reads a state, no write,"))
         self.assertIn("loaded: 3 states, 1372 entries (1366 accesses), 24 reads a state, one write at 0x00401220 (0 of its 64 cells of the RAM set), 0x00401221 after it", lines[1])
         self.assertIn("set: 3 states, 1500 entries (1494 accesses), 24 reads a state, one write at 0x00401220 (0 of its 64 cells of the RAM set), 0x00401221 after it", lines[2])
@@ -1176,7 +1211,7 @@ class Board10(H9.Board9):
         return reply
 
 
-NAMES = {st.NONE: "s4_0", st.LOADED: "s4_1a", st.SET: "s4_1b", st.ONES: "s4_1c"}
+NAMES = {st.NONE: "s4_0", st.LOADED: "s4_1a", st.SET: "s4_1b", st.ONES: "s4_1c", st.UP: "s4_2a", st.DOWN: "s4_2b"}
 
 
 def the_set(kind: str) -> dict:
@@ -1273,7 +1308,7 @@ class TheWordForCor1(unittest.TestCase):
 
     def with_stored(self, verdict, what):
         H9.prepared()
-        old = {n: s1a_run.STAGES[n]["s4_0"] for n in ("s4_1a", "s4_1b", "s4_1c")}
+        old = {n: s1a_run.STAGES[n]["s4_0"] for n in ("s4_1a", "s4_1b", "s4_1c", "s4_2a", "s4_2b")}
         try:
             for n in old:
                 s1a_run.STAGES[n]["s4_0"] = ROOT / "evidence" / "no_such_run" / "verdict.json" if verdict is None else self.stored(verdict)
@@ -1287,7 +1322,7 @@ class TheWordForCor1(unittest.TestCase):
         return {"verdict": verdict, "registers": {"COR1": {"values": {cor1: [5, 22]}, "value": cor1}}}
 
     def test_no_run_that_writes_before_s4_0_is_stored(self):
-        for name in ("s4_1a", "s4_1b", "s4_1c"):
+        for name in ("s4_1a", "s4_1b", "s4_1c", "s4_2a", "s4_2b"):
             with self.assertRaisesRegex(ValueError, "no run that writes is made before S4.0's is stored"):
                 self.with_stored(None, lambda: s1a_run.known_for(name))
             with self.assertRaisesRegex(ValueError, "no run that writes is made before S4.0's is stored"):
@@ -1359,6 +1394,463 @@ class TheWordForCor1(unittest.TestCase):
         self.assertEqual(cmds[cmds.index("loady 101e0000") + 1], "crc32 101e0000 88")
         self.assertIn("mw.l 1010005c f0000000 1", cmds, "the word for COR1, as the made-up S4.0 read it")
         self.assertIn("md.l 40000000 1", cmds)
+
+
+# ---- S4.2: a bit turned over by a write, and turned back by a second (docs/s4_plan.md, sections 24 and 25) ----
+
+FLIP_OF = {st.UP: "0→1→0", st.DOWN: "1→0→1"}
+
+
+def cell_of(kind: str) -> dict:
+    return plan(kind)["write"]["cell"]
+
+
+def ram_reads(r: Run) -> list[int]:
+    """Where in the result the values the design read of the RAM stand, in the order read: sixty-four a set of readings."""
+    data = st9.registers(DESIGN)["RAM_DATA"]
+    return [64 + s4_judge.FIXED + 2 * i + 1 for i, (addr, write, _) in enumerate(r.pl_log()) if addr == data and not write]
+
+
+def frame_at(r: Run, state: int, far: int) -> tuple[int, int]:
+    """Which record holds the frame at an address as a state read it, and where in the record its first word is."""
+    for i, rec in enumerate(r.recs()):
+        if rec["kind"] == 0 and rec["op"] < 0x100 and rec["code"] == 0 and rec["state"] == state and rec["far"] <= far < rec["far"] + len(rec["frames"]):
+            return i, DATA + 101 * (far - rec["far"] + 1)
+    raise AssertionError(f"no read of {far:#x} in state {state}")
+
+
+def writes_of(r: Run) -> list[int]:
+    return [i for i in range(r.n_records) if r.rec(i)["kind"] == T.KIND_WRITE]
+
+
+class TheCellOfS42(unittest.TestCase):
+    """Section 24, "which cell": named by a rule and by what S2.3 stored, by nothing read for the purpose."""
+
+    def small(self, places, inverted=False) -> dict:
+        return {"entries": [{"address": f"{F:#010x}/{word}/{bit}", "cell": n, "inverted": inverted} for n, word, bit in places]}
+
+    def test_the_lowest_numbered_cell_and_the_highest_numbered_in_another_word(self):
+        there = sorted((st9.DEPTH * k + a, word, bit) for a, k, far, word, bit, _ in CELLS if far == F)
+        low = there[0]
+        high = [c for c in there if c[1] != low[1]][-1]
+        for kind, (n, word, bit) in ((st.UP, low), (st.DOWN, high)):
+            self.assertEqual(st.the_cell(kind, RAM_MAP, F), {"cell": n, "word": word, "bit": bit, "inverted": False, "memory": n // st9.DEPTH, "ram_address": n % st9.DEPTH})
+        self.assertEqual((low, high), ((0, 82, 24), (241, 26, 2)), "on the made-up device")
+        m = self.small([(7, 5, 1), (9, 6, 2), (200, 5, 3), (3, 5, 30)])           # the highest-numbered cell lies in the word of the lowest
+        self.assertEqual((st.the_cell(st.UP, m, F)["cell"], st.the_cell(st.DOWN, m, F)["cell"]), (3, 9))
+        m = self.small([(7, 5, 1), (9, 6, 2), (200, 7, 3), (3, 5, 30)])
+        self.assertEqual(st.the_cell(st.DOWN, m, F), {"cell": 200, "word": 7, "bit": 3, "inverted": False, "memory": 3, "ram_address": 8})
+        self.assertEqual([c["cell"] for c in st.places_in(m, F)], [3, 7, 9, 200], "in the order of the cells' numbers")
+        self.assertEqual(st.places_in(m, F + 1), [])
+
+    def refused(self, said: str, what) -> None:
+        """`what()` is refused, in those words — and does not fail in some other way."""
+        try:
+            got = what()
+        except ValueError as e:
+            self.assertIn(said, str(e))
+        except Exception as e:                          # noqa: BLE001 - whatever it is, it is no refusal
+            self.fail(f"not refused: it failed with {type(e).__name__}: {e}")
+        else:
+            self.fail(f"not refused: {got}")
+
+    def test_what_the_rule_cannot_name_is_refused(self):
+        for kind in (st.NONE, st.LOADED, st.SET, st.ONES, "both"):
+            self.refused(f"the run `{kind}` flips no bit", lambda: st.the_cell(kind, RAM_MAP, F))
+        for kind in st.FLIPS:
+            self.refused("has no cell of the RAM in the frame written, 0x00000a07", lambda: st.the_cell(kind, RAM_MAP, 0xA07))
+        one_word = self.small([(7, 5, 1), (9, 5, 2)])
+        self.assertEqual(st.the_cell(st.UP, one_word, F)["cell"], 7)
+        self.refused("every cell of the frame 0x00000a03 lies in one word: the rule names no cell for the run `down`", lambda: st.the_cell(st.DOWN, one_word, F))
+
+    def test_a_map_that_does_not_say_where_or_how_a_cell_shows_is_refused(self):
+        ok = self.small([(7, 5, 1), (9, 6, 2)])["entries"]
+        for name, entries, said in (("a word a frame has not", [dict(ok[0], address=f"{F:#010x}/101/1"), ok[1]], "is at no place of a frame"),
+                                    ("a bit a word has not", [dict(ok[0], address=f"{F:#010x}/5/32"), ok[1]], "is at no place of a frame"),
+                                    ("a word that is no number", [dict(ok[0], address=f"{F:#010x}/-5/1"), ok[1]], "is at no place of a frame"),
+                                    ("nothing said of inversion", [{k: v for k, v in ok[0].items() if k != "inverted"}, ok[1]], "does not say whether the place 0x00000a03/5/1 is inverted"),
+                                    ("inversion that is no yes or no", [dict(ok[0], inverted=0), ok[1]], "does not say whether the place"),
+                                    ("two cells at one place", [ok[0], dict(ok[1], address=ok[0]["address"])], "has two cells at one place of the frame 0x00000a03"),
+                                    ("a cell twice", [ok[0], dict(ok[1], cell=7)], "has a cell twice in the frame")):
+            with self.subTest(name):
+                with self.assertRaisesRegex(ValueError, said):
+                    st.places_in({"entries": entries}, F)
+        self.assertEqual(len(st.places_in({"entries": [ok[0], dict(ok[1], address=f"{F:#010x}/100/31")]}, F)), 2, "the last word and the last bit are places")
+        with self.assertRaisesRegex(ValueError, "does not say whether the place"):
+            st.plan(st.UP, DESIGN, CENSUS, {"entries": [{k: v for k, v in e.items() if k != "inverted"} for e in RAM_MAP["entries"]]}, SRL_MAP)
+        self.assertEqual(st.plan(st.ONES, DESIGN, CENSUS, {"entries": [{k: v for k, v in e.items() if k != "inverted"} for e in RAM_MAP["entries"]]}, SRL_MAP)["write"]["cells"], 80,
+                         "the runs of S4.1 ask nothing of it")
+
+    def test_a_state_with_one_cell_turned_over(self):
+        cell = {"cell": 3 * st9.DEPTH + 9, "memory": 3, "ram_address": 9}
+        self.assertEqual(st.turned(st9.base(), cell), [8 if a == 9 else 0 for a in range(st9.DEPTH)])
+        self.assertEqual(st.turned([15] * st9.DEPTH, cell), [7 if a == 9 else 15 for a in range(st9.DEPTH)])
+        self.assertEqual(st.turned(st.turned(st9.code(0), cell), cell), st9.code(0))
+
+
+class TheListsOfS42(unittest.TestCase):
+    def test_four_states_and_the_same_bit_turned_over_twice(self):
+        for kind, ram in ((st.UP, st9.base()), (st.DOWN, [15] * st9.DEPTH)):
+            cell = cell_of(kind)
+            other = st.turned(ram, cell)
+            self.assertEqual(st.states(kind, cell), [{"name": "before", "kind": kind, "ram": ram, "write": False},
+                                                     {"name": "the flip", "kind": kind, "ram": other, "write": True, "entry": 0, "before": ram},
+                                                     {"name": "the flip back", "kind": kind, "ram": ram, "write": True, "entry": 1, "before": other},
+                                                     {"name": "after", "kind": kind, "ram": ram, "write": False}])
+            self.assertEqual(sum(bin(a ^ b).count("1") for a, b in zip(ram, other)), 1)
+            with self.assertRaisesRegex(ValueError, "flips a bit, and no cell was given"):
+                st.states(kind)
+            with self.assertRaisesRegex(ValueError, "flips a bit, and no cell was given"):
+                st.accesses(kind, DESIGN)
+
+    def test_the_accesses_of_a_run(self):
+        reg = st9.registers(DESIGN)
+        for kind, ram, made in ((st.UP, st9.base(), 0), (st.DOWN, [15] * st9.DEPTH, st9.DEPTH)):
+            p = plan(kind)
+            e, other = p["entries"], p["states"][1]["ram"]
+            marks = [(i, v) for i, (k, a, v) in enumerate(e) if k == st.A_MARK]
+            self.assertEqual([v for _, v in marks], [st.MARK_FRAMES, st.MARK_END, st.MARK_WRITE, st.MARK_FRAMES, st.MARK_END, st.MARK_WRITE | 1 << 8, st.MARK_FRAMES, st.MARK_END,
+                                                     st.MARK_FRAMES, st.MARK_END], "the first entry of the write list in the second state, the second in the third")
+            data_writes = [(i, v) for i, (k, a, v) in enumerate(e) if k == st.A_WRITE and a == reg["RAM_DATA"]]
+            self.assertEqual((len(data_writes), {v for _, v in data_writes}), (made, {15} if made else set()))
+            self.assertTrue(all(i < marks[0][0] for i, _ in data_writes), "user logic writes before anything is read, and never after")
+            self.assertEqual({v for k, a, v in e if k == st.A_EXPECT and a == reg["WRITES"]}, {made}, "the design's count of its writes is the same in every reading")
+            readings = [v for k, a, v in e if k == st.A_EXPECT and a == reg["RAM_DATA"]]
+            # ten sets of readings: two in the first state; before the write, after it and after the frames in each of the next two; two in the last
+            self.assertEqual(readings, ram * 3 + other * 3 + ram * 4)
+            between = [i for i, (k, a, v) in enumerate(e) if k == st.A_EXPECT and a == reg["RAM_DATA"] and v != ram[0 if kind == st.UP else 1]]
+            self.assertEqual(len(between), 3, "the one address reads otherwise in three sets of readings")
+            self.assertTrue(marks[2][0] < between[0] and between[-1] < marks[5][0], "after the first write and before the second")
+            self.assertEqual(sum(1 for k, a, v in e if k == st.A_READ and a == reg["COUNT"]), 20)
+            self.assertEqual(p["may_write"], st9.may_write(e, DESIGN))
+            self.assertEqual(p["reads"], s2_2_shares.reads_of(T9.COLUMN) + s2_2_shares.reads_of([0xB00 + m for m in range(6)]), "both columns, in every state")
+            self.assertEqual((p["records"], p["result_words"]), (2 + 10 + 4 * len(p["reads"]) + 10, p["hdr"] + p["records"] * 480))
+
+    def test_the_run_with_the_ram_as_loaded_may_write_no_data_to_the_ram(self):
+        up, down, ones = (plan(k)["may_write"] for k in (st.UP, st.DOWN, st.ONES))
+        self.assertEqual((down, up & down, bin(up ^ down).count("1")), (ones, up, 1), "the one register more a run that sets the RAM may write: the RAM's data")
+        self.assertEqual(up, plan(st.LOADED)["may_write"])
+
+    def test_the_block_names_one_address_one_place_of_one_bit_and_two_writes(self):
+        for kind, before, set_there in ((st.UP, 0, 0), (st.DOWN, 1, 80)):
+            p, cell = plan(kind), st.the_cell(kind, RAM_MAP, F)
+            flip = cell["word"] << 8 | cell["bit"]
+            self.assertEqual(p["wblk"], [st.WBLK_MAGIC, 1, F, 0, 0, 0, 1, F, cell["word"], 1 << cell["bit"]] + [0] * 21 + [2, F, flip, F, flip])
+            self.assertEqual((p["writes"], p["write_list"]), (2, [(F, flip), (F, flip)]))
+            self.assertEqual(p["write"], {"address": F, "next": F + 1, "cells": 80, "cells_set": set_there, "cell": cell, "flip": flip, "bit_before": before})
+
+    def test_the_bit_before_is_read_through_the_map_s_inversion(self):
+        inverted = {"entries": [dict(e, inverted=True) for e in RAM_MAP["entries"]]}
+        self.assertEqual([st.plan(k, DESIGN, CENSUS, inverted, SRL_MAP)["write"]["bit_before"] for k in st.FLIPS], [1, 0])
+        self.assertEqual([plan(k)["write"]["bit_before"] for k in st.FLIPS], [0, 1])
+
+
+class ABitTurnedOverByAWrite(unittest.TestCase):
+    """The two runs on the twin: what the prober does, and what the verdict says of a run with nothing amiss."""
+
+    def test_what_is_sent_is_reading_b_with_the_one_bit_turned_over_and_the_second_write_sends_the_frame_as_it_was(self):
+        for kind in st.FLIPS:
+            p, r, v = clean(kind)
+            cell = cell_of(kind)
+            self.assertEqual((r.status, r.violations, r.n_anomalies, r.n_records), (1, [], 0, p["records"]))
+            w = writes_of(r)
+            self.assertEqual((len(w), r.written), (2, [(F, 202), (F, 202)]), "two writes, each of the frame and the frame after it")
+            for at in w:
+                sent, b = r.rec(at)["stream"][23:225], r.rec(at - 1)["frames"][0] + r.rec(at - 1)["frames"][1]
+                self.assertEqual([(j, sent[j] ^ b[j]) for j in range(202) if sent[j] != b[j]], [(cell["word"], 1 << cell["bit"])])
+                self.assertEqual(r.rec(at + 1)["frames"][0] + r.rec(at + 1)["frames"][1], sent, "reading C")
+                self.assertEqual(r.rec(at)["value"], cell["word"] << 8 | cell["bit"], "the record names the flip")
+            self.assertEqual(r.rec(w[1])["stream"][23:225], r.rec(w[0] - 1)["frames"][0] + r.rec(w[0] - 1)["frames"][1], "what the second write sends is what was there before the first")
+            data = st9.registers(DESIGN)["RAM_DATA"]
+            self.assertEqual(sum(1 for addr, write, _ in r.pl_log() if write and addr == data), 0 if kind == st.UP else st9.DEPTH, "no write to the RAM by user logic but the setting")
+
+    def test_what_the_verdict_says(self):
+        for kind, bits, reads, held, there in ((st.UP, [(0, 1), (1, 0)], "0001110000", [0, 1, 0, 0], [0, 1, 0, 0]),
+                                               (st.DOWN, [(1, 0), (0, 1)], "fff777ffff", [256, 255, 256, 256], [80, 79, 80, 80])):
+            p, r, v = clean(kind)
+            cell = cell_of(kind)
+            self.assertEqual((v["verdict"], v["problems"]), ("PASS", []))
+            self.assertEqual([(w["state"], w["entry"], w["flip"], w["bit_at_the_place_before"], w["bit_at_the_place_after"]) for w in v["writes"]],
+                             [(1 + k, k, {"word": cell["word"], "bit": cell["bit"]}, *bits[k]) for k in range(2)])
+            self.assertTrue(all(w["sent"] and w["b_is_a"] and w["stream_is_the_plan_s"] and w["c_is_what_was_sent"] and w["whole"] for w in v["writes"]))
+            self.assertEqual((v["pl"]["bits_turned_over_by_writes"], v["pl"]["cells_turned_over"], "".join(v["pl"]["read_at_the_address_of_the_cell"])), (2, [cell["cell"]], reads))
+            self.assertEqual(v["pl"]["ram_at_the_end_of_each_state"], ["".join(f"{x:x}" for x in s["ram"]) for s in p["states"]])
+            self.assertEqual(v["pl"]["writes_to_the_ram_by_user_logic"], 0 if kind == st.UP else st9.DEPTH)
+            self.assertEqual(v["frames"]["turned_over"], [{"state": 1, "frame": f"{F:#010x}", "word": cell["word"], "bit": cell["bit"], "reads_otherwise_than_in_state_0": True}])
+            self.assertEqual((v["frames"]["bits_that_differ"], v["frames"]["differ"]), (1, []))
+            against = v["frames"].get("against_s2_3_s_first_state", {})
+            self.assertEqual(against.get("frames_s2_3_stored"), 7)
+            self.assertEqual([(x["state"], x["frames_held"], x["bits_that_differ"], x["of_them_cells_the_state_sets"], x["cells_the_ram_holds_set"], x["in_the_frame_written"])
+                              for x in against.get("states", [])], [(k, 7, held[k], held[k], held[k], there[k]) for k in range(4)])
+            self.assertEqual((v["run"]["states"], v["run"].get("cell"), v["run"]["went_through"]), (["before", "the flip", "the flip back", "after"], cell, True))
+            self.assertIn("anything of a cell but the one turned over", v["run"].get("what_it_cannot_show", ""))
+            self.assertNotIn("that a frame was written", v["run"].get("what_it_cannot_show", ""))
+            self.assertEqual(v["registers_held_to"], dict(UNDER, COR1=COR1))
+
+    def test_a_place_that_shows_its_cell_inverted(self):
+        """No place of the stored map is inverted; the lists and the judge read the bit through the map all the same.
+        A device whose every place of the RAM shows its cell inverted, and a map that says so: the bit reads one where
+        the cell holds zero, the write that turns it to zero sets the cell, and the run passes."""
+        cells = [(a, k, far, word, bit, 1) for a, k, far, word, bit, _ in CELLS]
+        ram_map = as_stored(cells)
+        base = T9.Run(states=st9.code_run()[:1], reads=plan(st.NONE)["reads"], cells=cells, srl_cells=srl_cells())
+        for kind, bits, reads in ((st.UP, [(1, 0), (0, 1)], "0001110000"), (st.DOWN, [(0, 1), (1, 0)], "fff777ffff")):
+            p = st.plan(kind, DESIGN, CENSUS, ram_map, SRL_MAP)
+            r = Run(kind, entries=p["entries"], wblk=p["wblk"], reads=p["reads"], cells=cells, srl_cells=srl_cells())
+            v = judged(kind, p, r, kn=known(kind, ram_map=ram_map, frames_of_s2_3_state_0=s4_judge.frames_of_state_0(base.words)))
+            self.assertEqual((r.status, v["verdict"], v["problems"]), (1, "PASS", []))
+            self.assertEqual([(w["bit_at_the_place_before"], w["bit_at_the_place_after"]) for w in v["writes"]], bits)
+            self.assertEqual("".join(v["pl"]["read_at_the_address_of_the_cell"]), reads)
+            v = judged(kind, p, r, kn=known(kind, frames_of_s2_3_state_0=s4_judge.frames_of_state_0(base.words)))   # held to a map that has no place inverted
+            self.assertTrue(has(v, f"the write in state 1: the bit at the place reads {bits[0][0]} before it; by the step's state and S2.3's map it is {bits[0][0] ^ 1}"), v["problems"][:3])
+
+
+class TheOutcomesOfS42(unittest.TestCase):
+    """Section 24, "outcomes said beforehand": each one a twin can meet, in both runs — where the prober stops, and
+    what the judge says. Nothing is said of a header that does not fit its records."""
+
+    def test_the_outcomes(self):
+        for kind in st.FLIPS:
+            cell = cell_of(kind)
+            a = cell["ram_address"]
+            was = 0 if kind == st.UP else 15
+            now = was ^ 1 << cell["memory"]
+            base = clean(kind)[1]
+            b_read = 1 + len(base.reads) + 2
+            for fault, creg, status, writes, said in (
+                    ("wignored@1", "", 0xB42, 1, "reading C was not what was sent"), ("wignored@2", "", 0xB42, 2, "reading C was not what was sent"),
+                    ("wother@1", "", 0xB42, 1, "reading C was not what was sent"), ("wnext@2", "", 0xB42, 2, "reading C was not what was sent"),
+                    ("wdeaf@1", "", 0xA0A, 1, f"the RAM reads {was:#x} at address {a}; by what user logic wrote and the 1 write(s) of a bit before it, it holds {now:#x}"),
+                    ("wdeaf@2", "", 0xA0A, 2, f"the RAM reads {now:#x} at address {a}; by what user logic wrote and the 2 write(s) of a bit before it, it holds {was:#x}"),
+                    ("wram@1", "", 0xA0A, 1, f"the RAM reads {was ^ 4:#x} at address 9; by what user logic wrote and the 1 write(s) of a bit before it, it holds {was:#x}"),
+                    ("wram@2", "", 0xA0A, 2, f"the RAM reads {was ^ 4:#x} at address 9; by what user logic wrote and the 2 write(s) of a bit before it, it holds {was:#x}"),
+                    ("wsrl@1", "", 0xA0A, 1, "the shift registers read 0xe at address 3; the design loads 0xf"),
+                    ("wcount@2", "", 0xA0A, 2, f"the design counted {1 if kind == st.UP else 65} write(s) and 0 shift(s)"),
+                    ("wstat@1", "", 0xB43, 1, "STAT after the write was not STAT before the first state"), ("wstat@2", "", 0xB43, 2, "STAT after the write was not STAT before the first state"),
+                    ("werr@1", "", 0x221, 1, "the run did not complete: status 0x221"), ("wdrop@2", "", 0x223, 2, "the run did not complete: status 0x223"),
+                    ("wtimeout@2", "", 0x222, 2, "the run did not complete: status 0x222"),
+                    ("", "idcode:13722094", 0xB44, 1, "a gate of the write did not hold"), ("", "cor1:f0000100", 0xB44, 1, "a gate of the write did not hold"),
+                    (f"flip@{b_read}", "", 0xB40, 1, "reading B was not reading A: nothing was sent"),
+                    ("wbuf@30", "", 0xB41, 1, "the prober refused the buffer: nothing was sent"),
+                    ("wfar@1", "", 1, 2, "state 1: the frame 0x00000a05 differs from its reading in state 0 in 1 bit(s) that no write has left turned over"),
+                    ("wfar@2", "", 1, 2, "state 2: the frame 0x00000a05 differs from its reading in state 0 in 1 bit(s) that no write has left turned over"),
+                    ("winit@2", "", 1, 2, "an edge of INIT is recorded in INT_STS"), ("wctl0@1", "", 1, 2, "CTL0 does not read the same every time"),
+                    ("countstuck", "", 1, 2, "the design's clock did not go on"),
+                    ("wreset@2", "", 1, 2, "it went back: the design began again, or its clock is not the one it had — after the write")):
+                with self.subTest(kind=kind, fault=fault or creg):
+                    p, r = twin(kind, fault=fault, creg=creg)
+                    v = judged(kind, p, r)
+                    self.assertEqual((r.status, v["verdict"], len(v["writes"])), (status, "FAIL", writes))
+                    self.assertTrue(has(v, said), v["problems"][:3])
+                    self.assertFalse([x for x in v["problems"] if "the header's" in x or "by its raw words" in x or "A STREAM" in x or "schedule" in x], v["problems"][:4])
+                    self.assertEqual(v["run"]["went_through"], status == 1)
+
+    def test_a_cell_that_does_not_follow_ends_the_run_before_the_frames_are_read(self):
+        """Section 25, point 5: the lists hold the design to the cell as the write left it, and the prober stops at the
+        first reading after the write that is otherwise — the second write is not made. The frame, by reading C, was
+        what was sent: it is the design that reads the old value (outcome 9), or after the second write the turned one
+        (outcome 11)."""
+        for kind in st.FLIPS:
+            p, r, _ = clean(kind)
+            whole = writes_of(r)
+            for fault, made in (("wdeaf@1", 1), ("wdeaf@2", 2)):
+                p, r = twin(kind, fault=fault)
+                v = judged(kind, p, r)
+                self.assertEqual((r.status, len(writes_of(r)), len(r.written)), (0xA0A, made, made))
+                self.assertEqual(r.n_records, whole[made - 1] + 3, "the write's own records — the last of them STAT after it — and none of a read of the state's list")
+                self.assertTrue(all(w["c_is_what_was_sent"] and w["whole"] for w in v["writes"]), "the frame reads as written")
+                self.assertEqual(len(v["pl"]["read_at_the_address_of_the_cell"]), 4 if made == 1 else 7, "stopped at the first set of readings after the write")
+                self.assertEqual(v["pl"]["bits_turned_over_by_writes"], made)
+
+    def test_what_passes_and_is_reported(self):
+        """Bit 5 after a write is recorded and cleared, and stops nothing (outcome 16 says where it is expected; the
+        twin puts it after a write). A stream whose second frame is written too is not told from a clean run: the run
+        cannot show whether it is (section 24, what the step will not show)."""
+        for kind in st.FLIPS:
+            p, r = twin(kind, fault="wbit5@2")
+            v = judged(kind, p, r)
+            w = writes_of(r)[1]
+            self.assertEqual((v["verdict"], v["bit_5"]["shown_after_records"], v["bit_5"]["cleared_after_records"]), ("PASS", [w], [w]))
+            p, r = twin(kind, fault="wpad@1")
+            self.assertEqual(judged(kind, p, r)["verdict"], "PASS")
+
+    def test_a_run_that_stops_is_stored_whole_through_the_run_script(self):
+        rec, u, out = run10(st.UP, fault="wdeaf@1")
+        self.assertEqual((rec["verdict"], rec["judge"]), ("FAIL", "FAIL"))
+        v = json.loads((out / "verdict.json").read_text())
+        self.assertTrue(any("by what user logic wrote and the 1 write(s) of a bit before it, it holds 0x1" in x for x in v["problems"]))
+        self.assertTrue((out / "result.bin").is_file() and (out / "wblk.bin").is_file())
+
+
+class TheJudgeOfS42DoesNotTakeTheBoardsWord(unittest.TestCase):
+    """A run that went through, and words of its result changed afterwards; lists that are not the step's; a map and
+    frames that are not what S2.3 stored. Each of the six points of section 24, "what the judge holds"."""
+
+    def changed(self, kind: str, change) -> dict:
+        p, r, _ = clean(kind)
+        words = list(r.words)
+        change(words, r)
+        return judged(kind, p, r, words=words)
+
+    def test_the_design_reads_the_cell_as_before_between_the_writes(self):
+        for kind in st.FLIPS:
+            cell = cell_of(kind)
+            a, was = cell["ram_address"], 0 if kind == st.UP else 15
+            now = was ^ 1 << cell["memory"]
+            for sets, value, n, holds in (((3, 4, 5), was, 1, now),     # between the writes: the old value
+                                          ((6,), now, 2, was),          # after the second write: still turned
+                                          ((2,), now, 0, was),          # before the first write: turned already
+                                          ((9,), now, 2, was)):         # in the last state
+                def change(words, r, sets=sets, value=value):
+                    at = ram_reads(r)
+                    for k in sets:
+                        words[at[st9.DEPTH * k + a]] = value
+                v = self.changed(kind, change)
+                self.assertEqual(v["verdict"], "FAIL")
+                self.assertTrue(has(v, f"the RAM reads {value:#x} at address {a}; by what user logic wrote and the {n} write(s) of a bit before it, it holds {holds:#x}"), (sets, v["problems"][:3]))
+
+    def test_another_cell_changed_between_the_writes(self):
+        for kind in st.FLIPS:
+            cell = cell_of(kind)
+            a, was = (cell["ram_address"] + 5) % st9.DEPTH, 0 if kind == st.UP else 15
+            def change(words, r):
+                words[ram_reads(r)[st9.DEPTH * 4 + a]] = was ^ 2
+            self.assertTrue(has(self.changed(kind, change), f"the RAM reads {was ^ 2:#x} at address {a}; by what user logic wrote and the 1 write(s) of a bit before it, it holds {was:#x}"))
+
+    def test_the_frames_of_a_state_against_the_first(self):
+        for kind in st.FLIPS:
+            cell = cell_of(kind)
+            def back(words, r):                         # the place reads in the second state as it did in the first
+                i, at = frame_at(r, 1, F)
+                words[r.hb + i * REC + at + cell["word"]] ^= 1 << cell["bit"]
+            v = self.changed(kind, back)
+            self.assertTrue(has(v, f"state 1: the bit turned over ({F:#010x}, word {cell['word']}, bit {cell['bit']}) reads as it did in state 0"), v["problems"][:3])
+            self.assertEqual(v["frames"]["turned_over"][0]["reads_otherwise_than_in_state_0"], False)
+            for state in (2, 3):
+                def still(words, r, state=state):       # the place still reads turned over after the second write
+                    i, at = frame_at(r, state, F)
+                    words[r.hb + i * REC + at + cell["word"]] ^= 1 << cell["bit"]
+                v = self.changed(kind, still)
+                self.assertTrue(has(v, f"state {state}: the frame {F:#010x} differs from its reading in state 0 in 1 bit(s) that no write has left turned over"), v["problems"][:3])
+                self.assertEqual(v["frames"]["differ"][0]["listed"], [{"word": cell["word"], "bit": cell["bit"]}])
+            def other(words, r):                        # another bit of the frame written, while the cell is turned over
+                i, at = frame_at(r, 1, F)
+                words[r.hb + i * REC + at + 40] ^= 1 << 13
+            v = self.changed(kind, other)
+            self.assertTrue(has(v, f"state 1: the frame {F:#010x} differs from its reading in state 0 in 1 bit(s) that no write has left turned over"))
+            self.assertFalse(has(v, "reads as it did in state 0"))
+            self.assertEqual(v["frames"]["bits_that_differ"], 2)
+            def elsewhere(words, r):                    # a bit of a frame of the other column
+                i, at = frame_at(r, 1, 0xB04)
+                words[r.hb + i * REC + at + 7] ^= 1
+            self.assertTrue(has(self.changed(kind, elsewhere), "state 1: the frame 0x00000b04 differs from its reading in state 0 in 1 bit(s) that no write has left turned over"))
+
+    def test_the_frames_of_every_state_against_what_s2_3_stored(self):
+        for kind, held in ((st.UP, [0, 1, 0, 0]), (st.DOWN, [256, 255, 256, 256])):
+            p, r, _ = clean(kind)
+            v = judged(kind, p, r, kn={k: x for k, x in known(kind).items() if k != "frames_of_s2_3_state_0"})
+            self.assertEqual(v["verdict"], "FAIL")
+            self.assertTrue(has(v, "the frames S2.3's code run stored for its first state were not given: the frames cannot be held to the cells the RAM holds"))
+            self.assertNotIn("against_s2_3_s_first_state", v["frames"])
+            base = {k: list(x) for k, x in base_frames().items()}
+            base[f"{0xA05:#010x}"][17] ^= 1 << 9        # a bit of a frame the run does not write, in what S2.3 is said to have stored: every state differs there
+            v = judged(kind, p, r, kn=known(kind, frames_of_s2_3_state_0=base))
+            for state in range(4):
+                self.assertTrue(has(v, f"state {state}: 1 bit(s) differ from what S2.3 stored for the RAM all zero that are no cell this run sets — the first: 0x00000a05, word 17, bit 9"), state)
+            self.assertEqual([x["bits_that_differ"] for x in v["frames"].get("against_s2_3_s_first_state", {}).get("states", [])], [n + 1 for n in held])
+
+    def test_a_run_whose_lists_turn_over_another_cell(self):
+        """A run made with the lists and the block of another cell of the frame goes through on the twin, and is not
+        the step's run: the block, the list and the bit turned over are each said."""
+        there = st.places_in(RAM_MAP, F)
+        for kind in st.FLIPS:
+            cell = cell_of(kind)
+            n = next(c for c in there if c["cell"] != cell["cell"] and c["cell"] % st9.DEPTH != cell["ram_address"])
+            other = dict(n, memory=n["cell"] // st9.DEPTH, ram_address=n["cell"] % st9.DEPTH)
+            p = plan(kind)
+            flip = other["word"] << 8 | other["bit"]
+            entries = st.accesses(kind, DESIGN, other)
+            wblk = st.write_block([F], [(F, other["word"], 1 << other["bit"])], [(F, flip)] * 2)
+            r = Run(kind, entries=entries, wblk=wblk, reads=p["reads"], cells=CELLS, srl_cells=srl_cells())
+            self.assertEqual(r.status, 1)
+            words = list(r.params) + s2_2_shares.list_words(p["reads"]) + st9.acc_words(entries, DESIGN) + wblk
+            self.assertEqual(s4_judge.judge(r.words, known(kind), words)["verdict"], "PASS", "the stage has nothing against it")
+            v = judged(kind, p, r, plan_words=words)
+            self.assertEqual(v["verdict"], "FAIL")
+            for said in ("the list of accesses is not the one the step has for this design", "the write block is not the one the step has",
+                         f"the write in state 1 turns over {{'word': {other['word']}, 'bit': {other['bit']}}}; the step turns over word {cell['word']} bit {cell['bit']}",
+                         f"state 1: by what user logic wrote and the bits the writes turned over, the RAM holds"):
+                self.assertTrue(has(v, said), (said, v["problems"][:6]))
+            self.assertEqual(v["pl"]["cells_turned_over"], [other["cell"]], "what the log is held to is what the block turns over, by the map")
+
+    def test_a_block_that_turns_over_a_bit_that_is_no_cell(self):
+        cells = {(c[2], c[3], c[4]) for c in CELLS}
+        word, bit = next((w, b) for w in range(1, 101) for b in range(32) if (F, w, b) not in cells)
+        for kind in st.FLIPS:
+            p = plan(kind)
+            wblk = st.write_block([F], [(F, word, 1 << bit)], [(F, word << 8 | bit)] * 2)
+            r = Run(kind, entries=p["entries"], wblk=wblk, reads=p["reads"], cells=CELLS, srl_cells=srl_cells())
+            self.assertEqual(r.status, 0xA0A, "the frame takes the bit; no cell follows, and the list holds the design to one that does")
+            v = judged(kind, p, r, plan_words=list(r.params) + s2_2_shares.list_words(p["reads"]) + p["acc"] + wblk)
+            self.assertTrue(has(v, f"the write list turns over word {word} bit {bit} of {F:#010x}, which S2.3's map has as no cell of the RAM"), v["problems"][:4])
+            self.assertTrue(has(v, "the write block is not the one the step has"))
+
+    def test_a_run_of_s4_1_is_no_run_of_s4_2_and_the_other_way(self):
+        p, r, _ = clean(st.ONES)
+        v = judged(st.DOWN, p, r)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertTrue(has(v, "the list of accesses is not the one the step has for this design") and has(v, "the write block is not the one the step has"))
+        p, r, _ = clean(st.DOWN)
+        v = judged(st.ONES, p, r)
+        self.assertTrue(has(v, "the write block names a place that may be flipped: no run of S4.0 or S4.1 changes a bit"))
+        self.assertTrue(has(v, "the run makes 2 write(s); the step makes 1"))
+        p, r, _ = clean(st.UP)
+        self.assertTrue(has(judged(st.DOWN, p, r), "the list of accesses is not the one the step has for this design"))
+
+    def test_a_map_with_an_entry_that_names_no_place(self):
+        """An entry of another frame than the one written whose word is no number: the lists can be made, and the judge
+        says that it cannot read the map by place."""
+        other = next(i for i, e in enumerate(RAM_MAP["entries"]) if not e["address"].startswith(f"{F:#010x}/"))
+        entries = list(RAM_MAP["entries"])
+        entries[other] = dict(entries[other], address=entries[other]["address"].split("/")[0] + "/x/1")
+        for kind in st.FLIPS:
+            p, r, _ = clean(kind)
+            try:
+                v = judged(kind, p, r, kn=known(kind, ram_map={"entries": entries}))
+            except Exception as e:                      # noqa: BLE001 - a judge that does not come to a verdict has judged nothing
+                self.fail(f"the judge came to no verdict: {type(e).__name__}: {e}")
+            self.assertEqual(v["verdict"], "FAIL")
+            self.assertTrue(has(v, "S2.3's map of the RAM cannot be read by place: ValueError"), v["problems"][:3])
+            self.assertTrue(has(v, "the frames cannot be held to S2.3's map of the RAM: ValueError"), v["problems"][:5])
+
+    def test_the_judges_of_the_two_runs_from_the_command_line(self):
+        """Each run's own set on the twin, with the RAM's cells where S2.3 found them and the registers as S3.0 read
+        them: the judge of the run, from the command line, judges the result as its own run with its own set's words
+        (the twin's frames are not the board's, and that alone is what it has against the result)."""
+        H9.prepared()
+        design = json.loads(st.DESIGN.read_text())
+        d = Path(scratch_dirs.mkdtemp(prefix="sms42cli_"))
+        for name, module, kind, other in (("s4_2a", "s4_2a_judge.py", st.UP, st.DOWN), ("s4_2b", "s4_2b_judge.py", st.DOWN, st.UP)):
+            exp, k = s1a_run.set_of(name), s1a_run.known_for(name)
+            real = st.plan(kind, design, k["census"], k["ram_map"], k["srl_map"])
+            cells = [(e["ram_address"], e["memory"], int(e["address"].split("/")[0], 16), int(e["address"].split("/")[1]), int(e["address"].split("/")[2]), 0)
+                     for e in k["ram_map"]["entries"]]
+            reads = [(int(w, 16) & 0x0FFFFFFF, int(w, 16) >> 28) for w in exp["list"]]
+            r = T.Run(kind, entries=real["entries"], wblk=real["wblk"], reads=reads, cells=cells, device=H8.device(k["census"], reads),
+                      creg="stat:46107ffc,cor0:02003fe5,cor1:00000000", **{f"w{i}": int(w, 16) for i, w in enumerate(exp["params"])})
+            self.assertEqual((r.status, r.n_records), (1, 118))
+            (d / f"{name}.bin").write_bytes(struct.pack("<%dI" % len(r.words), *r.words))
+            p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / module), str(d / f"{name}.bin")], capture_output=True, text=True)
+            self.assertEqual((p.returncode, p.stderr), (1, ""))
+            v = json.loads(p.stdout)
+            self.assertEqual((v["verdict"], v.get("run", {}).get("kind"), v.get("run", {}).get("went_through")), ("FAIL", kind, True))
+            self.assertEqual([x for x in v["problems"] if "S2.3 stored" not in x], [], "nothing but the frames, which are a twin's")
+            self.assertEqual([(w["bit_at_the_place_before"], w["bit_at_the_place_after"]) for w in v["writes"]], [(0, 1), (1, 0)] if kind == st.UP else [(1, 0), (0, 1)])
+            self.assertEqual("".join(v["pl"]["read_at_the_address_of_the_cell"]), "0001110000" if kind == st.UP else "fffbbbffff")
+            q = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_judge.py"), str(d / f"{name}.bin"), kind], capture_output=True, text=True)
+            self.assertEqual(json.loads(q.stdout), v)
+            q = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_judge.py"), str(d / f"{name}.bin"), other], capture_output=True, text=True)
+            self.assertTrue(any("not the planned ones" in x for x in json.loads(q.stdout)["problems"]), "held to the other run's set, it is not that run")
 
 
 if __name__ == "__main__":

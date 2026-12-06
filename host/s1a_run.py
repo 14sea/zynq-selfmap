@@ -80,6 +80,8 @@ import s4_0_judge  # noqa: E402
 import s4_1a_judge  # noqa: E402
 import s4_1b_judge  # noqa: E402
 import s4_1c_judge  # noqa: E402
+import s4_2a_judge  # noqa: E402
+import s4_2b_judge  # noqa: E402
 import s4_1_states  # noqa: E402
 import s4_judge  # noqa: E402
 
@@ -256,7 +258,14 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # loaded — which s4_1b was meant to show and did not (section 20). Its judge holds the frames to S2.3's for
           # the RAM all zero and to S2.3's map.
           "s4_1c": {"judge": s4_1c_judge, "expected": ROOT / "build" / "prober" / "expected_s4_1c.json", "known": ROOT / "pl" / "s2a" / "design.json",
-                    "census": s2_2_shares.CENSUS, "s4": s4_1_states.ONES, "s4_0": S4_0_VERDICT}}
+                    "census": s2_2_shares.CENSUS, "s4": s4_1_states.ONES, "s4_0": S4_0_VERDICT},
+          # S4.2 (sections 24 and 25): one bit of the frame written turned over by a write, and turned back by a second.
+          # s4_2a, the RAM as loaded and a cell that holds zero; s4_2b, every cell set by user logic and a cell that
+          # holds one. Their judge holds the frames of every state to S2.3's for the RAM all zero and to S2.3's map.
+          "s4_2a": {"judge": s4_2a_judge, "expected": ROOT / "build" / "prober" / "expected_s4_2a.json", "known": ROOT / "pl" / "s2a" / "design.json",
+                    "census": s2_2_shares.CENSUS, "s4": s4_1_states.UP, "s4_0": S4_0_VERDICT},
+          "s4_2b": {"judge": s4_2b_judge, "expected": ROOT / "build" / "prober" / "expected_s4_2b.json", "known": ROOT / "pl" / "s2a" / "design.json",
+                    "census": s2_2_shares.CENSUS, "s4": s4_1_states.DOWN, "s4_0": S4_0_VERDICT}}
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -336,7 +345,7 @@ def known_for(stage: str) -> dict:
     if "s4" in STAGES[stage]:                        # S4: what S2.3, S2.4 and S3.0 stored; for a run that writes, what S4.0 stored
         known = dict(known, ram_map=json.loads(s4_1_states.RAM_MAP.read_text()), srl_map=json.loads(s4_1_states.SRL_MAP.read_text()),
                      registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A))
-        if STAGES[stage]["s4"] in (s4_1_states.NONE, s4_1_states.ONES):   # the frames S2.3 stored for the RAM all zero
+        if STAGES[stage]["s4"] in (s4_1_states.NONE, s4_1_states.ONES) + s4_1_states.FLIPS:   # the frames S2.3 stored for the RAM all zero
             known = dict(known, frames_of_s2_3_state_0=s4_judge.frames_of_state_0(s4_judge.load(S2_3_CODE_RUN)))
         if STAGES[stage]["s4"] != s4_1_states.NONE:
             if not STAGES[stage]["s4_0"].is_file():

@@ -146,6 +146,9 @@
  * word that is not the device's sets ID_ERROR in STAT and the frames are not written. Faults, K the number of the
  * write, from 1:
  *   wignored@K                       nothing is written
+ *   wdeaf@K                          the frames are written and read back as written, and no cell of the RAM follows: from
+ *                                    then on a place of the RAM in such a frame reads what was written there and not what
+ *                                    its cell holds, until a later write that the cells do follow (S4.2, sections 24 and 25)
  *   wpad@K                           the last frame of the data is written too, to the address after the others
  *   wother@K wnext@K wfar@K          a bit of the frame written / of the frame after it / of the frame two after that changes with it
  *   wram@K wsrl@K wcount@K           a cell of the RAM / an output of a shift register changes / the design's count of writes moves
@@ -220,6 +223,7 @@ static uint32_t pl_ram_writes, pl_srl_shifts; static unsigned n_srl_reads; stati
 /* where cells of the RAM show in configuration memory (SM_RAMMAP) */
 #define MAX_PLACES 1024
 static struct { uint32_t addr, mem, far, word, bit, inv; } place[MAX_PLACES]; static unsigned n_places;
+static unsigned char place_deaf[MAX_PLACES], place_shows[MAX_PLACES];        /* S4.2, the fault wdeaf: a place that reads what was written to it, not its cell */
 static struct { uint32_t addr, mem, far, word, bit, inv; } srl_place[MAX_PLACES]; static unsigned n_srl_places;   /* SM_SRLMAP: the shift registers' */
 #define PL_ID_WORD 0x53324131u                         /* "S2A1": what pl/s2a answers with */
 /* the second probe design, s2b (SM_DESIGN=s2b): RAM at B_SITES sites behind the same offsets */
@@ -308,7 +312,7 @@ static const uint32_t *frame(uint32_t far)
     for (i = 0; i < n_frames; i++) if (f_far[i] == far) f = f_words[i];
     for (i = 0; i < n_places && !fault_on("masked"); i++)                     /* the cells of the RAM that show in this frame */
         if (place[i].far == far) {
-            uint32_t cell = ((pl_ram[place[i].addr] >> place[i].mem) & 1u) ^ place[i].inv;
+            uint32_t cell = place_deaf[i] ? place_shows[i] : ((pl_ram[place[i].addr] >> place[i].mem) & 1u) ^ place[i].inv;
             if (!shown++) memcpy(changed, f, sizeof changed);
             changed[place[i].word] = (changed[place[i].word] & ~(1u << place[i].bit)) | cell << place[i].bit;
         }
@@ -372,12 +376,15 @@ static const uint32_t *frame(uint32_t far)
 
 /* S4: one frame written at an address. A bit that is a place of the RAM or of a shift register's output sets the cell
  * (frame() gives such a place from the cell); the frame itself is kept, made new if the file of frames had none. */
-static void frame_store(uint32_t far, const uint32_t *words)
+static void frame_store(uint32_t far, const uint32_t *words, int deaf)
 {
     unsigned i;
     for (i = 0; i < n_places; i++)
         if (place[i].far == far) {
             uint32_t v = ((words[place[i].word] >> place[i].bit) & 1u) ^ place[i].inv;
+            place_deaf[i] = (unsigned char)(deaf != 0);
+            place_shows[i] = (unsigned char)((words[place[i].word] >> place[i].bit) & 1u);
+            if (deaf) continue;                         /* the fault wdeaf: the frame holds the bit, the cell is as it was */
             pl_ram[place[i].addr] = (pl_ram[place[i].addr] & ~(1u << place[i].mem)) | v << place[i].mem;
         }
     for (i = 0; i < n_srl_places; i++)
@@ -414,8 +421,8 @@ static void engine_write(const uint32_t *d, uint32_t count)
     if (!wcfg) { printf("VIOLATION a write of frames without WCFG\n"); return; }
     if (!id_ok) { creg_stat |= 0x00008000u; return; }                         /* ID_ERROR: nothing is written */
     if (!fault_at("wignored", n_w)) {
-        for (j = 0; j + 1u < frames; j++, f = succ(f)) frame_store(f, d + FRAME_WORDS * j);
-        if (fault_at("wpad", n_w) && frames) frame_store(f, d + FRAME_WORDS * (frames - 1u));
+        for (j = 0; j + 1u < frames; j++, f = succ(f)) frame_store(f, d + FRAME_WORDS * j, fault_at("wdeaf", n_w));
+        if (fault_at("wpad", n_w) && frames) frame_store(f, d + FRAME_WORDS * (frames - 1u), fault_at("wdeaf", n_w));
     }
     far_reg = f;
     if (fault_at("wother", n_w)) frame_flip(first, 3u, 16u);

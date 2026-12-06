@@ -540,7 +540,9 @@ class Image(unittest.TestCase):
                                  # s4_1b's words say what the run was meant to be. It was not that: the frame it wrote held no cell its state
                                  # set (docs/s4_plan.md, section 20). The set is left as the run was given it; s4_1c is the run it was meant to be.
                                  ("s4_1b", s4_1_states.SET, "S4.1, the RAM set by user logic first: the same write of a frame that is not the frame loaded"),
-                                 ("s4_1c", s4_1_states.ONES, "S4.1, every cell of the RAM set to one by user logic first: the same write, of a frame all of whose cells of the RAM are set")):
+                                 ("s4_1c", s4_1_states.ONES, "S4.1, every cell of the RAM set to one by user logic first: the same write, of a frame all of whose cells of the RAM are set"),
+                                 ("s4_2a", s4_1_states.UP, "S4.2, the RAM as loaded: one bit of the frame written turned over by a write — a cell that holds zero — and turned back by a second"),
+                                 ("s4_2b", s4_1_states.DOWN, "S4.2, every cell of the RAM set to one by user logic first: one bit of the frame written turned over by a write — a cell that holds one — and turned back by a second")):
             plan_4 = s4_1_states.plan(kind, design, census, *maps)
             p40 = [0] * 32
             p40[0:10] = [0x31504D53, 1, 10, min(block0), max(block0), 0xB99, 0, len(plan_4["states"]), 0, 0x00200000]

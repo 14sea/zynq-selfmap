@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Judge a result of stage 10 (S4) on the host — docs/s4_plan.md, sections 7 and 14.
 
-    s4_judge.py <result.bin> none|loaded|set|ones     judge the result of that run of S4.0 or S4.1; prints the verdict as JSON
+    s4_judge.py <result.bin> none|loaded|set|ones|up|down     judge the result of that run of S4.0, S4.1 or S4.2; prints the verdict as JSON
 
 The run: the host gave the prober a list of reads, a list of accesses to the probe design, and — for a run that
 writes — a write block. For each state the prober made the accesses before the mark, every read of the list, and the
@@ -26,6 +26,14 @@ the five registers before and after; every frame read in one state against the s
 bit; the status words, the two bits that record an edge of INIT among them; bit 5 where it showed. And of the run
 that sets every cell of the RAM (`ones`): its frames against the frames S2.3 stored for the RAM all zero — every cell
 differs at the place S2.3's map has for it, and nothing else does; so the frame it sends back is not the frame loaded.
+
+And of the two runs of S4.2 (`up`, `down`; docs/s4_plan.md, sections 24 and 25), which turn one bit over by a write and
+turn it back by a second: the block names that one place and no other; the bit, as reading B has it before each
+write, is what the cell holds then; what the design reads of the RAM is held, access by access, to what user logic
+wrote **and to the bits the writes turned over, by S2.3's map** — the cell changed between the two writes and at no
+other time, with no write by user logic; the frames of a state differ from the first state's in the place turned
+over, while it is turned over, and in nothing else; and the frames of every state against the frames S2.3 stored for
+the RAM all zero differ in the cells the RAM holds set in that state, and in no other bit.
 
 What a run of S4.1 cannot show, and this judge does not say: that a frame was written (docs/s4_plan.md, section 14).
 
@@ -790,8 +798,17 @@ def registers_of(seen: dict, bad, whole: bool) -> dict:
     return out
 
 
+def cell_at(ram_map: dict) -> dict[tuple[int, int, int], int]:
+    """S2.3's map by place: (address, word, bit) -> the cell of the RAM whose place it is."""
+    out: dict[tuple[int, int, int], int] = {}
+    for e in ram_map["entries"]:
+        far, word, bit = e["address"].split("/")
+        out[(int(far, 16), int(word), int(bit))] = e["cell"]
+    return out
+
+
 def step(c: dict, kind: str) -> dict:
-    """What a run of S4.0 or S4.1 is held to beyond the stage: `kind` one of s4_1_states.KINDS."""
+    """What a run of S4.0, S4.1 or S4.2 is held to beyond the stage: `kind` one of s4_1_states.KINDS."""
     out, known, par, log, recs, todo = c["out"], c["known"], c["par"], c["log"], c["recs"], c["todo"]
     status, anomalies, plb, reads, entries, block, writes = c["status"], c["anomalies"], c["plb"], c["reads"], c["entries"], c["block"], c["writes"]
     bad = out["problems"].append
@@ -814,7 +831,7 @@ def step(c: dict, kind: str) -> dict:
             bad("the list of accesses is not the one the step has for this design")
         if c["planned"][32 + len(reads) + 2 * len(entries):] != plan["wblk"]:
             bad("the write block is not the one the step has")
-        if block["places"]:
+        if block["places"] and kind not in st.FLIPS:
             bad("the write block names a place that may be flipped: no run of S4.0 or S4.1 changes a bit")
         if par[19] != plan["may_write"]:
             bad(f"the run's word of what it may write is {par[19]:#010x}; the step writes {plan['may_write']:#010x}")
@@ -832,13 +849,54 @@ def step(c: dict, kind: str) -> dict:
         loaded = st9.srl_words(known)
         ram: list[int | None] = [0] * st9.DEPTH if kind != st.NONE else [None] * st9.DEPTH   # s2a loads its RAM with zero; S2.3's state writes it first
         ram_addr = srl_addr = None
+        ram_in_state: dict[int, list] = {}                # S4.2: what the RAM holds at the end of a state the log reaches, by the log and the writes
+        read_at_the_cell: list[str] = []                  # S4.2: what the design read at the address of the cell turned over, every time
         made = 0
         counter: list[int] = []
         back: list[int] = []
         stood = 0
+        # S4.2: where in the log a write of the schedule stands, and which cell the bit it turns over is by S2.3's map;
+        # and where a state ends. Taken from the schedule and the write list — nothing from what the list expects.
+        events: list[tuple[int, str, int]] = []
+        if kind in st.FLIPS:
+            try:
+                where = cell_at(known["ram_map"])
+            except (ValueError, KeyError, TypeError, AttributeError) as e:
+                where = {}
+                bad(f"S2.3's map of the RAM cannot be read by place: {type(e).__name__}: {e}")
+            at = 1
+            for item in todo:
+                if item[0] == "pl":
+                    at = item[2]
+                elif item[0] == "pass":
+                    events.append((at, "end", item[1]))
+                elif item[0] == "write" and block["entries"][item[1]][1] != st.FLIP_NONE:
+                    far, flip = block["entries"][item[1]]
+                    n_cell = where.get((far, flip >> 8, flip & 0xFF))
+                    if n_cell is None:
+                        bad(f"the write list turns over word {flip >> 8} bit {flip & 0xFF} of {far:#010x}, which S2.3's map has as no cell of the RAM")
+                    else:
+                        events.append((at, "turn", n_cell))
+        due = 0
+        turns: list[int] = []
+        the_cells = sorted({n_cell for _, what, n_cell in events if what == "turn"})
+
+        def come_to(at: int) -> None:
+            """Everything the schedule has before access `at`: a bit turned over turns the cell over, a state ends."""
+            nonlocal due
+            while due < len(events) and events[due][0] <= at:
+                _, what, n_ = events[due]
+                due += 1
+                if what == "turn":
+                    ram[n_ % st9.DEPTH] ^= 1 << n_ // st9.DEPTH
+                    turns.append(n_)
+                else:
+                    ram_in_state[n_] = list(ram)
+
         for at in range(1, len(log)):
             word, value = log[at]
             addr, write = word & ~3, bool(word & 1)
+            come_to(at)
             if addr == reg["RAM_ADDR"] and write:
                 ram_addr = value
             elif addr == reg["SRL_ADDR"] and write:
@@ -852,9 +910,14 @@ def step(c: dict, kind: str) -> dict:
             elif addr == reg["RAM_DATA"]:
                 if ram_addr is None or ram_addr >= st9.DEPTH or ram[ram_addr] is None:
                     bad(f"PL access {at}: the RAM read at an address ({ram_addr}) the log has not set or not written")
+                elif value != ram[ram_addr] and kind in st.FLIPS:
+                    bad(f"PL access {at}: the RAM reads {value:#x} at address {ram_addr}; by what user logic wrote and the {len(turns)} write(s) of a bit "
+                        f"before it, it holds {ram[ram_addr]:#x}")
                 elif value != ram[ram_addr]:
                     bad(f"PL access {at}: the RAM reads {value:#x} at address {ram_addr}; by the log user logic left {ram[ram_addr]:#x} there"
                         + (" — after the write" if any(w.get("sent") for w in writes) else ""))
+                if ram_addr is not None and any(n_ % st9.DEPTH == ram_addr for n_ in the_cells):
+                    read_at_the_cell.append(f"{value:x}")
             elif addr == reg["SRL_DATA"] and not write:
                 if srl_addr is None or srl_addr >= st9.SRL_DEPTH:
                     bad(f"PL access {at}: the shift registers read at an address ({srl_addr}) the log has not set")
@@ -878,6 +941,15 @@ def step(c: dict, kind: str) -> dict:
         pl.update(writes_to_the_ram_by_user_logic=made, counter_readings=len(counter), counter_stood=stood, counter_not_a_step_at=back,
                   counter=[f"{v:#010x}" for v in counter], counter_largest_step=max(((b - a) % 2 ** 32 for a, b in zip(counter, counter[1:])), default=None),
                   ram_held=[f"{v:x}" if v is not None else "?" for v in ram])
+        if kind in st.FLIPS:
+            come_to(len(log))                              # the last state ends where the log does
+            pl.update(bits_turned_over_by_writes=len(turns), cells_turned_over=the_cells, read_at_the_address_of_the_cell=read_at_the_cell,
+                      ram_at_the_end_of_each_state=["".join(f"{v:x}" for v in ram_in_state[k]) for k in sorted(ram_in_state)])
+            for k in sorted(ram_in_state):
+                if k < len(plan["states"]) and ram_in_state[k] != plan["states"][k]["ram"]:
+                    differ = [a for a in range(st9.DEPTH) if ram_in_state[k][a] != plan["states"][k]["ram"][a]]
+                    bad(f"state {k}: by what user logic wrote and the bits the writes turned over, the RAM holds {ram_in_state[k][differ[0]]:#x} at address "
+                        f"{differ[0]}; the step's state has {plan['states'][k]['ram'][differ[0]]:#x} there ({len(differ)} address(es) differ)")
         if whole and kind != st.NONE and made != (st9.DEPTH if kind in st.SETS_THE_RAM else 0):
             bad(f"user logic made {made} write(s) to the RAM; the run `{kind}` makes {st9.DEPTH if kind in st.SETS_THE_RAM else 0}")
     out["pl"] = pl
@@ -933,13 +1005,32 @@ def step(c: dict, kind: str) -> dict:
             for j, frame in enumerate(rec["frames"]):
                 by_state.setdefault(rec["repeat"], {})[rec["far"] + j] = frame
     frames["states_read"] = len(by_state)
+    # S4.2: the places that must read otherwise in a state than in state 0 — those of the cells the RAM holds otherwise
+    # at the end of that state, by the log and the writes (above) and by S2.3's map
+    turned_in: dict[int, set] = {}
+    if kind in st.FLIPS and plan is not None and 0 in ram_in_state:
+        for k, held in ram_in_state.items():
+            turned_in[k] = {at for at, n_ in where.items() if st9.cell(held, n_) != st9.cell(ram_in_state[0], n_)}
+        frames["turned_over"] = []
     if 0 in by_state:
         for s in sorted(by_state):
             for far in sorted(by_state[s]):
                 if s == 0 or far not in by_state[0]:
                     continue
                 bits = [(w, b) for w in range(FRAME) for b in range(32) if (by_state[s][far][w] ^ by_state[0][far][w]) >> b & 1]
-                if bits:
+                if kind in st.FLIPS:
+                    want = {(w, b) for f, w, b in turned_in.get(s, ()) if f == far}
+                    other = [x for x in bits if x not in want]
+                    frames["bits_that_differ"] += len(bits)
+                    for w, b in sorted(want):
+                        frames["turned_over"].append({"state": s, "frame": f"{far:#010x}", "word": w, "bit": b, "reads_otherwise_than_in_state_0": (w, b) in bits})
+                        if (w, b) not in bits:
+                            bad(f"state {s}: the bit turned over ({far:#010x}, word {w}, bit {b}) reads as it did in state 0")
+                    if other:
+                        if len(frames["differ"]) < BITS_LISTED:
+                            frames["differ"].append({"state": s, "frame": f"{far:#010x}", "bits": len(other), "listed": [{"word": w, "bit": b} for w, b in other[:8]]})
+                        bad(f"state {s}: the frame {far:#010x} differs from its reading in state 0 in {len(other)} bit(s) that no write has left turned over")
+                elif bits:
                     frames["bits_that_differ"] += len(bits)
                     if len(frames["differ"]) < BITS_LISTED:
                         frames["differ"].append({"state": s, "frame": f"{far:#010x}", "bits": len(bits), "listed": [{"word": w, "bit": b} for w, b in bits[:8]]})
@@ -979,14 +1070,42 @@ def step(c: dict, kind: str) -> dict:
                 frames["against_s2_3_s_first_state"] = against["said"]
                 for p in against["problems"]:             # a state not held is among them; that every state was read is held below
                     bad(p)
-    # the two frames of a write, as its own readings have them: A, B and C against the same frames in state 0
+    # S4.2: the same in every state of both runs, each state held to what the RAM holds at its end
+    if kind in st.FLIPS:
+        base = known.get("frames_of_s2_3_state_0") if isinstance(known, dict) else None
+        if not isinstance(base, dict) or not base:
+            bad("the frames S2.3's code run stored for its first state were not given: the frames cannot be held to the cells the RAM holds")
+        elif plan is not None:
+            said_of: list[dict] = []
+            try:
+                for k in sorted(by_state):
+                    if k not in ram_in_state:
+                        continue                         # a state the run did not come to the end of: it is failed for that below
+                    against = against_the_base({k: by_state[k]}, base, known["ram_map"], ram_in_state[k], plan["write"]["address"])
+                    said_of += [dict(x, cells_the_ram_holds_set=against["said"]["cells_the_state_sets"]) for x in against["said"]["states"]]
+                    for p in against["problems"]:
+                        bad(p)
+            except (ValueError, KeyError, TypeError, IndexError) as e:
+                bad(f"the frames cannot be held to S2.3's map of the RAM: {type(e).__name__}: {e}")
+            else:
+                frames["against_s2_3_s_first_state"] = {"frames_s2_3_stored": len(base), "states": said_of}
+    # the two frames of a write, as its own readings have them: A, B and C against the same frames in state 0 — with
+    # the bits the writes before it turned over (S4.2; in every other run there are none)
+    over: list[tuple[int, int, int]] = []
     for w in writes:
         if w.get("whole") and 0 in by_state:
             far = int(w["address"], 16)
             a = recs[w["records"][0]]["frames"]
             for j in range(WS_FRAMES):
-                if far + j in by_state[0] and a[j] != by_state[0][far + j]:
-                    bad(f"the write in state {w['state']}: reading A of {far + j:#010x} is not the frame as state 0 read it")
+                want_a = list(by_state[0][far + j]) if far + j in by_state[0] else None
+                for f, wd, b_ in over:
+                    if want_a is not None and f == far + j:
+                        want_a[wd] ^= 1 << b_
+                if want_a is not None and a[j] != want_a:
+                    bad(f"the write in state {w['state']}: reading A of {far + j:#010x} is not the frame as state 0 read it"
+                        + (", with the bit(s) the writes before it turned over" if over else ""))
+            if w["flip"] is not None:
+                over.append((far, w["flip"]["word"], w["flip"]["bit"]))
     if whole and frames["states_read"] != c["n_states"]:
         bad(f"frames were read cleanly in {frames['states_read']} state(s); the run has {c['n_states']}")
     out["frames"] = frames
@@ -996,10 +1115,29 @@ def step(c: dict, kind: str) -> dict:
         if len(writes) != plan["writes"] or any(not w.get("whole") for w in writes):
             bad(f"the run made {sum(1 for w in writes if w.get('whole'))} whole write(s); the step makes {plan['writes']}")
         for w in writes:
-            if w["flip"] is not None:
+            if kind in st.FLIPS:
+                due_flip = {"word": plan["write"]["flip"] >> 8, "bit": plan["write"]["flip"] & 0xFF}
+                if w["flip"] != due_flip:
+                    bad(f"the write in state {w['state']} turns over {w['flip']}; the step turns over word {due_flip['word']} bit {due_flip['bit']}")
+            elif w["flip"] is not None:
                 bad(f"the write in state {w['state']} changes a bit: no run of S4.0 or S4.1 does")
             if plan["write"] and int(w["address"], 16) != plan["write"]["address"]:
                 bad(f"the write is at {w['address']}; the step writes {plan['write']['address']:#010x}")
+
+    # S4.2: the bit at the place, as reading B has it before each write and reading C after it. Before the first write
+    # it is what the cell holds by the step's state and the map; a write turns it over.
+    if kind in st.FLIPS and plan is not None:
+        word, bit = plan["write"]["flip"] >> 8, plan["write"]["flip"] & 0xFF
+        for k, w in enumerate(writes):
+            if len(w["records"]) < 2 or "b_is_a" not in w:
+                continue
+            before = recs[w["records"][1]]["frames"][0][word] >> bit & 1
+            out["writes"][k]["bit_at_the_place_before"] = before
+            if len(w["records"]) >= 4 and "c_is_what_was_sent" in w:
+                out["writes"][k]["bit_at_the_place_after"] = recs[w["records"][3]]["frames"][0][word] >> bit & 1
+            if before != plan["write"]["bit_before"] ^ (w["entry"] & 1):
+                bad(f"the write in state {w['state']}: the bit at the place reads {before} before it; by the step's state and S2.3's map it is "
+                    f"{plan['write']['bit_before'] ^ (w['entry'] & 1)}")
 
     # ---- the status words: an edge of INIT, where the header had none before the run
     edges = [(i, what, sts) for i, what, sts in c["status_words"] if sts & INIT_EDGES & ~c["status_words"][0][2]]
@@ -1017,6 +1155,10 @@ def step(c: dict, kind: str) -> dict:
     out["run"] = {"kind": kind, "states": [s["name"] for s in plan["states"]] if plan else None, "went_through": whole,
                   "what_it_cannot_show": None if kind == st.NONE else "that a frame was written: a frame sent back as read and taken leaves the readings "
                                                                      "a frame sent and ignored leaves (docs/s4_plan.md, section 14)"}
+    if kind in st.FLIPS:
+        out["run"]["what_it_cannot_show"] = ("anything of a cell but the one turned over, or of another frame as the target of a write; whether the second "
+                                             "frame of the stream is written (docs/s4_plan.md, section 24)")
+        out["run"]["cell"] = plan["write"]["cell"] if plan else None
     if status != 1:
         code = status & 0xFF
         bad(f"the run did not complete: status {status:#x}"
@@ -1100,7 +1242,7 @@ def main(argv: list[str]) -> int:
     if len(argv) != 3 or argv[2] not in st.KINDS:
         print(__doc__); return 2
     import s1a_run
-    name = {st.NONE: "s4_0", st.LOADED: "s4_1a", st.SET: "s4_1b", st.ONES: "s4_1c"}[argv[2]]
+    name = {st.NONE: "s4_0", st.LOADED: "s4_1a", st.SET: "s4_1b", st.ONES: "s4_1c", st.UP: "s4_2a", st.DOWN: "s4_2b"}[argv[2]]
     try:
         words = load(Path(argv[1]))
     except OSError as e:

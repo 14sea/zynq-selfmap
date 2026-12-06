@@ -1543,3 +1543,162 @@ The owner: all twelve points of section 24 as recommended, and the host side is 
 `d230b4f` is pushed. The host side is built next, in the order section 24 gives; its "as built" section follows here
 before anything is put to the owner for review.
 
+## 26. S4.2 as built (2026-12-06; host side, nothing on a board yet)
+
+The owner's word of 2026-12-06 (section 25): all twelve points as recommended, and the host side built. This section
+says what was built. Nothing of it has run on a board, and no bit has been changed by a write.
+
+### The two runs
+
+| | `s4_2a` (the run `up`) | `s4_2b` (the run `down`) |
+|---|---|---|
+| The RAM before the first state | as loaded: every cell zero | every cell one, written through the design (64 writes) |
+| The cell, by the rule of section 24 | cell 8: memory 0 at RAM address 8 | cell 190: memory 2 at RAM address 62 |
+| Its place in the frame at `0x00401220`, by S2.3's map | word 62, bit 31 | word 61, bit 16 |
+| The bit at the place before the first write | 0 | 1 |
+| What the design must read at the cell's address | `0`, then `1` between the writes, then `0` | `f`, then `b` between the writes, then `f` |
+| The design's count of its own writes, in every reading | 0 | 64 |
+| Entries of the list, accesses | 1,960, 1,951 | 2,088, 2,079 |
+| Records, words of the result | 118, 60,622 | 118, 60,878 |
+
+- **Four states**: before, the flip, the flip back, after. Both columns are read in every state (24 reads a state),
+  as in S4.1.
+- **Two writes**, one in the second state and one in the third. Each sends the frame at `0x00401220` as it was just
+  read, with the one bit turned over, and the frame at `0x00401221` after it as read. The second write turns the
+  same bit over again: what it sends is the frame as it was before the first.
+- **Ten sets of readings** of the design. In a state with a write: one set before the write, held to the RAM as it
+  was; the write; one set after it, held to the RAM with the cell turned over; the frames; one more set.
+- **The write block** is the tightest that lets the run do this: one address, one place — the word, with a mask of
+  the one bit — and two entries of the write list, both with the same flip. The prober refuses anything else
+  (section 13; its bounds are unchanged).
+- **The image is the one that ran S4.0 and S4.1**: sha256 `413c28e3…6189`, 23,392 bytes. Nothing of the prober is
+  changed (section 25, point 7). The flip, the places and the write list were in the image from the start
+  (section 16); S4.2 is the first run that uses them.
+
+### What is new in the programs
+
+1. **The lists** (`host/s4_1_states.py`). Two more kinds of run, `up` and `down`.
+   - `places_in`: the cells the stored map has in a frame, each with its word, its bit and whether the map has the
+     place as inverted. Refused: a word or bit a frame does not have, an entry that does not say whether it is
+     inverted, two cells at one place.
+   - `the_cell`: the rule of section 24. `up` takes the lowest-numbered cell of the frame written; `down` the
+     highest-numbered among those in another word than that one. Refused: a frame with no cell, a frame whose cells
+     all lie in one word (for `down`), a run of another kind.
+   - The plan says the cell, the flip, and what the bit at the place reads before the first write — the cell's
+     value through the map's inversion. No place of the stored map is inverted; a test runs both runs on a made-up
+     device where every place is.
+   - The lists program prints the two runs with the others.
+2. **The judge of the step** (`host/s4_judge.py`), for these two kinds. The six points of section 24, as built:
+   1. *The block.* The planned block is the step's: one place, the step's bit, two writes. Each write's record
+      names the step's flip.
+   2. *The bit at the place.* As reading B has it before each write: what the cell holds then, by the step's state
+      and the map. The verdict also has it as reading C has it after the write.
+   3. *What the design reads.* The judge keeps its own RAM from the log, as before, and now turns a cell over where
+      the schedule has a write: which cell, from the write list and S2.3's map; where in the log, from the marks.
+      Nothing of this is taken from the values the list expects. Every reading of the RAM in the log is held to it.
+      So the cell must read changed in the three sets of readings between the writes, and in no other; and no
+      other cell may read changed at any time.
+   4. *The RAM at the end of each state*, so made, is held to the step's four states.
+   5. *The frames of a state against the first state's.* The place of the cell differs while the cell is turned
+      over — in the second state — and no other bit of any frame of either column differs in any state.
+   6. *The frames of every state against what S2.3 stored for the RAM all zero* (the 36 frames of the RAM's
+      column). They differ in the cells the RAM holds set in that state and in no other bit: 0, 1, 0, 0 bits in the
+      four states of `up`; 256, 255, 256, 256 in those of `down`.
+   - Reading A of the second write is held to the frame as the first state read it, with the bit the first write
+     turned over.
+   - The verdicts of the four kinds of run already made keep their form and their words; the stored runs are judged
+     again in the suite and give the verdicts stored.
+3. **The run script** (`host/s1a_run.py`) has the sets `s4_2a` and `s4_2b` with their judges and layouts, gives
+   those judges the frames S2.3 stored, and — as for every run that writes — makes no such run before S4.0's
+   verdict is stored, and gives the run the word S4.0 read for COR1.
+4. **The twin** (`prober/twin_hal.c`; no part of the image) has one more fault, `wdeaf@K`: write K is stored and
+   reads back as written, and no cell of the RAM follows. It is the device section 24 asks about, if the answer
+   were no. `wdeaf@1` is outcome 9 (the frame changed, the design reads the old value); `wdeaf@2` is outcome 11
+   (the frame is back, the cell stays changed).
+
+### The outcomes of section 24, on the twin
+
+Both runs, each fault: where the prober stops, and what the judge says. All fail but the last two rows.
+
+| Outcome (section 24) | The twin's fault | The prober | The judge says |
+|---|---|---|---|
+| 2: a gate does not hold | a register reads otherwise | stops, nothing sent (`0xb44`) | a gate of the write did not hold |
+| 2: the guard refuses | `wbuf` | stops, nothing sent (`0xb41`) | the prober refused the buffer |
+| 3: reading B is not reading A | `flip` | stops, nothing sent (`0xb40`) | reading B was not reading A |
+| 4: the transfer fails | `werr`, `wdrop`, `wtimeout` | stops (`0x221`, `0x223`, `0x222`) | the run did not complete |
+| 5: nothing is written | `wignored@1`, `@2` | stops at reading C (`0xb42`) | reading C was not what was sent |
+| 6: reading C has another bit | `wother`, `wnext` | stops at reading C (`0xb42`) | reading C was not what was sent |
+| 7: STAT reads otherwise | `wstat@1`, `@2` | stops (`0xb43`) | STAT after the write was not STAT before the first state |
+| 8: an edge of INIT | `winit` | goes through | an edge of INIT is recorded |
+| 9: the frame changed, the design reads the old value | `wdeaf@1` | stops at the first reading after the write (`0xa0a`); the second write is not made | the RAM reads the old value where, by the one write before it, it holds the new |
+| 10: something else of the design changed | `wram`, `wsrl`, `wcount` | stops at that reading (`0xa0a`) | that reading, and what was due |
+| 11: after the second write the cell stays changed | `wdeaf@2` | stops at the first reading after it (`0xa0a`) | the RAM reads the new value where, by the two writes, it holds the old |
+| 13: the counter | `countstuck`, `wreset` | goes through | the clock did not go on; it went back |
+| 14: another bit of a frame | `wfar@1`, `@2` | goes through | the frame differs in a bit no write has left turned over; and against S2.3's frames |
+| 15: a register | `wctl0` | goes through | CTL0 does not read the same every time |
+| 16: bit 5 after a write | `wbit5` | goes through, clears it | passes; where it showed is in the verdict |
+| (not an outcome) the second frame of the stream is written too | `wpad` | goes through | passes: the run cannot show it (section 24) |
+
+- Outcome 12 (an access that does not return) cannot be made on the twin. On a board it is a stop by the run
+  script's own time limit, as in every stage.
+- **A cell that does not follow ends the run** (section 25, point 5), and where it ends matters for what the result
+  then holds: the prober stops at the first reading of the design after the write, before the frames of that state
+  are read. The result has the write's own records — reading C among them, the frame as sent — and the log with the
+  reading that was otherwise. That is the whole of the evidence for outcome 9 or 11 in such a run: the reads of
+  the state's list, in either column, are not made after the write.
+
+### The judge does not take the board's word
+
+A run that went through on the twin, and words of its result changed afterwards; or lists that are not the step's.
+Each is failed, and for the reason:
+
+- the cell's address reads the old value between the writes; reads the turned value before the first write, after
+  the second, or in the last state; another address reads otherwise between the writes;
+- the place reads in the second state as it did in the first; the place still reads turned over in the third or
+  the fourth state; another bit of the frame written, or a bit of a frame of the other column, differs;
+- the frames S2.3 stored are not given; a bit of them is changed;
+- a run made, whole and clean, with the lists and the block of another cell of the same frame: the stage has nothing
+  against it, and the step says the block, the list and the bit are not its own;
+- a block that turns over a bit that is no cell of the map;
+- a map that has the place as not inverted where the device shows the cell inverted;
+- a run of S4.1 given to a judge of S4.2, and the other way.
+
+### What the programs do not hold
+
+- **Where bit 5 may show** (outcome 16; section 25, point 10). The judge passes a run in which bit 5 shows after
+  any record and says where. That it shows only after the reads S4.1's runs showed it after (the reads at
+  `0x0000181e` and `0x00001821`) is held by reading the stored verdict and `host/status_seen.py`'s listing after
+  `s4_2a`, before `s4_2b` is made — by the one who makes the run, not by a program.
+- **Anything of the device.** The twin's cells follow a write because the twin was written so. Whether the cells of
+  a LUT RAM follow a frame written through PCAP while the design runs is what the two runs ask.
+- What section 24 says the step cannot show is unchanged: nothing of a cell but the two, nothing of another frame
+  as the target of a write, and whether the second frame of the stream is written.
+
+### Tests and mutants
+
+- **The whole suite: 1,785 tests, OK (2 skipped), 1,056 s**, on this tree, run alone, with no board.
+  `tests/test_s4_host.py` has 117 (27 more): the rule and its refusals; the lists, the block and the numbers of the
+  two real sets; both runs on the twin, clean; every outcome of the table above; the judge against a result changed
+  after the run; a device whose places are inverted; a stopped run through the run script; the two judges from the
+  command line.
+- The twin's own tests (`tests/test_prober_s4.py`) now make the two runs by the same rule, and put them — and the
+  new fault — through the twin built with the address and undefined-behaviour sanitizers, with the four older runs.
+  A first run of the suite failed there, in the test's helper and nowhere else: it made a run of every kind and
+  had no cell to give the two new ones.
+- **Mutants: 2,683 in the list, none stale.** 81 are new: 36 of the lists, 35 of the judge, 6 of the run script, 4
+  of the two layouts. 15 older ones follow lines this build changed. The image is unchanged and has no new mutant.
+  The twin is no part of what the mutants are made of, as before.
+- **Screened, which is not the tool's verdict**: one scratch copy, one mutant at a time, `tests/test_s4_host.py`
+  through the tool's own functions; the whole suite not asked. All 96 — the 81 and the 15 — are killed, each by a
+  failed assertion. Three were first killed by a test that ended in an error and not in a failed assertion; those
+  tests were changed, and the three screened again.
+- The tool has judged none of the 96. By section 25 it does so after the review.
+
+### What is next, in the order section 25 fixed
+
+1. An external review of this commit, before the tool judges the mutants and before the board (point 9).
+2. The tool, on the server, for the mutants it has not judged: the 81 new ones and the 15 whose lines
+   this build changed (point 8). Not the complete set.
+3. The board, on the owner's word for S4.2: `s4_2a`; then `s4_2b` only if `s4_2a` passed, is stored, committed and
+   read, and nothing in it waits for the owner (point 10). After a stop in a run that wrote, the board is
+   power-cycled by hand (point 11).

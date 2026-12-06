@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""S4.0 and S4.1: what a run of stage 10 is given — docs/s4_plan.md, sections 14 and 15.
+"""S4.0, S4.1 and S4.2: what a run of stage 10 is given — docs/s4_plan.md, sections 14, 15, 24 and 25.
 
-    s4_1_states.py                 prints the four runs: states, accesses, reads, writes, and how large each result is
+    s4_1_states.py                 prints the six runs: states, accesses, reads, writes, and how large each result is
 
 The design is s2a (pl/s2a/design.json): a LUT RAM of 64 x 4 bits behind an address and a data register, four shift
 registers whose outputs can be read, a counter, and the design's own count of the writes user logic made.
@@ -21,10 +21,18 @@ that writes, the write block.
     section 20). The run is left as it was made.
   * `ones` (s4_1c): as `set`, with every cell of the RAM set to one. Every frame with cells of the RAM then differs
     from the frame loaded, the frame written among them.
+  * `up` (s4_2a) and `down` (s4_2b), the runs of S4.2: **one bit of the frame written is changed by a write, and
+    changed back by a second.** `up` is `loaded` and `down` is `ones`, each with a state more and with two writes:
+    before; the flip — the write sends the frame with one bit turned over, and from then on the readings of the RAM
+    are held to the state with that one cell changed; the flip back — the same bit turned over again, and the
+    readings held to the state as it was; after. The bit is the place the stored map has for a cell (`the_cell`):
+    in `up` the lowest-numbered cell of the frame written, which holds zero; in `down` the highest-numbered cell in
+    the frame's other word, which holds one. The block names that one place, a mask of one bit, and nothing else
+    may be flipped.
 
 What the frame written holds of what the state set is in the plan of every run that writes (`write`: `cells`,
 `cells_set`): by the stored map, the cells of the RAM in that frame, and how many of them the run's state sets.
-`loaded` must set none and `ones` every one, and a plan in which that is not so is refused
+`loaded` and `up` must set none, `ones` and `down` every one, and a plan in which that is not so is refused
 (`SET_IN_THE_FRAME_WRITTEN`). `set` is held to neither — it was made before anything asked — and with the map
 S2.3 stored the number is 0 of 64, which a test holds (tests/test_s4_host.py).
 
@@ -32,9 +40,9 @@ A state of the last two is: the readings — the RAM at all 64 addresses, the sh
 count of writes, each held by the prober to what it must be (A_EXPECT), and the counter read twice — then the frames,
 then the readings again. In the middle state the write stands between two sets of readings, before the frames.
 
-**The write** is one: the frame at the first of the addresses in which S2.3 found cells of the RAM, sent back as
-read, the frame at the next address after it. No bit is changed, and the block names no place that may be: a flip
-would be refused by the prober whatever a list said.
+**The write** is one in the runs of S4.1: the frame at the first of the addresses in which S2.3 found cells of the
+RAM, sent back as read, the frame at the next address after it. No bit is changed, and the block names no place that
+may be: a flip would be refused by the prober whatever a list said. The runs of S4.2 write the same frame twice.
 
 **The list of reads**: the column of block type 0 in which the RAM's cells lie, read in threes as S2.3 read it; and
 for the two runs that write, the column in which the shift registers' places lie, the same way. Which addresses
@@ -56,12 +64,13 @@ from s2_3_states import A_EXPECT, A_MARK, A_READ, A_WRITE, MARK_END, MARK_FRAMES
 DESIGN = ROOT / "pl" / "s2a" / "design.json"
 RAM_MAP = ROOT / "evidence" / "s2_3_17A6_2026-11-23" / "ram_map.json"      # what S2.3 found: which bit is which cell of the RAM
 SRL_MAP = ROOT / "evidence" / "s2_4b_17A6_2026-11-23" / "srl_map.json"     # what S2.4 found: the places of the shift registers' outputs
-NONE, LOADED, SET, ONES = "none", "loaded", "set", "ones"
-KINDS = (NONE, LOADED, SET, ONES)
-SETS_THE_RAM = (SET, ONES)                             # the runs whose first state begins by writing the RAM through the design
+NONE, LOADED, SET, ONES, UP, DOWN = "none", "loaded", "set", "ones", "up", "down"
+KINDS = (NONE, LOADED, SET, ONES, UP, DOWN)
+FLIPS = (UP, DOWN)                                     # the runs of S4.2: a bit changed by a write, and changed back by a second
+SETS_THE_RAM = (SET, ONES, DOWN)                       # the runs whose first state begins by writing the RAM through the design
 # of the cells of the RAM in the frame a run writes, how many its state must set; `set` is held to no number (above)
 NO_CELL, EVERY_CELL = "none", "all"
-SET_IN_THE_FRAME_WRITTEN = {LOADED: NO_CELL, ONES: EVERY_CELL}
+SET_IN_THE_FRAME_WRITTEN = {LOADED: NO_CELL, ONES: EVERY_CELL, UP: NO_CELL, DOWN: EVERY_CELL}
 # ---- what the prober has (prober/sm.h, stage 10)
 MARK_WRITE = 2                                         # a mark: this in the low byte of its value, the entry of the write list above it
 FLIP_NONE = 0xFFFFFFFF
@@ -139,6 +148,50 @@ def written(kind: str, ram: list[int], ram_map: dict, far: int) -> tuple[int, in
     return len(there), len(are_set)
 
 
+def places_in(ram_map: dict, far: int) -> list[dict]:
+    """The cells of the RAM a stored map has in the frame at an address, each with its place: the cell's number, the
+    word of the frame, the bit of the word, and whether the map has the place as inverted. In the order of the cells'
+    numbers. An entry whose place is no place of a frame, or that does not say whether it is inverted, is refused."""
+    cells_in(ram_map, far)                             # a map that is not one, a cell that is none, a cell twice: refused
+    out = []
+    for e in ram_map["entries"]:
+        at, word, bit = e["address"].split("/")
+        if int(at, 16) != far:
+            continue
+        if not word.isdigit() or not bit.isdigit() or int(word) >= FRAME_WORDS or int(bit) >= 32:
+            raise ValueError(f"an entry of the stored map is at no place of a frame: {e['address']!r}")
+        if not isinstance(e.get("inverted"), bool):
+            raise ValueError(f"the stored map does not say whether the place {e['address']} is inverted")
+        out.append({"cell": e["cell"], "word": int(word), "bit": int(bit), "inverted": e["inverted"]})
+    if len({(c["word"], c["bit"]) for c in out}) != len(out):
+        raise ValueError(f"the stored map has two cells at one place of the frame {far:#010x}")
+    return sorted(out, key=lambda c: c["cell"])
+
+
+def the_cell(kind: str, ram_map: dict, far: int) -> dict:
+    """The cell a run of S4.2 flips, by the rule fixed before anything was built (docs/s4_plan.md, section 24): of the
+    cells the stored map has in the frame written, `up` takes the one with the lowest number; `down` the one with the
+    highest number among those in another word of the frame than that one. With the cell: its memory and its address
+    in the RAM, as S2.3 numbered the cells (cell = 64 x memory + address)."""
+    if kind not in FLIPS:
+        raise ValueError(f"the run `{kind}` flips no bit")
+    there = places_in(ram_map, far)
+    if not there:
+        raise ValueError(f"the stored map has no cell of the RAM in the frame written, {far:#010x}")
+    lowest = there[0]
+    if kind == DOWN:
+        other = [c for c in there if c["word"] != lowest["word"]]
+        if not other:
+            raise ValueError(f"every cell of the frame {far:#010x} lies in one word: the rule names no cell for the run `{kind}`")
+    cell = lowest if kind == UP else other[-1]
+    return dict(cell, memory=cell["cell"] // st9.DEPTH, ram_address=cell["cell"] % st9.DEPTH)
+
+
+def turned(ram: list[int], cell: dict) -> list[int]:
+    """A state of the RAM with one cell turned over."""
+    return [v ^ (1 << cell["memory"] if a == cell["ram_address"] else 0) for a, v in enumerate(ram)]
+
+
 def reads(kind: str, census: dict, ram_map: dict, srl_map: dict) -> list[tuple[int, int]]:
     out = s2_2_shares.reads_of(column_of(census, frames_of(ram_map)))
     if kind != NONE:
@@ -152,28 +205,41 @@ def mark_write(entry: int) -> tuple[int, int, int]:
     return (A_MARK, 0, MARK_WRITE | entry << 8)
 
 
-def states(kind: str) -> list[dict]:
-    """The states of a run, each with what the RAM holds in it and whether the write is made in it."""
+def states(kind: str, cell: dict | None = None) -> list[dict]:
+    """The states of a run, each with what the RAM holds when its frames are read and whether a write is made in it.
+    Of a run that flips a bit (`cell`: the cell whose place it is): a state with a write says which entry of the
+    write list it is and what the RAM holds before it."""
     if kind == NONE:
         return st9.code_run()[:1]                      # S2.3's first state: the base, all zero, written through the design
-    if kind not in (LOADED, SET, ONES):
+    if kind not in (LOADED, SET, ONES, UP, DOWN):
         raise ValueError(f"no run of the kind {kind!r}")
+    if kind in FLIPS:
+        if cell is None:
+            raise ValueError(f"the run `{kind}` flips a bit, and no cell was given")
+        ram = st9.base() if kind == UP else [2 ** st9.MEMORIES - 1] * st9.DEPTH
+        other = turned(ram, cell)
+        return [{"name": "before", "kind": kind, "ram": ram, "write": False},
+                {"name": "the flip", "kind": kind, "ram": other, "write": True, "entry": 0, "before": ram},
+                {"name": "the flip back", "kind": kind, "ram": ram, "write": True, "entry": 1, "before": other},
+                {"name": "after", "kind": kind, "ram": ram, "write": False}]
     ram = {LOADED: st9.base(), SET: st9.code(0), ONES: [2 ** st9.MEMORIES - 1] * st9.DEPTH}[kind]
     return [{"name": name, "kind": kind, "ram": ram, "write": name == "the write"} for name in ("before", "the write", "after")]
 
 
-def accesses(kind: str, design: dict) -> list[tuple[int, int, int]]:
-    """The list of accesses of a run: (kind, address, value) an entry, the marks with address 0."""
+def accesses(kind: str, design: dict, cell: dict | None = None) -> list[tuple[int, int, int]]:
+    """The list of accesses of a run: (kind, address, value) an entry, the marks with address 0. The readings before
+    a write are held to what the RAM holds before it, those after it — and after the frames — to what the state
+    holds: in a run that flips a bit the two differ in one cell, in every other run they are the same."""
     if kind == NONE:
         return st9.accesses(states(kind), design)      # as S2.3 made that state, entry for entry
     reg = st9.registers(design)
     srl = st9.srl_words(design)
-    run = states(kind)
-    ram = run[0]["ram"]
+    run = states(kind, cell)
+    first = run[0]["ram"]
     writes = 0
     out: list[tuple[int, int, int]] = []
 
-    def readings() -> None:
+    def readings(ram: list[int]) -> None:
         for a in range(st9.DEPTH):
             out.append((A_WRITE, reg["RAM_ADDR"], a))
             out.append((A_EXPECT, reg["RAM_DATA"], ram[a]))
@@ -187,15 +253,15 @@ def accesses(kind: str, design: dict) -> list[tuple[int, int, int]]:
     if kind in SETS_THE_RAM:                           # the RAM set through the design, every address, before anything is read
         for a in range(st9.DEPTH):
             out.append((A_WRITE, reg["RAM_ADDR"], a))
-            out.append((A_WRITE, reg["RAM_DATA"], ram[a]))
+            out.append((A_WRITE, reg["RAM_DATA"], first[a]))
             writes += 1
     for state in run:
-        readings()
+        readings(state.get("before", state["ram"]))
         if state["write"]:
-            out.append(mark_write(0))
-            readings()
+            out.append(mark_write(state.get("entry", 0)))
+            readings(state["ram"])
         out.append((A_MARK, 0, MARK_FRAMES))
-        readings()
+        readings(state["ram"])
         out.append((A_MARK, 0, MARK_END))
     return out
 
@@ -244,18 +310,23 @@ def result_words(n_states: int, n_reads: int, n_log: int, writes: int) -> int:
 
 def plan(kind: str, design: dict, census: dict, ram_map: dict, srl_map: dict) -> dict:
     """Everything a run is given and held to: its states, the list of accesses, the list of reads, the write block."""
-    run = states(kind)
-    entries = accesses(kind, design)
+    cell = the_cell(kind, ram_map, target(census, ram_map)[0]) if kind in FLIPS else None
+    run = states(kind, cell)
+    entries = accesses(kind, design, cell)
     rd = reads(kind, census, ram_map, srl_map)
     log = st9.planned_log(entries, design)
     writes = n_writes(entries)
     if kind == NONE:
-        fars, wlist, at = [], [], None
+        fars, places, wlist, at = [], [], [], None
     else:
         first, after = target(census, ram_map)
         cells, cells_set = written(kind, run[0]["ram"], ram_map, first)
-        fars, wlist, at = [first], [(first, FLIP_NONE)], {"address": first, "next": after, "cells": cells, "cells_set": cells_set}
-    block = write_block(fars, [], wlist)               # no place: nothing may be flipped in S4.0 or S4.1
+        fars, places, wlist, at = [first], [], [(first, FLIP_NONE)], {"address": first, "next": after, "cells": cells, "cells_set": cells_set}
+    if cell is not None:                               # S4.2: the one place, a mask of one bit; the same bit turned over twice
+        flip = cell["word"] << 8 | cell["bit"]
+        places, wlist = [(first, cell["word"], 1 << cell["bit"])], [(first, flip)] * 2
+        at.update(cell=cell, flip=flip, bit_before=st9.cell(run[0]["ram"], cell["cell"]) ^ int(cell["inverted"]))
+    block = write_block(fars, places, wlist)           # no place in S4.0 and S4.1: nothing may be flipped there
     if writes != len(wlist):
         raise ValueError(f"the list of accesses has {writes} writes and the write list {len(wlist)}")
     words = result_words(len(run), len(rd), len(log), writes)
@@ -273,8 +344,12 @@ def main(argv: list[str]) -> int:
     ram_map, srl_map = json.loads(RAM_MAP.read_text()), json.loads(SRL_MAP.read_text())
     for kind in KINDS:
         p = plan(kind, design, census, ram_map, srl_map)
-        at = "no write" if p["write"] is None else (f"one write at {p['write']['address']:#010x} ({p['write']['cells_set']} of its {p['write']['cells']} cells of the RAM set), "
-                                                    f"{p['write']['next']:#010x} after it")
+        at = "no write" if p["write"] is None else (f"{'one write' if p['writes'] == 1 else str(p['writes']) + ' writes'} at {p['write']['address']:#010x} "
+                                                    f"({p['write']['cells_set']} of its {p['write']['cells']} cells of the RAM set), {p['write']['next']:#010x} after it")
+        if kind in FLIPS:
+            c = p["write"]["cell"]
+            at += (f", each with word {c['word']} bit {c['bit']} turned over — cell {c['cell']}, memory {c['memory']} at RAM address {c['ram_address']}; "
+                   f"the bit reads {p['write']['bit_before']} before the first")
         print(f"{kind}: {len(p['states'])} states, {len(p['entries'])} entries ({len(p['log'])} accesses), {len(p['reads'])} reads a state, "
               f"{at}, may write {p['may_write']:#010x}, {p['records']} records, result {p['result_words']} words ({4 * p['result_words']} bytes)")
     return 0

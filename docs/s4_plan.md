@@ -1298,3 +1298,225 @@ all. That is S4.2's question: the first bit changed by a write.
    built. I recommend that as the next thing.
 3. The board stands at the U-Boot prompt with `s2a` loaded and every cell of the RAM one.
 
+## 24. S4.2 — one located bit changed, there and back (proposal, 2026-12-06; nothing of it is built)
+
+The owner's word of 2026-12-06: the plan of S4.2 is written. This section is that proposal, as section 14 was for
+S4.0 and S4.1. Every statement about the prober is checked against the source at `3197d49` (`prober/sm.h`, stage 10;
+`prober/sm_core.c`, `write_op`, `write_bounds`, `write_gate`), every one about the lists against
+`host/s4_1_states.py`, every one about a cell's place against what S2.3 stored
+(`evidence/s2_3_17A6_2026-11-23/ram_map.json`). The points for the owner are at the end. **Nothing is built before
+the owner has agreed, and nothing goes on the board without the owner's word for it.**
+
+### What S4.2 asks, and what it rests on
+
+**The question** (section 1; `docs/s2_review.md`, section 6, item 13): a bit of configuration memory that followed
+a cell of the RAM when user logic wrote the cell — does it *set* the cell when it is written through the
+configuration port? The design is asked through its own register, and its count of writes must not have moved.
+
+**It is also the first run that can show a frame is written at all.** S4.1's three runs could not (sections 14 and
+23): a stream taken and ignored reads the same as one that landed. A bit that reads otherwise after the write, at
+the place where it was sent, is the first reading that tells the two apart.
+
+What S4.1 leaves for it to stand on, on this board and with this image:
+
+- the stream of section 6 is taken — no error bit, `PCFG_DONE` stays, STAT as before, no edge of INIT;
+- a frame sent back as read — as loaded, and with 64 of its bits changed by the design — changes nothing that is
+  read afterwards, in 72 frames, five registers and the design's own readings;
+- COR1 is zero: the device does not read itself back in the background (S4.0), and that is a gate of every write.
+
+Not known, and S4.2's to find: whether a frame with a bit changed is taken; whether the bit then reads changed;
+whether the cell follows; whether anything else moves with it; what the status says of a frame whose content was
+changed and whose other words were not (section 2).
+
+### The runs
+
+Two, both under `s2a`, loaded anew before each; each is a run of S4.1 that passed, with one thing new.
+
+| set | the RAM before | the cell | first write | second write | count of writes by user logic |
+|---|---|---|---|---|---|
+| `s4_2a` | as the bitstream loaded it, all zero (as `s4_1a`) | holds 0 | makes it 1 | makes it 0 again | 0 throughout |
+| `s4_2b` | every cell set to one through the design (as `s4_1c`) | holds 1 | makes it 0 | makes it 1 again | 64 throughout |
+
+In `s4_2a` nothing in the run writes the RAM from the design's side: if the design reads a one, the configuration
+port put it there. In `s4_2b` a one that user logic wrote is cleared from the configuration side.
+
+**Four states a run**, each as a state of S4.1 is — the readings, the frames, the readings again:
+
+- *State 0, before.* The readings: the RAM at all 64 addresses, the shift registers' outputs at all 32, the count
+  of writes — each held by the prober to what it must be — and the counter twice. The frames of both columns, 72.
+  The readings again.
+- *State 1, the flip.* The readings. **`MARK_WRITE`, entry 0: F with one bit flipped.** The readings — the RAM held
+  to the state with that one cell changed, everything else as before. The frames. The readings again.
+- *State 2, the flip back.* The readings, still with the cell changed. **`MARK_WRITE`, entry 1: F with the same bit
+  flipped again.** The readings — everything as in state 0. The frames. The readings again.
+- *State 3, after.* As state 0.
+
+A write is what stage 10 makes of a mark, unchanged: reading A, reading B, their comparison, the gates, the stream
+built from reading B with the flip, the guard and the bounds on the buffer, the transfer, reading C held to what was
+sent, STAT held to what it read before the first state. A flip is one bit turned over in the frame as read; turning
+the same bit over twice is the way there and the way back.
+
+By the programs' own arithmetic, to be confirmed when the lists are made: 118 records a run; about 1,950 accesses
+(`s4_2a`) and 2,080 (`s4_2b`); a result of about 61,000 words, a quarter of its area. A run on the board is of the
+length of S4.1's, about three minutes.
+
+### Which cell
+
+Fixed here, before anything is built, and worked out by the lists' program from the stored map — no address, word
+or bit is written in a program:
+
+- **The frame** is the one S4.1 wrote: the first of the frames in which S2.3 found cells of the RAM, whose next
+  address is such a frame too. (`0x00401220`, with `0x00401221` after it.)
+- **`s4_2a`: of the cells the map has in that frame, the one with the lowest number.** By the stored map: cell 8 —
+  memory 0 at RAM address 8 — at word 62, bit 31.
+- **`s4_2b`: of the cells the map has in that frame in the other word, the one with the highest number.** By the
+  stored map: cell 190 — memory 2 at RAM address 62 — at word 61, bit 16.
+
+The two differ in memory, in address, in the word of the frame and in the bit of the word. What the design must
+read at the cell's address after the first write: `1` at address 8 in `s4_2a` (where `0` stood), `b` at address 62 in
+`s4_2b` (where `f` stood); at every other address what stood there.
+
+The map has every one of the 256 places as not inverted: a cell that holds one reads one. The lists' program takes
+that from the map, and the judge holds the bit, as reading B has it, to what the cell holds before the flip — 0 in
+`s4_2a`, 1 in `s4_2b`. A plan in which that is not so is refused.
+
+### The bounds of a run
+
+The image's own bounds are section 15's (four addresses, eight places, 128 writes, one flip a write). A run of S4.2
+is given the tightest block that lets it do what it is for:
+
+- **one address** that may be written, F;
+- **one place** that may be flipped: F, the cell's word, a mask of that one bit — any other flip is refused by the
+  image whatever a list says;
+- **two entries** in the write list, both F with that flip.
+
+### What the prober holds, and where it stops
+
+Everything stage 10 holds already (sections 14, 16 and 17), and through the list of accesses:
+
+- **Every reading of the design is held (`A_EXPECT`)**, the reading at the cell's address among them: after the
+  first write it must read the changed value, after the second the old one. **A cell that does not follow ends the
+  run at that reading**: no second write is made, and by point 7 of section 13 the board is switched off and on.
+- So the second write is made only when the configuration port has answered (reading C, STAT) *and* the design has
+  read as planned, at all 64 addresses, the 32 outputs and the count.
+
+Whether a cell that does not follow should end the run, or be recorded while the run goes on, is point 5 below.
+
+### What the judge holds, from the raw words
+
+What it holds of every write already — the stream made again from reading B and the write list, A against B, C
+against what was sent, STAT, the gates, the codes — and of the step:
+
+1. **The lists and the block are the step's own**: one address, one place of one bit, two entries, the flip the one
+   the rule above gives for the stored map. (The judge of S4.0 and S4.1 fails a block that names a place; that
+   stays so for their runs.)
+2. **Reading B's bit at the place** is what the cell holds before each flip; **reading C differs from reading B in
+   that one bit** and in no other of the 202 words, at both writes.
+3. **The frames, state by state, against state 0**: in state 1 exactly one bit of the 72 frames differs, the place;
+   in states 2 and 3 none.
+4. **The frames against what S2.3 stored for the RAM all zero**, in every state of both runs (the check section 22
+   made for `s4_1c`, given each state's own RAM): the bits that differ are the cells the RAM holds set in that
+   state, as the design read them, and no other bit — 0, 1, 0, 0 in `s4_2a`; 256, 255, 256, 256 in `s4_2b`.
+5. **The design**: the RAM as the log's own readings have it in each set of readings — the state's, with the one
+   cell changed between the two writes and at no other time; the count of writes 0 (64) in every reading; the shift
+   registers as loaded; the counter going on; the identification.
+6. The five registers before and after; every status word, the two bits that record an edge of INIT among them;
+   bit 5 where it showed.
+
+### What may come out, said beforehand
+
+1. **Pass.** At both writes the frame reads back with the one bit changed and nothing else; the design reads the
+   changed value at that address and nothing else changed; after the second write everything is as in state 0. For
+   that cell the located bit is the cell, from both sides. S4.3 is proposed.
+2. **The guard or the bounds refuse the stream**, or **a gate fails**: nothing is sent. A fault of ours.
+3. **A and B differ.** Nothing is sent. At the second write this would say the changed frame does not read the
+   same twice: a finding, and S4 stops.
+4. **The transfer does not end, ends with an error bit, or `PCFG_DONE` drops.** The run ends there; no access to the
+   design follows; the board is switched off and on. A frame with a bit changed is not taken as a frame sent back
+   as read is. A finding of weight; S4 stops.
+5. **Reading C is reading B: the bit did not change.** The run ends there. With S4.1 this would leave open whether
+   any frame this project sent was written. S4 stops for a proposal of its own.
+6. **Reading C has the bit changed and another bit with it**, in F or in the frame after it. The run ends there; the
+   judge lists the bits. Among what this could be: the device changing a word of its own in a frame it is given.
+7. **STAT after a write is another word.** The run ends there (section 14, outcome 12).
+8. **An edge of INIT is recorded** after a write. The prober goes on; the judge fails the run.
+9. **The frame has the bit changed and the design reads the old value at the cell's address.** The prober stops at
+   that reading; the frame stays as written until the board is switched off. The bit is what readback shows of the
+   cell and not what sets it — the opposite of what S4 set out to confirm. A finding of weight; S4 stops.
+10. **The design reads the changed value, and something else through the design is not as planned**: another
+    address of the RAM, an output of the shift registers, the count of writes, the identification. The prober
+    stops at that reading. A write of one bit disturbs the design.
+11. **After the second write the frame is as before and the design still reads the changed value**, or the other
+    way round. The prober stops at reading C or at the design's reading, whichever fails first.
+12. **An access to the design after a write does not return.** `SM10 start` and nothing more; the console log and
+    the fact are stored (section 14, outcome 15).
+13. **The counter did not go on, or went back.** The judge fails the run.
+14. **A frame of the two columns differs from state 0 where it should not**: more than the one bit in state 1, any
+    bit in states 2 or 3. The judge fails the run and lists the bits. The prober does not see this — it reads
+    those frames and compares none of them.
+15. **A register at the end is not what it was at the start**, or **the reference frame differs**: as in S4.1.
+16. **Bit 5.** In S4.1's three runs it showed after the same two reads of the shift registers' column in every
+    state and nowhere else, and cleared each time. If it shows there again and nowhere else: as before. **If it
+    shows anywhere else** — after a write's transfer, after reading C, after a read of the RAM's column with the
+    bit changed — it is recorded and cleared alone as always, the run is not failed for it, and it is reported with
+    the result; `s4_2b` then waits for the owner. If it does not clear, the run ends there as in every stage.
+
+### What S4.2 will not show
+
+- Any cell but the two (S4.3), or anything of the other three frames as the target of a write.
+- Whether the second frame of the stream is written: it is the frame that was there, either way.
+- That a write leaves alone what is not read: every frame outside the two columns (section 15, point 6).
+- A write while user logic reads or writes the RAM: every write is made with the design idle.
+- More than one bit changed in a frame; a LUT used as logic (S5); the shift registers (S4.4).
+
+### What has to be built, and in what order
+
+1. **The lists** (`host/s4_1_states.py` or a program beside it): the two kinds, the rule for the cell, the block with
+   its one place, the four states; the numbers of the frame written as section 22 has them. **The judge**: the six
+   points above; the check against S2.3's frames given each state's RAM. **Two sets, two layouts, the run script's
+   entries.** `tests/test_s2_numbers.py` goes on holding that no number of the part stands in a program.
+2. **The twin**: the model of a write is there (section 16), and most of the outcomes above have a switch. What is
+   missing is added — at the least a frame that takes the bit while the cell does not follow (9), and a cell that
+   stays changed when the frame goes back (11). The twin is not part of the image.
+3. **The image is meant to stay as it is** (`413c28e3…6189`): the flip, the places and the budget are in it since
+   S4.0 and were tested then. If building shows it must change, that is reported before anything else is done,
+   and section 8's rule holds: the mutants of what changed and every mutant of the prober and of the write guards
+   again.
+4. Tests; mutants of everything new and changed, screened as they are written.
+5. The "as built" section here, and the review (point 9 below).
+6. **The mutant tool on what it has not judged**, on the owner's server, before the board — as for `s4_1c`. Not the
+   complete set (section 18).
+7. On the owner's word: `s4_2a`. Then `s4_2b` as point 10 below says.
+
+### For the owner
+
+1. **The cut: two runs**, `s4_2a` (the RAM as loaded; a cell from 0 to 1 and back) and `s4_2b` (every cell set by user
+   logic; a cell from 1 to 0 and back). Section 5 outlined one run with both. I recommend two: each is then a run
+   of S4.1 that passed, with the flip as the one new thing, and the second is not made if the first did not pass.
+   *The other way:* one run, four writes, the RAM set by user logic to a state with zeros and ones in the frame.
+2. **Four states and two writes a run**; the same bit flipped twice; both columns read in every state.
+3. **The cells by the rule above** — the lowest-numbered cell of the frame, and the highest-numbered in its other
+   word; cells 8 and 190 by the stored map.
+4. **The bounds**: one address, one place of one bit, two writes.
+5. **A cell that does not follow ends the run** — every reading of the design is held by the prober, as in S4.1.
+   I recommend it: it is section 7's rule as agreed, and the second write is then made only into a design that
+   read as planned. It costs, in that case, the readings and frames after it and a switching off and on.
+   *The other way:* the reading at the cell's address is recorded and not held; the run goes on, writes the bit
+   back, and the judge says what the design read. More is learned from the one run if the cell does not follow;
+   the prober writes a second time though the first write did not do what was planned.
+6. **What the judge holds** — the six points; the frames of every state against S2.3's, in both runs.
+7. **The image is not changed**; if it has to be, the owner hears of it first.
+8. **Mutants**: the new and the moved ones judged by the tool on the server before the board; not the complete set.
+9. **A review before the board.** The review of S4.0 and S4.1 found the gravest fault of that step (section 17). I
+   recommend an external review of the "as built" commit of S4.2 as well, before the mutants are run; whether one is
+   made is the owner's to say.
+10. **Words for the board**: S4.2 on one. `s4_2a` first; `s4_2b` only if `s4_2a`'s verdict is PASS, it is stored and
+    committed, and its result has been read with nothing in it that this section says waits for the owner (outcome
+    16). *The other way:* a word for each run.
+11. **After a stop in a run that wrote**, the board is switched off and on by hand (section 13, point 7) — in
+    outcomes 4 to 7 and 9 to 11 that is asked of the owner.
+12. **What S4.2 will not show**, as listed.
+
+If this is agreed, the host side is built in the order above and its "as built" section is what the owner sees
+next.
+

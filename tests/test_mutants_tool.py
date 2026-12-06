@@ -338,6 +338,14 @@ NEAR = ("import sys, unittest\nfrom pathlib import Path\nsys.path.insert(0, str(
         "class Near(unittest.TestCase):\n    def test_f(self):\n        self.assertEqual(src.f(1), 2)\n\n    def test_f_again(self):\n        self.assertEqual(src.f(2), 3)\n")
 FAR = NEAR.replace("class Near", "class Far").replace("test_f_again", "test_g2").replace("test_f", "test_g").replace("src.f(1), 2", "src.g(1), 2").replace("src.f(2), 3", "src.g(2), 4")
 EMPTY = "import unittest\n"
+# a test that passes only where no run before it was made in the tree: it leaves a file, in a directory it makes
+LEAVES = ("\n\nclass Leaves(unittest.TestCase):\n    def test_nothing_was_left(self):\n        left = Path(__file__).resolve().parents[1] / \"built\" / \"left.txt\"\n"
+          "        self.assertFalse(left.exists(), \"a run before this one left a file here\")\n        left.parent.mkdir()\n        left.write_text(\"left\")\n")
+
+
+def mock_made(m, tree: Path, made):
+    from unittest import mock
+    return mock.patch.dict(m.MADE, {tree: frozenset(made)})
 
 
 class TheToolRunOnAMadeUpTree(unittest.TestCase):
@@ -459,6 +467,47 @@ class TheToolRunOnAMadeUpTree(unittest.TestCase):
                 self.assertEqual((rc, len(lines)), (2, 3))
                 self.assertTrue(lines[1].startswith(says), lines[1])
                 self.assertEqual(lines[2], "tests that are to be the nearest to a mutant do not pass without one; nothing below would mean anything")
+
+    def test_what_a_run_left_in_a_copy_is_gone_before_the_next(self) -> None:
+        """2026-12-06: tests build into the tree they run in, and some read what the run before left. In a copy that
+        had held a mutant of the prober, the tests of the next mutant read that mutant's image and sets and failed
+        for it. Here the near file has a test that fails wherever a run was made before it: the tool runs the whole
+        suite and then the near file in one copy, then two mutants, one in each of its two copies — the second of them
+        with its near tests first and then the whole suite — and at the end the whole suite in both."""
+        root = self.tree()
+        (root / "tests" / "test_near.py").write_text(NEAR + LEAVES)
+        rc, lines, copies, m = self.run_tool(root=root, mutants=self.MUTANTS[:2])
+        self.assertEqual(lines[:2], ["unmutated: Ran 5 OK; 0 test(s): ", "unmutated, test_near.py: Ran 3 OK; 0 test(s): "])
+        self.assertEqual([(line.split()[0], line[72:]) for line in lines[2:4]],
+                         [("KILLED", "Ran 3 FAILED (failures=2); 2 test(s): f, f_again [test_near.py]"),     # the two tests the mutant fails, and not a third
+                          ("KILLED", "Ran 5 FAILED (failures=2); 2 test(s): g, g2")])                         # after its near tests had passed in that copy
+        self.assertEqual(lines[4:], ["restored: Ran 5 OK; 0 test(s):  (2 copies)", "judged by their nearest tests alone: 1; by the whole suite: 1", "2 mutants, 0 survived"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(m.MADE, {}, "the tool keeps no list of a copy it has removed")
+
+    def test_a_copy_is_made_as_it_was_and_what_was_in_it_stays(self) -> None:
+        root = self.tree()
+        m = tool()
+        made = m.within(root)
+        self.assertEqual(made, {"src.py", "tests", "tests/test_near.py", "tests/test_far.py", "tests/test_empty.py"})
+        self.assertEqual(m.as_made(root, made), [], "nothing was left: nothing is taken out")
+        (root / "built" / "twin").mkdir(parents=True)
+        for name in ("built/image.bin", "built/twin/twin", "tests/left.json", "left.txt"):
+            (root / name).write_text("left")
+        (root / "src.py").write_text(SRC + "# changed\n")
+        self.assertEqual(sorted(m.as_made(root, made)), ["built", "left.txt", "tests/left.json"], "a directory that was left is named once, with all in it")
+        self.assertEqual(m.within(root), made)
+        self.assertEqual((root / "src.py").read_text(), SRC + "# changed\n", "a file that was there is not touched: the mutant is in one")
+        self.assertEqual(m.as_made(root, made), [])
+
+    def test_a_tree_that_is_no_copy_of_the_run_is_left_as_it_is(self) -> None:
+        root = self.tree()
+        m = tool()
+        (root / "tests" / "test_near.py").write_text(NEAR + LEAVES)
+        self.assertEqual(m.suite(root, ("test_near.py",)), (False, "Ran 3 OK; 0 test(s): "))
+        self.assertEqual(m.suite(root, ("test_near.py",))[1], "Ran 3 FAILED (failures=1); 1 test(s): nothing_was_left", "the file the first run left is there")
+        with mock_made(m, root, m.within(root) - {"built", "built/left.txt"}):
+            self.assertEqual(m.suite(root, ("test_near.py",)), (False, "Ran 3 OK; 0 test(s): "), "in a copy of the run it is taken out first")
 
     def test_several_test_files_are_run_as_one(self) -> None:
         root = self.tree()

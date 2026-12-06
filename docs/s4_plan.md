@@ -1102,3 +1102,90 @@ same two bits for the twin's runs; I took them for bit 5 without looking, which 
    section 14 (point 1) was made to avoid.
 2. Nothing else is asked. The board stands at the U-Boot prompt with `s2a` loaded; S4.2 is not proposed yet.
 
+## 21. The mutant tool gave a mutant the failures of the mutant before it (2026-12-06)
+
+Found by comparing two records of the same run of mutants; corrected before anything else of S4 is built. Nothing
+here ran on a board.
+
+### What was seen
+
+The 832 mutants of section 18 were run twice: on a Colab machine (twelve copies of the tree at once; the record of
+section 18) and on the owner's server (two copies; begun earlier, ended 2026-12-06T04:39:46Z, eleven hours and a
+quarter). The server's record is now stored beside the other
+(`evidence/host_checks/mutants_2026-12-05_s4_chosen_server.txt`). Line for line: **the same 832 verdicts, in the
+same order — all killed.** Six lines differ. All six are mutants of the run script named `run s2:`, killed in both
+records; in the Colab record each has one or two failing tests more.
+
+### The cause
+
+Made again on the development machine, in a copy of the tree made as the tool makes its own:
+
+- The tests build into the tree they run in — the twin, the image, and the sets of expected values a run is given
+  (`build/prober/expected_*.json`), which the tests of the image write.
+- Four tests of `tests/test_s2_host.py` read a set *before* anything in that file has had the sets written: the
+  two that print the plan of a run from the command line, the one that gives the command line a set of another
+  design, and one that reads a set and then makes its run. They read what the run of tests before had left.
+- In a copy just made there is nothing: the four fail with an error, the file is not there. (The run after passes;
+  by then the file has been written.)
+- In a copy whose last run held a mutant of the prober, the sets are that mutant's — the hash of *its* image. The
+  run script refuses a set that is not the image's, and the two tests of the plan fail. With the source as
+  committed. The six lines are that: on the Colab machine, the mutant judged in that copy just before had been one
+  of the prober.
+
+**So the tool's verdict on a mutant could rest on the mutant before it.** A mutant its nearest tests let live could
+have been called KILLED for failures that were not its own.
+
+### Whether a stored verdict is wrong for it
+
+None was found.
+
+- The six: in the server's record each fails tests that read no set (two to fifty-one of them). Killed.
+- Every record of mutants stored (the 59 before this, and the server's) was searched for a kill that names only
+  tests of those four. One mutant has such lines, in five of the older records and in the server's: "a design that
+  is not staged is not refused", killed by the test of the command line with one error. Put into the tree as committed, alone, it gives that one error and nothing
+  else: the test is the one written for it, and the kill is its own.
+- The other 826 of this run have, in two runs that gave the mutants to the copies in different orders, the same
+  count of failures and the same tests named.
+- **Not examined:** records made on older trees may have had other tests of this kind than today's four. What is
+  known is what today's tests do (below).
+
+### What was changed
+
+1. **The tool** (`tests/mutants.py`, `as_made`): before every run of tests in a scratch copy, whatever was not in
+   the copy when it was made is taken out. The unmutated tree's tests and the tests of every mutant then begin from
+   the same state, and nothing of one run is there for the next. A file that was in the copy when it was made is
+   not touched (the mutant itself is in one); no test changes such a file (below).
+2. **The four tests** have the sets written before they read one (`sets_written`).
+   - My first correction did it once for the file. An older test refused that, rightly
+     (`tests/test_stage_designs.py`, from 2026-11-21): done once for a file, a failing test of the image keeps
+     every test of the file from running, and the tool calls the mutant BROKEN. It is done in each of the four.
+3. `tests/test_mutants_tool.py` has three tests more: on a made-up tree, a test that fails wherever a run was made
+   before it — the tool's whole run passes over it, in both copies; what `as_made` takes out and what it leaves; a
+   tree that is no copy of the run is not touched.
+   - The tool has no mutants of itself (a mutant of the tool would change what judges it). Six changes to the new
+     lines were tried by hand: the tool's tests fail for each. The first form of the new test let one of them
+     live — the copies after the first not being listed — and was made to use both copies.
+
+### What was run for it (`evidence/host_checks/tests_alone_2026-12-06.txt`)
+
+- **Every test file alone, from both states**: a copy just made, and a copy holding the image and the sets of
+  another source. On the tree as it was, 63 of the 64 pass from the first state and `tests/test_s2_host.py` fails
+  its four. On the tree as committed all 64 pass from both.
+  - The 64 were not all run again on the last tree: the three files that changed after were, in both states; the
+    record says which line is from which tree.
+  - No run changed a file that was in the copy when it was made; what the runs left lay in `build/prober` and
+    `build/ret2uboot` and nowhere else.
+- **The whole suite: 1,745 tests, OK (2 skipped), 1,042 s**, on the tree as committed, run alone.
+- **The tool as changed, on this tree, one copy:** every set of nearest tests the list has — 74 — unmutated, each
+  from the copy as made: all pass (2,850 s between them). Then two mutants one after the other in that copy, in
+  the order that went wrong: a mutant of the prober, then "a design that is not staged is not refused". The second
+  is killed with its one error; the two failures more of the Colab record are not there.
+
+### What this costs, and what is not done
+
+- Every run of a mutant's tests now builds the twin and the image again. On the development machine the 74 sets
+  took 2,850 s unmutated; no figure for the server is known yet.
+- **No mutant has been judged again.** The 832 verdicts stand by what is said above, not by a new run. The
+  complete set (section 13, point 8) has not been run on this tree or on any tree since section 18.
+- The mutant list is as it was: 2,558.
+

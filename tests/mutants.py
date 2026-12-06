@@ -2968,9 +2968,42 @@ def nearest(mutant) -> tuple[str, ...]:
     return ()
 
 
+MADE: dict[Path, frozenset[str]] = {}                # a scratch copy of this run: what was in it when it was made
+
+
+def within(tree: Path) -> frozenset[str]:
+    """Every file and directory of a tree, named from its root."""
+    return frozenset(os.path.relpath(os.path.join(d, n), tree) for d, dirs, files in os.walk(tree) for n in dirs + files)
+
+
+def as_made(tree: Path, made: frozenset[str]) -> list[str]:
+    """Take out of a scratch copy whatever was not in it when it was made, and say what that was.
+
+    (2026-12-06.) The tests build into the tree they run in: the twin, the image, the sets a run is given. Some tests
+    read such a file before the test that writes it has run — and then read what the run before left. In a copy
+    that had just held a mutant of the prober, that is the image and the sets of the mutant: the unmutated tree
+    failed two tests of tests/test_s2_host.py there, and a mutant judged next in that copy was given their failures.
+    Seen as six mutants with more failing tests on one machine than on another (docs/s4_plan.md, section 21); none
+    of the six was killed by those tests alone. A copy now begins every run as it was made, so the tests of a mutant
+    start from what the same tests started from when the tree was unmutated, and what they say is said of the mutant."""
+    gone: list[str] = []
+    for d, dirs, files in os.walk(tree):
+        for n in list(dirs):
+            if os.path.relpath(os.path.join(d, n), tree) not in made:
+                shutil.rmtree(os.path.join(d, n)); dirs.remove(n)
+                gone.append(os.path.relpath(os.path.join(d, n), tree))
+        for n in files:
+            if os.path.relpath(os.path.join(d, n), tree) not in made:
+                os.unlink(os.path.join(d, n))
+                gone.append(os.path.relpath(os.path.join(d, n), tree))
+    return gone
+
+
 def suite(tree: Path, files: tuple[str, ...] = ()) -> tuple[bool, str]:
     """A run of the suite in a tree: the whole of it, or the test files named and no others (each found as the whole
-    suite finds it)."""
+    suite finds it). In a scratch copy of this run, what an earlier run left there is taken out first (`as_made`)."""
+    if tree in MADE:
+        as_made(tree, MADE[tree])
     tmp = tree.parent / "tmp"                            # whatever a run of the suite leaves behind goes with it, also if it was cut short
     shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()
     outs: list[str] = []
@@ -3077,6 +3110,7 @@ def main() -> int:
     if free < NEEDS_FREE:
         print(f"only {free >> 20} MB free in {tempfile.gettempdir()}; {NEEDS_FREE >> 20} MB wanted before the mutants are run"); return 2
     first = scratch()
+    MADE[first] = within(first)
     killed, summary = suite(first)
     print(f"unmutated: {summary}", flush=True)
     if killed or not passed(summary):
@@ -3095,6 +3129,7 @@ def main() -> int:
     trees: queue.Queue = queue.Queue()                    # one scratch copy per worker; a mutant has a tree to itself while it runs
     all_trees = [first] + [scratch() for _ in range(jobs - 1)]
     for tree in all_trees:
+        MADE.setdefault(tree, within(tree))
         trees.put(tree)
 
     def one(mutant) -> tuple[bool, str, str]:
@@ -3130,6 +3165,7 @@ def main() -> int:
     print(f"judged by their nearest tests alone: {by['nearest']}; by the whole suite: {by['whole']}")
     print(f"{len(chosen)} mutants, {survivors} survived")
     for tree in all_trees:
+        MADE.pop(tree, None)
         shutil.rmtree(tree.parent, ignore_errors=True)
     return 1 if survivors or dirty else 0
 

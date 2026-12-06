@@ -1,0 +1,171 @@
+# Every test file alone, in a scratch copy made as the mutant tool makes its own - and the tool as changed, on every set of nearest tests (2026-12-06;
+#   docs/s4_plan.md, section 21). Nothing here ran on a board; SELFMAP_NO_BOARD=1 throughout; one thing at a time on the development machine (Python 3.12.3).
+#
+# PART 1 - each of the 64 test files run alone (python3 -B -m unittest discover -s tests -p <file>, the tool's own environment), from two states of the copy:
+#   fresh: the copy as tests/mutants.py scratch() makes it - nothing that tests build is in it (no build/prober, no build/ret2uboot).
+#   stale: build/prober as the tests of the image leave it for ANOTHER source - prober/sm.h with C_W_MARK 0x46 for 0x45, tests/test_prober_image.py run
+#          (10 OK), the source put back - so an image (sha256 92cae4358a6f...) and sets that are not the tree's, older than the source. What a mutant
+#          of the prober leaves in a copy.
+#   Before each run everything that was not in the copy when it was made was removed. No run changed a file that was in the copy when it was made;
+#   what the runs left was in build/prober and build/ret2uboot and nowhere else.
+# Three runs, since the tree changed on the way:
+#   (a) fresh, all 64, on the tree of 49f0006 (before anything was changed): 63 pass; tests/test_s2_host.py fails four tests, each with FileNotFoundError
+#       for build/prober/expected_s2_0.json or expected_s2_1.json.
+#   (b) stale, all 64, on the tree with a first correction (the sets written once for the file, in setUpModule): 63 pass; tests/test_stage_designs.py
+#       fails the test that forbids exactly that (a test of the image that fails would keep every test of the file from running).
+#   (c) fresh and stale, the three files that differ between those trees and the tree committed, on the tree committed: all pass.
+#   The columns below: fresh is (a), stale is (b), but for the three files of (c), whose lines are (c) and are marked; what (a) and (b) said of them is above.
+# file                                  fresh                                   s      stale                                   s
+test_board_evidence.py                 Ran 34 OK                                27.1   Ran 34 OK                                27.0
+test_diag.py                           Ran 21 OK                                 9.8   Ran 21 OK                                10.7
+test_evidence_audit.py                 Ran 6 OK                                123.2   Ran 6 OK                                122.9
+test_grade_s1b1.py                     Ran 5 OK                                  1.0   Ran 5 OK                                  0.9
+test_grade_s2.py                       Ran 30 OK (skipped=1)                     1.2   Ran 30 OK (skipped=1)                     1.2
+test_grade_s3.py                       Ran 30 OK (skipped=1)                     3.2   Ran 30 OK (skipped=1)                     3.2
+test_mutants_tool.py                   Ran 32 OK                                 5.7   Ran 32 OK                                 5.8  (c)
+test_pl_s2a.py                         Ran 17 OK                                 5.4   Ran 17 OK                                 5.4
+test_pl_s2b.py                         Ran 14 OK                                26.7   Ran 14 OK                                26.7
+test_pl_s3a.py                         Ran 18 OK                                 4.8   Ran 18 OK                                 4.8
+test_pl_s3b.py                         Ran 23 OK                                85.8   Ran 23 OK                                78.7
+test_prober_dirty.py                   Ran 3 OK                                  5.4   Ran 3 OK                                  6.2
+test_prober_image.py                   Ran 10 OK                                 1.8   Ran 10 OK                                 1.8
+test_prober_packets.py                 Ran 18 OK                                 1.6   Ran 18 OK                                 1.7
+test_prober_s1b0.py                    Ran 15 OK                                 1.0   Ran 15 OK                                 1.4
+test_prober_s1b0b.py                   Ran 13 OK                                 1.0   Ran 13 OK                                 1.1
+test_prober_s1b1.py                    Ran 22 OK                                 2.3   Ran 22 OK                                 1.9
+test_prober_s2.py                      Ran 38 OK                                 1.2   Ran 38 OK                                 1.2
+test_prober_s2_2.py                    Ran 57 OK                                 2.3   Ran 57 OK                                 2.6
+test_prober_s2_3.py                    Ran 39 OK                                 2.4   Ran 39 OK                                 2.3
+test_prober_s3_0.py                    Ran 14 OK                                 2.5   Ran 14 OK                                 2.5
+test_prober_s4.py                      Ran 56 OK                                 6.8   Ran 56 OK                                 6.8
+test_prober_twin.py                    Ran 22 OK                                 1.0   Ran 22 OK                                 1.1
+test_ps_look.py                        Ran 13 OK                                 0.8   Ran 13 OK                                 0.8
+test_ret2uboot.py                      Ran 11 OK                                 0.4   Ran 11 OK                                 0.4
+test_s1_census.py                      Ran 27 OK                                10.8   Ran 27 OK                                10.8
+test_s1a_host.py                       Ran 18 OK                                 1.5   Ran 18 OK                                 1.6
+test_s1a_run.py                        Ran 50 OK                                78.6   Ran 50 OK                                78.1
+test_s1b0_host.py                      Ran 15 OK                                 8.0   Ran 15 OK                                 7.9
+test_s1b0b_host.py                     Ran 20 OK                                 7.1   Ran 20 OK                                 7.3
+test_s1b1_host.py                      Ran 27 OK                                13.7   Ran 27 OK                                13.7
+test_s1b2.py                           Ran 28 OK                                16.9   Ran 28 OK                                16.7
+test_s1b2_closed.py                    Ran 13 OK                                 3.0   Ran 13 OK                                 3.0
+test_s1b2_end.py                       Ran 17 OK                                 4.0   Ran 17 OK                                 4.0
+test_s1b3.py                           Ran 24 OK                                20.3   Ran 24 OK                                20.3
+test_s1b3a.py                          Ran 24 OK                                 5.0   Ran 24 OK                                 5.0
+test_s1b4.py                           Ran 23 OK                                11.2   Ran 23 OK                                11.2
+test_s1b4a.py                          Ran 21 OK                                 5.3   Ran 21 OK                                 5.3
+test_s1b5.py                           Ran 18 OK                                 8.4   Ran 18 OK                                 8.4
+test_s1b5a.py                          Ran 18 OK                                 6.0   Ran 18 OK                                 6.0
+test_s1b6a.py                          Ran 17 OK                                 7.2   Ran 17 OK                                 7.2
+test_s2_2_host.py                      Ran 98 OK                                51.8   Ran 98 OK                                51.8
+test_s2_3_host.py                      Ran 121 OK                               70.0   Ran 121 OK                               70.0
+test_s2_4_host.py                      Ran 38 OK                                34.3   Ran 38 OK                                34.3
+test_s2_4_part2.py                     Ran 39 OK                                40.7   Ran 39 OK                                40.8
+test_s2_4_predict.py                   Ran 19 OK                                 3.8   Ran 19 OK                                 3.8
+test_s2_4_states.py                    Ran 14 OK                                 1.1   Ran 14 OK                                 1.0
+test_s2_5_host.py                      Ran 45 OK (skipped=1)                    55.1   Ran 45 OK (skipped=1)                    55.1
+test_s2_5_part2.py                     Ran 40 OK (skipped=1)                   163.5   Ran 40 OK (skipped=1)                   164.0
+test_s2_5_predict.py                   Ran 9 OK                                  0.2   Ran 9 OK                                  0.2
+test_s2_host.py                        Ran 46 OK                                 9.6   Ran 46 OK                                 9.6  (c)
+test_s2_numbers.py                     Ran 5 OK                                  0.3   Ran 5 OK                                  0.3
+test_s3_1_host.py                      Ran 48 OK                                20.1   Ran 48 OK                                20.1
+test_s3_2_host.py                      Ran 42 OK                                35.6   Ran 42 OK                                35.6
+test_s3_3_host.py                      Ran 39 OK                                13.6   Ran 39 OK                                13.6
+test_s3_4_host.py                      Ran 37 OK                                38.9   Ran 37 OK                                38.9
+test_s3_4_part2.py                     Ran 46 OK                                56.2   Ran 46 OK                                56.3
+test_s3_4_predict.py                   Ran 15 OK                                 0.7   Ran 15 OK                                 0.7
+test_s3_4_states.py                    Ran 19 OK                                10.7   Ran 19 OK                                10.6
+test_s4_host.py                        Ran 77 OK                                16.3   Ran 77 OK                                16.3
+test_scratch_dirs.py                   Ran 3 OK                                  0.2   Ran 3 OK                                  0.2
+test_stage_designs.py                  Ran 8 OK (skipped=1)                      2.7   Ran 8 OK (skipped=1)                      2.7  (c)
+test_status_seen.py                    Ran 14 OK                                 0.8   Ran 14 OK                                 0.8
+test_suite_environment.py              Ran 2 OK                                  0.0   Ran 2 OK                                  0.0
+# (a) took 1154 s, (b) 1150 s. tests/test_s2_host.py in (a): Ran 46 FAILED (errors=4); 4 test(s): a_frame_whose_bytes_spell_an_exception_is_p, a_staged_design_that_is_not_the_set_s_is_re
+#   tests/test_stage_designs.py in (b): Ran 8 FAILED (failures=1, skipped=1); 1 test(s): no_test_class_makes_build_ready_once_for_al
+#
+# PART 2 - the tool as changed (it takes out of a copy, before every run, what was not there when the copy was made), on the tree committed, one copy:
+#   every set of nearest tests the list of 2,558 mutants has - 74 - unmutated, through the tool's own suite(); the copy had 2958 files and directories when made.
+#   Then two mutants one after the other in that copy, judged by the tool's own judged(): a mutant of the prober, and after it the mutant of the run script
+#   whose nearest tests read the sets - the order in which, before, the second was given two failures that were the first's.
+unmutated, test_diag.py: Ran 21 OK  [10.5 s]
+unmutated, test_diag.py test_s1b2_end.py: Ran 38 OK  [13.1 s]
+unmutated, test_grade_s1b1.py: Ran 5 OK  [1.0 s]
+unmutated, test_grade_s2.py: Ran 30 OK (skipped=1)  [1.4 s]
+unmutated, test_grade_s3.py: Ran 30 OK (skipped=1)  [3.6 s]
+unmutated, test_prober_packets.py: Ran 18 OK  [1.8 s]
+unmutated, test_prober_packets.py test_s2_2_host.py: Ran 116 OK  [56.5 s]
+unmutated, test_prober_s1b0.py test_prober_s2.py test_prober_s1b1.py test_prober_s2_2.py: Ran 132 OK  [4.3 s]
+unmutated, test_prober_s1b1.py test_s1b2.py test_s1b4a.py test_diag.py test_s1_census.py: Ran 119 OK  [42.7 s]
+unmutated, test_prober_s2.py: Ran 38 OK  [1.2 s]
+unmutated, test_prober_s2.py test_s2_host.py test_prober_s2_2.py test_prober_s3_0.py test_s2_2_host.py: Ran 253 OK  [66.8 s]
+unmutated, test_prober_s2_2.py test_prober_s1b1.py test_s1b0b_host.py: Ran 99 OK  [10.5 s]
+unmutated, test_prober_s2_2.py test_s2_2_host.py test_prober_twin.py: Ran 177 OK  [57.5 s]
+unmutated, test_prober_s2_3.py test_s2_3_host.py test_s1b5a.py: Ran 178 OK  [82.8 s]
+unmutated, test_prober_s3_0.py: Ran 14 OK  [2.7 s]
+unmutated, test_prober_s3_0.py test_s1b5a.py: Ran 32 OK  [7.6 s]
+unmutated, test_prober_s4.py test_s4_host.py: Ran 133 OK  [23.1 s]
+unmutated, test_prober_twin.py test_prober_packets.py test_diag.py test_s1b5a.py test_prober_s1b0.py test_s1a_host.py test_s1b2.py test_prober_s2_2.py test_s1b1_host.py: Ran 224 OK  [49.6 s]
+unmutated, test_ps_look.py: Ran 13 OK  [0.9 s]
+unmutated, test_s1_census.py: Ran 27 OK  [11.7 s]
+unmutated, test_s1_census.py test_s1b3a.py test_s1b1_host.py test_s1b5a.py: Ran 96 OK  [33.4 s]
+unmutated, test_s1_census.py test_s1b5.py test_prober_s1b1.py test_s1b3a.py: Ran 91 OK  [24.4 s]
+unmutated, test_s1a_host.py: Ran 18 OK  [1.6 s]
+unmutated, test_s1a_run.py: Ran 50 OK  [84.7 s]
+unmutated, test_s1a_run.py test_s1b5a.py test_s1b0_host.py test_s1b2_end.py test_s1b0b_host.py test_s1b1_host.py test_s2_2_host.py: Ran 245 OK  [172.4 s]
+unmutated, test_s1b0_host.py test_s1b2_end.py: Ran 32 OK  [11.2 s]
+unmutated, test_s1b0b_host.py: Ran 20 OK  [7.7 s]
+unmutated, test_s1b0b_host.py test_diag.py: Ran 41 OK  [16.7 s]
+unmutated, test_s1b1_host.py test_s1b2.py test_s1b2_closed.py test_diag.py test_s1b4a.py test_s1_census.py: Ran 137 OK  [56.5 s]
+unmutated, test_s1b2.py: Ran 28 OK  [18.3 s]
+unmutated, test_s1b2.py test_s1b3.py: Ran 52 OK  [36.6 s]
+unmutated, test_s1b2.py test_s1b4.py: Ran 51 OK  [26.9 s]
+unmutated, test_s1b2.py test_s1b4a.py: Ran 49 OK  [21.0 s]
+unmutated, test_s1b2_closed.py: Ran 13 OK  [3.0 s]
+unmutated, test_s1b2_end.py: Ran 17 OK  [4.1 s]
+unmutated, test_s1b3.py: Ran 24 OK  [20.7 s]
+unmutated, test_s1b3.py test_s1b2.py test_s1b2_closed.py: Ran 65 OK  [37.5 s]
+unmutated, test_s1b3.py test_s1b4a.py: Ran 45 OK  [24.5 s]
+unmutated, test_s1b3a.py: Ran 24 OK  [5.0 s]
+unmutated, test_s1b4.py: Ran 23 OK  [11.3 s]
+unmutated, test_s1b4.py test_s1_census.py: Ran 50 OK  [20.6 s]
+unmutated, test_s1b4a.py: Ran 21 OK  [5.4 s]
+unmutated, test_s1b5.py: Ran 18 OK  [8.5 s]
+unmutated, test_s1b5a.py: Ran 18 OK  [6.0 s]
+unmutated, test_s1b5a.py test_diag.py: Ran 39 OK  [14.7 s]
+unmutated, test_s1b5a.py test_diag.py test_prober_s2_2.py test_prober_s2.py: Ran 134 OK  [17.2 s]
+unmutated, test_s1b6a.py: Ran 17 OK  [7.2 s]
+unmutated, test_s2_2_host.py: Ran 98 OK  [52.1 s]
+unmutated, test_s2_3_host.py: Ran 121 OK  [70.4 s]
+unmutated, test_s2_4_host.py: Ran 38 OK  [34.3 s]
+unmutated, test_s2_4_host.py test_s2_4_part2.py: Ran 77 OK  [73.7 s]
+unmutated, test_s2_4_part2.py: Ran 39 OK  [41.1 s]
+unmutated, test_s2_4_part2.py test_s2_4_states.py test_s2_4_host.py: Ran 91 OK  [74.1 s]
+unmutated, test_s2_4_predict.py test_s2_4_host.py: Ran 57 OK  [38.4 s]
+unmutated, test_s2_5_host.py: Ran 45 OK (skipped=1)  [55.9 s]
+unmutated, test_s2_5_host.py test_s2_5_part2.py: Ran 85 OK (skipped=1)  [219.3 s]
+unmutated, test_s2_5_part2.py: Ran 40 OK (skipped=1)  [164.5 s]
+unmutated, test_s2_5_part2.py test_s2_5_host.py: Ran 85 OK (skipped=1)  [219.3 s]
+unmutated, test_s2_5_predict.py: Ran 9 OK  [0.2 s]
+unmutated, test_s2_host.py: Ran 46 OK  [9.0 s]
+unmutated, test_s2_host.py test_s2_4_host.py test_s2_2_host.py: Ran 182 OK  [93.5 s]
+unmutated, test_s3_1_host.py: Ran 48 OK  [20.6 s]
+unmutated, test_s3_1_host.py test_s1b5a.py: Ran 66 OK  [26.3 s]
+unmutated, test_s3_2_host.py: Ran 42 OK  [38.6 s]
+unmutated, test_s3_3_host.py: Ran 39 OK  [14.6 s]
+unmutated, test_s3_4_host.py: Ran 37 OK  [42.1 s]
+unmutated, test_s3_4_host.py test_s3_4_part2.py: Ran 83 OK  [103.6 s]
+unmutated, test_s3_4_part2.py: Ran 46 OK  [61.7 s]
+unmutated, test_s3_4_predict.py: Ran 15 OK  [0.8 s]
+unmutated, test_s3_4_states.py test_s3_4_host.py test_s3_4_part2.py: Ran 102 OK  [114.2 s]
+unmutated, test_s4_host.py: Ran 77 OK  [17.4 s]
+unmutated, test_stage_designs.py: Ran 8 OK (skipped=1)  [2.7 s]
+unmutated, test_stage_designs.py test_pl_s3b.py: Ran 31 OK (skipped=1)  [113.8 s]
+unmutated, test_status_seen.py: Ran 14 OK  [0.9 s]
+KILLED   the poll limit is ignored below 5000                           Ran 224 FAILED (failures=1); 60 test(s): a_block_type_of_a_few_frames_is_an_answer, a_chain_is_asked_for_the_known_frames_from_ [test_prober_twin.py test_prober_packets.py test_diag.py test_s1b5a.py test_prober_s1b0.py test_s1a_host.py test_s1b2.py test_prober_s2_2.py test_s1b1_host.py]
+KILLED   run s2: a design that is not staged is not refused             Ran 182 FAILED (errors=1); 1 test(s): a_staged_design_that_is_not_the_set_s_is_re [test_s2_host.py test_s2_4_host.py test_s2_2_host.py]
+# all 74 pass (2850 s). The second mutant: one error, in the test that is there for it - as in a tree of its own
+#   (mutants_2026-12-05_s4_chosen_server.txt), and not the two failures more of mutants_2026-12-05_s4_chosen.txt. After the last run the copy held
+#   ['build/prober'] beyond what it was made with; taken out, it was as made: True.
+#
+# The whole suite on the tree committed, run alone before PART 2: Ran 1745 tests in 1041.859s, OK (skipped=2).
+# The two programs that made this record were written for it and are not in the tree (sha256 306ad8e6...13ec7e and 48854c45...666b2a); what they did is said above.

@@ -32,6 +32,17 @@ DISAGREE = ("but its raw words say", "the records imply", "the readings in its h
             "after the point where the schedule ends", "outside what the prober may touch", "never came to it", "access(es) follow it")
 
 
+def sets_written() -> None:
+    """The sets a run is given are written into the tree by the tests of the image. A test that reads a set before
+    it has made a run here — the command line's, and one that reads a set and then makes its run — read what the
+    run of tests before this one had left: nothing in a tree just made, and in a tree that had held another source,
+    that source's (2026-12-06, docs/s4_plan.md, section 21: the mutant tool gave a mutant the failures of the mutant
+    before it). Such a test has them written first. In the test and not once for the file or the class: a test of
+    the image that fails must fail the test that asked, and not keep others from running (tests/test_stage_designs.py)."""
+    import subprocess
+    subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+
+
 def judge6(r: Run, known=KNOWN, planned=None) -> dict:
     return s2_0_judge.judge(r.words, known, r.params if planned is None else planned)
 
@@ -461,6 +472,7 @@ class ThroughTheRunScript(unittest.TestCase):
         """Review of 7830797, as it was reproduced: a result the judge passes, and the run stopped while pulling it,
         at a line of the dump whose text column read `data abort`. S2.1 holds no frame to a known content, so the
         reference frame may be anything — here, those bytes at every alignment."""
+        sets_written()
         exp = json.loads(s1a_run.STAGES["s2_1"]["expected"].read_text())
         spell = ([0x61746164, 0x6F626120, 0x00007472, 0, 0] * 21)[:101]      # "data", " abo", "rt"
         rec, u, out = run("s2_1", card_has_s2a=True, frames={int(exp["params"][5], 16): spell})
@@ -499,6 +511,7 @@ class TheCommandLine(unittest.TestCase):
         return rc, buf.getvalue()
 
     def test_the_plan_of_s2_1_shows_the_first_access_and_where_it_stands(self) -> None:
+        sets_written()
         rc, text = self.main("--stage", "s2_1", "--dry-run")
         self.assertEqual(rc, 0)
         lines = text.splitlines()
@@ -510,12 +523,14 @@ class TheCommandLine(unittest.TestCase):
         self.assertIn("Dry run: nothing was sent.", text)
 
     def test_the_plan_of_s2_0_is_the_plan_of_every_run_with_the_carrier(self) -> None:
+        sets_written()
         rc, text = self.main("--stage", "s2_0", "--dry-run")
         self.assertEqual(rc, 0)
         self.assertIn("carrier.bit", text)
         self.assertNotIn("40000000", text)
 
     def test_a_staged_design_that_is_not_the_set_s_is_refused(self) -> None:
+        sets_written()
         exp = json.loads(s1a_run.STAGES["s2_1"]["expected"].read_text())
         tmp = Path(scratch_dirs.mkdtemp(prefix="smexp_"))
         for name, change in (("another hash", {"sha256": "0" * 64}), ("another size", {"bytes": exp["pl_design"]["bytes"] + 1}),

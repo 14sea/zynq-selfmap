@@ -537,7 +537,10 @@ class Image(unittest.TestCase):
                  "note": "the probe design s2a (pl/s2a), built here and loaded as an opaque file"}
         for name, kind, what in (("s4_0", s4_1_states.NONE, "S4.0: the image that can write, run with no write — S2.3's first state over the column of the RAM, and COR1 read"),
                                  ("s4_1a", s4_1_states.LOADED, "S4.1, the RAM as loaded: one frame of the RAM sent back as read, the frame after it with it"),
-                                 ("s4_1b", s4_1_states.SET, "S4.1, the RAM set by user logic first: the same write of a frame that is not the frame loaded")):
+                                 # s4_1b's words say what the run was meant to be. It was not that: the frame it wrote held no cell its state
+                                 # set (docs/s4_plan.md, section 20). The set is left as the run was given it; s4_1c is the run it was meant to be.
+                                 ("s4_1b", s4_1_states.SET, "S4.1, the RAM set by user logic first: the same write of a frame that is not the frame loaded"),
+                                 ("s4_1c", s4_1_states.ONES, "S4.1, every cell of the RAM set to one by user logic first: the same write, of a frame all of whose cells of the RAM are set")):
             plan_4 = s4_1_states.plan(kind, design, census, *maps)
             p40 = [0] * 32
             p40[0:10] = [0x31504D53, 1, 10, min(block0), max(block0), 0xB99, 0, len(plan_4["states"]), 0, 0x00200000]

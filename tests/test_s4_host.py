@@ -25,6 +25,7 @@ import s4_0_judge  # noqa: E402
 import s4_1_states as st  # noqa: E402
 import s4_1a_judge  # noqa: E402
 import s4_1b_judge  # noqa: E402
+import s4_1c_judge  # noqa: E402
 import s4_judge  # noqa: E402
 import test_prober_s2_2 as T8  # noqa: E402
 import test_prober_s2_3 as T9  # noqa: E402
@@ -47,8 +48,9 @@ def srl_cells() -> list[tuple[int, int, int, int, int, int]]:
 
 
 def as_stored(cells) -> dict:
-    """A map as an earlier step stored it, as far as S4 reads it: entries with an address frame/word/bit."""
-    return {"entries": [{"address": f"{far:#010x}/{word}/{bit}"} for _, _, far, word, bit, _ in cells]}
+    """A map as an earlier step stored it, as far as S4 reads it: entries with an address frame/word/bit, and the
+    number S2.3 gave the cell (64 x memory + RAM address)."""
+    return {"entries": [{"address": f"{far:#010x}/{word}/{bit}", "cell": st9.DEPTH * k + a} for a, k, far, word, bit, _ in cells]}
 
 
 RAM_MAP, SRL_MAP = as_stored(CELLS), as_stored(srl_cells())
@@ -78,9 +80,9 @@ def base_frames() -> dict:
 
 def known(kind: str, **over) -> dict:
     k = dict(DESIGN, census=CENSUS, ram_map=RAM_MAP, srl_map=SRL_MAP, registers_under_s2a=dict(UNDER))
-    if kind == st.NONE:
+    if kind in (st.NONE, st.ONES):
         k["frames_of_s2_3_state_0"] = base_frames()
-    else:
+    if kind != st.NONE:
         k["cor1_in_s4_0"] = COR1
     k.update(over)
     return {a: b for a, b in k.items() if b is not None}
@@ -120,15 +122,17 @@ class Plan(unittest.TestCase):
         self.assertEqual(p["reads"], s2_2_shares.reads_of(T9.COLUMN), "the column of the RAM alone")
         self.assertEqual(p["records"], 2 + 10 + len(p["reads"]))
 
-    def test_the_two_runs_that_write(self):
-        for kind, ram, made in ((st.LOADED, st9.base(), 0), (st.SET, st9.code(0), st9.DEPTH)):
+    def test_the_three_runs_that_write(self):
+        for kind, ram, made in ((st.LOADED, st9.base(), 0), (st.SET, st9.code(0), st9.DEPTH), (st.ONES, [15] * st9.DEPTH, st9.DEPTH)):
             p = plan(kind)
             e = p["entries"]
             marks = [(i, v) for i, (k, a, v) in enumerate(e) if k == st.A_MARK]
             self.assertEqual([v for _, v in marks], [st.MARK_FRAMES, st.MARK_END, st.MARK_WRITE, st.MARK_FRAMES, st.MARK_END, st.MARK_FRAMES, st.MARK_END],
                              "three states; the write in the middle one, before its frames")
             self.assertEqual([s["name"] for s in p["states"]], ["before", "the write", "after"])
-            self.assertEqual((p["writes"], p["write_list"], p["write"]), (1, [(F, st.FLIP_NONE)], {"address": F, "next": F + 1}))
+            there = [st9.DEPTH * k + a for a, k, far, _, _, _ in CELLS if far == F]
+            self.assertEqual((p["writes"], p["write_list"], p["write"]), (1, [(F, st.FLIP_NONE)], {
+                "address": F, "next": F + 1, "cells": len(there), "cells_set": sum(st9.cell(ram, n) for n in there)}))
             reg = st9.registers(DESIGN)
             data_writes = [i for i, (k, a, v) in enumerate(e) if k == st.A_WRITE and a == reg["RAM_DATA"]]
             self.assertEqual(len(data_writes), made)
@@ -143,6 +147,48 @@ class Plan(unittest.TestCase):
             self.assertEqual(p["reads"], s2_2_shares.reads_of(T9.COLUMN) + s2_2_shares.reads_of([0xB00 + m for m in range(6)]), "both columns")
             self.assertEqual(p["records"], 2 + 10 + 3 * len(p["reads"]) + 5)
             self.assertEqual(p["result_words"], p["hdr"] + p["records"] * 480)
+
+    def test_what_the_frame_written_holds_of_what_the_state_set(self):
+        """Section 20: the run `set` wrote a frame that held none of the cells its state set, and nothing here had
+        asked. The plan now says, of the frame written, how many cells of the RAM the map has there and how many of
+        them the state sets; `loaded` must set none, `ones` every one. On this made-up device the frame has 80 cells
+        and code state 0 sets 43 of them."""
+        there = sorted(st9.DEPTH * k + a for a, k, far, _, _, _ in CELLS if far == F)
+        self.assertEqual((len(there), st.cells_in(RAM_MAP, F)), (80, there))
+        self.assertEqual(st.cells_in(RAM_MAP, 0xA07), [])
+        self.assertEqual([(plan(k)["write"]["cells"], plan(k)["write"]["cells_set"]) for k in (st.LOADED, st.SET, st.ONES)], [(80, 0), (80, 43), (80, 80)])
+        self.assertEqual(st.written(st.SET, st9.base(), RAM_MAP, F), (80, 0), "the run `set` is held to no number")
+        self.assertEqual(st.written(st.SET, [15] * st9.DEPTH, RAM_MAP, F), (80, 80))
+        one = st9.single(there[0])
+        all_but_one = [v ^ w for v, w in zip([15] * st9.DEPTH, one)]
+        for kind, ram, said in ((st.ONES, st9.code(0), "is to write a frame whose cells are all set; its state sets 43 of the 80"),
+                                (st.ONES, all_but_one, "is to write a frame whose cells are all set; its state sets 79 of the 80"),
+                                (st.ONES, st9.base(), "is to write a frame whose cells are all set; its state sets 0 of the 80"),
+                                (st.LOADED, one, "is to write a frame none of whose cells is set; its state sets 1 of the 80"),
+                                (st.LOADED, [15] * st9.DEPTH, "is to write a frame none of whose cells is set; its state sets 80 of the 80")):
+            with self.assertRaisesRegex(ValueError, said):
+                st.written(kind, ram, RAM_MAP, F)
+        with self.assertRaisesRegex(ValueError, "has no cell of the RAM in the frame written, 0x00000a07"):
+            st.written(st.ONES, [15] * st9.DEPTH, RAM_MAP, 0xA07)
+        self.assertEqual(st.SET_IN_THE_FRAME_WRITTEN, {st.LOADED: "none", st.ONES: "all"})
+        self.assertEqual(st.SETS_THE_RAM, (st.SET, st.ONES))
+
+    def test_a_map_whose_entries_name_no_cell_is_refused(self):
+        first, second, *rest = [e for e in RAM_MAP["entries"] if e["address"].startswith(f"{F:#010x}/")]
+        other = [e for e in RAM_MAP["entries"] if not e["address"].startswith(f"{F:#010x}/")]
+        for name, changed, said in (("no number", [{"address": first["address"]}, second], "is of no cell of the RAM: None"),
+                                    ("a number that is none", [dict(first, cell=True), second], "is of no cell of the RAM: True"),
+                                    ("a cell the RAM has not", [dict(first, cell=256), second], "is of no cell of the RAM: 256"),
+                                    ("a cell below the first", [dict(first, cell=-1), second], "is of no cell of the RAM: -1"),
+                                    ("a cell twice in a frame", [first, dict(second, cell=first["cell"])], "has a cell twice in the frame 0x00000a03")):
+            with self.subTest(name):
+                with self.assertRaisesRegex(ValueError, said):
+                    st.cells_in({"entries": changed + rest + other}, F)
+        self.assertEqual(len(st.cells_in({"entries": [first, dict(other[0], cell=first["cell"])] + rest}, F)), 79, "a cell twice, in two frames, is not this function's to refuse")
+        with self.assertRaisesRegex(ValueError, "the stored map has no entries"):
+            st.cells_in({"entries": []}, F)
+        with self.assertRaisesRegex(ValueError, "is of no cell of the RAM"):
+            st.plan(st.LOADED, DESIGN, CENSUS, {"entries": [{"address": e["address"]} for e in RAM_MAP["entries"]]}, SRL_MAP)
 
     def test_the_block_of_a_run_that_writes_names_one_address_one_write_and_no_place(self):
         b = plan(st.LOADED)["wblk"]
@@ -221,7 +267,7 @@ class TheJudge(unittest.TestCase):
             self.assertEqual(v["frames"]["bits_that_differ"], 0)
 
     def test_what_the_verdict_of_a_write_says(self):
-        for kind in (st.LOADED, st.SET):
+        for kind in (st.LOADED, st.SET, st.ONES):
             p, r, v = clean(kind)
             w = v["writes"][0]
             self.assertEqual((w["address"], w["flip"], w["sent"], w["b_is_a"], w["stream_is_the_plan_s"], w["c_is_what_was_sent"], w["whole"]),
@@ -378,12 +424,154 @@ class TheJudgeAndWhatWentWrong(unittest.TestCase):
             v = judged(st.LOADED, p, r)
             self.assertEqual((v["verdict"], v["problems"]), ("PASS", []), fault)
 
-    def test_the_other_run_is_judged_the_same_way(self):
-        for fault, said in (("wother@1", "reading C was not what was sent"), ("wram@1", "the RAM reads")):
-            p, r = twin(st.SET, fault=fault)
-            v = judged(st.SET, p, r)
-            self.assertEqual(v["verdict"], "FAIL")
-            self.assertTrue(has(v, said))
+    def test_the_other_runs_are_judged_the_same_way(self):
+        for kind in (st.SET, st.ONES):
+            for fault, said in (("wother@1", "reading C was not what was sent"), ("wram@1", "the RAM reads")):
+                p, r = twin(kind, fault=fault)
+                v = judged(kind, p, r)
+                self.assertEqual(v["verdict"], "FAIL", (kind, fault))
+                self.assertTrue(has(v, said), (kind, fault))
+            self.assertEqual(clean(kind)[2]["pl"]["writes_to_the_ram_by_user_logic"], st9.DEPTH)
+        p, r, _ = clean(st.LOADED)
+        self.assertTrue(has(judged(st.ONES, p, r), "the list of accesses is not the one the step has for this design"))
+        p, r, _ = clean(st.SET)
+        v = judged(st.ONES, p, r)
+        self.assertTrue(has(v, "the list of accesses is not the one the step has for this design"))
+        self.assertTrue(has(v, "cell(s) of the RAM read as S2.3 stored them for the RAM all zero, and this run sets them"), "a run that set half the cells, held to the run that sets all")
+
+
+def by_states(r: Run, p: dict) -> dict:
+    """The frames of a run by state and address, as the judge of the step has them: read here from the records."""
+    got: dict = {}
+    s4_judge.judge(r.words, known(st.ONES), planned(p, r), rest=lambda c: got.update(c=c) or s4_judge.step(c, st.ONES))
+    out: dict = {}
+    for rec in got["c"]["recs"]:
+        if rec["kind"] == 0 and rec["op"] < 0x100 and rec["code"] == 0:
+            for j, frame in enumerate(rec["frames"]):
+                out.setdefault(rec["repeat"], {})[rec["far"] + j] = list(frame)
+    return out
+
+
+class TheFrameWrittenIsNotTheFrameLoaded(unittest.TestCase):
+    """The run that sets every cell of the RAM (section 22): its frames against those S2.3 stored for the RAM all
+    zero, and the bits that differ against S2.3's map. On the made-up device: 256 cells in three frames, 80 of them in
+    the frame written; S2.3's first state read the seven frames of the column."""
+
+    PLACES = {(far, word, bit): st9.DEPTH * k + a for a, k, far, word, bit, _ in CELLS}
+
+    def test_every_cell_differs_at_its_place_and_nothing_else_does(self):
+        p, r, v = clean(st.ONES)
+        self.assertEqual(v["frames"].get("against_s2_3_s_first_state"), {
+            "frames_s2_3_stored": 7, "cells_the_state_sets": 256,
+            "states": [{"state": s, "frames_held": 7, "bits_that_differ": 256, "of_them_cells_the_state_sets": 256, "in_the_frame_written": 80} for s in range(3)],
+            "frame_written": {"address": f"{F:#010x}", "cells": 80, "cells_the_state_sets": 80}})
+        for kind in (st.NONE, st.LOADED, st.SET):
+            self.assertNotIn("against_s2_3_s_first_state", clean(kind)[2]["frames"], kind)
+
+    def test_the_function_on_frames_made_up_for_it(self):
+        p, r, _ = clean(st.ONES)
+        frames, base, ones = by_states(r, p), base_frames(), [15] * st9.DEPTH
+        self.assertEqual(sorted(frames), [0, 1, 2])
+        got = s4_judge.against_the_base(frames, base, RAM_MAP, ones, F)
+        self.assertEqual((got["problems"], len(got["said"]["states"])), ([], 3))
+        # a run that set the cells of code state 0, held to that state: the bits that differ are those cells, and no problem
+        ps, rs, _ = clean(st.SET)
+        got = s4_judge.against_the_base(by_states(rs, ps), base, RAM_MAP, st9.code(0), F)
+        self.assertEqual(got["problems"], [])
+        self.assertEqual((got["said"]["cells_the_state_sets"], got["said"]["frame_written"]), (128, {"address": f"{F:#010x}", "cells": 80, "cells_the_state_sets": 43}))
+        self.assertEqual([(x["bits_that_differ"], x["of_them_cells_the_state_sets"], x["in_the_frame_written"]) for x in got["said"]["states"]], [(128, 128, 43)] * 3)
+        # and held to the run that sets none: every one of those bits is a problem, and none is passed over as a cell
+        got = s4_judge.against_the_base(by_states(rs, ps), base, RAM_MAP, st9.base(), F)
+        self.assertEqual(len(got["problems"]), 3)
+        self.assertRegex(got["problems"][0], r"^state 0: 128 bit\(s\) differ from what S2.3 stored for the RAM all zero that are no cell this run sets — the first: "
+                                             r"0x00000a0\d, word \d+, bit \d+, which the map has as cell \d+$")
+
+    def test_a_bit_that_is_no_cell_and_a_cell_that_is_not_set(self):
+        p, r, _ = clean(st.ONES)
+        frames, base, ones = by_states(r, p), base_frames(), [15] * st9.DEPTH
+        (far, word, bit), n = min(self.PLACES.items())
+        no_cell = next((F, w, b) for w in range(101) for b in range(32) if (F, w, b) not in self.PLACES)
+        # in the run's frames, in the last state only
+        there = json.loads(json.dumps({s: {str(a): f for a, f in fr.items()} for s, fr in frames.items()}))
+        changed = {int(s): {int(a): f for a, f in fr.items()} for s, fr in there.items()}
+        changed[2][far][word] ^= 1 << bit
+        changed[2][no_cell[0]][no_cell[1]] ^= 1 << no_cell[2]
+        got = s4_judge.against_the_base(changed, base, RAM_MAP, ones, F)
+        self.assertEqual(got["problems"], [
+            f"state 2: 1 bit(s) differ from what S2.3 stored for the RAM all zero that are no cell this run sets — the first: {no_cell[0]:#010x}, word {no_cell[1]}, bit {no_cell[2]}",
+            f"state 2: 1 cell(s) of the RAM read as S2.3 stored them for the RAM all zero, and this run sets them — the first: cell {n} at {far:#010x}, word {word}, bit {bit}"])
+        self.assertEqual([(x["bits_that_differ"], x["of_them_cells_the_state_sets"]) for x in got["said"]["states"]], [(256, 256), (256, 256), (256, 255)])
+        # in a frame the map has no cell in: it is held too
+        elsewhere = min(a for a in frames[0] if f"{a:#010x}" in base and a not in {k[0] for k in self.PLACES})
+        changed = {s: {a: list(f) for a, f in fr.items()} for s, fr in frames.items()}
+        changed[1][elsewhere][100] ^= 1 << 31
+        got = s4_judge.against_the_base(changed, base, RAM_MAP, ones, F)
+        self.assertEqual(got["problems"], [f"state 1: 1 bit(s) differ from what S2.3 stored for the RAM all zero that are no cell this run sets — the first: {elsewhere:#010x}, word 100, bit 31"])
+        # a frame S2.3 did not store is not held, whatever it reads: the shift registers' column
+        beyond = max(frames[0])
+        self.assertNotIn(f"{beyond:#010x}", base)
+        changed = {s: {a: list(f) for a, f in fr.items()} for s, fr in frames.items()}
+        changed[0][beyond][0] ^= 1
+        self.assertEqual(s4_judge.against_the_base(changed, base, RAM_MAP, ones, F)["problems"], [])
+
+    def test_a_frame_of_the_map_that_was_not_read_or_not_stored(self):
+        p, r, _ = clean(st.ONES)
+        frames, base, ones = by_states(r, p), base_frames(), [15] * st9.DEPTH
+        fewer = {s: {a: f for a, f in fr.items() if not (s == 1 and a == F + 1)} for s, fr in frames.items()}
+        got = s4_judge.against_the_base(fewer, base, RAM_MAP, ones, F)
+        self.assertEqual(got["problems"], [f"state 1: the frame {F + 1:#010x}, in which S2.3 found cells of the RAM, was not read, or S2.3's code run stored no reading of it"])
+        self.assertEqual([x["state"] for x in got["said"]["states"]], [0, 2])
+        got = s4_judge.against_the_base(frames, {k: v for k, v in base.items() if k != f"{F:#010x}"}, RAM_MAP, ones, F)
+        self.assertEqual((len(got["problems"]), got["said"]["states"]), (3, []))
+        self.assertIn(f"the frame {F:#010x}", got["problems"][0])
+
+    def test_a_map_that_is_not_one(self):
+        p, r, _ = clean(st.ONES)
+        frames, base, ones = by_states(r, p), base_frames(), [15] * st9.DEPTH
+        entries = RAM_MAP["entries"]
+        for name, changed, said in (("a place twice", [dict(entries[1], address=entries[0]["address"])] + entries[:1] + entries[2:], "twice, or it is no place of a frame"),
+                                    ("a word a frame has not", [dict(entries[0], address=f"{F:#010x}/101/0")] + entries[1:], "twice, or it is no place of a frame"),
+                                    ("a bit a word has not", [dict(entries[0], address=f"{F:#010x}/3/32")] + entries[1:], "twice, or it is no place of a frame"),
+                                    ("a cell missing", entries[1:], "does not have every cell of the RAM once"),
+                                    ("a cell twice", [dict(entries[0], cell=entries[1]["cell"])] + entries[1:], "does not have every cell of the RAM once")):
+            with self.subTest(name):
+                with self.assertRaisesRegex(ValueError, said):
+                    s4_judge.against_the_base(frames, base, {"entries": changed}, ones, F)
+
+    def test_the_judge_says_it(self):
+        p, r, _ = clean(st.ONES)
+        (far, word, bit), n = min(self.PLACES.items())
+        k = known(st.ONES)
+        base = {a: list(f) for a, f in k["frames_of_s2_3_state_0"].items()}
+        base[f"{far:#010x}"][word] ^= 1 << bit                    # what S2.3 stored, with that cell set: the run's does not differ there
+        v = judged(st.ONES, p, r, kn=dict(k, frames_of_s2_3_state_0=base))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["problems"], [f"state {s}: 1 cell(s) of the RAM read as S2.3 stored them for the RAM all zero, and this run sets them — the first: "
+                                         f"cell {n} at {far:#010x}, word {word}, bit {bit}" for s in range(3)])
+        self.assertEqual([x["bits_that_differ"] for x in v["frames"]["against_s2_3_s_first_state"]["states"]], [255] * 3)
+        for name, kn, said in (("nothing stored", {a: b for a, b in k.items() if a != "frames_of_s2_3_state_0"}, "the frames S2.3's code run stored for its first state were not given: it cannot be shown that the frame written is not the frame loaded"),
+                               ("an empty record", dict(k, frames_of_s2_3_state_0={}), "the frames S2.3's code run stored for its first state were not given"),
+                               ("what is no record", dict(k, frames_of_s2_3_state_0=[1]), "the frames S2.3's code run stored for its first state were not given"),
+                               ("frames that are none", dict(k, frames_of_s2_3_state_0={a: None for a in base}), "the frames cannot be held to S2.3's map of the RAM: TypeError")):
+            with self.subTest(name):
+                try:
+                    v = judged(st.ONES, p, r, kn=kn)
+                except TypeError as e:
+                    self.fail(f"the judge stopped: {e}")
+                self.assertEqual((v["verdict"], len(v["problems"])), ("FAIL", 1), v["problems"])
+                self.assertTrue(has(v, said), v["problems"])
+                self.assertNotIn("against_s2_3_s_first_state", v["frames"])
+
+    def test_a_frame_changed_after_the_run_in_one_state(self):
+        (far, word, bit), n = min(self.PLACES.items())
+        p, r, _ = clean(st.ONES)
+        rec = next(i for i in range(r.n_records) for w in [r.raw(i)]                    # the read of the list that has that frame, in the last state
+                   if w[1] == 0 and w[2] == 0 and w[15] < 0x100 and w[12] == 2 and w[0] <= far < w[0] + w[14])
+        j = far - r.raw(rec)[0]
+        v = tampered(st.ONES, lambda w, at: w.__setitem__(at(rec, s4_judge.DATA + 101 * (j + 1) + word), w[at(rec, s4_judge.DATA + 101 * (j + 1) + word)] ^ 1 << bit))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertTrue(has(v, f"state 2: the frame {far:#010x} differs from its reading in state 0 in 1 bit(s)"))
+        self.assertTrue(has(v, f"state 2: 1 cell(s) of the RAM read as S2.3 stored them for the RAM all zero, and this run sets them — the first: cell {n} at {far:#010x}, word {word}, bit {bit}"))
 
 
 class TheJudgeDoesNotTakeTheBoardsWord(unittest.TestCase):
@@ -797,7 +985,7 @@ class TheSets(unittest.TestCase):
 
     def test_each_set_is_the_plan_s_lists_and_the_words_that_count_them(self):
         design = json.loads(st.DESIGN.read_text())
-        for name, kind in (("s4_0", st.NONE), ("s4_1a", st.LOADED), ("s4_1b", st.SET)):
+        for name, kind in (("s4_0", st.NONE), ("s4_1a", st.LOADED), ("s4_1b", st.SET), ("s4_1c", st.ONES)):
             exp, p = json.loads((BUILD / f"expected_{name}.json").read_text()), self.real(kind)
             par = [int(w, 16) for w in exp["params"]]
             self.assertEqual((par[0], par[1], par[2], par[5], par[9], par[15]), (0x31504D53, 1, 10, 0xB99, 0x00200000, 2 << 8), name)
@@ -814,14 +1002,14 @@ class TheSets(unittest.TestCase):
             self.assertEqual((exp["image_sha256"], exp["image_bytes"], exp["pl_design"]["card_name"]), (IMAGE_SHA256, IMAGE_BYTES, "s2a.bit"))
             self.assertEqual(s1a_run.planned_words(exp), par + [int(w, 16) for w in exp["list"]] + p["acc"] + p["wblk"])
 
-    def test_the_block_of_the_two_sets_that_write_is_one_address_one_write_no_place(self):
-        for name in ("s4_1a", "s4_1b"):
+    def test_the_block_of_the_three_sets_that_write_is_one_address_one_write_no_place(self):
+        for name in ("s4_1a", "s4_1b", "s4_1c"):
             b = [int(w, 16) for w in json.loads((BUILD / f"expected_{name}.json").read_text())["wblk"]]
             self.assertEqual(b, [st.WBLK_MAGIC, 1, 0x00401220, 0, 0, 0, 0] + [0] * 24 + [1, 0x00401220, 0xFFFFFFFF], name)
         self.assertEqual(json.loads((BUILD / "expected_s4_0.json").read_text())["wblk"], [])
 
     def test_each_judge_has_the_layout_of_its_run_and_no_other_stage_has_it(self):
-        for name, kind, module in (("s4_0", st.NONE, s4_0_judge), ("s4_1a", st.LOADED, s4_1a_judge), ("s4_1b", st.SET, s4_1b_judge)):
+        for name, kind, module in (("s4_0", st.NONE, s4_0_judge), ("s4_1a", st.LOADED, s4_1a_judge), ("s4_1b", st.SET, s4_1b_judge), ("s4_1c", st.ONES, s4_1c_judge)):
             p = self.real(kind)
             self.assertEqual((module.LOG_ACCESSES, module.HDR, module.KIND, module.STAGE, module.REC), (len(p["log"]), p["hdr"], kind, 10, 480))
             self.assertIs(s1a_run.STAGES[name]["judge"], module)
@@ -829,7 +1017,21 @@ class TheSets(unittest.TestCase):
             self.assertEqual(s1a_run.STAGES[name]["expected"], BUILD / f"expected_{name}.json")
             self.assertGreaterEqual(module.MAX_RECORDS, p["records"])
             same = [other for other, m in s1a_run.STAGES.items() if (m["judge"].HDR, m["judge"].REC) == (module.HDR, module.REC)]
-            self.assertEqual(same, [name], "the run script knows a result by its layout")
+            # the two runs that set the RAM make the same accesses but for the values written, and have one layout: the run
+            # script takes a result for the run it made where several have its layout (s1a_run.execute)
+            self.assertEqual(same, ["s4_1b", "s4_1c"] if kind in st.SETS_THE_RAM else [name], "the run script knows a result by its layout")
+
+    def test_what_the_frame_written_holds_by_the_map_s2_3_stored(self):
+        """Section 20, as a number: by S2.3's map the frame the runs write has 64 cells of the RAM, those at the even
+        addresses; code state 0 sets the odd ones. The run `set` wrote a frame none of whose cells it had set."""
+        self.assertEqual([(k, self.real(k)["write"]) for k in (st.LOADED, st.SET, st.ONES)],
+                         [(st.LOADED, {"address": 0x00401220, "next": 0x00401221, "cells": 64, "cells_set": 0}),
+                          (st.SET, {"address": 0x00401220, "next": 0x00401221, "cells": 64, "cells_set": 0}),
+                          (st.ONES, {"address": 0x00401220, "next": 0x00401221, "cells": 64, "cells_set": 64})])
+        ram_map = json.loads(st.RAM_MAP.read_text())
+        self.assertEqual({n % st9.DEPTH & 1 for n in st.cells_in(ram_map, 0x00401220)}, {0}, "the even addresses of the RAM")
+        self.assertEqual([len(st.cells_in(ram_map, 0x00401220 + m)) for m in range(5)], [64, 64, 64, 64, 0])
+        self.assertEqual({a & 1 for a in range(st9.DEPTH) if st9.code(0)[a]}, {1})
 
     def test_what_the_judges_are_given_is_what_earlier_steps_stored(self):
         k = s1a_run.known_for("s4_0")
@@ -839,6 +1041,9 @@ class TheSets(unittest.TestCase):
         self.assertEqual(st.frames_of(k["ram_map"]), [0x00401220 + m for m in range(4)])
         self.assertEqual(st.frames_of(k["srl_map"]), [0x00001820 + m for m in range(4)])
         self.assertNotIn("cor1_in_s4_0", k)
+        k1 = s1a_run.known_for("s4_1c")                 # the run that sets every cell is held to those frames too, and as a run that writes to S4.0's COR1
+        self.assertEqual((k1["frames_of_s2_3_state_0"], k1["cor1_in_s4_0"]), (k["frames_of_s2_3_state_0"], "0x00000000"))
+        self.assertEqual([n for n in ("s4_1a", "s4_1b") if "frames_of_s2_3_state_0" in s1a_run.known_for(n)], [])
         run = json.loads((s1a_run.REGISTERS_UNDER_S2A.parent / "run.json").read_text())
         self.assertEqual((run["stage"], s1a_run.STAGES[run["stage"]].get("known")), ("s3_0b", st.DESIGN), "the registers are those S3.0 read under the design S4's runs are made under")
 
@@ -862,14 +1067,72 @@ class TheSets(unittest.TestCase):
         self.assertEqual(v["finding"]["COR1"], COR1)
 
 
+class TheStoredRunsOfS41(unittest.TestCase):
+    """The two runs of S4.1 made on the board on 2026-12-05, from their raw words: what their frames say against the
+    frames S2.3 stored for the RAM all zero and against S2.3's map — the check the judge now makes of the run that
+    sets every cell, made here of the two that were run before it. It is section 20 in numbers: the run with the RAM
+    set had 128 cells set and read every one of them in its frames, **and none of them was in the frame it wrote.**"""
+
+    def frames(self, name: str, kind: str):
+        H9.prepared()
+        d = ROOT / "evidence" / f"{name}_17A6"
+        words = s4_judge.load(d / "run" / "result.bin")
+        exp = json.loads((d / f"expected_{name}.json").read_text())
+        k = s1a_run.known_for(name)
+        got: dict = {}
+        v = s4_judge.judge(words, k, s1a_run.planned_words(exp), rest=lambda c: got.update(c=c) or s4_judge.step(c, kind))
+        self.assertEqual((v["verdict"], v, got["c"]["n_states"]), ("PASS", json.loads((d / "run" / "verdict.json").read_text()), 3), name)
+        by: dict = {}
+        for rec in got["c"]["recs"]:
+            if rec["kind"] == 0 and rec["op"] < 0x100 and rec["code"] == 0:
+                for j, frame in enumerate(rec["frames"]):
+                    by.setdefault(rec["repeat"], {})[rec["far"] + j] = frame
+        return by, s1a_run.known_for("s4_0")["frames_of_s2_3_state_0"], k["ram_map"]
+
+    def test_the_run_with_the_ram_as_loaded_read_the_frames_s2_3_stored(self):
+        by, base, ram_map = self.frames("s4_1a", st.LOADED)
+        got = s4_judge.against_the_base(by, base, ram_map, st9.base(), 0x00401220)
+        self.assertEqual(got["problems"], [])
+        self.assertEqual(got["said"], {"frames_s2_3_stored": 36, "cells_the_state_sets": 0,
+                                       "states": [{"state": s, "frames_held": 36, "bits_that_differ": 0, "of_them_cells_the_state_sets": 0, "in_the_frame_written": 0} for s in range(3)],
+                                       "frame_written": {"address": "0x00401220", "cells": 64, "cells_the_state_sets": 0}})
+
+    def test_the_run_with_the_ram_set_read_its_cells_and_wrote_a_frame_that_held_none_of_them(self):
+        by, base, ram_map = self.frames("s4_1b", st.SET)
+        got = s4_judge.against_the_base(by, base, ram_map, st9.code(0), 0x00401220)
+        self.assertEqual(got["problems"], [])
+        self.assertEqual(got["said"], {"frames_s2_3_stored": 36, "cells_the_state_sets": 128,
+                                       "states": [{"state": s, "frames_held": 36, "bits_that_differ": 128, "of_them_cells_the_state_sets": 128, "in_the_frame_written": 0} for s in range(3)],
+                                       "frame_written": {"address": "0x00401220", "cells": 64, "cells_the_state_sets": 0}})
+        self.assertEqual({a: sum(1 for w in range(101) for b in range(32) if (by[0][a][w] ^ base[f"{a:#010x}"][w]) >> b & 1) for a in range(0x00401220, 0x00401224)},
+                         {0x00401220: 0, 0x00401221: 64, 0x00401222: 0, 0x00401223: 64}, "the frame written and the one after it: the stream's second frame was not the frame loaded")
+        # held to the run that sets every cell, it is not that run: half the cells read as loaded
+        problems = s4_judge.against_the_base(by, base, ram_map, [15] * st9.DEPTH, 0x00401220)["problems"]
+        self.assertEqual(len(problems), 3)
+        self.assertTrue(problems[0].startswith("state 0: 128 cell(s) of the RAM read as S2.3 stored them for the RAM all zero, and this run sets them — the first: cell 126 at 0x00401220, word 61, bit 0"), problems[0])
+
+    def test_the_judge_of_the_new_run_given_the_stored_run_with_the_ram_set(self):
+        H9.prepared()
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_1c_judge.py"), str(ROOT / "evidence" / "s4_1b_17A6" / "run" / "result.bin")], capture_output=True, text=True)
+        self.assertEqual((p.returncode, p.stderr), (1, ""), "the judge ran and failed the result")
+        v = json.loads(p.stdout)
+        self.assertEqual((v["verdict"], v["run"]["kind"]), ("FAIL", "ones"))
+        self.assertTrue(has(v, "PL access 2: 0x00000000 written to 0x40000010, where 0x0000000f is due"), "its first write to the RAM is not this run's")
+        self.assertTrue(has(v, "state 0: 128 cell(s) of the RAM read as S2.3 stored them for the RAM all zero, and this run sets them — the first: cell 126 at 0x00401220"))
+        self.assertEqual([x["in_the_frame_written"] for x in v["frames"]["against_s2_3_s_first_state"]["states"]], [0, 0, 0])
+        self.assertEqual(v["frames"]["against_s2_3_s_first_state"]["frame_written"], {"address": "0x00401220", "cells": 64, "cells_the_state_sets": 64})
+
+
 class FromTheCommandLine(unittest.TestCase):
-    def test_the_lists_program_prints_the_three_runs(self):
+    def test_the_lists_program_prints_the_four_runs(self):
         p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s4_1_states.py")], capture_output=True, text=True)
         lines = p.stdout.splitlines()
-        self.assertEqual((p.returncode, len(lines)), (0, 3), p.stderr)
+        self.assertEqual((p.returncode, len(lines)), (0, 4), p.stderr)
         self.assertTrue(lines[0].startswith("none: 1 states, 517 entries (516 accesses), 12 reads a state, no write,"))
-        self.assertIn("loaded: 3 states, 1372 entries (1366 accesses), 24 reads a state, one write at 0x00401220, 0x00401221 after it", lines[1])
-        self.assertIn("set: 3 states, 1500 entries (1494 accesses), 24 reads a state, one write at 0x00401220, 0x00401221 after it", lines[2])
+        self.assertIn("loaded: 3 states, 1372 entries (1366 accesses), 24 reads a state, one write at 0x00401220 (0 of its 64 cells of the RAM set), 0x00401221 after it", lines[1])
+        self.assertIn("set: 3 states, 1500 entries (1494 accesses), 24 reads a state, one write at 0x00401220 (0 of its 64 cells of the RAM set), 0x00401221 after it", lines[2])
+        self.assertIn("ones: 3 states, 1500 entries (1494 accesses), 24 reads a state, one write at 0x00401220 (64 of its 64 cells of the RAM set), 0x00401221 after it", lines[3])
+        self.assertEqual(lines[2].split(", may write")[1], lines[3].split(", may write")[1], "the two runs that set the RAM are of one size")
 
     def test_a_judge_run_on_a_file(self):
         H9.prepared()
@@ -913,7 +1176,7 @@ class Board10(H9.Board9):
         return reply
 
 
-NAMES = {st.NONE: "s4_0", st.LOADED: "s4_1a", st.SET: "s4_1b"}
+NAMES = {st.NONE: "s4_0", st.LOADED: "s4_1a", st.SET: "s4_1b", st.ONES: "s4_1c"}
 
 
 def the_set(kind: str) -> dict:
@@ -1010,7 +1273,7 @@ class TheWordForCor1(unittest.TestCase):
 
     def with_stored(self, verdict, what):
         H9.prepared()
-        old = {n: s1a_run.STAGES[n]["s4_0"] for n in ("s4_1a", "s4_1b")}
+        old = {n: s1a_run.STAGES[n]["s4_0"] for n in ("s4_1a", "s4_1b", "s4_1c")}
         try:
             for n in old:
                 s1a_run.STAGES[n]["s4_0"] = ROOT / "evidence" / "no_such_run" / "verdict.json" if verdict is None else self.stored(verdict)
@@ -1024,7 +1287,7 @@ class TheWordForCor1(unittest.TestCase):
         return {"verdict": verdict, "registers": {"COR1": {"values": {cor1: [5, 22]}, "value": cor1}}}
 
     def test_no_run_that_writes_before_s4_0_is_stored(self):
-        for name in ("s4_1a", "s4_1b"):
+        for name in ("s4_1a", "s4_1b", "s4_1c"):
             with self.assertRaisesRegex(ValueError, "no run that writes is made before S4.0's is stored"):
                 self.with_stored(None, lambda: s1a_run.known_for(name))
             with self.assertRaisesRegex(ValueError, "no run that writes is made before S4.0's is stored"):
@@ -1040,6 +1303,8 @@ class TheWordForCor1(unittest.TestCase):
             k = self.with_stored(self.verdict(cor1), lambda: s1a_run.known_for("s4_1b"))
             self.assertEqual(k["cor1_in_s4_0"], cor1)
             self.assertNotIn("frames_of_s2_3_state_0", k)
+            k = self.with_stored(self.verdict(cor1), lambda: s1a_run.known_for("s4_1c"))
+            self.assertEqual((k["cor1_in_s4_0"], len(k["frames_of_s2_3_state_0"])), (cor1, 36))
 
     def test_a_stored_s4_0_that_is_not_a_pass_or_has_no_one_word_or_has_readback_crc_on(self):
         for verdict, said in ((self.verdict(verdict="FAIL"), "the stored verdict of S4.0 is not PASS"), (True, "the stored verdict of S4.0 is not PASS"),

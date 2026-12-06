@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Judge a result of stage 10 (S4) on the host — docs/s4_plan.md, sections 7 and 14.
 
-    s4_judge.py <result.bin> none|loaded|set      judge the result of that run of S4.0 or S4.1; prints the verdict as JSON
+    s4_judge.py <result.bin> none|loaded|set|ones     judge the result of that run of S4.0 or S4.1; prints the verdict as JSON
 
 The run: the host gave the prober a list of reads, a list of accesses to the probe design, and — for a run that
 writes — a write block. For each state the prober made the accesses before the mark, every read of the list, and the
@@ -23,7 +23,9 @@ judged; every read is held as the judge of S2.3 holds it. And of a write:
 
 Then the step (S4.0, S4.1): the lists are the step's own for this design; the design from its own side, by the log;
 the five registers before and after; every frame read in one state against the same frame in the others, bit for
-bit; the status words, the two bits that record an edge of INIT among them; bit 5 where it showed.
+bit; the status words, the two bits that record an edge of INIT among them; bit 5 where it showed. And of the run
+that sets every cell of the RAM (`ones`): its frames against the frames S2.3 stored for the RAM all zero — every cell
+differs at the place S2.3's map has for it, and nothing else does; so the frame it sends back is not the frame loaded.
 
 What a run of S4.1 cannot show, and this judge does not say: that a frame was written (docs/s4_plan.md, section 14).
 
@@ -876,8 +878,8 @@ def step(c: dict, kind: str) -> dict:
         pl.update(writes_to_the_ram_by_user_logic=made, counter_readings=len(counter), counter_stood=stood, counter_not_a_step_at=back,
                   counter=[f"{v:#010x}" for v in counter], counter_largest_step=max(((b - a) % 2 ** 32 for a, b in zip(counter, counter[1:])), default=None),
                   ram_held=[f"{v:x}" if v is not None else "?" for v in ram])
-        if whole and kind != st.NONE and made != (st9.DEPTH if kind == st.SET else 0):
-            bad(f"user logic made {made} write(s) to the RAM; the run `{kind}` makes {st9.DEPTH if kind == st.SET else 0}")
+        if whole and kind != st.NONE and made != (st9.DEPTH if kind in st.SETS_THE_RAM else 0):
+            bad(f"user logic made {made} write(s) to the RAM; the run `{kind}` makes {st9.DEPTH if kind in st.SETS_THE_RAM else 0}")
     out["pl"] = pl
 
     # ---- the five registers, and the words the run was given for three of them
@@ -962,6 +964,21 @@ def step(c: dict, kind: str) -> dict:
             frames["held_to_s2_3_s_first_state"] = compared
             if whole and compared != frames["frames_a_state"]:
                 bad(f"{compared} frame(s) were held to S2.3's; the state reads {frames['frames_a_state']}")
+    # a run that sets every cell of the RAM: its frames against S2.3's for the RAM all zero, and the bits that differ
+    # against S2.3's map — every cell at its place, nothing else, in every state; and the frame written among them
+    if kind == st.ONES:
+        base = known.get("frames_of_s2_3_state_0") if isinstance(known, dict) else None
+        if not isinstance(base, dict) or not base:
+            bad("the frames S2.3's code run stored for its first state were not given: it cannot be shown that the frame written is not the frame loaded")
+        elif plan is not None:
+            try:
+                against = against_the_base(by_state, base, known["ram_map"], plan["states"][0]["ram"], plan["write"]["address"])
+            except (ValueError, KeyError, TypeError, IndexError) as e:
+                bad(f"the frames cannot be held to S2.3's map of the RAM: {type(e).__name__}: {e}")
+            else:
+                frames["against_s2_3_s_first_state"] = against["said"]
+                for p in against["problems"]:             # a state not held is among them; that every state was read is held below
+                    bad(p)
     # the two frames of a write, as its own readings have them: A, B and C against the same frames in state 0
     for w in writes:
         if w.get("whole") and 0 in by_state:
@@ -1012,6 +1029,52 @@ def step(c: dict, kind: str) -> dict:
     return out
 
 
+def against_the_base(by_state: dict, base: dict, ram_map: dict, ram: list[int], written: int) -> dict:
+    """The frames a run read, state by state, against the frames S2.3's code run stored for its first state — the RAM
+    all zero, which is the RAM as loaded — and the bits that differ against S2.3's map of the RAM's cells.
+
+    `by_state`: {state: {address: 101 words}}; `base`: {"0x…": 101 words}; `ram`: what the RAM holds in this run, a
+    value an address; `written`: the address the run writes. Held, in every state: each of the map's frames was read
+    and S2.3 stored it; every cell the run's state sets differs from the base at the place the map has for it; and
+    no other bit of any frame S2.3 stored differs. Whether a cell reads one or zero where it is set is not asked:
+    the map says where a cell is, and a set cell is one that does not read as it did when the RAM was all zero.
+    Returns what is said in the verdict, and the problems."""
+    place: dict[tuple[int, int, int], int] = {}
+    for e in ram_map["entries"]:
+        far, word, bit = e["address"].split("/")
+        at = (int(far, 16), int(word), int(bit))
+        if at in place or not 0 <= at[1] < FRAME or not 0 <= at[2] < 32:
+            raise ValueError(f"the stored map has the place {e['address']} twice, or it is no place of a frame")
+        place[at] = e["cell"]
+    if sorted(place.values()) != list(range(st9.MEMORIES * st9.DEPTH)):
+        raise ValueError("the stored map does not have every cell of the RAM once")
+    are_set = {at for at, n in place.items() if st9.cell(ram, n)}
+    of_the_map = sorted({at[0] for at in place})
+    there = {at for at in place if at[0] == written}
+    said: dict = {"frames_s2_3_stored": len(base), "cells_the_state_sets": len(are_set), "states": [],
+                  "frame_written": {"address": f"{written:#010x}", "cells": len(there), "cells_the_state_sets": len(there & are_set)}}
+    problems: list[str] = []
+    for s in sorted(by_state):
+        missing = [far for far in of_the_map if far not in by_state[s] or f"{far:#010x}" not in base]
+        if missing:
+            problems.append(f"state {s}: the frame {missing[0]:#010x}, in which S2.3 found cells of the RAM, was not read, or S2.3's code run stored no reading of it")
+            continue
+        held = [far for far in sorted(by_state[s]) if f"{far:#010x}" in base]
+        differ = {(far, w, b) for far in held for w in range(FRAME) for b in range(32) if (by_state[s][far][w] ^ base[f"{far:#010x}"][w]) >> b & 1}
+        other, same = sorted(differ - are_set), sorted(are_set - differ)
+        said["states"].append({"state": s, "frames_held": len(held), "bits_that_differ": len(differ), "of_them_cells_the_state_sets": len(differ & are_set),
+                               "in_the_frame_written": sum(1 for at in differ if at[0] == written)})
+        if other:
+            far, w, b = other[0]
+            problems.append(f"state {s}: {len(other)} bit(s) differ from what S2.3 stored for the RAM all zero that are no cell this run sets — the first: "
+                            f"{far:#010x}, word {w}, bit {b}" + (f", which the map has as cell {place[other[0]]}" if other[0] in place else ""))
+        if same:
+            far, w, b = same[0]
+            problems.append(f"state {s}: {len(same)} cell(s) of the RAM read as S2.3 stored them for the RAM all zero, and this run sets them — the first: "
+                            f"cell {place[same[0]]} at {far:#010x}, word {w}, bit {b}")
+    return {"said": said, "problems": problems}
+
+
 def judge_kind(words: list[int], known: dict | None, planned: list[int], kind: str) -> dict:
     """Something that is no record at all — what a file that is JSON and holds `true` gives — is nothing known, and the
     verdict says what is missing."""
@@ -1037,7 +1100,7 @@ def main(argv: list[str]) -> int:
     if len(argv) != 3 or argv[2] not in st.KINDS:
         print(__doc__); return 2
     import s1a_run
-    name = {st.NONE: "s4_0", st.LOADED: "s4_1a", st.SET: "s4_1b"}[argv[2]]
+    name = {st.NONE: "s4_0", st.LOADED: "s4_1a", st.SET: "s4_1b", st.ONES: "s4_1c"}[argv[2]]
     try:
         words = load(Path(argv[1]))
     except OSError as e:

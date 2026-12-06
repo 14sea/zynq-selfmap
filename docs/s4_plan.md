@@ -1189,3 +1189,77 @@ None was found.
   complete set (section 13, point 8) has not been run on this tree or on any tree since section 18.
 - The mutant list is as it was: 2,558.
 
+## 22. The third run of S4.1, `s4_1c`: every cell of the RAM set — as built (2026-12-06; host side, nothing on a board yet)
+
+The owner's word of 2026-12-06 on section 20: the tool first (section 21), then the third run. This is the run that
+`s4_1b` was meant to be: **a frame that is not the frame loaded, sent back as read.**
+
+### The run
+
+- As `s4_1b` in everything but the values. The first state begins by writing the RAM through the design, all 64
+  addresses, each to `f`: every cell of the RAM one. Then three states — before, the write, after — with the same
+  readings, the same list of reads (both columns, 24 reads a state), the same one write: the frame at `0x00401220`
+  sent back as read, the frame at `0x00401221` with it, no bit changed, a block that names no place.
+- The same size: 1,500 entries, 1,494 accesses, 89 records, 45,788 words. The set `s4_1c` differs from `s4_1b`'s
+  in 256 words of the list of accesses — the values written and the values the readings are held to — and in its
+  description.
+- **The image is the one that ran** (sha256 `413c28e3…6189`); nothing of the prober is changed.
+- By S2.3's map the frame written holds 64 cells of the RAM, and this run sets all 64; so do the three other frames
+  of the RAM. Both frames of the stream differ from the frames loaded.
+- What it cannot show is what no run of S4.1 can: that a frame is written (section 14).
+
+### What is new in the programs
+
+1. **The lists say what the frame written holds** (`host/s4_1_states.py`). The plan of a run that writes has, for
+   the frame written, how many cells of the RAM the stored map has in it and how many of those the run's state
+   sets. The run with the RAM as loaded must set none, the run with every cell set must set all; a plan in which
+   that is not so is refused. The lists program prints the two numbers:
+   `set: … one write at 0x00401220 (0 of its 64 cells of the RAM set)`,
+   `ones: … one write at 0x00401220 (64 of its 64 cells of the RAM set)`.
+   - `s4_1b` is held to no number: it is left as it was run, and a test holds the fact — 0 of 64.
+   - Why no test noticed before the run: on the made-up device of the tests the same state sets 43 of the 80 cells
+     of the frame written. There the run did send back a changed frame.
+2. **The judge holds the run's frames to S2.3's** (`host/s4_judge.py`, `against_the_base`), for this run only. In
+   every state, the frames S2.3's code run stored for its first state (the RAM all zero — the 36 frames of the
+   RAM's column) against this run's readings of them: every cell the state sets differs at the place S2.3's map has
+   for it, and no other bit of those frames differs. The verdict has the numbers, by state and for the frame
+   written.
+   - Whether a set cell reads one or zero is not asked; the map says where a cell is.
+   - The 36 frames of the shift registers' column are not among those S2.3 stored. They are held as before: every
+     state against the first.
+   - The stored verdicts of the three runs made keep their form: the check is not added to their judges.
+3. **The same was held of the two runs already made**, in a test, from their stored raw words:
+   - `s4_1a`: 0 bits differ from S2.3's 36 frames, in all three states.
+   - `s4_1b`: 128 bits differ, all 128 of them cells its state set, in all three states — **and none of them in
+     the frame written**: 0 in `0x00401220`, 64 in `0x00401221`, 0 in `0x00401222`, 64 in `0x00401223`. Section 20
+     in numbers.
+   - The judge of `s4_1c` given the stored result of `s4_1b` fails it and says so: 128 cells read as they did with
+     the RAM all zero, and no bit of the frame written differs.
+4. **The run script** has the set `s4_1c` with its judge, and gives that judge the frames S2.3 stored. The run has
+   the layout of `s4_1b`'s (the same accesses); the run script takes a result for the run it made where several
+   share a layout, as it does for two older stages.
+5. The description in `s4_1b`'s set still says "a frame that is not the frame loaded". It is left: the set is what
+   the run was given, and a comment where it is written says what the run was.
+
+### Tests and mutants
+
+- **The whole suite: 1,758 tests, OK (2 skipped), 1,023 s**, on this tree, run alone. `tests/test_s4_host.py` has 90
+  (13 more): the lists' numbers and refusals, a map whose entries name no cell, the new check on the twin and on
+  frames made up for it, the two stored runs, the new judge from the command line on the stored `s4_1b`.
+- **Mutants: 2,602 in the list, none stale.** 44 are new (16 of the lists, 21 of the judge, 5 of the run script, 2
+  of the new judge's layout). Four older ones follow lines this run changed.
+- **Screened, which is not the tool's verdict**: one scratch copy, one mutant at a time, its nearest tests through
+  the tool's own functions (each run begun from the copy as made). **48 of 48 killed.** Three of the kills came by
+  a test that stopped and not by a failed assertion; those tests were changed and the three screened again:
+  killed, each by an assertion.
+- **The tool has judged none of them yet**, nor the two of the listing of status bits from section 20. The 50 are
+  given to the tool on the owner's server; what it says is recorded when it has ended.
+
+### For the owner
+
+1. **The board.** `s4_1c` is ready on the host. It is one run, as `s4_1b` was made: about two minutes on the board,
+   the same procedure. Nothing is sent to the board before the owner's word.
+2. Whether that word waits for the tool's verdict on the 50 mutants is the owner's to say.
+3. What the run can show if it passes: a frame that differs from the loaded one in 64 bits, sent back as read, is
+   taken, and nothing that is read afterwards changes. If a reading changes, section 14's outcomes say what stops.
+

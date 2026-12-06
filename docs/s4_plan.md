@@ -1891,3 +1891,42 @@ has the whole of it. Stored and committed as it came (`1f701a1`) before it was r
   `0x00001821` in each state; after reading C of the first write, the read from `0x0040121e` in state 1 and
   readings A and B of the second write; and after no other record. Anything else is reported.
 - The suite's counts of stored runs moved by one with this run (`1f701a1`): 1,797 tests, OK.
+
+## 30. S4.2 on the board, the second run: PASS — and S4.2 as a whole (2026-12-06)
+
+The owner, after section 29 was put: push, and `s4_2b`. `a060b33` was pushed. `evidence/s4_2b_17A6/`; its `RESULT.md`
+has the whole of it. Stored and committed as it came (`67f02c8`) before it was read.
+
+### The result
+
+- **Outcome 1 of section 24.** Every cell of the RAM set by user logic; word 61, bit 16 of the frame at
+  `0x00401220` — cell 190, memory 2 at address 62 — written from 1 to 0: the frame read back with that one bit
+  changed, the design read `b` at address 62 where it had read `f`, and nothing else it read changed. Written back:
+  the frame, the design and every frame of the two columns as in state 0.
+- Against S2.3's frames: 256 bits differ in states 0, 2 and 3, 255 in state 1, every one a cell the RAM then holds
+  set, at its place in S2.3's map.
+- The prober stopped nowhere; the judge lists no problem; the audit judges the stored run PASS again.
+
+### Bit 5: where section 29 said, and nowhere else
+
+- After the same twelve records as in the first run: the eight reads at `0x0000181e` and `0x00001821`, and the four
+  reads that take in `0x00401220` while its bit is turned over. After none of the six reads of that frame as user
+  logic left it, after neither write. Cleared each time.
+- Here the frame differs from the loaded one in 64 bits before any write through PCAP, and no read of it raised
+  bit 5; one bit more, changed by a write, raised it at every read. Over the two runs the bit follows a change
+  made by a write through PCAP, in either direction, and not the design's own writes to the RAM.
+- What raises it is not established.
+
+### S4.2 as a whole
+
+- **For two cells of the LUT RAM the bit S2.3 located by reading is the cell**: cell 8 from 0 to 1 and back in the
+  frame as loaded, cell 190 from 1 to 0 and back in a frame user logic had changed. Each write changed one bit of
+  the frame and what the design read at one address, and nothing else that was read.
+- **A frame this project sends through PCAP is written** — what S4.1 could not show.
+- Four writes that changed a bit, each followed by STAT unchanged, no edge of INIT, the registers as before.
+- What it does not show is as section 24 lists it: any other cell; the second frame of the stream; what is not
+  read; a write while user logic uses the RAM; more than one bit a frame; a LUT used as logic; the shift registers.
+
+### What is next
+
+By outcome 1 of section 24, S4.3 is proposed: more cells than two. Its plan is the owner's to ask for.

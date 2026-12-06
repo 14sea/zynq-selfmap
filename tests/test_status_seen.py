@@ -63,6 +63,7 @@ class TheBitsListed(unittest.TestCase):
 
     def test_a_verdict_with_little_in_it_is_still_answered(self) -> None:
         self.assertEqual(status_seen.seen({}), {"status_words": 0, "bits": []})
+        self.assertEqual(status_seen.seen_after({}), {"status_words": 0, "bits": []})
         self.assertEqual(status_seen.seen({"header": None, "records": [{"int_sts": ["50033024"]}]})["bits"][0]["first"],
                          {"where": "a record", "record": 0, "status_words": ["50033024"]})
 
@@ -87,6 +88,73 @@ class AStatusWrittenAsOneWord(unittest.TestCase):
         s = status_seen.seen(v)
         self.assertEqual([(b["bit"], b["stayed_once_it_showed"]) for b in s["bits"]], [(5, False)])
         self.assertEqual(v["init_edges"], [], "and the judge, from the raw words, found no edge of INIT")
+
+
+class TheStatusReadAfterARecord(unittest.TestCase):
+    """2026-12-06, the review of 847d898 (docs/s4_plan.md, section 27): from stage 8 on a record has the status read
+    after its register was read, and the status read once bit 5 was cleared. The program did not look at either: a
+    bit that showed there and in no status word of a transfer was not listed."""
+
+    def rec(self, sts, after=None, cleared=None, **more) -> dict:
+        r = dict(more, int_sts=sts)
+        if after is not None:
+            r["int_sts_after"] = f"{after:08x}"
+        if cleared is not None:
+            r["int_sts_after_clearing_bit_5"] = f"{cleared:08x}"
+        return r
+
+    def test_a_bit_that_shows_after_a_record_and_in_no_status_word_of_its_transfers(self) -> None:
+        v = {"records": [self.rec(["50033004"], U), self.rec(["50033004", "50033004"], B5, U), self.rec(["50033004"], U | 0x80), self.rec(["50033004"])]}
+        s = status_seen.seen(v)
+        self.assertEqual(s, {"status_words": 5, "bits": []}, "what is listed of the transfers' words is as it was")
+        self.assertEqual(status_seen.seen_after(v), {"status_words": 4, "bits": [
+            {"bit": 5, "name": status_seen.NAMES[5], "after_records": [1], "of_them_with_it_in_no_status_word_of_the_record": [1], "still_there_after_bit_5_was_cleared": []},
+            {"bit": 7, "name": None, "after_records": [2], "of_them_with_it_in_no_status_word_of_the_record": [2], "still_there_after_bit_5_was_cleared": []}]})
+
+    def test_a_bit_a_transfer_of_the_record_showed_too_and_one_that_stays_after_the_clearing(self) -> None:
+        v = {"records": [self.rec(["50033004", "50033024"], B5, U), self.rec(["50033004"], B5, B5), self.rec("50033024", B5, U, kind="write"), self.rec(["50033004"], U, U | 0x100)]}
+        a = status_seen.seen_after(v)
+        self.assertEqual(a["status_words"], 8)
+        self.assertEqual(a["bits"], [{"bit": 5, "name": status_seen.NAMES[5], "after_records": [0, 1, 2], "of_them_with_it_in_no_status_word_of_the_record": [1],
+                                      "still_there_after_bit_5_was_cleared": [1]},
+                                     {"bit": 8, "name": None, "after_records": [], "of_them_with_it_in_no_status_word_of_the_record": [], "still_there_after_bit_5_was_cleared": [3]}],
+                         "the status of a write's transfer is one word, and its bits are its own")
+
+    def test_an_error_bit_and_a_usual_bit_are_not_listed_after_a_record_either(self) -> None:
+        v = {"records": [self.rec(["50033004"], U | 0x40, U | 0x00F4C840), self.rec(["50021004"], 0x50021004)]}
+        self.assertEqual(status_seen.seen_after(v), {"status_words": 3, "bits": []})
+        self.assertEqual(status_seen.seen_after({"records": [{"int_sts_after": None}, {"int_sts_after": ["50033024"]}, {}]}), {"status_words": 0, "bits": []},
+                         "a word that is not written as one word is not taken for one")
+
+    def test_the_listing_from_the_command_line_says_which_runs_and_which_bits(self) -> None:
+        tmp = Path(scratch_dirs.mkdtemp(prefix="smseenafter_"))
+        for name, v in (("run00", {"records": [self.rec(["50033004"], U)]}), ("run01", {"records": [self.rec(["50033004"], U | 0x80)]}), ("run02", {"records": [self.rec(["50033024"], B5, U)]})):
+            (tmp / name).mkdir(); (tmp / name / "verdict.json").write_text(json.dumps(v))
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "status_seen.py"), str(tmp)], capture_output=True, text=True)
+        d = json.loads(p.stdout)
+        self.assertEqual((p.returncode, d["runs_with_such_a_bit"], d["bits"]), (0, [str(tmp / "run02")], [5]))
+        self.assertEqual((d["runs_with_such_a_bit_after_a_record"], d["bits_after_records"]), ([str(tmp / "run01"), str(tmp / "run02")], [5, 7]))
+        self.assertEqual([r.get("after_records") for r in d["by_run"]], [status_seen.seen_after(json.loads((tmp / n / "verdict.json").read_text())) for n in ("run00", "run01", "run02")])
+        self.assertEqual([sorted(r) for r in d["by_run"]], [["after_records", "bits", "run", "status_words"]] * 3)
+
+    def test_no_stored_run_has_a_bit_after_a_record_that_no_transfer_of_the_record_showed(self) -> None:
+        """Every stored verdict: 96 of them have such words. Bit 5 is the one bit that shows in them, in 53 runs; after
+        every record where it shows, a transfer of that record showed it too; after the clearing it is never there;
+        and the records are those the judge of the run lists. What the program passed over till now held nothing that
+        was not listed."""
+        have, with_bit_5 = 0, 0
+        for f in sorted((ROOT / "evidence").rglob("verdict.json")):
+            v = json.loads(f.read_text())
+            a = status_seen.seen_after(v)
+            have += bool(a["status_words"])
+            self.assertLessEqual([b["bit"] for b in a["bits"]], [5], f)
+            for b in a["bits"]:
+                with_bit_5 += 1
+                self.assertEqual((b["of_them_with_it_in_no_status_word_of_the_record"], b["still_there_after_bit_5_was_cleared"]), ([], []), f)
+                self.assertEqual(b["after_records"], v["bit_5"]["shown_after_records"], f)
+            if not a["bits"]:
+                self.assertEqual((v.get("bit_5") or {}).get("shown_after_records", []), [], f)
+        self.assertEqual((have, with_bit_5), (96, 53))
 
 
 class OverTheStoredRuns(unittest.TestCase):

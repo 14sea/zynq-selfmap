@@ -692,7 +692,7 @@ MUTANTS = [
     (CHAIN, "s1b3 chain: a seam is refused only where the later run stood still and the earlier did not", "            elif bool(b.get(\"stood_still\")) != bool(a.get(\"stood_still\")):", "            elif bool(b.get(\"stood_still\")) and not bool(a.get(\"stood_still\")):"),
     (CHAIN, "s1b3 chain: a seam is refused only where the earlier run stood still and the later did not", "            elif bool(b.get(\"stood_still\")) != bool(a.get(\"stood_still\")):", "            elif bool(a.get(\"stood_still\")) and not bool(b.get(\"stood_still\")):"),
     # ---- the listing of status bits that are neither an error nor usual (plan section 54); host only
-    (SEEN, "seen: a bit the judges take for an error is listed too", "    other = 0xFFFFFFFF & ~(ERR_MASK | USUAL)", "    other = 0xFFFFFFFF & ~USUAL"),
+    (SEEN, "seen: a bit the judges take for an error is listed too", "    other = 0xFFFFFFFF & ~(ERR_MASK | USUAL)", "    other = 0xFFFFFFFF & ~USUAL", 0),
     (SEEN, "seen: bit 5 is taken for usual", "USUAL = 0x50033004 ", "USUAL = 0x50033024 "),
     (SEEN, "seen: the header's readings are passed over", '    if "int_sts_initial" in header:', "    if False:"),
     (SEEN, "seen: the header's last reading is passed over", '    if "int_sts_final" in header:', "    if False:"),
@@ -2676,7 +2676,7 @@ MUTANTS = [
     (RUN, 'run s4: the console lines of a stage of two digits are not kept', 'if re.match(r"SM\\d+ ", ln.strip())]', 'if re.match(r"SM\\d ", ln.strip())]'),
     (RUN, 'run s4: the set of a run that writes is given without its word for COR1', '    return with_cor1(stage, exp) if "s4_0" in STAGES[stage] else exp', '    return exp'),
     (RUN, 'run s4: the run of S4.1 with the RAM set is judged as the one with the RAM as loaded', '"census": s2_2_shares.CENSUS, "s4": s4_1_states.SET, "s4_0": S4_0_VERDICT}', '"census": s2_2_shares.CENSUS, "s4": s4_1_states.LOADED, "s4_0": S4_0_VERDICT}'),
-    ("host/status_seen.py", 'seen: a status written as one word is read letter by letter', 'sts = [sts] if isinstance(sts, str) else list(sts)', 'sts = list(sts)'),
+    ("host/status_seen.py", 'seen: a status written as one word is read letter by letter', 'sts = [sts] if isinstance(sts, str) else list(sts)', 'sts = list(sts)', 0),
     # ---- what the review of 92d2d3f found (docs/s4_plan.md, section 17)
     (CORE, 's4 core: a flip whose bit is none is shifted all the same', ' && i == flip >> 8 && (flip & 0xFFu) < 32u)   /* a bit that is none', ' && i == flip >> 8)   /* a bit that is none'),
     (CORE, 's4 core: a write mark is not held again when it is met', '                    if (A_OFF(w) || phase || begun >= marks || MARK_ENTRY(v) >= wb(WB_N_ENTRIES) || MARK_ENTRY(v) >= MAX_WRITES)\n                        return finish2(S_STOP_WRITE | C_W_MARK, rec, 1u, 0xFFFFFFFFu);', '                    if (0)\n                        return finish2(S_STOP_WRITE | C_W_MARK, rec, 1u, 0xFFFFFFFFu);'),
@@ -2816,7 +2816,7 @@ MUTANTS = [
     (JUDGE4S, 'judge s4: S4.2: what the design reads of the RAM is not held to the bits the writes turned over', '                elif value != ram[ram_addr] and kind in st.FLIPS:', '                elif False:'),
     (JUDGE4S, 'judge s4: S4.2: what the design read at the cell\'s address is not in the verdict', '                if ram_addr is not None and any(n_ % st9.DEPTH == ram_addr for n_ in the_cells):', '                if False:'),
     (JUDGE4S, 'judge s4: S4.2: every reading of the RAM is said to be at the cell\'s address', '                if ram_addr is not None and any(n_ % st9.DEPTH == ram_addr for n_ in the_cells):', '                if ram_addr is not None:'),
-    (JUDGE4S, 'judge s4: S4.2: the last state is not brought to its end', '            come_to(len(log))                              # the last state ends where the log does', '            pass'),
+    (JUDGE4S, 'judge s4: S4.2: frames the schedule reads where the log ends are held to nothing', '            while due < len(events) and events[due][0] <= len(log) and events[due][1] == "frames":\n                ram_in_state[events[due][2]] = list(ram)\n                due += 1\n', ''),
     (JUDGE4S, 'judge s4: S4.2: the RAM by the log and the writes is not held to the step\'s states', '                if k < len(plan["states"]) and ram_in_state[k] != plan["states"][k]["ram"]:', '                if False:'),
     (JUDGE4S, 'judge s4: S4.2: no place is due to read otherwise than in the first state', '            turned_in[k] = {at for at, n_ in where.items() if st9.cell(held, n_) != st9.cell(ram_in_state[0], n_)}', '            turned_in[k] = set()'),
     (JUDGE4S, 'judge s4: S4.2: the place is due to read otherwise in every state', '            turned_in[k] = {at for at, n_ in where.items() if st9.cell(held, n_) != st9.cell(ram_in_state[0], n_)}', '            turned_in[k] = {at for at, n_ in where.items() if n_ in the_cells and k}'),
@@ -2825,7 +2825,7 @@ MUTANTS = [
     (JUDGE4S, 'judge s4: S4.2: every bit that differs in the frame written is taken for the bit turned over', '                    other = [x for x in bits if x not in want]', '                    other = [x for x in bits if x not in want and not want]'),
     (JUDGE4S, 'judge s4: S4.2: the frames S2.3 stored need not be given', '            bad("the frames S2.3\'s code run stored for its first state were not given: the frames cannot be held to the cells the RAM holds")', '            pass'),
     (JUDGE4S, 'judge s4: S4.2: what the frames show against S2.3\'s is found and not said', '                    for p in against["problems"]:\n                        bad(p)', '                    for p in []:\n                        bad(p)'),
-    (JUDGE4S, 'judge s4: S4.2: only the first state is held to the frames S2.3 stored', '                    if k not in ram_in_state:\n                        continue', '                    if k not in ram_in_state or k:\n                        continue'),
+    (JUDGE4S, 'judge s4: S4.2: only the first state is held to the frames S2.3 stored', '                for k in sorted(by_state):\n                    if k not in ram_in_state:', '                for k in sorted(by_state)[:1]:\n                    if k not in ram_in_state:'),
     (JUDGE4S, 'judge s4: S4.2: every state is held to the cells the first state holds', '                    against = against_the_base({k: by_state[k]}, base, known["ram_map"], ram_in_state[k], plan["write"]["address"])', '                    against = against_the_base({k: by_state[k]}, base, known["ram_map"], ram_in_state[0], plan["write"]["address"])'),
     (JUDGE4S, 'judge s4: S4.2: frames that cannot be held to the map stop the judge', '            except (ValueError, KeyError, TypeError, IndexError) as e:\n                bad(f"the frames cannot be held to S2.3\'s map', '            except (KeyError, TypeError, IndexError) as e:\n                bad(f"the frames cannot be held to S2.3\'s map', 1),
     (JUDGE4S, 'judge s4: S4.2: what the frames show against S2.3\'s is not in the verdict', '                frames["against_s2_3_s_first_state"] = {"frames_s2_3_stored": len(base), "states": said_of}', '                pass'),
@@ -2849,6 +2849,21 @@ MUTANTS = [
     ("host/s4_2a_judge.py", 'layout s4: S4.2: the judge of the run `up` judges the run `down`', 'KIND = "up"', 'KIND = "down"'),
     ("host/s4_2b_judge.py", 'layout s4: S4.2: the run `down` has the layout of the run `up`', 'LOG_ACCESSES = 2079', 'LOG_ACCESSES = 1951'),
     ("host/s4_2b_judge.py", 'layout s4: S4.2: the judge of the run `down` judges the run `up`', 'KIND = "down"', 'KIND = "up"'),
+    # ---- the corrections after the review of 847d898 (docs/s4_plan.md, section 27)
+    (JUDGE4S, 'judge s4: S4.2: what the RAM holds in a state is taken where the state ends', '                elif item[0] == "read" and item[4] == 0:\n                    events.append((at, "frames", item[3]))', '                elif item[0] == "pass":\n                    events.append((at, "frames", item[1]))'),
+    (JUDGE4S, 'judge s4: S4.2: a write the log ends at is counted among the bits turned over', '            while due < len(events) and events[due][0] <= len(log) and events[due][1] == "frames":\n                ram_in_state[events[due][2]] = list(ram)\n                due += 1\n', '            come_to(len(log))\n'),
+    (JUDGE4S, 'judge s4: S4.2: frames of a state the log does not come to are passed over in silence', '                        bad(f"state {k}: frames of it were read, and the log of the accesses does not come to where the schedule reads them")\n', ''),
+    (SEEN, "seen: the listing does not have what showed after the records", '"after_records": seen_after(v)}', '"after_records": {"status_words": 0, "bits": []}}'),
+    (SEEN, "seen: the status read after a record is not looked at", '        words += [(int(r[key], 16), i, key) for key in AFTER if isinstance(r.get(key), str)]', '        words += [(int(r[key], 16), i, key) for key in AFTER[1:] if isinstance(r.get(key), str)]'),
+    (SEEN, "seen: the status read after bit 5 was cleared is not looked at", '        words += [(int(r[key], 16), i, key) for key in AFTER if isinstance(r.get(key), str)]', '        words += [(int(r[key], 16), i, key) for key in AFTER[:1] if isinstance(r.get(key), str)]'),
+    (SEEN, "seen: after a record, a bit the judges take for an error is listed too", "    other = 0xFFFFFFFF & ~(ERR_MASK | USUAL)", "    other = 0xFFFFFFFF & ~USUAL", 1),
+    (SEEN, "seen: after a record, a usual bit is listed too", '        if other >> b & 1 and (after or cleared):', '        if after or cleared:'),
+    (SEEN, "seen: a bit that shows only after the clearing is not listed", '        if other >> b & 1 and (after or cleared):', '        if other >> b & 1 and after:'),
+    (SEEN, "seen: a bit a transfer of the record showed is said to show after it alone", '[i for i in after if not own.get(i, 0) >> b & 1]', '[i for i in after]'),
+    (SEEN, "seen: after a record, the status of a write written as one word is read letter by letter", 'sts = [sts] if isinstance(sts, str) else list(sts)', 'sts = list(sts)', 1),
+    (SEEN, "seen: the status after the clearing is taken for the status after the record", '        cleared = [i for w, i, key in words if key == AFTER[1] and w >> b & 1]', '        cleared = [i for w, i, key in words if key == AFTER[0] and w >> b & 1]'),
+    (SEEN, "seen: the listing names no run with a bit after a record", '"runs_with_such_a_bit_after_a_record": [r["run"] for r in runs if r["after_records"]["bits"]],', '"runs_with_such_a_bit_after_a_record": [],'),
+    (SEEN, "seen: the listing names no bit after a record", '"bits_after_records": sorted({b["bit"] for r in runs for b in r["after_records"]["bits"]}),', '"bits_after_records": [],'),
 ]
 
 

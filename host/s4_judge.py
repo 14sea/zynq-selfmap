@@ -849,14 +849,17 @@ def step(c: dict, kind: str) -> dict:
         loaded = st9.srl_words(known)
         ram: list[int | None] = [0] * st9.DEPTH if kind != st.NONE else [None] * st9.DEPTH   # s2a loads its RAM with zero; S2.3's state writes it first
         ram_addr = srl_addr = None
-        ram_in_state: dict[int, list] = {}                # S4.2: what the RAM holds at the end of a state the log reaches, by the log and the writes
+        ram_in_state: dict[int, list] = {}                # S4.2: what the RAM holds when the frames of a state are read, by the log and the writes
         read_at_the_cell: list[str] = []                  # S4.2: what the design read at the address of the cell turned over, every time
         made = 0
         counter: list[int] = []
         back: list[int] = []
         stood = 0
         # S4.2: where in the log a write of the schedule stands, and which cell the bit it turns over is by S2.3's map;
-        # and where a state ends. Taken from the schedule and the write list — nothing from what the list expects.
+        # and where the frames of a state are read. Taken from the schedule and the write list — nothing from what the
+        # list expects. (What the RAM holds in a state is taken where its frames are read, and not where the state
+        # ends: a run that stops in the readings after the frames has read them, and they are held like any other —
+        # the review of 847d898, docs/s4_plan.md, section 27.)
         events: list[tuple[int, str, int]] = []
         if kind in st.FLIPS:
             try:
@@ -868,8 +871,8 @@ def step(c: dict, kind: str) -> dict:
             for item in todo:
                 if item[0] == "pl":
                     at = item[2]
-                elif item[0] == "pass":
-                    events.append((at, "end", item[1]))
+                elif item[0] == "read" and item[4] == 0:
+                    events.append((at, "frames", item[3]))
                 elif item[0] == "write" and block["entries"][item[1]][1] != st.FLIP_NONE:
                     far, flip = block["entries"][item[1]]
                     n_cell = where.get((far, flip >> 8, flip & 0xFF))
@@ -882,7 +885,8 @@ def step(c: dict, kind: str) -> dict:
         the_cells = sorted({n_cell for _, what, n_cell in events if what == "turn"})
 
         def come_to(at: int) -> None:
-            """Everything the schedule has before access `at`: a bit turned over turns the cell over, a state ends."""
+            """Everything the schedule has before access `at`: a bit turned over turns the cell over; the frames of a
+            state are read, and what the RAM holds then is what they are held to."""
             nonlocal due
             while due < len(events) and events[due][0] <= at:
                 _, what, n_ = events[due]
@@ -942,14 +946,19 @@ def step(c: dict, kind: str) -> dict:
                   counter=[f"{v:#010x}" for v in counter], counter_largest_step=max(((b - a) % 2 ** 32 for a, b in zip(counter, counter[1:])), default=None),
                   ram_held=[f"{v:x}" if v is not None else "?" for v in ram])
         if kind in st.FLIPS:
-            come_to(len(log))                              # the last state ends where the log does
+            # Where the log ends: frames the schedule reads there are held to the RAM as it then is. A write that stands
+            # there is followed by no access: nothing in the log says whether it turned the cell over, and it is not
+            # counted among the bits turned over (the same review: a write that was refused was counted).
+            while due < len(events) and events[due][0] <= len(log) and events[due][1] == "frames":
+                ram_in_state[events[due][2]] = list(ram)
+                due += 1
             pl.update(bits_turned_over_by_writes=len(turns), cells_turned_over=the_cells, read_at_the_address_of_the_cell=read_at_the_cell,
-                      ram_at_the_end_of_each_state=["".join(f"{v:x}" for v in ram_in_state[k]) for k in sorted(ram_in_state)])
+                      ram_when_the_frames_of_each_state_are_read=["".join(f"{v:x}" for v in ram_in_state[k]) for k in sorted(ram_in_state)])
             for k in sorted(ram_in_state):
                 if k < len(plan["states"]) and ram_in_state[k] != plan["states"][k]["ram"]:
                     differ = [a for a in range(st9.DEPTH) if ram_in_state[k][a] != plan["states"][k]["ram"][a]]
                     bad(f"state {k}: by what user logic wrote and the bits the writes turned over, the RAM holds {ram_in_state[k][differ[0]]:#x} at address "
-                        f"{differ[0]}; the step's state has {plan['states'][k]['ram'][differ[0]]:#x} there ({len(differ)} address(es) differ)")
+                        f"{differ[0]} when its frames are read; the step's state has {plan['states'][k]['ram'][differ[0]]:#x} there ({len(differ)} address(es) differ)")
         if whole and kind != st.NONE and made != (st9.DEPTH if kind in st.SETS_THE_RAM else 0):
             bad(f"user logic made {made} write(s) to the RAM; the run `{kind}` makes {st9.DEPTH if kind in st.SETS_THE_RAM else 0}")
     out["pl"] = pl
@@ -1006,7 +1015,7 @@ def step(c: dict, kind: str) -> dict:
                 by_state.setdefault(rec["repeat"], {})[rec["far"] + j] = frame
     frames["states_read"] = len(by_state)
     # S4.2: the places that must read otherwise in a state than in state 0 — those of the cells the RAM holds otherwise
-    # at the end of that state, by the log and the writes (above) and by S2.3's map
+    # when the frames of that state are read, by the log and the writes (above) and by S2.3's map
     turned_in: dict[int, set] = {}
     if kind in st.FLIPS and plan is not None and 0 in ram_in_state:
         for k, held in ram_in_state.items():
@@ -1070,7 +1079,7 @@ def step(c: dict, kind: str) -> dict:
                 frames["against_s2_3_s_first_state"] = against["said"]
                 for p in against["problems"]:             # a state not held is among them; that every state was read is held below
                     bad(p)
-    # S4.2: the same in every state of both runs, each state held to what the RAM holds at its end
+    # S4.2: the same in every state of both runs, each state held to what the RAM holds when its frames are read
     if kind in st.FLIPS:
         base = known.get("frames_of_s2_3_state_0") if isinstance(known, dict) else None
         if not isinstance(base, dict) or not base:
@@ -1079,8 +1088,9 @@ def step(c: dict, kind: str) -> dict:
             said_of: list[dict] = []
             try:
                 for k in sorted(by_state):
-                    if k not in ram_in_state:
-                        continue                         # a state the run did not come to the end of: it is failed for that below
+                    if k not in ram_in_state:               # frames of a state the log does not come to: held to nothing, and said
+                        bad(f"state {k}: frames of it were read, and the log of the accesses does not come to where the schedule reads them")
+                        continue
                     against = against_the_base({k: by_state[k]}, base, known["ram_map"], ram_in_state[k], plan["write"]["address"])
                     said_of += [dict(x, cells_the_ram_holds_set=against["said"]["cells_the_state_sets"]) for x in against["said"]["states"]]
                     for p in against["problems"]:

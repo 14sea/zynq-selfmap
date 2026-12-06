@@ -11,6 +11,14 @@ runs. This program lists such bits from the verdicts the judges wrote, stored or
 showed in some status word and is in neither the error mask nor USUAL, the first record at which it showed, and
 whether it stayed. It judges nothing and changes no verdict: a bit listed here is something seen, not a failure.
 
+From stage 8 on a record has two more status words beside those of its transfers: the status read after the record's
+register was read (`int_sts_after`), and — where bit 5 showed there and was cleared — the status read after the
+clearing (`int_sts_after_clearing_bit_5`). They are listed apart — `seen_after`, in the listing under
+`after_records` — and what is listed of the transfers' words is as it was: the listings stored with earlier runs are
+of those words. (Till 2026-12-06 the two
+words were not looked at here, and a bit that showed in them alone was not listed: the review of 847d898,
+docs/s4_plan.md, section 27.)
+
 It reads no database and knows nothing of any part. The one name it carries is from UG585's register reference.
 """
 from __future__ import annotations
@@ -54,6 +62,32 @@ def seen(verdict: dict) -> dict:
     return {"status_words": len(words), "bits": bits}
 
 
+AFTER = ("int_sts_after", "int_sts_after_clearing_bit_5")
+
+
+def seen_after(verdict: dict) -> dict:
+    """The same of the status read after a record and of the status read once bit 5 was cleared: for each bit outside
+    ERR_MASK and USUAL, the records after which it showed, those of them none of whose own status words had it, and
+    the records where it was still there after bit 5 was cleared."""
+    words: list[tuple[int, int, str]] = []               # (status word, record, which of the two)
+    own: dict[int, int] = {}                             # record -> every bit of the status words of its transfers
+    for i, r in enumerate(verdict.get("records") or []):
+        sts = r.get("int_sts") or []
+        sts = [sts] if isinstance(sts, str) else list(sts)
+        for x in sts:
+            own[i] = own.get(i, 0) | int(x, 16)
+        words += [(int(r[key], 16), i, key) for key in AFTER if isinstance(r.get(key), str)]
+    other = 0xFFFFFFFF & ~(ERR_MASK | USUAL)
+    bits = []
+    for b in range(32):
+        after = [i for w, i, key in words if key == AFTER[0] and w >> b & 1]
+        cleared = [i for w, i, key in words if key == AFTER[1] and w >> b & 1]
+        if other >> b & 1 and (after or cleared):
+            bits.append({"bit": b, "name": NAMES.get(b), "after_records": after, "of_them_with_it_in_no_status_word_of_the_record": [i for i in after if not own.get(i, 0) >> b & 1],
+                         "still_there_after_bit_5_was_cleared": cleared})
+    return {"status_words": len(words), "bits": bits}
+
+
 def verdicts(arg: Path) -> list[Path]:
     if arg.is_file():
         return [arg]
@@ -66,10 +100,13 @@ def main(argv: list[str]) -> int:
     files = [f for a in argv[1:] for f in verdicts(Path(a))] if len(argv) > 1 and all(Path(a).exists() for a in argv[1:]) else []
     if not files:
         print(__doc__); return 2
-    runs = [{"run": str(f.parent), **seen(json.loads(f.read_text()))} for f in files]
+    read = [(f, json.loads(f.read_text())) for f in files]
+    runs = [{"run": str(f.parent), **seen(v), "after_records": seen_after(v)} for f, v in read]
     print(json.dumps({"error_mask": f"{ERR_MASK:#010x}", "usual": f"{USUAL:#010x}", "runs": len(runs),
                       "runs_with_such_a_bit": [r["run"] for r in runs if r["bits"]],
-                      "bits": sorted({b["bit"] for r in runs for b in r["bits"]}), "by_run": runs}, indent=1))
+                      "bits": sorted({b["bit"] for r in runs for b in r["bits"]}),
+                      "runs_with_such_a_bit_after_a_record": [r["run"] for r in runs if r["after_records"]["bits"]],
+                      "bits_after_records": sorted({b["bit"] for r in runs for b in r["after_records"]["bits"]}), "by_run": runs}, indent=1))
     return 0
 
 

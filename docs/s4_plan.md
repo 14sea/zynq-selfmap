@@ -1702,3 +1702,103 @@ Each is failed, and for the reason:
 3. The board, on the owner's word for S4.2: `s4_2a`; then `s4_2b` only if `s4_2a` passed, is stored, committed and
    read, and nothing in it waits for the owner (point 10). After a stop in a run that wrote, the board is
    power-cycled by hand (point 11).
+
+## 27. The review of the S4.2 host side, and what was corrected (2026-12-06)
+
+The review section 25 put before the mutants and the board was made of `847d898` by another reader, and the owner
+passed it on. It named four faults to correct before the board, and a number of other things. Each of the four was
+checked here against the programs: three were made to happen on the twin, the fourth was read. All four stand. The
+owner's word: correct those four and three small faults of the documents; nothing else now.
+
+None of the four could have made a run pass that should fail. Two of them made a verdict that fails say something
+untrue, in the very runs — outcomes 9 to 11 — whose verdicts will be read most closely.
+
+### The four
+
+1. **The judge took what the RAM holds in a state where the state ends** (`host/s4_judge.py`). A run that stops in
+   the readings after the frames of the second state has read those frames, with the bit turned over, and does not
+   reach the state's end. Made to happen: a reading of the design made otherwise there, both runs, status `0xa0b`.
+   The verdict said of the bit the write had turned over that "no write has left [it] turned over", and held the
+   state's frames to nothing of S2.3's.
+   - Corrected: what the RAM holds in a state is taken where the schedule reads the state's frames. No access after
+     the frames changes the RAM in any run of the step.
+   - The same run now: the two true problems and no other; the bit listed as turned over; both states held to
+     S2.3's frames.
+   - Frames of a state that the log does not come to at all — a result whose log is shorter than its records need —
+     were passed over. Now the judge says so of each such state.
+   - The verdict's `ram_at_the_end_of_each_state` is now `ram_when_the_frames_of_each_state_are_read`. No stored
+     verdict has it.
+2. **A write that was never sent was counted among the bits turned over** (`host/s4_judge.py`). Where the log ended
+   at a write, the judge turned the cell over in its own RAM and counted it. Made to happen: the guard refuses the
+   buffer (`sent: false`) and the verdict had `bits_turned_over_by_writes: 1`. The same for a transfer that failed,
+   and for a write the device did not take.
+   - Corrected: where the log ends at a write, the write is not counted. The count is of the writes after which the
+     design was read again.
+   - The review proposed to count the writes that were sent. That takes the record's word for it; the count as
+     corrected is taken from the log alone and gives the same numbers in every case the twin can make.
+3. **`host/status_seen.py` did not look at two status words of a record**: the status read after the record's
+   register was read, and the status read once bit 5 was cleared. From stage 8 on every record has them. A bit that
+   showed there, and in no status word of a transfer, was not listed. Section 26 names this program for the
+   condition of section 25, point 10.
+   - Corrected: the two words are listed apart, by a function of their own, and stand in the listing under
+     `after_records`: for each bit, the records after which it showed, those of them none of whose transfers showed
+     it, and the records where it was still there after the clearing. What is listed of the transfers' words is as
+     it was, so the listings stored with earlier runs still compare.
+   - A first form of the correction put the new list into what the old function returns. Eleven tests of
+     `tests/test_board_evidence.py` hold the whole of that to the stored listings, and failed in the suite. The old
+     function returns again what it did; no stored file was touched.
+   - **Nothing was missed by it so far.** Of the 285 stored verdicts, 96 have such words. Bit 5 is the one bit that
+     shows in them, in 53 runs; after every record where it shows, a transfer of that record showed it too; it is
+     never there after the clearing; and the records are those the run's judge lists. A test holds this.
+   - For bit 5 itself the judge's own list (`bit_5`, in the verdict) was made from these words all along.
+4. **The audit of the stored runs did not fill in the word for COR1** (`tests/test_evidence_audit.py`). It judges
+   every stored run again with the parameters the run was given, and filled in where a chain's run began but not the
+   word a run that writes is given for COR1. Every stored run was given zero, which is what the set has; a run given
+   another word would have failed the audit — loudly, not silently.
+   - Corrected: the word is taken from the run's own record, as the chain's start is.
+
+### The three small ones
+
+- The README's status heading said 2026-12-05 above a text that goes to 2026-12-06.
+- The usage lines of `host/s1a_run.py` did not name the sets of S4.
+- The README said the ARM compiler is looked for "adjacent to this repository" and did not say in which directory.
+
+### What of the review was not taken up now
+
+Stated here so that it is not lost; none of it is a fault in a result.
+
+- **The mutant tool's cost**: every scratch copy holds the whole of `evidence/` (859 MB), and every mutant builds
+  `build/` again. True. To link the stored runs and not copy them is worth doing once it is shown that no test
+  writes there. To give a mutant of a host program a `build/` made beforehand is not: the sets a run is given are
+  written by the tests from the host programs, and a set made from the unmutated tree is what section 21 found being
+  read in the place of the mutant's.
+- **The size of things**: the suite takes 18 minutes; `tests/mutants.py` has 3,300 lines; `host/` has 37 judges, most
+  of them a few lines round a number; `prober/sm_core.c` says some things once a stage. True, and nothing to change
+  before a run that writes. The prober is not touched while its image is the one of record (section 25, point 7);
+  the review says the same.
+- **The write guard** names word 9 where word 12, 13 or 18 is the one that is not a NOOP. It refuses either way. For
+  the next image.
+- `host/uboot_console.py` has the serial device written in it and does not close its log. It is the program every
+  run on the board goes through; not changed before one.
+- Whether the stored runs should live outside the repository is the owner's to decide.
+- The 700 sites the rule of S3 was not measured at (README) are S6's matter.
+
+### Tests and mutants
+
+- **The whole suite: 1,796 tests, OK (2 skipped), 1,049 s**, on this tree, run alone, with no board. 11 are new:
+  4 in `tests/test_s4_host.py` (a run that stops in the readings after the frames of the flip; one that stops among
+  the reads of those frames; a write that no access follows; frames of a state the log does not come to), 5 in
+  `tests/test_status_seen.py`, 2 in `tests/test_evidence_audit.py`.
+- **Mutants: 2,697 in the list, none stale.** 14 are new: 3 of the judge, 11 of the listing. Two of section 26's 81
+  were written again, their lines having changed, and two older ones of the listing follow lines that now occur
+  twice.
+- **Screened, which is not the tool's verdict**: these 18, each against its nearest tests, are killed, each by a
+  failed assertion. The first of the three of the judge is the fault itself put back, and so is the second.
+- The image is unchanged: sha256 `413c28e3…6189`.
+
+### What is next
+
+As section 26 has it, the review now being made: the tool, on the server, for the mutants it has not judged — the
+81 of section 26, the 14 of this section, and the 17 older ones whose lines the two builds changed, 112 in all — and
+then the
+board, on the owner's word.

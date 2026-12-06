@@ -66,6 +66,19 @@ def difference(now, stored, at: str = "") -> tuple[list[str], list[str]]:
     return ([] if now == stored else [at]), []
 
 
+def params_as_run(exp: dict, rec: dict) -> list[str]:
+    """The block of parameters a stored run was given, from its set and what its record says was filled in when it
+    was made: where a chain's run began, and — a run of S4 that writes — the word for COR1. (The word for COR1 was not
+    filled in here till 2026-12-06; no stored run showed it, every one having been given zero, which is what the set
+    has: the review of 847d898, docs/s4_plan.md, section 27.)"""
+    params = list(exp["params"])
+    if rec.get("chain"):
+        params[s1a_run.P_START] = f"{int(rec['chain']['start'], 16):08x}"
+    if rec.get("cor1"):
+        params[s1a_run.P_COR1] = f"{int(rec['cor1']['word'], 16):08x}"
+    return params
+
+
 def audit() -> dict:
     """Every run record: (the run's name) -> what was found. Made once for the tests of this file."""
     def make() -> dict:
@@ -87,9 +100,7 @@ def audit() -> dict:
                 exp = s1a_run.with_share(stage, exp, rec["share"]["index"])
             if stage in s1a_run.PLANS_AT_RUN_TIME:       # a run of S2.3: both lists made again from the design, the census and what S2.2 found, as the run script made them
                 exp = s1a_run.with_plan(stage, exp, (rec.get("plan") or {}).get("share"))
-            params = list(exp["params"])
-            if rec.get("chain"):
-                params[s1a_run.P_START] = f"{int(rec['chain']['start'], 16):08x}"
+            params = params_as_run(exp, rec)
             known = s1a_run.known_for(stage)             # what the run script hands the judge of this set: the known frames, or the set's own facts
             now = s1a_run.STAGES[stage]["judge"].judge(list(struct.unpack("<%dI" % (len(raw) // 4), raw)), known, s1a_run.planned_words(dict(exp, params=params)))
             now = json.loads(json.dumps(now))
@@ -99,6 +110,27 @@ def audit() -> dict:
                        changed=sorted(set(changed)), added=sorted(set(added)), problems_now=now.get("problems"), problems_stored=stored.get("problems"))
         return out
     return row_tests.once("the audit of the stored evidence", make)
+
+
+class TheParametersARunWasGiven(unittest.TestCase):
+    def test_what_was_filled_in_when_the_run_was_made_is_filled_in_again(self):
+        exp = {"params": ["00000000"] * 32}
+        self.assertEqual(params_as_run(exp, {}), exp["params"])
+        got = params_as_run(exp, {"cor1": {"word": "00020003", "from": "a stored verdict"}})
+        self.assertEqual([(k, w) for k, w in enumerate(got) if w != "00000000"], [(s1a_run.P_COR1, "00020003")])
+        got = params_as_run(exp, {"chain": {"start": "0x00400100"}, "cor1": {"word": "f0000000"}})
+        self.assertEqual([(k, w) for k, w in enumerate(got) if w != "00000000"], sorted([(s1a_run.P_START, "00400100"), (s1a_run.P_COR1, "f0000000")]))
+        self.assertEqual(exp["params"], ["00000000"] * 32, "the set is not changed")
+
+    def test_every_stored_run_that_wrote_says_which_word_it_was_given_for_cor1(self):
+        wrote = [rj for rj in sorted(EVIDENCE.rglob("run.json")) if "s4_0" in s1a_run.STAGES.get(json.loads(rj.read_text()).get("stage", "s1a"), {})]
+        self.assertGreaterEqual(len(wrote), 3)
+        row_tests.the_set()                              # the sets, as the audit has them
+        for rj in wrote:
+            rec = json.loads(rj.read_text())
+            self.assertEqual(sorted(rec.get("cor1", {})), ["from", "word"], rj)
+            exp = json.loads(s1a_run.STAGES[rec["stage"]]["expected"].read_text())
+            self.assertEqual(params_as_run(exp, rec), s1a_run.set_of(rec["stage"])["params"], f"{rj}: the word S4.0 read, as the run script fills it in")
 
 
 class EveryStoredRun(unittest.TestCase):

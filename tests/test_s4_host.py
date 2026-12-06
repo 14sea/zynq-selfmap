@@ -1574,7 +1574,7 @@ class ABitTurnedOverByAWrite(unittest.TestCase):
                              [(1 + k, k, {"word": cell["word"], "bit": cell["bit"]}, *bits[k]) for k in range(2)])
             self.assertTrue(all(w["sent"] and w["b_is_a"] and w["stream_is_the_plan_s"] and w["c_is_what_was_sent"] and w["whole"] for w in v["writes"]))
             self.assertEqual((v["pl"]["bits_turned_over_by_writes"], v["pl"]["cells_turned_over"], "".join(v["pl"]["read_at_the_address_of_the_cell"])), (2, [cell["cell"]], reads))
-            self.assertEqual(v["pl"]["ram_at_the_end_of_each_state"], ["".join(f"{x:x}" for x in s["ram"]) for s in p["states"]])
+            self.assertEqual(v["pl"]["ram_when_the_frames_of_each_state_are_read"], ["".join(f"{x:x}" for x in s["ram"]) for s in p["states"]])
             self.assertEqual(v["pl"]["writes_to_the_ram_by_user_logic"], 0 if kind == st.UP else st9.DEPTH)
             self.assertEqual(v["frames"]["turned_over"], [{"state": 1, "frame": f"{F:#010x}", "word": cell["word"], "bit": cell["bit"], "reads_otherwise_than_in_state_0": True}])
             self.assertEqual((v["frames"]["bits_that_differ"], v["frames"]["differ"]), (1, []))
@@ -1661,6 +1661,69 @@ class TheOutcomesOfS42(unittest.TestCase):
                 self.assertTrue(all(w["c_is_what_was_sent"] and w["whole"] for w in v["writes"]), "the frame reads as written")
                 self.assertEqual(len(v["pl"]["read_at_the_address_of_the_cell"]), 4 if made == 1 else 7, "stopped at the first set of readings after the write")
                 self.assertEqual(v["pl"]["bits_turned_over_by_writes"], made)
+
+    def test_a_run_that_stops_in_the_readings_after_the_frames_of_the_flip(self):
+        """The review of 847d898 (docs/s4_plan.md, section 27). A run that stops in the readings after the frames of the
+        second state has read those frames, with the bit turned over. The judge took what the RAM holds in a state
+        where the state ends, which such a run does not reach: it said of the bit the write had turned over that no
+        write had, and held the state's frames to nothing of S2.3's. A reading of the design is made otherwise here:
+        the 466th, which is among those after the frames of the second state — four sets of 99 readings stand before
+        them."""
+        for kind, held in ((st.UP, [0, 1]), (st.DOWN, [256, 255])):
+            cell = cell_of(kind)
+            p, r = twin(kind, fault="plflip@466")
+            v = judged(kind, p, r)
+            self.assertEqual((r.status, sorted({x["state"] for x in v["records"] if x["kind"] == "target"})), (0xA0B, [0, 1]), "the frames of two states were read")
+            self.assertEqual(len(v["problems"]), 2, v["problems"])
+            self.assertTrue(has(v, "the shift registers read") and has(v, "the run did not complete: status 0xa0b"))
+            self.assertEqual(v["frames"]["turned_over"], [{"state": 1, "frame": f"{F:#010x}", "word": cell["word"], "bit": cell["bit"], "reads_otherwise_than_in_state_0": True}])
+            self.assertEqual((v["frames"]["bits_that_differ"], v["frames"]["differ"]), (1, []))
+            self.assertEqual([(x["state"], x["frames_held"], x["bits_that_differ"], x["cells_the_ram_holds_set"]) for x in v["frames"].get("against_s2_3_s_first_state", {}).get("states", [])],
+                             [(k, 7, held[k], held[k]) for k in range(2)])
+            self.assertEqual(v["pl"]["ram_when_the_frames_of_each_state_are_read"], ["".join(f"{x:x}" for x in s["ram"]) for s in p["states"][:2]])
+
+    def test_a_run_that_stops_among_the_reads_of_the_frames_of_the_flip(self):
+        """A transfer that fails in the second state's reads, after two of them: the state's frames are held to the RAM
+        as it is where the schedule reads them — the log ends there — and what the judge says of the state is that
+        the frame written was not read. Nothing is said of a bit no write turned over."""
+        for kind in st.FLIPS:
+            p, r, _ = clean(kind)
+            first = 6 + len(r.reads) + 5                 # the reference, the five registers, the first state's reads, the write's five records
+            p, r = twin(kind, fault="err@76")
+            v = judged(kind, p, r)
+            self.assertEqual((r.status, r.n_records), (0x221, first + 2))
+            self.assertEqual(len(v["pl"]["ram_when_the_frames_of_each_state_are_read"]), 2)
+            self.assertTrue(has(v, f"state 1: the frame {F:#010x}, in which S2.3 found cells of the RAM, was not read"), v["problems"])
+            self.assertFalse(has(v, "no write has left turned over") or has(v, "does not come to where the schedule reads them"), v["problems"])
+            self.assertEqual(v["pl"]["bits_turned_over_by_writes"], 1)
+
+    def test_a_write_that_no_access_to_the_design_follows_is_not_counted_among_the_bits_turned_over(self):
+        """The same review. The judge turned the cell over in its own RAM where the log ended at a write, and counted
+        the write — also one the prober had refused and never sent. The log says nothing of such a write: what counts
+        is a write after which the design was read again."""
+        for kind in st.FLIPS:
+            for fault, creg, sent, counted in (("wbuf@30", "", [False], 0), ("", "cor1:f0000100", [False], 0), ("werr@1", "", [True], 0), ("wignored@1", "", [True], 0),
+                                               ("wother@1", "", [True], 0), ("wstat@1", "", [True], 0), ("wignored@2", "", [True, True], 1), ("werr@2", "", [True, True], 1),
+                                               ("wdeaf@1", "", [True], 1), ("wdeaf@2", "", [True, True], 2), ("wram@1", "", [True], 1)):
+                p, r = twin(kind, fault=fault, creg=creg)
+                v = judged(kind, p, r)
+                self.assertEqual(([w["sent"] for w in v["writes"]], v["pl"]["bits_turned_over_by_writes"]), (sent, counted), (kind, fault or creg))
+            self.assertEqual(clean(kind)[2]["pl"]["bits_turned_over_by_writes"], 2)
+
+    def test_frames_of_a_state_that_the_log_does_not_come_to(self):
+        """A result whose log is said to be shorter than the run made it: the frames of the states past its end are
+        held to nothing, and the judge says so of each."""
+        for kind in st.FLIPS:
+            p, r, _ = clean(kind)
+            e = p["entries"]
+            marks = [i for i, (k, a, x) in enumerate(e) if k == st.A_MARK]
+            words = list(r.words)
+            words[64 + 1] = sum(1 for k, a, x in e[:marks[3]] if k != st.A_MARK) - 3      # three accesses short of the frames of the second state
+            v = judged(kind, p, r, words=words)
+            self.assertEqual(v["verdict"], "FAIL")
+            for state in (1, 2, 3):
+                self.assertTrue(has(v, f"state {state}: frames of it were read, and the log of the accesses does not come to where the schedule reads them"), state)
+            self.assertFalse(has(v, "state 0: frames of it were read"))
 
     def test_what_passes_and_is_reported(self):
         """Bit 5 after a write is recorded and cleared, and stops nothing (outcome 16 says where it is expected; the

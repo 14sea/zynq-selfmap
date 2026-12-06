@@ -1931,7 +1931,7 @@ has the whole of it. Stored and committed as it came (`67f02c8`) before it was r
 
 By outcome 1 of section 24, S4.3 is proposed: more cells than two. Its plan is the owner's to ask for.
 
-## 31. S4.3 — every cell of the slice, from the write side (proposal, 2026-12-06)
+## 31. S4.3 — every cell of the slice, from the write side (proposal, 2026-12-06; agreed the same day — section 32)
 
 The owner's word of 2026-12-06: the plan of S4.3 — more cells than two — is to be proposed. This section is that
 proposal, as section 24 was for S4.2. Every statement about the prober is checked against the source at `7f99b32`
@@ -2330,3 +2330,35 @@ is the stage that shows what the relation claims (the proposal's section 4).
 
 If this is agreed, the host side is built in the order above and its "as built" section is what the owner sees
 next.
+
+## 32. Decisions on S4.3 (owner, 2026-12-06)
+
+The owner: all seventeen points of section 31 as recommended.
+
+1. **A run is one word of one frame**: 32 cells, 64 writes; eight runs a part.
+2. **Three states a run**; the frames are read before, with the run's last cell turned over, and after.
+3. **Two parts**: `up` (the RAM as loaded, each cell from 0 to 1 and back) and `down` (every cell set by user logic,
+   each from 1 to 0 and back); part 2 when part 1 is complete and read.
+4. **The runs and the order of the cells by the rule of section 31**: the frames by address, in a frame the lower
+   word first, in a word the cells by number.
+5. **The bounds of a run**: one address, one place — the run's word, all its cells — 64 writes.
+6. **A cell that does not follow ends the run and halts the chain.**
+7. **The frame at `0x00401223` is written**, with the frame at the address after it as read, in the last two runs of
+   a part, with the column after read in every state. For that one frame section 3's "only frames in which S2 found
+   cells are sent" is set aside: the second frame of those writes is the frame at `0x00401280`.
+8. **Bit 5 is held by the judge to the rule of outcome 10**; a run in which it shows otherwise passes and halts the
+   chain.
+9. **The chain**: run 0 alone, committed and read; then the runs to 5; runs 6 and 7 when it is told to; a halt at
+   anything unplanned, and nothing run again.
+10. **The document has a schema of its own**, `write_map_v1`; the copied schema is not used in S4.3.
+11. **The image is not changed**; if it has to be, the owner hears of it first.
+12. **Mutants**: the new ones, and every mutant of each file that is changed, judged by the tool before the board;
+    not the complete set. Where the tool runs, and its cost, is put to the owner when the list is known.
+13. **An external review of the "as built" commit**, before the mutants and the board.
+14. **Three words for the board**: part 1, runs 0 to 5; part 1, runs 6 and 7; part 2.
+15. **After a stop in a run that wrote**, the board is switched off and on by hand.
+16. **No pass over all of block type 0 in this step, and no run for the cause of bit 5.**
+17. **What S4.3 will not show** is as section 31 lists it.
+
+`44bb3f2` is pushed. The host side is built next, in the order section 31 gives; its "as built" section follows here
+before anything is put to the owner for review.

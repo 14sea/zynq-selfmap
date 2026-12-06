@@ -1252,14 +1252,17 @@ The owner's word of 2026-12-06 on section 20: the tool first (section 21), then 
   the tool's own functions (each run begun from the copy as made). **48 of 48 killed.** Three of the kills came by
   a test that stopped and not by a failed assertion; those tests were changed and the three screened again:
   killed, each by an assertion.
-- **The tool has judged none of them yet**, nor the two of the listing of status bits from section 20. The 50 are
-  given to the tool on the owner's server; what it says is recorded when it has ended.
+- **The tool's verdict** (added the same day, after this section was committed in `ba8db5f`): the 48 and the two of
+  the listing of status bits from section 20, which it had not judged either — 50 — on the owner's server, on
+  `ba8db5f`, 2026-12-06T08:16:25Z to 09:41:07Z. **50 killed, each by its nearest tests; none survived, none broken,
+  none stale**; the unmutated tree 1,758 OK there, both copies restored and passing
+  (`evidence/host_checks/mutants_2026-12-06_s4_1c.txt`). It is the first run of the tool as section 21 changed it.
 
 ### For the owner
 
 1. **The board.** `s4_1c` is ready on the host. It is one run, as `s4_1b` was made: about two minutes on the board,
    the same procedure. Nothing is sent to the board before the owner's word.
-2. Whether that word waits for the tool's verdict on the 50 mutants is the owner's to say.
+2. The tool's verdict on the 50 mutants is in (above): all killed.
 3. What the run can show if it passes: a frame that differs from the loaded one in 64 bits, sent back as read, is
    taken, and nothing that is read afterwards changes. If a reading changes, section 14's outcomes say what stops.
 

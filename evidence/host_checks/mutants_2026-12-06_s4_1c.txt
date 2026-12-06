@@ -1,0 +1,98 @@
+# The mutants the tool had not judged, before the third run of S4.1 goes to the board (docs/s4_plan.md, sections 20 and 22): 50 of the 2,602 in the list -
+#   the 44 of that run, the four older ones of S4 whose lines it changed, and the two of host/status_seen.py from 48675e0.
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=2 TMPDIR=$HOME/selfmap/tmp python3 -B $HOME/selfmap/runs/s4c_chosen.py     (run from the tree's root; the script is below)
+#   on the owner's server: aarch64, 2 cores, Ubuntu 26.04.1, Python 3.14.4, Icarus Verilog 12.0; the tree a clone brought to this commit by a bundle.
+# started 2026-12-06T08:16:25Z on ba8db5f with a working tree of nothing changed or new; two jobs
+# ended 2026-12-06T09:41:07Z, exit 0: the unmutated tree 1,758 OK (5 skipped) and both sets of nearest tests pass; 50 judged, 50 killed, every one by
+#   its nearest tests; none survived, none broken, none stale; both copies restored and passing with the 1,758 tests of the unmutated tree.
+# The first run of the tool as section 21 changed it: every run of tests in a copy begun from the copy as it was made.
+# The script, $HOME/selfmap/runs/s4c_chosen.py (sha256 c6fb9c3afaf1f6c0204510a0f5bd49a3a3f1a2602fb43c0188be6c160392f242): the tool's own main(), its choice of mutants replaced.
+#   | """The mutant tool's own main(), with one thing replaced: which mutants it takes. Run from the tree's root.
+#   |
+#   | The mutants the tool has not judged since they were written or their anchors moved (docs/s4_plan.md, sections 20 and
+#   | 22): the 44 of the third run of S4.1, the four older ones of S4 whose lines that run changed, and the two of the
+#   | listing of status bits from 48675e0. Everything else of the tool is as it is: the copies, the unmutated tree, the
+#   | nearest tests — each run begun from the copy as made (section 21) — the whole suite for what they let live, the
+#   | restoring. `--list` prints what is chosen and runs nothing."""
+#   | import importlib.util
+#   | import sys
+#   | from pathlib import Path
+#   |
+#   | spec = importlib.util.spec_from_file_location("mutants", Path("tests/mutants.py").resolve())
+#   | m = importlib.util.module_from_spec(spec)
+#   | spec.loader.exec_module(m)
+#   | names = [mu[1] for mu in m.MUTANTS]
+#   | first = names.index("states s4: the run with every cell set sets the cells of code state 0")
+#   | last = names.index("layout s4: the judge of the run with every cell set judges the run with the RAM set")
+#   | MOVED = ("states s4: the run `loaded` sets the RAM too", "states s4: the run `set` holds the RAM to all zero", "states s4: the counter is read once",
+#   |          "judge s4: the frames of S2.3 need not be given")
+#   | SEEN = ("seen: only the last status word of a record is looked at", "seen: a status written as one word is read letter by letter")
+#   | chosen = m.MUTANTS[first:last + 1] + [m.MUTANTS[names.index(n)] for n in MOVED + SEEN]
+#   | assert last - first + 1 == 44 and len(chosen) == 50 and len({mu[1] for mu in chosen}) == 50
+#   | print(f"chosen: {len(chosen)} of the {len(m.MUTANTS)} in the list — 44 of the third run of S4.1, 4 of S4 whose anchors moved, 2 of host/status_seen.py", flush=True)
+#   | if "--list" in sys.argv:
+#   |     for mu in chosen:
+#   |         print(mu[1], m.nearest(mu))
+#   |     sys.exit(0)
+#   | m.taken = lambda only, start, end=None: chosen
+#   | sys.argv = sys.argv[:1]
+#   | sys.exit(m.main())
+# What follows is the run's output as it was written (sha256 11f42c4e66ab02b53fdd2ee98fff6dad81280f1706260a3a0e861981ecc30aed), nothing changed.
+chosen: 50 of the 2602 in the list — 44 of the third run of S4.1, 4 of S4 whose anchors moved, 2 of host/status_seen.py
+unmutated: Ran 1758 OK (skipped=5); 0 test(s): 
+unmutated, test_s4_host.py: Ran 90 OK; 0 test(s): 
+unmutated, test_status_seen.py: Ran 14 OK; 0 test(s): 
+KILLED   states s4: the run with every cell set sets the cells of code state 0 Ran 90 FAILED (failures=1, errors=36); 34 test(s): a_bit_that_is_no_cell_and_a_cell_that_is_no, a_file_is_named_from_the_tree_s_root_where_ [test_s4_host.py]
+KILLED   states s4: the run with every cell set does not write the RAM first Ran 90 FAILED (failures=11, errors=4); 15 test(s): a_bit_that_is_no_cell_and_a_cell_that_is_no, a_frame_changed_after_the_run_in_one_state [test_s4_host.py]
+KILLED   states s4: a run that is to write a frame of set cells is not held to it Ran 90 FAILED (failures=1); 1 test(s): what_the_frame_written_holds_of_what_the_st [test_s4_host.py]
+KILLED   states s4: one set cell in the frame written is enough         Ran 90 FAILED (failures=1); 1 test(s): what_the_frame_written_holds_of_what_the_st [test_s4_host.py]
+KILLED   states s4: a run that is to write the frame as loaded is not held to it Ran 90 FAILED (failures=1); 1 test(s): what_the_frame_written_holds_of_what_the_st [test_s4_host.py]
+KILLED   states s4: the run with every cell set is held to nothing of the frame written Ran 90 FAILED (failures=1); 1 test(s): what_the_frame_written_holds_of_what_the_st [test_s4_host.py]
+KILLED   states s4: the run with the RAM set is held to a frame of no set cell Ran 90 FAILED (failures=1, errors=8); 9 test(s): a_run_of_one_kind_judged_as_another, every_cell_differs_at_its_place_and_nothing [test_s4_host.py]
+KILLED   states s4: the cells of every frame are taken for those of the frame written Ran 90 FAILED (failures=4, errors=1); 5 test(s): a_map_whose_entries_name_no_cell_is_refused, the_lists_program_prints_the_four_runs [test_s4_host.py]
+KILLED   states s4: a frame with no cell of the RAM may be the frame written Ran 90 FAILED (failures=1); 1 test(s): what_the_frame_written_holds_of_what_the_st [test_s4_host.py]
+KILLED   states s4: a map entry that names no cell is taken             Ran 90 FAILED (failures=4, errors=1); 1 test(s): a_map_whose_entries_name_no_cell_is_refused [test_s4_host.py]
+KILLED   states s4: a map entry whose cell is true or false is taken    Ran 90 FAILED (failures=1); 1 test(s): a_map_whose_entries_name_no_cell_is_refused [test_s4_host.py]
+KILLED   states s4: a map entry of a cell beyond the last is taken      Ran 90 FAILED (failures=1); 1 test(s): a_map_whose_entries_name_no_cell_is_refused [test_s4_host.py]
+KILLED   states s4: a map entry of a cell below the first is taken      Ran 90 FAILED (failures=1); 1 test(s): a_map_whose_entries_name_no_cell_is_refused [test_s4_host.py]
+KILLED   states s4: a cell twice in the frame written is not refused    Ran 90 FAILED (failures=1); 1 test(s): a_map_whose_entries_name_no_cell_is_refused [test_s4_host.py]
+KILLED   states s4: the plan does not say what the frame written holds  Ran 90 FAILED (failures=5); 5 test(s): a_map_whose_entries_name_no_cell_is_refused, the_lists_program_prints_the_four_runs [test_s4_host.py]
+KILLED   states s4: what the frame written holds is counted for the RAM as loaded Ran 90 FAILED (failures=2, errors=35); 34 test(s): a_bit_that_is_no_cell_and_a_cell_that_is_no, a_file_is_named_from_the_tree_s_root_where_ [test_s4_host.py]
+KILLED   judge s4: the run with every cell set is not held to the frames S2.3 stored Ran 90 FAILED (failures=5); 5 test(s): a_frame_changed_after_the_run_in_one_state, every_cell_differs_at_its_place_and_nothing [test_s4_host.py]
+KILLED   judge s4: the run with every cell set is held to no write of user logic Ran 90 FAILED (failures=3); 3 test(s): the_judge_says_it, the_three_runs_pass_and_are_stored_whole [test_s4_host.py]
+KILLED   judge s4: that the frames S2.3 stored were not given is not said of the run with every cell set Ran 90 FAILED (failures=3); 1 test(s): the_judge_says_it [test_s4_host.py]
+KILLED   judge s4: what the frames show against S2.3's is found and not said Ran 90 FAILED (failures=4); 4 test(s): a_frame_changed_after_the_run_in_one_state, the_judge_of_the_new_run_given_the_stored_r [test_s4_host.py]
+KILLED   judge s4: what the frames show against S2.3's is not in the verdict Ran 90 FAILED (failures=1, errors=2); 3 test(s): every_cell_differs_at_its_place_and_nothing, the_judge_of_the_new_run_given_the_stored_r [test_s4_host.py]
+KILLED   judge s4: frames that cannot be held to the map stop the judge Ran 90 FAILED (failures=1); 1 test(s): the_judge_says_it [test_s4_host.py]
+KILLED   judge s4: against the base, a bit that differs and is no set cell is not said Ran 90 FAILED (failures=2); 2 test(s): a_bit_that_is_no_cell_and_a_cell_that_is_no, the_function_on_frames_made_up_for_it [test_s4_host.py]
+KILLED   judge s4: against the base, a set cell that reads as in the base is not said Ran 90 FAILED (failures=6); 6 test(s): a_bit_that_is_no_cell_and_a_cell_that_is_no, a_frame_changed_after_the_run_in_one_state [test_s4_host.py]
+KILLED   judge s4: against the base, a frame of the map that was not read is not said Ran 90 FAILED (failures=1); 1 test(s): a_frame_of_the_map_that_was_not_read_or_not [test_s4_host.py]
+KILLED   judge s4: against the base, a frame of the map S2.3 did not store is not missed Ran 90 FAILED (failures=1); 1 test(s): a_frame_of_the_map_that_was_not_read_or_not [test_s4_host.py]
+KILLED   judge s4: against the base, only the frames of the map are held Ran 90 FAILED (failures=4); 4 test(s): a_bit_that_is_no_cell_and_a_cell_that_is_no, every_cell_differs_at_its_place_and_nothing [test_s4_host.py]
+KILLED   judge s4: against the base, every cell of the map is taken for set Ran 90 FAILED (failures=3); 3 test(s): the_function_on_frames_made_up_for_it, the_run_with_the_ram_as_loaded_read_the_fra [test_s4_host.py]
+KILLED   judge s4: against the base, a place the map has twice is taken Ran 90 FAILED (failures=1); 1 test(s): a_map_that_is_not_one [test_s4_host.py]
+KILLED   judge s4: against the base, a place in a word no frame has is taken Ran 90 FAILED (failures=1); 1 test(s): a_map_that_is_not_one [test_s4_host.py]
+KILLED   judge s4: against the base, a place at a bit no word has is taken Ran 90 FAILED (failures=1); 1 test(s): a_map_that_is_not_one [test_s4_host.py]
+KILLED   judge s4: against the base, a map without every cell is taken  Ran 90 FAILED (failures=2); 1 test(s): a_map_that_is_not_one [test_s4_host.py]
+KILLED   judge s4: against the base, the cells of the frame written are those of every frame Ran 90 FAILED (failures=5); 5 test(s): every_cell_differs_at_its_place_and_nothing, the_function_on_frames_made_up_for_it [test_s4_host.py]
+KILLED   judge s4: against the base, the bits that differ in the frame written are those of every frame Ran 90 FAILED (failures=4); 4 test(s): every_cell_differs_at_its_place_and_nothing, the_function_on_frames_made_up_for_it [test_s4_host.py]
+KILLED   judge s4: against the base, the first state alone is held      Ran 90 FAILED (failures=9); 9 test(s): a_bit_that_is_no_cell_and_a_cell_that_is_no, a_frame_changed_after_the_run_in_one_state [test_s4_host.py]
+KILLED   judge s4: against the base, a word of a frame is held in its low half Ran 90 FAILED (failures=10); 10 test(s): a_bit_that_is_no_cell_and_a_cell_that_is_no, a_frame_changed_after_the_run_in_one_state [test_s4_host.py]
+KILLED   judge s4: the judge from the command line does not know the run with every cell set Ran 90 FAILED (failures=1); 1 test(s): the_judge_of_the_new_run_given_the_stored_r [test_s4_host.py]
+KILLED   run s4: the run with every cell set is judged as the run with the RAM set Ran 90 FAILED (failures=2, errors=2); 4 test(s): each_judge_has_the_layout_of_its_run_and_no, the_judge_of_the_new_run_given_the_stored_r [test_s4_host.py]
+KILLED   run s4: the run with every cell set is not given the frames S2.3 stored Ran 90 FAILED (failures=1, errors=2); 3 test(s): the_judge_of_the_new_run_given_the_stored_r, the_word_is_what_s4_0_read [test_s4_host.py]
+KILLED   run s4: every run that writes is given the frames S2.3 stored  Ran 90 FAILED (failures=2); 2 test(s): the_word_is_what_s4_0_read, what_the_judges_are_given_is_what_earlier_s [test_s4_host.py]
+KILLED   run s4: the run with every cell set has the set of the run with the RAM set Ran 90 FAILED (failures=2); 2 test(s): each_judge_has_the_layout_of_its_run_and_no, the_judge_of_the_new_run_given_the_stored_r [test_s4_host.py]
+KILLED   run s4: the run with every cell set has the judge of the run with the RAM set Ran 90 FAILED (failures=2); 2 test(s): each_judge_has_the_layout_of_its_run_and_no, the_three_runs_pass_and_are_stored_whole [test_s4_host.py]
+KILLED   layout s4: the run with every cell set has the layout of the run with the RAM as loaded Ran 90 FAILED (failures=2); 2 test(s): each_judge_has_the_layout_of_its_run_and_no, the_three_runs_pass_and_are_stored_whole [test_s4_host.py]
+KILLED   layout s4: the judge of the run with every cell set judges the run with the RAM set Ran 90 FAILED (failures=3); 3 test(s): each_judge_has_the_layout_of_its_run_and_no, the_judge_of_the_new_run_given_the_stored_r [test_s4_host.py]
+KILLED   states s4: the run `loaded` sets the RAM too                   Ran 90 FAILED (failures=12); 12 test(s): a_counter_that_passes_2_to_the_32_went_on, a_design_that_began_again_at_the_write_show [test_s4_host.py]
+KILLED   states s4: the run `set` holds the RAM to all zero             Ran 90 FAILED (failures=4); 4 test(s): the_function_on_frames_made_up_for_it, the_run_with_the_ram_set_read_its_cells_and [test_s4_host.py]
+KILLED   states s4: the counter is read once                            Ran 90 FAILED (failures=12, errors=1); 11 test(s): a_counter_that_passes_2_to_the_32_went_on, a_register_that_reads_otherwise_under_the_r [test_s4_host.py]
+KILLED   judge s4: the frames of S2.3 need not be given                 Ran 90 FAILED (errors=1); 1 test(s): what_is_missing_is_said [test_s4_host.py]
+KILLED   seen: only the last status word of a record is looked at       Ran 14 FAILED (failures=4); 4 test(s): a_run_within_the_usual_lists_nothing, every_other_bit_is_listed_whichever_it_is [test_status_seen.py]
+KILLED   seen: a status written as one word is read letter by letter    Ran 14 FAILED (failures=2); 2 test(s): it_is_one_status_word, the_first_run_of_s4_1_has_bit_5_and_no_othe [test_status_seen.py]
+restored: Ran 1758 OK (skipped=5); 0 test(s):  (2 copies)
+judged by their nearest tests alone: 50; by the whole suite: 0
+50 mutants, 0 survived
+exit=0

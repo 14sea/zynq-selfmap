@@ -100,7 +100,7 @@ class OverTheStoredRuns(unittest.TestCase):
     S3_3 = ["s3_3_17A6_2026-12-01/run"]                                         # and the run of S3.3 (2026-12-01), whose one read holds the frame of S3.2's eight places
     S3_4 = [f"s3_4_part1_17A6/run{k:02d}" for k in (3, 4, 6, 7, 8, 9, 12, 13, 15, 16, 17, 18)]  # and the twelve of the nineteen runs of S3.4, part 1 (2026-12-03) that the chain's closing lists under bit_5
     S3_4_PART_2 = [f"s3_4_part2_17A6/run{k:02d}" for k in (0, 1)]               # and both runs of S3.4, part 2 (2026-12-04)
-    S4_1 = ["s4_1a_17A6/run", "s4_1b_17A6/run"]                                 # and the two runs of S4.1 (2026-12-05), which read the shift registers' column
+    S4_1 = ["s4_1a_17A6/run", "s4_1b_17A6/run", "s4_1c_17A6/run"]               # and the runs of S4.1 (two on 2026-12-05, the third on 2026-12-06), which read the shift registers' column
 
     def test_no_other_stored_run_has_such_a_bit(self) -> None:
         files = sorted(p for p in (ROOT / "evidence").rglob("verdict.json") if not set(self.READ_COLUMNS_2_TO_4) & set(p.parts))

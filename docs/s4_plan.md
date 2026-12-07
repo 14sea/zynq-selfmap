@@ -2597,3 +2597,36 @@ worked out from S4.2's runs. Neither was checked here, and nothing in this secti
    on the server at the same time; the two records are then compared line for line. The cost was put as an
    estimate, not measured: about four hours here with four jobs, seven to eight on the server.
 3. On the owner's word, and only then: the board, in the three steps of point 14 — run 0 of part 1 alone first.
+
+## 34. The tool's run of the 423 (2026-12-06 to 2026-12-07)
+
+The tool was started on `dc0bfc2`, the tree of section 33, on this machine and on the owner's server at the same
+time, as the owner said: the same 423 mutants, the same script. This section is of the run here. The server's run
+was not over when this was written; its record is to follow, and is to be compared with this one line for line.
+
+### The run
+
+- `evidence/host_checks/mutants_2026-12-06_s4_3.txt`: started 2026-12-06 22:17:31Z, ended 2026-12-07 04:35:38Z,
+  four jobs, no board. The record has the script that chose the mutants.
+- The unmutated tree: 1,876 tests OK, and all 22 sets of nearest tests pass.
+- **423 judged, 423 killed, each by its nearest tests. None survived, none broken, none stale.** The 197 of S4.3
+  are among them, and with them the 21 written for the corrections the review led to, which nobody but me had
+  read. The four copies were restored and pass.
+- 372 of the 423 are killed by at least one failed assertion. The other 51 are killed by tests that raise an
+  error and by no failed assertion; the tool counts both as killed.
+
+### What it took, against what was said
+
+Section 33 put the cost at about four hours here. **It took six hours and eighteen minutes.** The estimate was not
+measured, and it was too low for the older mutants of `host/s1a_run.py`: 57 of them have seven test files as their
+nearest tests, 245 tests a run.
+
+The server's run, with two jobs, had judged 218 of the 423 when the run here ended — the 197 of S4.3 and 21 of the
+others — all killed. Section 33 said seven to eight hours for it. It will take well over that; how long is not
+known yet.
+
+### What is next
+
+1. The server's record, when its run ends: compared with this one line for line, and stored.
+2. On the owner's word, and only then: the board, in the three steps of point 14 of section 32 — run 0 of part 1
+   alone first, stored, committed as it is, and read before anything goes on.

@@ -2838,3 +2838,78 @@ takes it. Bit 5 as said in all eight runs; no other bit outside the error mask i
 Part 2, on a word of the owner's for it (section 32, point 14): the same eight runs with the RAM first set to
 ones by user logic, every cell 1 → 0 → 1 (`--part down --part-1 evidence/s4_3_part1_17A6`), run 0 alone first.
 The server's record of the 423 mutants is still to come (section 34).
+
+## 38. S4.3 on the board: run 0 of part 2 (2026-12-07) — PASS
+
+On the owner's word of 2026-12-07 for part 2: the board to be looked at, and part 2 begun if nothing is wrong with
+it. The three commits after `f427786` were not pushed when it was made. The server's record of the 423 mutants had
+been stored (section 34). Nothing heavy ran on this machine while the board was in use.
+
+### The run
+
+- The set `s4_3d0`, through the chain, one run and no more (`host/s4_3_chain.py --dir evidence/s4_3_part2_17A6
+  --part down --part-1 evidence/s4_3_part1_17A6 --go --max-new 1`): the frame at `0x00401220`, word 61, the 32
+  cells S2.3's map has in that word, 64 writes. The RAM first set to ones by the design, every cell 1 → 0 → 1.
+  The chain found part 1 complete before it made the run.
+- **A first try at the precheck, 18:09:39 UTC, got no reply**: forty Ctrl-C, not one byte back, and six seconds
+  of listening after it with nothing sent brought none either. Nothing else was sent; the chain was not started.
+  It was reported to the owner, who then said to look again. What was done at the board in between was not said.
+- Precheck 18:11:35 UTC (`precheck_console.log`, which begins with the forty of the first try): the prompt, the
+  U-Boot of this board's card, status `a802000b` — not the `50033004` part 1 had left, but that of a board that
+  has come up and run nothing —, `s2a.bit` with `filesize=1fcc13`; a `reset`; `Model: Ebang EBAZ4203`, status
+  `a802000a`.
+- 18:11:46–18:18:53 UTC: the run (`run00/`, `first_run.out`, `first_run.times`); the chain returned 0.
+- The prober: `SM10 start`, `SM10 end status=00000001 records=00000194 anomalies=00000000 words=00036176`: 404
+  records, 221,558 words, as the plan has them. The result was pulled in 109 pieces; one of them, piece 8, came
+  over the console a word short the first time and was pulled again, as the run script's rule has it and records
+  it. The board's checksum of the result is the host's and the card's copy was read back.
+- No word of a fault or a restart in the console log.
+- Stored and committed as it came (`e6f416d`) before it was read. The chain finds run 0 committed as it stands.
+- The run did not stop and every bit was written back: the board was not switched off.
+
+### What it shows
+
+**For these 32 cells, the other way round: each bit that S2.3 located by reading is the cell, set as well as
+clear.**
+
+- **The 64 writes.** For each, readings A and B of the frame and of the frame after it are the same; the stream
+  that stood in the buffer is the plan's, word for word — reading B with the one bit turned over; the transfer
+  ended after 36 to 38 polls (37 in 53 of them) with status `50033004`; reading C is what was sent, one bit other
+  than reading B; STAT after it is `0x46107ffc`. No record has a stop code.
+- **The 32 cells** — the cells of run 0 of part 1: cells 72 to 126 and 136 to 190, the even ones of each group of
+  four. For every one: the bit read 1 before the first write and 0 after it, 0 at both readings before the second
+  write and 1 after it; the design read 1 at that address before, 0 while the bit was turned over, 1 after. **32
+  of 32 follow.**
+- **The design's own 64 writes** set the RAM to ones before the first state, and the design counts 64 of them.
+  **Everything else the design read stayed as it was**: 4,480 readings of the RAM over 13,779 accesses, each of
+  them what the judge's own copy of the RAM holds at that access — 1 in all four memories at every address, but
+  for the one cell turned over at the time. The design says nothing wrong; its identification is the design's.
+- **The 72 frames of the two columns, read in each of the three states.** Before and after, the same. In the
+  second state — read while the run's last cell, cell 190, was turned over — one bit differs, and it is that
+  cell's: word 61, bit 16 of `0x00401220`. Against the 36 frames S2.3's code run stored, in which the RAM held
+  zeros: 256 bits differ in the first and third states, 255 in the second, and each is a cell the RAM held set
+  when the frames were read — 64, 63 and 64 of them in the frame written.
+- **Bit 5 of the status showed after exactly the 103 records the rule of section 31 names**, and after no other;
+  it cleared each time. No other bit outside the error mask showed.
+- IDCODE, CTL0, COR0 and COR1 read the same before the first state and after the last, and what S3.0 and S4.0
+  read: `0x13722093`, `0x00000501`, `0x02003fe5`, `0x00000000`. STAT `0x46107ffc` all 66 times.
+- No edge of INIT in any status word, and none before the run (the header's first status word `50021004`).
+- The counter going on at each of 140 readings (largest step 3,476,187).
+
+### What it does not show
+
+As the verdict says of itself: whether the second frame of the stream is written; anything of a frame the run does
+not read; frames other than the one written and the one after it while a cell other than the last is turned over;
+two bits of a frame changed at once.
+
+### Tests
+
+- The five places that count the stored runs moved by one in `e6f416d`, and the run joined the list of runs in
+  which bit 5 shows. Those two files pass (27 tests).
+- **The whole suite on that tree, with no board: 1,876 tests, OK** (two skipped, as before), 1,527 s. It ran after
+  the run was over, and the board was idle while it ran.
+
+### What is next
+
+On the same word of the owner's, which was for part 2: runs 1 to 5, one after another through the chain, then runs
+6 and 7, which write `0x00401223` (`--edge`). Each sitting is stored and committed as it came before it is read.

@@ -2977,3 +2977,86 @@ In every one of the six runs, the same as section 38 has for run 0:
 Runs 6 and 7 of part 2 write `0x00401223`: the frame after it in the stream is `0x00401280`, a frame of the
 column after, in which S2 found no cell. They are made with `--edge`, on the owner's word for part 2 (section 32,
 point 14, has part 2 as one step). After a halt in one of them the board is switched off and on by hand.
+
+## 40. S4.3 on the board: runs 6 and 7 of part 2, and part 2 complete (2026-12-07) — 256 of 256 cells follow
+
+On the same word of the owner's as runs 0 to 5 (sections 38 and 39). The whole suite had ended before the board
+was used. `evidence/s4_3_part2_17A6/RESULT.md` has the part whole.
+
+### The runs
+
+- Through the chain with the edge allowed (`host/s4_3_chain.py --dir evidence/s4_3_part2_17A6 --part down --part-1
+  evidence/s4_3_part1_17A6 --go --edge`), a reset before each. Precheck 19:51:46 UTC
+  (`precheck_edge_console.log`): `50033004`, `filesize=1fcc13`, a `reset`, `a802000a`. The two runs
+  19:51:54–20:07:07 UTC (`chain_edge.out`, `chain_edge.times`); the chain returned 0 and says: complete.
+- Each: `SM10 end status=00000001 records=000001b8 anomalies=00000000 words=0003a4f6` — 440 records, 238,838
+  words, as the plan has them for a run that reads the column after too. The board's checksum of each result is
+  the host's, and the card's copy was read back. Two pieces of run 6 and one of run 7 came four or six words short
+  the first time and were pulled again.
+- No word of a fault or a restart in either console log.
+- Stored and committed as they came (`e73bdef`), with the `write_map.json` the chain wrote, before they were read.
+- No run stopped and every bit was written back: the board was not switched off.
+
+### What they show
+
+**Runs 6 and 7 are as the six before them: 64 whole writes each, 32 of 32 cells follow, each cell 1, 0, 1 in the
+frame and at the design's port, bit 5 after exactly the 103 records of the rule.** The frame written is
+`0x00401223`, words 61 and 62; cells 65 to 183 and 1 to 247 — the cells of runs 6 and 7 of part 1.
+
+What is their own — the second frame of every write's stream is `0x00401280`, in the column after:
+
+- **Every reading of that frame is the frame S2.2 stored, all zero**: readings A, B and C of each of the 64
+  writes, 192 a run.
+- **The 108 frames of the three columns, read in each of three states, are the same before and after**; with the
+  last cell turned over, one bit other, that cell's. The 36 frames of the column after are the same all three
+  times.
+- The transfers ended as in every other run: 36 to 38 polls, status `50033004`; STAT `0x46107ffc` after each.
+  No bit of the status but bit 5 showed. The counter's largest step is 5,196,126 — the states are longer — and
+  within what the judge allows.
+
+Outcome 11 of section 31 did not come in part 2 either: nothing the runs read was changed by a write whose second
+frame lies across the end of a column. As in part 1, they cannot show whether that frame was written, or that it
+went to `0x00401280` and not to a frame they did not read; it carried the bits just read at `0x00401280`, which
+are all zero.
+
+### Part 2
+
+**Complete: outcome 1 of section 31 for a RAM the design had set to ones.** The chain's closing, from the eight
+stored runs judged again from their raw words: 256 cells in S2.3's map, 256 in a table, each in one table only and
+at the place the map has for it, **256 follow**. 512 writes, each whole. `write_map.json` is written and the schema
+takes it. Bit 5 as said in all eight runs; no other bit outside the error mask in any (`status_seen.json`).
+
+- **Outcome 12 did not come: no cell follows in one part and not in the other.** Held cell against cell from the
+  tables of the sixteen stored verdicts: each run of part 2 has the cells of the run of part 1 with its number, at
+  the same places, written in the same order, at the same records; 256 follow in each part. Part 1: 0, 1, 1, 1, 0
+  at the five readings of a cell's two writes. Part 2: 1, 0, 0, 0, 1.
+- **Bit 5 showed after the same records in both parts**, run by run: in each run it showed where the rule says,
+  and the rule names the same records for a run of part 2 as for the run of part 1 with its number.
+- **Outcome 13 did not come: cell 190 is as S4.2 had it.** S4.2's second run wrote word 61, bit 16 of
+  `0x00401220` from 1 to 0 and back in a RAM set to ones, and the design followed; run 0 of part 2 has the same
+  bit, the same way, the design following. Cell 8 against S4.2's first run was part 1's (section 37).
+- **The stored part takes 43 MB**, as part 1.
+- Each run took seven to seven and a half minutes; the part, three sittings between 18:11 and 20:07 UTC, after a
+  first try at 18:09 at which the board gave no reply (section 38).
+
+### S4.3
+
+Both parts are complete. For every one of the 256 cells S2.3 located by reading, in the four frames `0x00401220`
+to `0x00401223`: the bit, written through the configuration port, is the cell the design reads — set from clear
+and cleared from set, and written back each time — 1,024 writes in sixteen runs, each whole, and nothing else a
+run read changed. What the step does not show is as section 31 lists it and as the two `RESULT.md` have it; first
+of all, whether the second frame of a write's stream is written.
+
+### Tests
+
+- The places that count the stored runs moved by two in `e73bdef`; those two files pass (27 tests).
+- **The whole suite on that tree, with no board: 1,876 tests, OK** (two skipped, as before), 1,598 s. It ran after
+  the runs were over. `RESULT.md` and `status_seen.json` were added after it; the two files that go over every
+  stored run pass with them there.
+
+### What is next
+
+Nothing is planned on the board. Section 5 leaves it to the owner whether S4 goes on to S4.4 — the shift registers
+of `s2a`, the 110 sites of `s2b` — or closes here; and section 32, point 16, has two steps that may be proposed
+after S4.3 if the owner wants them: a pass over all of block type 0 after a write, and a run for what raises bit
+5. None of the three has a proposal yet.

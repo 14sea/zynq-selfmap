@@ -3164,3 +3164,24 @@ One pass over the 114 stored runs, by a script, on the host:
 9. **After it**: I report what the table shows and whether a write would separate what is left — two bits of one
    frame is the first that comes to mind. A second part is proposed only then, and goes on the board only on the
    owner's word for it. S4.4 after that, as agreed.
+
+## 42. Decisions on the first part for bit 5 (owner, 2026-12-07)
+
+The owner: all nine points of section 41 as recommended. And: `proposal.md` is brought up to where the work
+stands, and after that the commits not yet pushed may be pushed.
+
+1. **All 114 runs** that have the status after each record; the earlier reads of block type 1 apart.
+2. **A script and its record**, not a program of the suite: no tests, no mutants; the two checks built in; the
+   result says of itself what it is.
+3. **The table is committed as made, before it is read.**
+4. **The three candidates and the six outcomes of section 41 are what is said beforehand**; anything thought of
+   later is marked so.
+5. **Closed book** as stated there.
+6. **Stored in** `evidence/bit5_stored_runs_<date>/`; no stored run is touched.
+7. **No whole suite and no mutants** for this part; the two files that count stored runs, if the new directory
+   moves them.
+8. **The host alone.**
+9. **A second part, with writes, is a proposal of its own** and goes on a board only on the owner's word for it.
+   S4.4 after that.
+
+`proposal.md` has the state of 2026-12-07 at its head and in the row of S4 (section 7 there).

@@ -1640,6 +1640,70 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual([(Path(r["run"]).name, [(b["bit"], b["words_with_it"]) for b in r["bits"]]) for r in listed["by_run"]],
                          [("run00", [])] + [(f"run{k:02d}", [(5, 256)]) for k in range(1, 5)])
 
+    def test_the_two_chains_that_wrote_every_cell_of_the_ram(self) -> None:
+        """S4.3, 2026-12-07 (docs/s4_plan.md, sections 33 to 40): the eight runs of each part, assessed again here from
+        the raw words of their results, against the sets and the image kept with the runs: complete — each of the 256
+        cells of S2.3's map, written through the configuration port, set and cleared (part 1) and cleared and set (part
+        2) the cell the design reads. What was written beside the runs is what the programs give now, and the map is
+        of the schema. Nothing was graded: the step finds no place."""
+        import jsonschema, s1a_run, s4_1_states, s4_3_chain, s4_3_judge, s4_3_states, stage_designs, status_seen
+        schema = json.loads((ROOT / "schemas" / "write_map_v1.schema.json").read_text())
+        stage_designs.stage()
+        stored = {s4_1_states.UP: ("s4_3_part1_17A6", (0, 1, 1, 0),
+                                   ['67dd7afe382594ccef20df7b8c567153ac840a646841329b1aeaf56599f951a3', '558443438bd344beb6ee3ae0e8f592fc8b6180ded54dcfc658f5dc961828c3a8',
+                             '8660bbaff0e9b099af810e9b77a890a30c813d5e3ddd7b1bd76dec700a233fff', '96627208a69c8989f7f3e73a2630013843a4f3db525ee6ee1862e1d5a8af7d57',
+                             '34b1119ee4d957857c91c3c6c78e49996995d0c25ad56a309c381aa0b621720d', 'd817af7cf5db78c6ac79615b0c35a3dbf757ee2014e734c57e748cab9ccd26d8',
+                             'bc0efcc1ac4c73ed0cad2073a48b2ca23e4937f0649a2f4b0317b671bba5c4bf', '96e0efbb4437086ac4fa3c05763e80cac3fcb4b5994d50b5a3378353ad9f4657'],
+                                   "9c2b7f3c9de17ad70daf297db892b35b2d2bab143bad2c3d1d2daa56994b7167", "394fdb78974b1c6303c5514eb66470d6dac9a5f0cc0da2e03f448575e66fffba"),
+                  s4_1_states.DOWN: ("s4_3_part2_17A6", (1, 0, 0, 1),
+                                     ['d431700fe41c88e9cef51a39c75704b8a86ccb9f6adb583551c4e6c77d71071f', 'd558c840437af79ad0962eb35a5b443e55c4f754d3f1b5791d304fa4e2cf0123',
+                             '6c65ecc0d6396dd6a9b7a225ad36603536928145c816f294ef32ff99a048b47c', 'f5297fb7a097147343b1f6cbb9f0de77aec80b227054950378478568c0002fd8',
+                             '33786fadf355009301fb02646dfeb3c78b67f7b7a7fcc300c6917e39db3d36ad', 'b028a7e3be39eb13f038d28530ffb71077b32112d87ea743b6befb45cab79280',
+                             '8b357cc9b60bf9c6088c3b9ca509255c959a6fd800b0fec416918f57b674d747', '677ad7d8bad48224455ebea3e71e536ad4c82f418f673c7c3ccea7f2827fabf5'],
+                                     "5f4107f84fb9cabfe9757f41ba86e2445255a3b7f1f98004e23081b500c8c8f4", "d83cf7abeb6c6b4a062e667ad39d021dd5d96282974cdc305d385bbecb082ef9")}
+        maps = {}
+        for part, (name, bit, results, map_sha, chain_sha) in stored.items():
+            d = ROOT / "evidence" / name
+            names = [s4_3_states.set_name(part, k) for k in range(s4_3_judge.RUNS)]
+            sets = [json.loads((d / f"expected_{n}.json").read_text()) for n in names]
+            knowns = [s1a_run.known_for(n) for n in names]
+            self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest()} | {s["image_sha256"] for s in sets},
+                             {"413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"}, part)
+            self.assertEqual([hashlib.sha256((d / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest() for k in range(8)], results, part)
+            a = s4_3_chain.assess(d, part, sets, knowns)
+            self.assertEqual((a["state"], len(a["runs"]), a["set_aside"], a["runs_at_the_edge_of_a_column"]), ("complete", 8, [], [6, 7]), part)
+            self.assertEqual([(r["judge"], r["problems"], r["cells"], r["cells_that_follow"], r["writes"], r["status_bits_other_than_bit_5"], r["registers"]["CTL0"],
+                               r["registers"]["COR1"]) for r in a["runs"]], [("PASS", [], 32, 32, 64, [], "0x00000501", "0x00000000")] * 8, part)
+            self.assertEqual([(r["bit_5"]["as_said"], r["bit_5"]["said_after"], r["bit_5"]["shown_after"], r["bit_5"]["still_set_after_clearing"]) for r in a["runs"]],
+                             [(True, 103, 103, [])] * 8, part)
+            self.assertEqual([(r["address"], r["word"], r["address_after"]) for r in a["runs"]],
+                             [(f"{0x00401220 + k // 2:#010x}", 61 + k % 2, "0x00401280" if k > 5 else f"{0x00401221 + k // 2:#010x}") for k in range(8)], part)
+            c = a["closing"]
+            self.assertEqual((c["problems"], c["cells"], c["in_a_table"], c["follow"], c["cells_that_do_not_follow"], c["outcome"][:2]), ([], 256, 256, 256, [], "1:"), part)
+            # ---- what was written beside the runs is what the programs give now
+            self.assertEqual(json.loads(json.dumps(s4_3_chain.brief(a))), json.loads((d / "chain.json").read_text()), part)
+            doc = json.loads((d / "write_map.json").read_text())
+            self.assertEqual(json.loads(json.dumps(s4_3_chain.write_map_file(a, part, knowns, s4_3_judge.named(s4_1_states.RAM_MAP)))), doc, part)
+            self.assertEqual((hashlib.sha256((d / "write_map.json").read_bytes()).hexdigest(), hashlib.sha256((d / "chain.json").read_bytes()).hexdigest()), (map_sha, chain_sha), part)
+            jsonschema.Draft202012Validator(schema).validate(doc)
+            self.assertEqual((doc["counts"], doc["label"], doc["part"], len(doc["entries"])), ({"follows": 256, "does_not_follow": 0}, "closed-book", part, 256))
+            for e in doc["entries"]:
+                self.assertEqual((e["state"], e["bit"]["before_the_first_write"], e["bit"]["after_the_first_write"], set(e["bit"]["before_the_second_write"]),
+                                  e["bit"]["after_the_second_write"]), ("follows", bit[0], bit[1], {bit[2]}, bit[3]), (part, e["cell"]))
+            maps[part] = {e["cell"]: e["address"] for e in doc["entries"]}
+            # ---- the status: bit 5 and no other, in every run, in the words read during it and after records
+            listed = json.loads((d / "status_seen.json").read_text())
+            files = status_seen.verdicts(d)
+            self.assertEqual([f.parent.name for f in files], [f"run{k:02d}" for k in range(8)], part)
+            verdicts = [json.loads(f.read_text()) for f in files]
+            self.assertEqual([{k: r[k] for k in ("status_words", "bits", "after_records")} for r in listed["by_run"]],
+                             [dict(status_seen.seen(v), after_records=status_seen.seen_after(v)) for v in verdicts], part)
+            self.assertEqual((listed["bits"], listed["bits_after_records"], sum(r["status_words"] for r in listed["by_run"])), ([5], [5], 14488), part)
+            self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+        # ---- the two parts: the same cells at the same places, and those are the places of S2.3's map
+        s2_3 = {e["cell"]: e["address"] for e in json.loads(s4_1_states.RAM_MAP.read_text())["entries"]}
+        self.assertEqual((maps[s4_1_states.UP], maps[s4_1_states.DOWN]), (s2_3, s2_3))
+
     def test_the_chain_over_the_three_states_of_the_ram(self) -> None:
         """S2.2, 2026-11-22: eight runs, one of each share of block type 0, each in the three states of the design's RAM.
         The chain is assessed again here from the raw words of its results, against the set and the image kept with

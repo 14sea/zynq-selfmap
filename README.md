@@ -26,7 +26,7 @@ No program and no judge uses it.
 Where a prediction is possible, the project makes the prediction before the measurement.
 The commit of the prediction is earlier than the run on the board.
 
-## Status on 2026-12-06
+## Status on 2026-12-07
 
 | Stage | Subject | Status |
 |---|---|---|
@@ -39,7 +39,7 @@ The commit of the prediction is earlier than the run on the board.
 | S5 | LUTs of SLICEL sites | Not started |
 | S6 | Grading and report | Not started |
 
-Until this date, no program of this project wrote to the configuration memory. In S3, a capture in the design (`CAPTUREE2`) caused the device to write the state of the flip-flops into configuration memory cells. The prober sent no frame and no write command for this (`docs/s3_plan.md`, section 3).
+Until S4.1 (2026-12-06), no program of this project wrote to the configuration memory; S4.1 to S4.3 sent 1,031 write streams (3, 4 and 1,024), each to a frame in which S2 found cells; a stream of S4.3 for the last frame of its column carries the first frame of the next column too, unchanged. In S3, a capture in the design (`CAPTUREE2`) caused the device to write the state of the flip-flops into configuration memory cells. The prober sent no frame and no write command for this (`docs/s3_plan.md`, section 3).
 
 ### Results of S1b
 

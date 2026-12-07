@@ -2580,7 +2580,9 @@ worked out from S4.2's runs. Neither was checked here, and nothing in this secti
   entry, the sixteen sets, the frame S2.2 stored, the judge on the twin — clean runs of both parts and at the edge,
   and each fault the twin has for a write — results changed by hand where the twin has no such fault, the table and
   the schema, runs made, stored and judged through the run script, and the chain.
-- **The whole suite: 1,876 tests, all pass** (two skipped, as before: they are for a part 1 that is not stored yet).
+- **The whole suite: 1,876 tests, all pass** (two skipped, as before: they are for a part 1 that is not stored yet
+  — *wrong way round, corrected 2026-12-07 (section 47): the two are tests of S2.5 for the time before its part 1
+  was stored, and are skipped because it is stored*).
   About 25 minutes here.
 - **The mutant list has 2,894 entries; 197 are of S4.3** — 37 of the lists, 88 of the judge and its layouts, 18 of
   the table, 50 of the chain, 4 of the run script. No entry is stale, and no name is there twice.
@@ -3310,6 +3312,8 @@ it whole. No board, nothing sent; no tests, no mutants, read by me only.
 - **The test had less to it than outcome 1 says.** D made from one half of the frames gave 361 and 352 of the
   other half's quiet differences and none of its raising ones — but all except 15 and 16 of those are the same
   pattern standing quiet in another frame. "The same in every frame" was asked some 680 times; "adds up" 31 times.
+  *(Corrected 2026-12-07, section 47: counted with every pair of a frame's quiet contents and not only those with
+  its first, all except 10 and 11; "adds up" was asked 21 times.)*
   *(Seen after the table was read.)*
 - **D is far from all that is quiet**, if (d) holds: it leaves 129 independent remainders among the places of a
   frame, where counting alone asks for 13 at least. So what D gives is a prediction, and what it does not give is
@@ -3368,7 +3372,8 @@ above and nothing else.
 1. Every state as predicted.
 2. A set of four raises the bit. (d), with D as the stored runs give it, is wrong: the check does not add up, or
    is not the same in every frame. Which states show it says which.
-3. An exchanged set is quiet: two quiet contents two bits apart, against section 43's point 6.
+3. An exchanged set is quiet where its set of four is quiet too: two quiet contents two bits apart, against
+   section 43's point 4 *(the premise and the number of the point corrected 2026-12-07, section 47)*.
 4. The set cleared from all ones raises the bit where the set from zero did not: the difference is not what
    counts.
 5. The design does not hold a state, or anything of S2.3's conditions fails: the run stops as S2.3's did; nothing
@@ -3399,3 +3404,74 @@ What stops a run is what stopped S2.3's.
    with the precheck, and the owner's hand for the adapter and the power as before.
 7. **What will be said at the end**: the rule, where it was asked and held, and UG585's line for the bit. Not a
    cause established by this project.
+
+## 47. The run of the fours as built, and a review of it before the board (2026-12-07)
+
+The owner agreed section 46 as proposed ("continue", then "it can go on the board", 2026-12-07) and had the tree
+read by a reviewer before the run. This section says what was built, what the review found, and what was changed
+for it. The run is not made yet.
+
+### What was built
+
+- **`host/s4_b5_states.py`** — the forty states and the prediction. The sets of four are read from
+  `evidence/bit5_candidate_d_2026-12-07/after_the_table.json` (two sets of places, the same in each of the four
+  frames) and turned into cells by S2.3's map. Per frame and set: one, two, three, four of its cells; then, for the
+  first frame, each set with its last cell exchanged for the next cell above it in the same frame; both sets at
+  once; the first set of the first and of the second frame at once; all ones; all ones with the first set cleared;
+  and the base again. The prediction for a frame: quiet if the places set are a combination of the sets and "all 64"
+  ("stored" where the stored runs have that content, "candidate (d)" otherwise); raised if they are fewer than four
+  places from such a pattern; anything else is not predicted, and the plan refuses to be made.
+- **`host/s4_b5_judge.py`** — S2.3's judge for a run of states (stage 9), with the design's side as S2.3 holds it,
+  each frame of each read held to S2.3's map, and beside the verdict, of a run that passes, bit 5 after every read
+  against the prediction.
+- **`host/s1a_run.py`** — the set `s4_b5`: stage 9, one run, the plan made at run time.
+- The image is not touched: `413c28e3…6189`. The set is S2.3's set word for word but for its name.
+- **The plan for the board**: 40 states, two reads a state (`0x0040121e` and `0x00401221`, three frames each), 13,634
+  entries in the list of accesses, 84 records, 67,510 words of result; **26 of the 80 reads predicted to show bit
+  5**. The run sends no write stream; the judge holds every stream the prober echoes to the kinds that read.
+- **Stage 9 has not run on the board with this image**: S4.0 ran stage 10 with nothing to write. The run is the
+  first.
+
+### What the review found, and what was changed
+
+All of it was checked against the source; none of it is disputed.
+
+1. *The judge compared bit 5 with the plan's prediction when the run's list of reads was not the plan's* — a
+   traceback for a list longer than the plan's, a comparison out of step for a shorter one. **Changed**: frames are
+   looked into, and the comparison made, only when the run's states and both its lists are the plan's; and the
+   comparison is set down only of a run that passes.
+2. *A record that delivers fewer frames than its read says ended the judge in a traceback.* **Changed**: said as a
+   problem of that record, which is then not looked into.
+3. *The judge read stored files and made the whole plan when it was loaded* — against what `s3_3_judge.py` and
+   `s4_3_judge.py` say of the run script loading every judge. **Changed**: the length of the log is a number in the
+   judge (13,555) and a test holds it to the plan.
+4. *CTL0 was held to be the same before and after, and not to what it read in S2.2's runs*, though the run script
+   hands the judge that value. **Changed**: read twice, the same, and S2.2's value, as S3.3's judge has it.
+5. *Smaller things*: sets that share a cell gave a state whose list of cells and whose RAM disagreed (**changed**:
+   the cells an odd number of the sets have; the stored sets share none); a map's place outside a frame was taken
+   (**refused now**); what is no record of what is known broke the judge (**now nothing known**); the command's path
+   that judges a file was not tested, and a result that cannot be read ended in a traceback (**both tested; the
+   second caught**); no test went through the run script (**three do now**, on the pretend board); a dead
+   expression in a test and a mutant whose name did not say what it does (**both corrected**).
+6. *Section 45's "adds up was asked 31 times"* counted as "standing as they are" only a frame's differences from its
+   first quiet content. With every pair: **21 times** (10 and 11). Stored as `halves_by_pairs.py` and its output
+   beside the script it corrects; noted in section 45 and in both `RESULT.md`. The reading stands, on less. *The
+   first script's pair count stops at 39 pairs a content*: all 12,115 pairs are there now (no frame has more than
+   29 quiet contents); noted in its `RESULT.md`.
+7. *No test held the stored chains of S4.3 as the chains of S2 and S3 are held.* **Added**
+   (`tests/test_board_evidence.py`): both parts assessed again from the raw words against the sets stored with
+   them — complete, 256 of 256, the chain file and the map as the programs give them now, the map of the schema,
+   the hashes of the sixteen results, the status listing. S4.0 to S4.2 are single runs with no chain; each is
+   judged again from its raw words by `tests/test_evidence_audit.py`, and has no test of its own here.
+8. *Documents*: the README's status date, its sentence that nothing had written to configuration memory, the
+   proposal's opening date and its rows for S3 and S4 — brought up to date. This plan: section 46 cited "section
+   43, point 6" (it is point 4; point 6 is the `RESULT.md`'s) and its third outcome left out that the set itself
+   must be quiet; section 33 said the two skipped tests wait for a part 1 "not stored yet" — they are skipped
+   because S2.5's part 1 *is* stored. Each corrected in place with a note. (The reviewer named a second place for
+   the last, in section 35; that one reads "stored whole" and stands.)
+9. *For S4.4, noted by the reviewer and agreed*: this run asks candidate (d) of the LUT RAM's four frames only.
+   The frames of the shift registers raise bit 5 as loaded, and a rule for them has to be said before S4.4 writes
+   there.
+
+The tests of the made-up device now place its 256 cells where S2.3's map has them and use the stored sets, so the
+run they make is the board's run state for state, and its lists as long.

@@ -85,6 +85,8 @@ import s4_2b_judge  # noqa: E402
 import s4_1_states  # noqa: E402
 import s4_3_judge  # noqa: E402
 import s4_3_states  # noqa: E402
+import s4_b5_judge  # noqa: E402
+import s4_b5_states  # noqa: E402
 import s4_judge  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
@@ -275,7 +277,16 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # another column, the frame S2.2 stored for that address (known_for below).
           **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": ROOT / "pl" / "s2a" / "design.json",
                     "census": s2_2_shares.CENSUS, "s4": layout.KIND, "s4_3": layout.RUN, "s4_0": S4_0_VERDICT}
-             for name, layout in s4_3_judge.SETS.items()}}
+             for name, layout in s4_3_judge.SETS.items()},
+          # The run of the fours (sections 45 and 46): where bit 5 of the status shows — stage 9, a run that only reads,
+          # of the kind of S2.3's singles: forty states of the RAM, set through the design, over the reads that deliver
+          # the frames with its cells. Both lists are made at run time (with_plan below; s4_b5_states.plan) from the
+          # design, the census, what S2.2 found, S2.3's map and the sets the script of section 45 wrote. Its judge holds
+          # the run to what S2.3's is held to and the frames to the map; bit 5 against the prediction is set down beside
+          # the verdict and is no part of it.
+          "s4_b5": {"judge": s4_b5_judge, "expected": ROOT / "build" / "prober" / "expected_s4_b5.json", "known": ROOT / "pl" / "s2a" / "design.json",
+                    "census": s2_2_shares.CENSUS, "candidates": s2_3_states.CANDIDATES, "chain_before": s2_3_states.CHAIN_OF_S2_2,
+                    "fours": s4_b5_states.FOUND}}
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -307,10 +318,13 @@ PLANS_AT_RUN_TIME["s3_3"] = s3_3_states.KIND                 # S3.3: one run, ov
 PLANNED_BY["s3_3"] = s3_3_states
 PLANS_AT_RUN_TIME.update(s3_4f=s3_4_states.FIND, s3_4w=s3_4_states.WHICH)   # S3.4: a run of either part is one of several (--share)
 PLANNED_BY.update(s3_4f=s3_4_states, s3_4w=s3_4_states)
+PLANS_AT_RUN_TIME["s4_b5"] = s4_b5_states.KIND               # the run of the fours: one run
+PLANNED_BY["s4_b5"] = s4_b5_states
 SINGLES_OF = {"s2_4s": "two", "s2_5s": "sixteen"}        # how many runs of the singles a step has, where it is not S2.3's four
 ONE_OF_SEVERAL = {"find": "a run of part 1 is of one share of the census's addresses (--share)", "singles": "a run of the singles is one of four (--share)",
                   s3_4_states.WHICH: "a run of part 2 is of one share of the reads of part 1's places (--share)"}
-ONE_RUN = {"code": "the code run is one run", "pairs": "the run of the pairs is one run", s3_3_states.KIND: "the run of S3.3 is one run"}
+ONE_RUN = {"code": "the code run is one run", "pairs": "the run of the pairs is one run", s3_3_states.KIND: "the run of S3.3 is one run",
+           s4_b5_states.KIND: "the run of the fours is one run"}
 P_ACC_N, P_PL_WRITE = 18, 19                         # stage 9: how many entries the list of accesses has; which registers the run may write
 P_STATES_N, P_LIST_N = 7, 16                         # stage 8: how many states, how many reads the list has
 SLCR_GATES = ((0xF8000900, "LVL_SHFTR_EN"), (0xF8000240, "FPGA_RST_CTRL"), (0xF8000170, "FPGA0_CLK_CTRL"), (0xF800010C, "PLL_STATUS"))
@@ -350,6 +364,11 @@ def known_for(stage: str) -> dict:
         known = dict(known, ctl0_in_s3_2=s3_3_states.ctl0_in_s3_2(json.loads(STAGES[stage]["chain_of_s3_2"].read_text())))
     if "chain_of_s3_4_part_1" in STAGES[stage]:      # S3.4, part 2: what CTL0 read in the runs of part 1, to which its judge holds the run
         known = dict(known, ctl0_in_part_1=s3_4_states.ctl0_in_part_1(json.loads(STAGES[stage]["chain_of_s3_4_part_1"].read_text())))
+    if "fours" in STAGES[stage]:                     # the run of the fours: the sets as the script of section 45 wrote them, and S2.3's map
+        for what in (STAGES[stage]["fours"], s4_b5_states.RAM_MAP):
+            if not what.is_file():
+                raise ValueError(f"{stage} is run over the sets of four and the map of the RAM, and {named(what)} is not stored")
+        known = dict(known, fours=json.loads(STAGES[stage]["fours"].read_text()), ram_map=json.loads(s4_b5_states.RAM_MAP.read_text()))
     if "ram_places" in STAGES[stage]:                # S2.4: where the RAM's cells are, which no bit of the shift registers may be
         known = dict(known, ram_places=json.loads(STAGES[stage]["ram_places"].read_text()))
     if "s4" in STAGES[stage]:                        # S4: what S2.3, S2.4 and S3.0 stored; for a run that writes, what S4.0 stored

@@ -452,6 +452,12 @@ class Image(unittest.TestCase):
                 e22, stage=f"S2.4, the shift registers — {what}", params=[f"{w:08x}" for w in p23],
                 pl_design={"sha256": built["bitstream"]["sha256"], "bytes": built["bitstream"]["bytes"], "file": "build/pl/s2a.bit", "card_name": "s2a.bit",
                            "note": "the probe design s2a (pl/s2a), built here and loaded as an opaque file"}), indent=1) + "\n")
+        # The run of the fours (docs/s4_plan.md, sections 45 and 46): the set of S2.3 word for word, once more — stage 9,
+        # s2a, no write of configuration memory. Its forty states and both lists are filled in with the plan of the run.
+        (BUILD / "expected_s4_b5.json").write_text(json.dumps(dict(
+            e22, stage="The run of the fours: where bit 5 of the status shows — forty states of the RAM over the reads that deliver its frames", params=[f"{w:08x}" for w in p23],
+            pl_design={"sha256": built["bitstream"]["sha256"], "bytes": built["bitstream"]["bytes"], "file": "build/pl/s2a.bit", "card_name": "s2a.bit",
+                       "note": "the probe design s2a (pl/s2a), built here and loaded as an opaque file"}), indent=1) + "\n")
         # S2.5 (sections 45 and 46): the same stage and the same image with the second probe design, s2b — another file,
         # another hash, another identification word, and its name on the card.
         design_b = json.loads((ROOT / "pl" / "s2b" / "design.json").read_text())

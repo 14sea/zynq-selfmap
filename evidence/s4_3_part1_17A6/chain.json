@@ -200,6 +200,72 @@
     "still_set_after_clearing": []
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run06",
+   "kind": "up",
+   "run": 6,
+   "set": "s4_3u6",
+   "problems": [],
+   "result_sha256": "bc0efcc1ac4c73ed0cad2073a48b2ca23e4937f0649a2f4b0317b671bba5c4bf",
+   "judge": "PASS",
+   "status_bits_other_than_bit_5": [],
+   "address": "0x00401223",
+   "word": 61,
+   "address_after": "0x00401280",
+   "at_the_edge_of_its_column": true,
+   "cells": 32,
+   "cells_that_follow": 32,
+   "writes": 64,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "bit_5": {
+    "as_said": true,
+    "said_after": 103,
+    "shown_after": 103,
+    "shown_where_it_was_not_said": [],
+    "not_shown_where_it_was_said": [],
+    "still_set_after_clearing": []
+   },
+   "decision": "go on"
+  },
+  {
+   "dir": "run07",
+   "kind": "up",
+   "run": 7,
+   "set": "s4_3u7",
+   "problems": [],
+   "result_sha256": "96e0efbb4437086ac4fa3c05763e80cac3fcb4b5994d50b5a3378353ad9f4657",
+   "judge": "PASS",
+   "status_bits_other_than_bit_5": [],
+   "address": "0x00401223",
+   "word": 62,
+   "address_after": "0x00401280",
+   "at_the_edge_of_its_column": true,
+   "cells": 32,
+   "cells_that_follow": 32,
+   "writes": 64,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "bit_5": {
+    "as_said": true,
+    "said_after": 103,
+    "shown_after": 103,
+    "shown_where_it_was_not_said": [],
+    "not_shown_where_it_was_said": [],
+    "still_set_after_clearing": []
+   },
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -216,7 +282,18 @@
   6,
   7
  ],
- "state": "go on",
- "next_run": 6,
- "next_run_is_at_the_edge_of_a_column": true
+ "closing": {
+  "problems": [],
+  "cells": 256,
+  "in_a_table": 256,
+  "follow": 256,
+  "cells_in_two_tables": [],
+  "cells_of_the_map_in_no_table": [],
+  "cells_in_a_table_the_map_does_not_have": [],
+  "cells_not_at_the_place_the_map_has": [],
+  "cells_that_do_not_follow": [],
+  "outcome": "1: every cell of S2.3's map, written through the configuration port, set and cleared the cell the design reads"
+ },
+ "state": "complete",
+ "write_map_file": "there"
 }

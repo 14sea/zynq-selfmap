@@ -2913,3 +2913,67 @@ two bits of a frame changed at once.
 
 On the same word of the owner's, which was for part 2: runs 1 to 5, one after another through the chain, then runs
 6 and 7, which write `0x00401223` (`--edge`). Each sitting is stored and committed as it came before it is read.
+
+## 39. S4.3 on the board: runs 1 to 5 of part 2 (2026-12-07) — all PASS; 192 of the 256 cells
+
+On the same word of the owner's as run 0 (section 38). Nothing heavy ran on this machine while the board was in
+use.
+
+### The runs
+
+- Through the chain, a reset before each (`host/s4_3_chain.py --dir evidence/s4_3_part2_17A6 --part down --part-1
+  evidence/s4_3_part1_17A6 --go --max-new 5`). Precheck 18:47:20 UTC (`precheck_chain_console.log`): status
+  `50033004` as run 0 had left it, `s2a.bit` with `filesize=1fcc13`, a `reset`, `a802000a`. The five runs
+  18:47:29–19:22:58 UTC (`chain_to_run5.out`, `chain_to_run5.times`), seven minutes each; the chain returned 0.
+- Each: `SM10 end status=00000001 records=00000194 anomalies=00000000 words=00036176` — 404 records, 221,558
+  words. The board's checksum of each result is the host's, and the card's copy was read back.
+- In run 4 two pieces of the 109 came over the console short and were pulled again — piece 33 four words short
+  once, piece 92 eight words short twice — and in run 5 piece 34, a word short once; as the run script's rule has
+  it and records it. Runs 1, 2 and 3 had none.
+- No word of a fault or a restart in any console log.
+- Stored and committed as they came (`67c54e3`) before they were read.
+- No run stopped and every bit was written back: the board was not switched off.
+
+| run | set | frame written | word | frame after it | cells (S2.3's numbers) | writes | cells that follow | polls of the 64 transfers | bit 5 after |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | `s4_3d0` | `0x00401220` | 61 | `0x00401221` | 72 to 190 | 64 | 32 of 32 | 36 to 38 | 103 records, as said |
+| 1 | `s4_3d1` | `0x00401220` | 62 | `0x00401221` | 8 to 254 | 64 | 32 of 32 | 36 to 38 | 103, as said |
+| 2 | `s4_3d2` | `0x00401221` | 61 | `0x00401222` | 73 to 191 | 64 | 32 of 32 | 36 to 38 | 103, as said |
+| 3 | `s4_3d3` | `0x00401221` | 62 | `0x00401222` | 9 to 255 | 64 | 32 of 32 | 36 to 38 | 103, as said |
+| 4 | `s4_3d4` | `0x00401222` | 61 | `0x00401223` | 64 to 182 | 64 | 32 of 32 | 36 to 38 | 103, as said |
+| 5 | `s4_3d5` | `0x00401222` | 62 | `0x00401223` | 0 to 246 | 64 | 32 of 32 | 36 to 38 | 103, as said |
+
+### What they show
+
+**For the same 192 cells as runs 0 to 5 of part 1 — every cell S2.3 located in the frames `0x00401220`,
+`0x00401221` and `0x00401222` — from the other state: set, cleared by a write, set again by the next.** Each run
+of part 2 has the cells of the run of part 1 with its number, at the same places.
+
+In every one of the six runs, the same as section 38 has for run 0:
+
+- **The 64 writes are whole**: readings A and B the same, the stream the plan's word for word, every transfer
+  ended with status `50033004`, reading C what was sent and one bit other than reading B, STAT `0x46107ffc` after
+  it. 384 writes in all, and no record with a stop code.
+- **Each cell** read 1, then 0 after its first write, 0 at both readings before its second, 1 after it; the design
+  read 1, 0 and 1 at that cell's address. No cell is one of those S2.3 found inverted.
+- **Everything else the design read stayed as it was**: 4,480 readings of the RAM a run over 13,779 accesses, each
+  what the judge's copy of the RAM holds at that access. The design counted its own 64 writes, those that set the
+  RAM to ones, and no other.
+- **The 72 frames of the two columns**: the same before and after; while the run's last cell was turned over, one
+  bit other, that cell's. Against the frames S2.3 stored: 256, 255 and 256 bits, each a cell the RAM held set.
+- **Bit 5 after exactly the 103 records the rule names**, cleared each time; no other bit outside the error mask.
+  In each run they are the records after which it showed in the run of part 1 with the same number.
+- IDCODE, CTL0, COR0, COR1 and STAT as in run 0. No edge of INIT. The counter going on at each of 140 readings
+  (largest step 3,482,763).
+
+### Tests
+
+- The places that count the stored runs moved by five in `67c54e3`; those two files pass (27 tests).
+- **The whole suite on that tree, with no board: 1,876 tests, OK** (two skipped, as before), 1,558 s. It ran after
+  the runs were over, and was over before the board was used again.
+
+### What is next
+
+Runs 6 and 7 of part 2 write `0x00401223`: the frame after it in the stream is `0x00401280`, a frame of the
+column after, in which S2 found no cell. They are made with `--edge`, on the owner's word for part 2 (section 32,
+point 14, has part 2 as one step). After a halt in one of them the board is switched off and on by hand.

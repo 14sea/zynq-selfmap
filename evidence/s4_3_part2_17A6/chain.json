@@ -1,0 +1,57 @@
+{
+ "step": "s4_3",
+ "part": "down",
+ "runs_planned": 8,
+ "runs": [
+  {
+   "dir": "run00",
+   "kind": "down",
+   "run": 0,
+   "set": "s4_3d0",
+   "problems": [],
+   "result_sha256": "d431700fe41c88e9cef51a39c75704b8a86ccb9f6adb583551c4e6c77d71071f",
+   "judge": "PASS",
+   "status_bits_other_than_bit_5": [],
+   "address": "0x00401220",
+   "word": 61,
+   "address_after": "0x00401221",
+   "at_the_edge_of_its_column": false,
+   "cells": 32,
+   "cells_that_follow": 32,
+   "writes": 64,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "bit_5": {
+    "as_said": true,
+    "said_after": 103,
+    "shown_after": 103,
+    "shown_where_it_was_not_said": [],
+    "not_shown_where_it_was_said": [],
+    "still_set_after_clearing": []
+   },
+   "decision": "go on"
+  }
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_bytes": 23392,
+  "image_crc32": "23e6e958",
+  "image_sha256": "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "6a1efe06",
+  "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+ },
+ "runs_at_the_edge_of_a_column": [
+  6,
+  7
+ ],
+ "state": "go on",
+ "next_run": 1,
+ "next_run_is_at_the_edge_of_a_column": false
+}

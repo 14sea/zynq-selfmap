@@ -2631,6 +2631,18 @@ known yet.
 2. On the owner's word, and only then: the board, in the three steps of point 14 of section 32 — run 0 of part 1
    alone first, stored, committed as it is, and read before anything goes on.
 
+### The server's record (added 2026-12-07, after section 37 was written)
+
+- `evidence/host_checks/mutants_2026-12-06_s4_3_server.txt`: started 2026-12-06 22:17:38Z, ended 2026-12-07
+  11:25:40Z, two jobs, exit 0. **Thirteen hours and eight minutes**, against the seven to eight that section 33
+  said.
+- Line for line the output of the run here, but for the count of copies in the line `restored` (two there, four
+  here): 451 lines each, that one differs. **The same 423 verdicts, by the same tests: 423 killed, none survived,
+  none broken, none stale.** Two machines of different make, two versions of Python.
+- The script run there has the sha256 of the one stored in the record of the run here.
+- The server's tree was looked at after the run, not before it: at `dc0bfc2`, nothing changed or new. No job of
+  the tool was left there, and the directory its copies were made in was empty.
+
 ## 35. S4.3 on the board: run 0 of part 1 (2026-12-07) — PASS
 
 On the owner's word of 2026-12-07 — the push, then run 0 — after `5a77f84` was pushed. The server's run of the 423

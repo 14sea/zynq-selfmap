@@ -1915,6 +1915,10 @@ has the whole of it. Stored and committed as it came (`67f02c8`) before it was r
 - Here the frame differs from the loaded one in 64 bits before any write through PCAP, and no read of it raised
   bit 5; one bit more, changed by a write, raised it at every read. Over the two runs the bit follows a change
   made by a write through PCAP, in either direction, and not the design's own writes to the RAM.
+  *(2026-12-07: the last sentence is withdrawn. The stored runs, gone over together, show the bit following what
+  the frame read holds, whoever wrote it: S2.3's singles, in which the design set one cell, raised it 256 times.
+  Here the design's 64 bits left the frame a content that does not raise it, and one bit more made one that
+  does — section 43.)*
 - What raises it is not established.
 
 ### S4.2 as a whole
@@ -3185,3 +3189,56 @@ stands, and after that the commits not yet pushed may be pushed.
    S4.4 after that.
 
 `proposal.md` has the state of 2026-12-07 at its head and in the row of S4 (section 7 there).
+
+## 43. Bit 5 in the stored runs: what the table shows (2026-12-07)
+
+The first part of sections 41 and 42, made as agreed: a script, its table committed as made (`989c503`), then
+read. `evidence/bit5_stored_runs_2026-12-07/RESULT.md` has it whole; this section is the short of it. No board was
+used and nothing was sent.
+
+### As made, against section 41
+
+- 114 runs, 46,952 records, 44,486 reads of frames, bit 5 after 6,436. The script ran two minutes.
+- Its two checks found nothing amiss: bit 5 after each record and the hashes of the frames, from the runs judged
+  again from their raw words, are the stored verdicts'; every frame content was found in the raw words.
+- **One thing is not as section 41 put it**: it said frames would be taken from the raw words "by the judges' own
+  functions". The judges have no function that hands out a frame. The script takes the hash the judge gave each
+  frame and looks the frame up in the run's raw words by it — every window of 101 words. Every one was found.
+- Frames are named by the census, as said; 768 reads take in frames that are not one address after another.
+- The script has no tests and no mutants, and nobody but me has read it (section 42, point 2).
+
+### What it shows
+
+1. **(b) holds, with no exception: the flag is a function of what was read.** 3,318 different reads were made
+   more than once, 1,138 of them under more than one design; none has both answers.
+2. **(a) fails**: 4,876 reads raised the bit with nothing standing changed by a write through PCAP. The sentence of
+   section 30 is withdrawn there.
+3. **(c) holds one way only.** Every content that did not raise the bit has an even number of ones — 7,744 of
+   7,744 — so an odd count always raised it. But 663 contents with an even count raised it too.
+4. **Two quiet contents of one frame are never fewer than four bits apart** (12,115 pairs looked at). Four bits
+   other can be quiet or raise the bit; two bits other raised it the one time it was stored.
+5. **"As loaded" is not "quiet"**: the frame `0x00001820` as `s2a` is loaded raised the bit at all 142 reads of
+   it.
+6. For one bit written into a quiet frame the stored runs give the rule S4.3 used; for several bits of one frame
+   they give none.
+
+Outcomes 1 and, in part, 4 of section 41 came; 2, 3, 5 and 6 did not.
+
+### Thought of after the table was read
+
+Marked as section 42, point 4, asks. The quiet contents of a frame look like the words of a code — all even, none
+closer than four bits, one bit off always raising the bit. A candidate (d): one check, the same for every frame,
+in which each place of a frame has a short word and a content is quiet when the words of its set bits cancel. It
+has not been held against anything. The stored contents could be asked without a board.
+
+### What is next
+
+For the owner to say. What I would propose, in this order:
+
+1. **Candidate (d) against the stored contents, on the host** — a second script of the same kind. If it holds, a
+   run that writes several bits of a frame, or a frame of the shift registers, can be told beforehand where bit 5
+   will show; if it fails, the stored runs have no such rule.
+2. **A step on the board with more than one bit of a frame standing changed**, the cells of the LUT RAM, with the
+   image as it is (one bit a write, the second write made before the first is undone) — what S4.3 lists as not
+   shown, and the test of whatever (d) predicts. A proposal of its own, and the owner's word for the board.
+3. S4.4, with a rule for bit 5 if one stands by then.

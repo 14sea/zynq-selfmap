@@ -2698,3 +2698,67 @@ two bits of a frame changed at once.
 
 On the owner's word: runs 1 to 5 of part 1, one after another through the chain. Runs 6 and 7 write
 `0x00401223` and wait for a word of their own (section 32, point 14).
+
+## 36. S4.3 on the board: runs 1 to 5 of part 1 (2026-12-07) — all PASS; 192 of the 256 cells
+
+On the owner's word of 2026-12-07 — the push, then runs 1 to 5 — after `36e9249` was pushed. Nothing heavy ran on
+this machine while the board was in use.
+
+### The runs
+
+- Through the chain, a reset before each (`host/s4_3_chain.py --dir evidence/s4_3_part1_17A6 --part up --go
+  --max-new 5`). Precheck 06:04:13 UTC (`precheck_chain_console.log`): status `50033004` as run 0 had left it,
+  `s2a.bit` with `filesize=1fcc13`, a `reset`, `a802000a`. The five runs 06:04:21–06:39:19 UTC
+  (`chain_to_run5.out`, `chain_to_run5.times`), seven minutes each; the chain returned 0.
+- Each: `SM10 end status=00000001 records=00000194 anomalies=00000000 words=00036076` — 404 records, 221,302
+  words. The board's checksum of each result is the host's, and the card's copy was read back.
+- In runs 1, 2 and 3 one piece of the 109 came over the console three or four words short the first time and was
+  pulled again, as the run script's rule has it and records it; 102 of the 236 runs stored before had the same.
+- No word of a fault or a restart in any console log.
+- Stored and committed as they came (`7cab142`) before they were read.
+- No run stopped and every bit was written back: the board was not switched off.
+
+| run | set | frame written | word | frame after it | cells (S2.3's numbers) | writes | cells that follow | polls of the 64 transfers | bit 5 after |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | `s4_3u0` | `0x00401220` | 61 | `0x00401221` | 72 to 190 | 64 | 32 of 32 | 36 to 38 | 103 records, as said |
+| 1 | `s4_3u1` | `0x00401220` | 62 | `0x00401221` | 8 to 254 | 64 | 32 of 32 | 36 to 38 | 103, as said |
+| 2 | `s4_3u2` | `0x00401221` | 61 | `0x00401222` | 73 to 191 | 64 | 32 of 32 | 37, 38 | 103, as said |
+| 3 | `s4_3u3` | `0x00401221` | 62 | `0x00401222` | 9 to 255 | 64 | 32 of 32 | 36 to 38 | 103, as said |
+| 4 | `s4_3u4` | `0x00401222` | 61 | `0x00401223` | 64 to 182 | 64 | 32 of 32 | 36 to 38 | 103, as said |
+| 5 | `s4_3u5` | `0x00401222` | 62 | `0x00401223` | 0 to 246 | 64 | 32 of 32 | 36 to 38 | 103, as said |
+
+### What they show
+
+**For 192 cells — every cell S2.3 located in the frames `0x00401220`, `0x00401221` and `0x00401222` — the bit
+located by reading is the cell.** No cell is in two runs.
+
+In every one of the six runs, the same as section 35 has for run 0:
+
+- **The 64 writes are whole**: readings A and B the same, the stream the plan's word for word, every transfer
+  ended with status `50033004`, reading C what was sent and one bit other than reading B, STAT `0x46107ffc` after
+  it. 384 writes in all, and no record with a stop code.
+- **Each cell** read 0, then 1 after its first write, 1 at both readings before its second, 0 after it; the design
+  read 0, 1 and 0 at that cell's address. No cell is one of those S2.3 found inverted.
+- **Everything else the design read stayed as it was**: 4,480 readings of the RAM a run, each what the judge's copy
+  of the RAM holds at that access. The design counted no write of its own.
+- **The 72 frames of the two columns**: the same before and after; while the run's last cell was turned over, one
+  bit other, that cell's. Against the frames S2.3 stored: 0, 1 and 0 bits.
+- **Bit 5 after exactly the 103 records the rule names**, cleared each time; no other bit outside the error mask.
+- IDCODE, CTL0, COR0, COR1 and STAT as in run 0. No edge of INIT. The counter going on at each of 140 readings
+  (largest step 3,481,483).
+
+Runs 4 and 5 are the first whose stream carries `0x00401223` — the last frame of the column — as its second
+frame, as read. Readings A, B and C of it are the same in all 128 writes, and the 72 frames show no change. The
+runs cannot show whether that second frame was written (section 31).
+
+### Tests
+
+- The places that count the stored runs moved by five in `7cab142`; those two files pass (27 tests).
+- **The whole suite on that tree, with no board: 1,876 tests, OK** (two skipped, as before), 1,592 s. It ran after
+  the runs were over, and was over before the board was used again.
+
+### What is next
+
+Runs 6 and 7 of part 1 write `0x00401223`: the frame after it in the stream is `0x00401280`, a frame of the
+column after, in which S2 found no cell. They are made only with `--edge`, on a word of the owner's for them
+(section 32, point 14). After a halt in one of them the board is switched off and on by hand.

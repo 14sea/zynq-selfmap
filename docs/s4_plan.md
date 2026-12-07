@@ -3242,3 +3242,58 @@ For the owner to say. What I would propose, in this order:
    image as it is (one bit a write, the second write made before the first is undone) — what S4.3 lists as not
    shown, and the test of whatever (d) predicts. A proposal of its own, and the owner's word for the board.
 3. S4.4, with a rule for bit 5 if one stands by then.
+
+## 44. Candidate (d) against the stored contents (2026-12-07; said before anything is run)
+
+The owner, on 2026-12-07, to the order section 43 proposed: the host first, then the board, and a push when both
+have gone through and the matter is settled. This section is the host part, of the kind sections 41 and 42 agreed:
+a script and its record, its table committed as made before it is read. **No board, nothing sent.** The step on
+the board gets a proposal of its own after it, and the owner's word.
+
+### What "settled" can mean here
+
+A rule that says beforehand where bit 5 shows, which holds over the stored runs and then on the board. Not the
+cause inside the device: for that there is UG585's line for the bit — "triggers when PL detects POST_CRC or ECC
+error", as the census quotes it — and the guess of section 41, which stays a guess under the closed-book rule.
+
+### Candidate (d), as it is asked
+
+*Whether a content is quiet is decided by one check, the same for every frame: every place of a frame has a short
+word of its own, and a content is quiet when the words of its set bits cancel to what the frame's quiet contents
+give.* It was thought of after the table of section 43 was read, from three things in it: quiet contents all have
+an even number of ones, no two of a frame are fewer than four bits apart, and one bit off always raises the bit.
+
+If (d) holds, then bit by bit over two contents (their *difference*):
+
+- the difference of two quiet contents of a frame is a pattern that changes nothing — call the set of everything
+  that such differences give when combined **D**;
+- a pattern of D, laid on a quiet content of *any* frame, gives a quiet content;
+- so no content that raises the bit differs from a quiet content of its frame by a pattern of D.
+
+### What the script does
+
+From `table.json` of section 43 (which contents are quiet, which raise the bit, in which frame) and the frames'
+words, taken from the raw words by their hashes as there:
+
+1. **D from all frames together**: its size (how many independent patterns), and which words of a frame it
+   touches.
+2. **The test**: for every raising content, its difference from a quiet content of its frame — is it in D?
+   Counted, and each one listed.
+3. **The same with each frame's own quiet contents only** (D of that frame alone).
+4. **Whether the test can fail at all — its power.** The frames are split in two halves, by their place in the
+   order of addresses (even, odd). D is made from one half and asked of the other: how many of the other half's
+   quiet differences it gives (these it must), and how many of its raising ones (these it must not). Both ways
+   round.
+5. **For the board**: the differences between quiet contents that lie wholly in the cells of the LUT RAM of `s2a`
+   (S2.3's map), frame by frame, by how many bits — the patterns already seen quiet there.
+
+### What may come out
+
+1. No raising difference is in D, and the halves give a good part of each other's quiet differences: (d) is not
+   contradicted by anything stored, and the test had the means to contradict it.
+2. A raising difference is in D of all frames, none in a frame's own: the check is not the same in every frame.
+3. A raising difference is in its own frame's D: quiet contents do not combine; there is no check of this kind.
+4. No raising difference is in D, but the halves give next to nothing of each other: nothing was tested, and it
+   is said so.
+
+A count that holds here is no proof of (d): D is only what the stored runs happen to span.

@@ -3060,3 +3060,107 @@ Nothing is planned on the board. Section 5 leaves it to the owner whether S4 goe
 of `s2a`, the 110 sites of `s2b` — or closes here; and section 32, point 16, has two steps that may be proposed
 after S4.3 if the owner wants them: a pass over all of block type 0 after a write, and a run for what raises bit
 5. None of the three has a proposal yet.
+
+## 41. What raises bit 5 — a first part, from the stored runs alone (proposal, 2026-12-07)
+
+The owner, asked on 2026-12-07 whether S4.4 or the cause of bit 5 should come first, agreed the order I advised:
+bit 5 first, and of it first the part that needs no board; S4.4 after. This section is the proposal for that part.
+**Nothing in it goes on a board, and nothing is written anywhere but to files of this repository.** A second part,
+with writes, would be a proposal of its own (point 9).
+
+### Why before S4.4
+
+- S4.4 would write the frames of the shift registers, `0x00001820` to `0x00001823`. Under `s2a` every read that
+  takes them in raises bit 5 as they are loaded: the two reads at `0x0000181e` and `0x00001821` are six of the 103
+  records of every run of S4.3 (section 31, outcome 10). The chain of S4.3 holds each run to a rule for bit 5 and
+  halts where it is not kept. For those frames there is no rule to hold a run to.
+- A LUT used as logic (S5) is changed in many bits of a frame at once. S4.3 lists "two bits of a frame changed at
+  once" among what it does not show.
+- It is a flag of the device named for an error, raised by what this project now does on purpose. `SEU_EN` is
+  never set and nothing acts on the flag; what it reports is still worth knowing before the writes get wider.
+
+### What is on file
+
+- The bit is bit 5 of `devcfg.INT_STS`, `PCFG_SEU_ERR` by UG585's register reference. It clears when written
+  and has not come back by itself (S2.2 on). COR1 reads `0x00000000`: by that register's word, continuous
+  readback CRC is not enabled (S4.0).
+- From S2.2 on every record has the status read after it, and each frame of a read is stored. **114 stored runs
+  have such records** — S2.2 to S4.3, under the designs of S2, S3 and S4 — some 47,000 records, bit 5 after
+  6,436 of them. S1b.4 and one run after it met the bit while reading block type 1, with
+  the status of the transfers only.
+- Two readings of it stand in the documents, and they do not agree:
+  - *by who wrote*: "the bit follows a change made by a write through PCAP, in either direction, and not the
+    design's own writes to the RAM" (section 30, of S4.2's two runs);
+  - *by content*: it goes with what the frame read holds and not with the action before the read (S3.3,
+    `docs/s3_plan.md`, section 39); and in S2.3's singles it showed after the read of the frame in which the
+    design itself had set one cell, 256 times.
+- Counted from S4.3, for one frame of the LUT RAM against that frame as loaded: 0 bits other, not raised; 1 bit
+  other, raised; 63 other, raised; 64 other — the frame's every cell — not raised. In the shift registers' frames
+  (S2.4): raised with the content as loaded and with one to four cells turned over, not raised with all zeros,
+  all ones or the code pattern.
+- A guess, from general knowledge and nothing measured here: each frame carries check bits, and the flag is the
+  device's check of a frame it reads back. It stays a guess. It is not put into any program, and it does not
+  choose what is tabulated.
+
+### What the first part does
+
+One pass over the 114 stored runs, by a script, on the host:
+
+1. **A table of every read**: the run, the design, the record, the address, the frames it took in (named by
+   the census, as the walk named them — no arithmetic on addresses), each frame's content by its hash, the
+   state of the run, and whether bit 5 showed after it.
+2. **Is the flag a function of what was read?** For every pair of reads that took in the same frames with the
+   same contents: did bit 5 show after both or after neither. Counted over all runs, and across designs.
+3. **Which frame of a read?** A read may take in more than one frame. A content of a frame is *quiet* if some read
+   that took it in did not raise the bit. Is every read that raised it one with at least one frame not known
+   quiet — and is that frame, where the read has only one such, always the same kind of frame?
+4. **For each content that raises it, against a quiet content of the same frame** (where one is stored): how
+   many bits differ, in which words, and — where a map of this project names them — which cells they are.
+5. **The candidates held against the table**, each said here before the table exists:
+   - (a) *by who wrote*: raised only where a bit of the frame stands changed by a write through PCAP;
+   - (b) *by content alone*: the same frame content gives the same answer, whoever made it;
+   - (c) *by the count*: raised when the number of bits other than in a quiet content of that frame is odd,
+     not when it is even. It is drawn from the four counts above — 0, 1, 63, 64 — and from nothing else.
+   For each: the number of reads it gets right and wrong, and every read it gets wrong, listed.
+6. **The reads of block type 1** (S1b.4 and after) apart, as coarsely as they were recorded.
+
+### What may come out, said beforehand
+
+1. (b) holds with no exception and (a) fails on S2.3's singles: the reading of section 30 is withdrawn there, in a
+   note that says so.
+2. (b) fails: the same content read twice with different answers. Then the flag keeps something between reads;
+   the table lists what stood before each such read. Not expected.
+3. (c) holds over every frame for which a quiet content is stored, the shift registers' among them.
+4. (c) holds for the LUT RAM and fails elsewhere, or fails at an even count other than 0 and 64 — the code
+   pattern of S2.3, the states of S2.5 and S3 have such counts. Then the counts and places at which it fails are
+   the finding.
+5. For the shift registers' frames no quiet content of the loaded kind is stored, and (c) cannot be asked of
+   them as loaded: said so, and it becomes a question for a second part.
+6. Nothing simple: the table stands as the record, and what a board run would have to separate is listed.
+
+### Points for the owner
+
+1. **The runs**: all 114 with the status after each record, and the earlier reads of block type 1 apart. *The
+   other way:* S4 alone — 22 runs; it would leave out S2.3's singles, which are what speaks against (a).
+2. **A script and its record, not a program of the suite.** The script is stored whole with its output, as the
+   records in `evidence/host_checks/` are, and the result says of itself that it is a reading of stored runs by
+   a script nobody else has read. It has no tests and no mutants. Two checks are built into it instead: whether
+   bit 5 showed is taken again from each run's raw words and held against the stored verdict, record by record;
+   and frames are taken from the raw words by the judges' own functions, which are tested. *The other way:* a
+   program under `host/` with tests, mutants and a review before its output is read — the rule for anything a
+   board run is judged by. I advise the script here: nothing is judged by it and no run depends on it; and a
+   second part, if there is one, gets a judge of the usual kind.
+3. **The table is committed as the script made it, before it is read**; the reading is a second commit.
+4. **What is said beforehand** is the list above; a candidate thought of after the table is read is marked as
+   such.
+5. **Closed book**: no bitstream is parsed, no database and no report of Vivado is opened; the guess about check
+   bits stays in this document. The maps used to name cells are this project's own (`ram_map.json`,
+   `srl_map.json`, `ff_map.json`, `rule.json`).
+6. **Where it is stored**: `evidence/bit5_stored_runs_<date>/` — the script, the table, `RESULT.md`; a section
+   here with the reading. No stored run is touched.
+7. **No whole suite and no mutants for this part**, as no program and no test changes; if the audit's counts are
+   moved by the new directory, those two test files are run and it is said.
+8. **Cost**: the host alone, some minutes of running; one sitting to write the script and one to read the table.
+9. **After it**: I report what the table shows and whether a write would separate what is left — two bits of one
+   frame is the first that comes to mind. A second part is proposed only then, and goes on the board only on the
+   owner's word for it. S4.4 after that, as agreed.

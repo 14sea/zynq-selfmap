@@ -2762,3 +2762,67 @@ runs cannot show whether that second frame was written (section 31).
 Runs 6 and 7 of part 1 write `0x00401223`: the frame after it in the stream is `0x00401280`, a frame of the
 column after, in which S2 found no cell. They are made only with `--edge`, on a word of the owner's for them
 (section 32, point 14). After a halt in one of them the board is switched off and on by hand.
+
+## 37. S4.3 on the board: runs 6 and 7, and part 1 complete (2026-12-07) — 256 of 256 cells follow
+
+On the owner's word of 2026-12-07 — the push, then runs 6 and 7 — after `f427786` was pushed. The whole suite had
+ended before the board was used. `evidence/s4_3_part1_17A6/RESULT.md` has the part whole.
+
+### The runs
+
+- Through the chain with the edge allowed (`host/s4_3_chain.py --dir evidence/s4_3_part1_17A6 --part up --go
+  --edge --max-new 2`), a reset before each. Precheck 07:09:02 UTC (`precheck_edge_console.log`): `50033004`,
+  `filesize=1fcc13`, a `reset`, `a802000a`. The two runs 07:09:10–07:24:11 UTC (`chain_edge.out`,
+  `chain_edge.times`); the chain returned 0 and says: complete.
+- Each: `SM10 end status=00000001 records=000001b8 anomalies=00000000 words=0003a3f6` — 440 records, 238,582
+  words, as the plan has them for a run that reads the column after too. The board's checksum of each result is
+  the host's, and the card's copy was read back. One piece of each came short the first time and was pulled again.
+- No word of a fault or a restart in either console log.
+- Stored and committed as they came (`1afcdf1`), with the `write_map.json` the chain wrote, before they were read.
+- No run stopped and every bit was written back: the board was not switched off.
+
+### What they show
+
+**Runs 6 and 7 are as the six before them: 64 whole writes each, 32 of 32 cells follow, bit 5 after exactly the
+103 records of the rule.** The frame written is `0x00401223`, words 61 and 62; cells 65 to 183 and 1 to 247.
+
+What is their own — the second frame of every write's stream is `0x00401280`, in the column after:
+
+- **Every reading of that frame is the frame S2.2 stored, all zero**: readings A, B and C of each of the 64
+  writes, 192 a run.
+- **The 108 frames of the three columns, read in each of three states, are the same before and after**; with the
+  last cell turned over, one bit other, that cell's. The 36 frames of the column after are the same all three
+  times.
+- The transfers ended as in every other run: 36 to 38 polls, status `50033004`; STAT `0x46107ffc` after each.
+  No bit of the status but bit 5 showed. The counter's largest step is 5,194,954 — the states are longer — and
+  within what the judge allows.
+
+Outcome 11 of section 31 did not come: nothing the runs read was changed by a write whose second frame lies across
+the end of a column. They cannot show whether that frame was written, or that it went to `0x00401280` and not to
+a frame they did not read; it carried the bits just read at `0x00401280`, which are all zero.
+
+### Part 1
+
+**Complete: outcome 1 of section 31 for the RAM as loaded.** The chain's closing, from the eight stored runs
+judged again from their raw words: 256 cells in S2.3's map, 256 in a table, each in one table only and at the
+place the map has for it, **256 follow**. 512 writes, each whole. `write_map.json` is written and the schema
+takes it. Bit 5 as said in all eight runs; no other bit outside the error mask in any (`status_seen.json`).
+
+- Cell 8, which S4.2's first run wrote, is as that run had it: the same bit, 0 → 1 → 0, the design following
+  (run 1). Cell 190 was written from 1 to 0 in S4.2; that comparison is part 2's (outcome 13).
+- **The stored part takes 43 MB.** Section 33 said about 12 MB from the rehearsal: the twin's runs have no console
+  log, and a board's run has one of 3.6 MB.
+- Each run took seven to seven and a half minutes; the part, three sittings between 05:09 and 07:24 UTC.
+
+### Tests
+
+- The places that count the stored runs moved by two in `1afcdf1`; those two files pass (27 tests).
+- **The whole suite on that tree, with no board: 1,876 tests, OK** (two skipped, as before), 1,523 s. It ran after
+  the runs were over. `RESULT.md` and `status_seen.json` were added after it; the two files that go over every
+  stored run pass with them there.
+
+### What is next
+
+Part 2, on a word of the owner's for it (section 32, point 14): the same eight runs with the RAM first set to
+ones by user logic, every cell 1 → 0 → 1 (`--part down --part-1 evidence/s4_3_part1_17A6`), run 0 alone first.
+The server's record of the 423 mutants is still to come (section 34).

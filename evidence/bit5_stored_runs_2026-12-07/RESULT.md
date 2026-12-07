@@ -46,6 +46,9 @@ frames, with 5,605 different contents.
 6. **Two quiet contents of one frame never differ in fewer than four bits**, and always in an even number: 12,115
    pairs looked at, the fewest 4 (74 pairs), the most frequent 32 (4,116) and 64 (842). So four bits other can be
    quiet and can raise the bit; which, the count does not say.
+   *(Noted 2026-12-07 by a reader of the script: it pairs each quiet content of a frame with at most the 39 after
+   it. No frame here has more than 29, so the 12,115 are every pair; with more stored runs the script as it is would
+   leave pairs out and not say so.)*
 7. **"As loaded" is not the same as "quiet".** The frame `0x00001820` as `s2a` is loaded — 30 ones — raised the
    bit at every one of the 142 reads of it, in S2.2, S2.4, S4.1, S4.2 and S4.3. Its nearest quiet content is 26
    bits away. The frames of the LUT RAM as `s2a` is loaded are quiet.

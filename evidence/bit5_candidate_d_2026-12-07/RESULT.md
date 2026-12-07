@@ -41,6 +41,11 @@ Of section 44's outcomes this is the first — nothing raising is in D, and the 
   So "the same in every frame" was asked some 680 times and held, and "adds up" was asked 31 times and held. The
   3,978 raising differences that are not in D say little by themselves: D is small against all patterns, and a
   pattern taken at random would not be in it either.
+  - *Corrected, 2026-12-07 (a reader of the scripts found it):* that count took "as they stand" to be only a
+    frame's differences from its **first** quiet content. Counted with the difference of **any two** quiet
+    contents of one frame (`halves_by_pairs.py`, `halves_by_pairs.json`): 351 and 341 stand as they are, and **10
+    and 11 were given only by combining. "Adds up" was asked 21 times, not 31.** The reading does not change; there
+    is less behind it still.
 - **The places D does not touch**: 13, all in word 50 — bits 13, 15 to 19, 24 and 26 to 31. All but four of the
   7,744 quiet contents hold zero in all 13; every frame's quiet contents hold one value there; no raising content
   differs from its frame's quiet contents there. Nothing stored ever varied them, so nothing is known of them.
@@ -78,3 +83,4 @@ Of section 44's outcomes this is the first — nothing raising is in D, and the 
 |---|---|
 | `candidate_d.py`, `table.json`, `summary.txt`, `run.out`, `run.times` | what section 44 said beforehand: the script, its table, when it ran |
 | `after_the_table.py`, `after_the_table.json`, `after_the_table.out`, `after_the_table.times` | the three things asked after: the script, what it wrote, when it ran |
+| `halves_by_pairs.py`, `halves_by_pairs.json` | the correction to one count of the above (question B) |

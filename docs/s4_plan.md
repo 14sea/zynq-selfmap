@@ -3297,3 +3297,105 @@ words, taken from the raw words by their hashes as there:
    is said so.
 
 A count that holds here is no proof of (d): D is only what the stored runs happen to span.
+
+## 45. Candidate (d) against the stored contents: what came (2026-12-07)
+
+Section 44's script, its table committed as made (`eccb512`) and then read; and a second script for three things
+thought of on reading it, committed as made too (`f683927`). `evidence/bit5_candidate_d_2026-12-07/RESULT.md` has
+it whole. No board, nothing sent; no tests, no mutants, read by me only.
+
+- **Nothing stored contradicts (d).** The differences between quiet contents of a frame, combined over all frames,
+  give 3,103 independent patterns of 3,232 places; not one of the 3,978 raising contents differs from a quiet
+  content of its frame by any of them, nor by what its own frame's give.
+- **The test had less to it than outcome 1 says.** D made from one half of the frames gave 361 and 352 of the
+  other half's quiet differences and none of its raising ones — but all except 15 and 16 of those are the same
+  pattern standing quiet in another frame. "The same in every frame" was asked some 680 times; "adds up" 31 times.
+  *(Seen after the table was read.)*
+- **D is far from all that is quiet**, if (d) holds: it leaves 129 independent remainders among the places of a
+  frame, where counting alone asks for 13 at least. So what D gives is a prediction, and what it does not give is
+  none. *(After the table.)*
+- **A prediction no stored run has asked**: in each of the four frames of the LUT RAM, two sets of four cells whose
+  remainders cancel — in `0x00401220` the cells 126, 122, 44, 40 and the cells 190, 188, 202, 200. (d) says a frame
+  with just those four other than a quiet content is quiet. No smaller set of the RAM's cells cancels.
+  *(After the table.)*
+- Thirteen places of word 50 are never other between two quiet contents; nothing stored varied them.
+
+## 46. The step on the board for bit 5: sets of four cells, set through the design (proposal, 2026-12-07)
+
+The owner's order: the host, then the board, then a push when both are through. **Nothing of this is built, and
+nothing goes on the board before the owner's word for this step.**
+
+### What is asked
+
+Whether (d)'s prediction holds on the device: a frame of the LUT RAM in which just one of the sets of four of
+section 45 is other than a quiet content does **not** raise bit 5, where one, two and three of those cells do.
+
+### How — and why not through PCAP
+
+Section 43 found the flag to be a function of what is read, whoever wrote it. So the cells can be set as S2.3 set
+them: **through the design, by its own registers. The run reads; it sends no write of configuration memory.** It
+is a run of stage 9 with the image of record, of the kind of S2.3's singles (66 states, two reads a state, four
+minutes).
+
+Section 43 proposed writes through PCAP for this, with the second made before the first is undone. That is a step
+that writes, with all a step that writes asks for, and for the question of bit 5 it adds nothing. More than one
+bit of a frame standing changed by writes is S4.3's open point still; I would take it up with S4.4, with a rule
+for bit 5 in hand.
+
+### The states (one run; the RAM as the design holds it when the frames are read)
+
+All from zero unless said. A *set* is one of the eight of section 45 — two in each of four frames.
+
+1. The base: all zero. Quiet (stored).
+2. For each of the eight sets: its first cell; its first two; its first three; all four. 32 states.
+   - one cell: raised (stored, always). Two: raised (no two quiet contents of a frame were ever fewer than four
+     bits apart). Three: raised (an odd count always did). **Four: quiet — (d).**
+3. For each of the two sets of `0x00401220`: the set with its last cell exchanged for another cell of the same
+   frame, the cell next in number. **Raised** — were it quiet with the set quiet too, two quiet contents would be
+   two bits apart. 2 states.
+4. Both sets of `0x00401220` at once, eight cells: quiet, (d). 1 state.
+5. The first set of `0x00401220` and the first of `0x00401221` at once: both frames quiet. 1 state.
+6. All ones; then all ones with the first set of `0x00401220` cleared. All ones is quiet (stored); the second is
+   **quiet — (d): what counts is the difference**. 2 states.
+7. The base again.
+
+Forty states. The reads: those that deliver the four frames, as the singles had them. What is predicted is, for
+every state and each of the two reads, whether bit 5 shows — written into the set before the run, from the list
+above and nothing else.
+
+### What may come out
+
+1. Every state as predicted.
+2. A set of four raises the bit. (d), with D as the stored runs give it, is wrong: the check does not add up, or
+   is not the same in every frame. Which states show it says which.
+3. An exchanged set is quiet: two quiet contents two bits apart, against section 43's point 6.
+4. The set cleared from all ones raises the bit where the set from zero did not: the difference is not what
+   counts.
+5. The design does not hold a state, or anything of S2.3's conditions fails: the run stops as S2.3's did; nothing
+   is learned of bit 5.
+
+A run in which bit 5 is not as predicted is **not** a fault of the run and does not stop it: that is the answer.
+What stops a run is what stopped S2.3's.
+
+### What has to be built
+
+- A set for stage 9 with these states (`host/`, using S2.3's functions for the accesses and reads, not changing
+  them), and a judge: S2.3's conditions for a run of states, and beside them, held apart, bit 5 after each read
+  against the prediction.
+- Tests for both; a run on the twin.
+- The image is not touched.
+
+### For the owner
+
+1. **Through the design, a run that only reads** (recommended) — or through PCAP.
+2. **The forty states above** — or fewer, or others.
+3. **Before the board**, as for a step that reads: the whole suite, the mutants of the new lines, a review. Who
+   reviews is the owner's to say.
+4. **One run, alone; stored and committed as made; then read.** A second run only on a new word.
+5. **What "through" means** for the push: the forty states as predicted. Anything else is reported, and the owner
+   decides what follows.
+6. **Cost**: the building, one sitting of mine; the suite, 26 minutes a time; the mutants, said before they are
+   started (the new lines only — some hours on four workers at most); the board, one sitting of some ten minutes
+   with the precheck, and the owner's hand for the adapter and the power as before.
+7. **What will be said at the end**: the rule, where it was asked and held, and UG585's line for the bit. Not a
+   cause established by this project.

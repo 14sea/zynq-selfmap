@@ -473,6 +473,7 @@ class TheJudge(unittest.TestCase):
         self.assertNotIn("bit_5_against_the_prediction", v)
 
     def test_the_command_judges_a_stored_result(self) -> None:
+        H9.prepared()                                    # the command reads the run's set
         cmd = [sys.executable, "-B", str(ROOT / "host" / "s4_b5_judge.py")]
         r = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(r.returncode, 2)
@@ -615,6 +616,10 @@ class TheDesignSSide(unittest.TestCase):
 
 
 class TheRunScript(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        H9.prepared()                                    # the set is written by the image's tests: here it is made sure of, once
+
     def setUp(self) -> None:
         self.base = json.loads(s1a_run.STAGES["s4_b5"]["expected"].read_text())
 

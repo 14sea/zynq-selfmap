@@ -3475,3 +3475,18 @@ All of it was checked against the source; none of it is disputed.
 
 The tests of the made-up device now place its 256 cells where S2.3's map has them and use the stored sets, so the
 run they make is the board's run state for state, and its lists as long.
+
+### The gates before the board (2026-12-07 to 2026-12-08)
+
+- **The whole suite on the corrected tree: 1,929 tests, OK** (five skipped where the tool runs it, in a copy with no
+  git) — as the mutant tool's first step and again as its last.
+- **The mutant tool refused its first run** (22:54 UTC, exit 2, nothing judged): in its scratch copy, which has no
+  built sets, `tests/test_s4_b5_host.py` run alone failed 8 of 52 — tests of the run script and of the judge's
+  command read the run's set without making sure the image's tests had written it. The whole suite passed there,
+  those tests coming later in it than the ones that write the set; and my screening had passed because its copy
+  carried the built sets, so it had not run under the tool's conditions. Corrected in `d5e9192` (tests only).
+- **The second run: 116 judged, 116 killed, each by its nearest tests; none survived**; 22:56 to 00:15 UTC, four
+  workers. `evidence/host_checks/mutants_2026-12-07_s4_b5.txt`, with the three lines of the refused run.
+- **The review**: the reviewer's, above; the owner said on 2026-12-07, after the corrections were reported, that
+  the review is through on his side and the run may be made.
+

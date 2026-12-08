@@ -1704,6 +1704,53 @@ class StoredBoardResults(unittest.TestCase):
         s2_3 = {e["cell"]: e["address"] for e in json.loads(s4_1_states.RAM_MAP.read_text())["entries"]}
         self.assertEqual((maps[s4_1_states.UP], maps[s4_1_states.DOWN]), (s2_3, s2_3))
 
+    def test_the_run_that_asked_where_bit_5_shows(self) -> None:
+        """The run of the fours, 2026-12-08 (docs/s4_plan.md, sections 46 to 48): judged again here from the raw words
+        of its result, against the set and the image kept with it: PASS — forty states of the RAM set by the design,
+        every frame as S2.3's map gives it, and bit 5 of the status after each of the 80 reads as it was said
+        beforehand: after 26, and after none of the 12 that candidate (d) alone said would be quiet. Nothing was
+        written through the configuration port, and nothing was graded."""
+        import collections, s1a_run, s2_3_judge, s4_b5_judge, s4_b5_states, stage_designs, status_seen
+        d = ROOT / "evidence" / "s4_b5_17A6"
+        base = json.loads((d / "expected_s4_b5.json").read_text())
+        self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest(), base["image_sha256"]},
+                         {"413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"})
+        self.assertEqual(hashlib.sha256((d / "run" / "result.bin").read_bytes()).hexdigest(), "bf64ee92666acf55a3ff54e76dae9d9f72c7e6be88b589780213a69d6a527923")
+        stage_designs.stage()
+        known = s1a_run.known_for("s4_b5")
+        exp = s1a_run.with_plan("s4_b5", base, None, known)
+        self.assertEqual(((d / "run" / "list.bin").read_bytes(), (d / "run" / "acc.bin").read_bytes()), (s1a_run.list_bytes(exp), s1a_run.acc_bytes(exp)),
+                         "the lists the run was given are the lists the plan makes now")
+        v = s4_b5_judge.judge(s2_3_judge.load(d / "run" / "result.bin"), known, s1a_run.planned_words(exp))
+        self.assertEqual(json.loads(json.dumps(v)), json.loads((d / "run" / "verdict.json").read_text()))
+        self.assertEqual((v["verdict"], v["problems"], v["run"]["kind"], len(v["run"]["states"]), v["header"]["records"], v["header"]["total_words"]),
+                         ("PASS", [], "fours", 40, 84, 67510))
+        self.assertEqual((v["finding"]["states_read_whole"], v["finding"]["frames"], v["finding"]["frames_as_the_map_gives"], v["finding"]["bits_otherwise"]), (40, 240, 240, 0))
+        self.assertEqual((v["pl"]["passes_the_ram_held_through"], v["pl"]["writes_counted"], v["registers"]["CTL0"]["value"], v["registers"]["CTL0"]["in_s2_2"]),
+                         (40, {"ram": 285, "shifts": 0}, "0x00000501", "0x00000501"))
+        b5 = v["bit_5_against_the_prediction"]
+        self.assertEqual((b5["reads"], b5["predicted_to_show"], b5["shown"], b5["as_predicted"], b5["otherwise"], b5["after_records_that_are_no_read_of_the_list"], b5["holds"]),
+                         (80, 26, 26, 80, [], [], True))
+        self.assertEqual(v["bit_5"]["still_set_after_clearing"], [])
+        # ---- on what each of the 80 was said: the stored runs, candidate (d) alone, or nearness to a pattern said quiet
+        found, ram_map = json.loads(s4_b5_states.FOUND.read_text()), json.loads(s4_b5_states.RAM_MAP.read_text())
+        said = s4_b5_states.predicted(s4_b5_states.states(found, ram_map), [(0x0040121E, 3), (0x00401221, 3)], found, ram_map)
+        counts: collections.Counter = collections.Counter()
+        for s, p in enumerate(said):
+            self.assertEqual(p["reads"], b5["by_state"][s]["predicted"], s)
+            for k, far in enumerate((0x0040121E, 0x00401221)):
+                frames = [p["frames"][f"{far + j:#010x}"] for j in range(3) if f"{far + j:#010x}" in p["frames"]]
+                why = "candidate (d)" if any(f["why"] == "candidate (d)" for f in frames) else "near" if any(f["raised"] for f in frames) else "stored"
+                counts[why, b5["by_state"][s]["shown"][k]] += 1
+        self.assertEqual(counts, {("candidate (d)", False): 12, ("near", True): 26, ("stored", False): 42})
+        # ---- the status: bit 5 and no other
+        listed = json.loads((d / "status_seen.json").read_text())
+        stored = json.loads((d / "run" / "verdict.json").read_text())
+        self.assertEqual([{k: r[k] for k in ("status_words", "bits", "after_records")} for r in listed["by_run"]],
+                         [dict(status_seen.seen(stored), after_records=status_seen.seen_after(stored))])
+        self.assertEqual((listed["bits"], listed["bits_after_records"]), ([5], [5]))
+        self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+
     def test_the_chain_over_the_three_states_of_the_ram(self) -> None:
         """S2.2, 2026-11-22: eight runs, one of each share of block type 0, each in the three states of the design's RAM.
         The chain is assessed again here from the raw words of its results, against the set and the image kept with

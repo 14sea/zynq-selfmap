@@ -3490,3 +3490,40 @@ run they make is the board's run state for state, and its lists as long.
 - **The review**: the reviewer's, above; the owner said on 2026-12-07, after the corrections were reported, that
   the review is through on his side and the run may be made.
 
+
+## 48. The run of the fours on the board: PASS, every read as predicted (2026-12-08)
+
+`evidence/s4_b5_17A6/`. Stored and committed as made (`9da0de6`) before bit 5 was looked at; read after.
+
+- Precheck 00:15:54 UTC; the run 00:16:04 to 00:18:44 UTC, one sitting, the owner not at the board (he had said the
+  run may be made once the gates were through). Stage 9 with the image of S4 — its first run on the board with this
+  image — and nothing written through the configuration port. `verdict: PASS`, no problem, no reply asked for
+  again, no piece pulled again, no fault word.
+- The design held all forty states; **each of the 240 frames read is S2.3's map's**, 0 bits otherwise; CTL0
+  `0x00000501`; no status bit but bit 5.
+- **Bit 5: after 26 of the 80 reads, the 26 predicted.** The 12 reads that candidate (d) alone said would be quiet
+  are quiet: a set of four in each of the four frames, both sets; both sets at once; a set in two frames at once;
+  all ones with a set cleared. The 26 said raised are raised: one, two and three cells of a set, and a set with one
+  cell exchanged.
+- **Outcome 1 of section 46.** Not 2 (a set raises the bit), not 3 (an exchanged set quiet), not 4 (the set
+  cleared from all ones raising it).
+
+What stands now, from the stored runs and this run together: bit 5 after a read is a function of the content read
+(section 43); in the LUT RAM's four frames, the quiet contents differ by patterns that are the same in each frame
+and add up, as (d) has it, at every place asked — two sets of four, in one column. What the device computes is not
+established; UG585's line for the bit and the guess of a check word over each frame are in the run's `RESULT.md`,
+marked as what they are. The frames of the shift registers, which raise the bit as loaded, are not explained, and
+S4.4 needs a rule for them.
+
+A test holds the stored run (`tests/test_board_evidence.py`): judged again from the raw words, the verdict as
+stored, and the 80 reads counted by what each prediction rested on — 42 stored, 12 candidate (d), 26 near.
+Of the 80 reads, 30 met a frame content that no stored run had read (28 such contents): the 12 said quiet by (d)
+and 18 of the 26 raised; the other 8 raised are single cells, which S2.3's singles had read. **The whole suite with
+the run stored and that test added: 1,930 tests, OK** (two skipped), 1,532 s, after the run and with the board idle.
+
+### For the owner
+
+1. **The push** of the commits since `2ae0221` (the repository is public) — asked, not done.
+2. **S4.4 next**, as agreed: its proposal will carry a rule for bit 5 in the shift registers' frames, or say that
+   there is none yet and how the step is judged without one; and the pass over the whole of block type 0 after a
+   write, before it or within it.

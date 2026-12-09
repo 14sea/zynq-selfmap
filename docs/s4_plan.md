@@ -3527,3 +3527,353 @@ the run stored and that test added: 1,930 tests, OK** (two skipped), 1,532 s, af
 2. **S4.4 next**, as agreed: its proposal will carry a rule for bit 5 in the shift registers' frames, or say that
    there is none yet and how the step is judged without one; and the pass over the whole of block type 0 after a
    write, before it or within it.
+
+## 49. S4.4 — wider: what else a write touches, several bits of a frame, and the shift registers (proposal, 2026-12-09)
+
+The owner's word of 2026-12-08: the next session begins S4.4, with its proposal first. This section is that
+proposal. **Nothing of it is built, and nothing goes on the board before the owner has agreed and has given his word
+for that step.**
+
+Of section 48's first point: the push was made on 2026-12-08, on the owner's word; `81f4638` is `origin/main`.
+
+Every statement about the prober is checked against the source at `81f4638` (`prober/sm.h`, stage 10;
+`prober/sm_core.c`); the image is section 17's, `413c28e3…6189`. Every statement about a place of the shift
+registers is checked against what S2.4 stored (`evidence/s2_4b_17A6_2026-11-23/srl_map.json`), every one about an
+address and the address after it against the census, every one about bit 5 against the table of section 43
+(`evidence/bit5_stored_runs_2026-12-07/table.json`). Where a number was worked out in a scratch computation that
+is no part of the tree, it is marked so; point 15 is about putting those on file.
+
+### What is asked of S4.4
+
+Section 5 outlined it in three lines: the shift registers of `s2a`, the 110 sites of `s2b`. Since then four things
+were left for it by name:
+
+| left open | where it was said |
+|---|---|
+| a rule for bit 5 in the shift registers' frames, or how a step is judged without one | section 47, point 9; section 48 |
+| a pass over the whole of block type 0 after a write: what else did a write touch | section 15, point 6; section 31; section 32, point 16 |
+| more than one located bit of a frame standing changed by writes | section 31, "What S4.3 will not show"; section 46 |
+| whether the second frame of a write's stream is written; a write while user logic reads or writes the RAM | section 31, the same list |
+
+### What is on file about the shift registers
+
+- **The places** (S2.4): each register is a half word of word 40 or 41 in the four frames `0x00001820` to
+  `0x00001823`; the 64 places of a frame are all 32 bits of words 40 and 41, the same in each of the four.
+  `0x00001821` and `0x00001823` hold the places that read an output as it is (64 each), `0x00001820` and
+  `0x00001822` the places that read it inverted (64 each). Of the 128 outputs, 120 have one place each way; the
+  four outputs 31 have one place, as it is; the four outputs 0 have three — one as it is and two inverted, of
+  which one (`0x00001822`, word 40 or 41, bit 15, for registers 0 and 2) read otherwise before any shift.
+- **Found by reading only.** The design shifted, the frames were read. Nothing has written these frames, and
+  S2.4 said so: "whether these bits are a LUT's truth table, or what a write to them would do: S4".
+- **The design** (`pl/s2a/design.json`): a write to `SRL_DATA` shifts all four registers by one; `SRL_ADDR` chooses
+  which of the 32 outputs `SRL_DATA` reads; `WRITES` counts the shifts in its upper half.
+- **The image as it is can do all of what follows.** Stage 10 takes a shift when the run's own word allows it, as
+  stage 9 does (`PL_WRITABLE9`); an entry of the list of accesses may record a reading (`A_READ`) instead of
+  holding it (`A_EXPECT`); the places a run may flip are the host's list — four addresses, eight places, 128
+  writes, one flip a write — and the envelope is the whole of block type 0.
+- **The address after `0x00001823`** is `0x00001880` by the census, the first frame of the next column. Under `s2a`
+  it is all zero in every stored read of it (S2.2).
+
+### Bit 5 in the shift registers' frames: the rule proposed
+
+What the table of section 43 has for these four frames under `s2a` (counted again for this proposal, in a scratch
+pass over that table):
+
+- **As loaded, every read of them raised the bit**: `0x00001820` alone at all 142 reads (30 ones); the read at
+  `0x00001821`, which takes in the other three, every time (30, 28 and 42 ones as loaded).
+- **With the registers shifted to all zero, all four are quiet**: `0x00001820` and `0x00001822` then hold 64 ones
+  (every inverted place), `0x00001821` and `0x00001823` hold nothing; no bit 5 after either read that delivers them
+  (S2.4, part 1, both all-zero states; and all one, the other way round, quiet too).
+- Candidate (d), with D as section 45 has it, **says nothing of the loaded contents**: none of the four is in D,
+  and — scratch — none is within three places of anything D gives. So there is still no rule for these frames
+  *as loaded*.
+- Among the 64 places of words 40 and 41 — scratch — no two remainders cancel and no three; thirteen sets of four
+  do.
+
+**The rule.** It needs none for the loaded content:
+
+1. **Every run that writes a frame of the shift registers begins by shifting 32 zeros into all four, through the
+   design.** The base of such a run is then four frames whose content is stored as quiet. The judge holds each of
+   the four, as the run's first state reads it, to that stored content.
+2. **Bit 5 is predicted from what a record itself delivered**, frame by frame, by the number of places at which a
+   frame is other than the base content of its address:
+   - none: quiet (stored);
+   - one, two or three: raised — one bit other than a quiet content raised the bit every time it was stored
+     (3,073 contents), no two quiet contents of a frame were ever fewer than four bits apart (12,115 pairs), and
+     the run of the fours read a frame with one, two or three cells of a set standing 24 times, raised each time;
+   - four or more: **nothing is said**, and the verdict says that nothing was said.
+   A record with several frames is raised if any of them is, quiet if all are, and not predicted otherwise. For
+   the frames of the RAM in the same run the rule is the same, with the frame as loaded for its base.
+3. The rule does not ask what a write does. Whatever the frame then holds — the place alone turned, its partner
+   with it, nothing — the prediction is made from the frames read. That is what makes it usable in a step whose
+   outcome is open.
+
+In such a run the two reads at `0x0000181e` and `0x00001821`, which every run of S4 so far had bit 5 after, are
+quiet while nothing is turned.
+
+### The cut: six parts
+
+| part | the question | design | writes | new in it | runs, board time |
+|---|---|---|---|---|---|
+| S4.4a | what else does a write touch: all of block type 0, before, with two cells turned over, and after | `s2a` | cells of the RAM that S4.3 wrote | the reads | 8, about an hour |
+| S4.4b | four located bits of one frame standing changed by writes at once | `s2a` | four cells of one frame of the RAM | several bits standing | 1, three minutes |
+| S4.4c | a place of the shift registers written: is it taken, does it stay, what does the design read | `s2a` | one place a run, four kinds of place | the frames of the shift registers as targets | 4, a quarter of an hour |
+| S4.4d | the same place written, then one shift: where does what was written go | `s2a` | one place a run | a shift after a write | 4, a quarter of an hour |
+| S4.4e | every place of the shift registers, from the write side | `s2a` | 256 places | the size | fixed after c and d; of S4.3's size |
+| S4.4f | other sites: a sample of `s2b`'s 110 | `s2b` | to be proposed | a second design | a proposal of its own, if at all |
+
+One new thing a part. The order is the order proposed: a and b use only writes of the kind S4.3 made 1,024 of, and
+say what such a write leaves alone before the writes go to frames that none has had as its target.
+
+### S4.4a — the pass over block type 0
+
+**The question** is section 31's: not "is the bit the cell" but "what else did a write touch". S4.3 read 72 frames
+(108 in the runs at the column's edge) round each run's writes; block type 0 has 3,864.
+
+**A run**, under `s2a`, loaded anew, the registers and the RAM as loaded. Three states:
+
+- *State 0, before.* The readings (as in S4.3: the RAM at its 64 addresses, the shift registers at their 32, the
+  count of writes, each held; the counter twice). The frames of the run's share. The readings.
+- *State 1, two cells turned over.* The readings. `MARK_WRITE`: a cell of `0x00401220`, from 0 to 1. The readings,
+  held to the RAM with that cell set. `MARK_WRITE`: a cell of `0x00401223`, from 0 to 1 — the write whose second
+  frame is `0x00401280`, across the column's edge. The readings, held to both. The frames of the share. The readings.
+- *State 2, after.* The readings. The two writes back, the readings after each. The frames of the share. The
+  readings.
+
+Four writes a run. The cells: in each of the two frames the one section 24's rule `up` gives — the cell with the
+lowest number in the frame (cell 8 in `0x00401220`, as S4.2 and S4.3 had it; cell 1 in `0x00401223` by the stored
+map).
+
+**The shares.** The 1,300 reads of S2.2's eight shares, cut anew. A run of S4 has ten records of registers and, here,
+twenty of writes that a run of S2.2 had not: three states of a share of 174 reads come to some 270,000 words, and
+the result's area holds 262,144. By scratch arithmetic eight shares of at most 168 reads fit; if the lists, when
+made, say otherwise, nine. The reads themselves are S2.2's, so every record has its like there.
+
+**What the judge holds**, beside what the stage's judge holds of every write:
+
+1. Every frame of the share, in each of the three states, is the frame **S2.2 stored for it** with the RAM all zero
+   — but, in state 1, for the two cells' bits, in the share that has their frames. So "nothing else changed" is
+   held against a reading of 2026-11-22 as well as against the run's own state 0.
+2. State 2 against state 0: no bit.
+3. The design: every reading as planned (the prober holds them); the count of writes 0; the counter going on.
+4. Bit 5 by S4.3's rule: after reading C of each first write and readings A and B of each write back; after the
+   reads of a share that take in a frame with a cell turned over; after the two reads of the shift registers'
+   frames, as loaded, in the share that has them; nowhere else. A run in which it shows otherwise passes and
+   halts the chain, as in S4.3.
+
+**The chain**: run 0 alone, stored, committed and read; then the others, as long as each passes and bit 5 is as
+said.
+
+**What may come out.** (1) Every frame of block type 0 as S2.2 stored it but for the two bits, in all eight runs:
+within what a read shows, a write of a located bit — inside a column or with its second frame across a column's
+edge — touches nothing else in block type 0. (2) A frame differs somewhere: the judge fails the run and lists the
+bits; which of the two writes did it is not told by this run, and a run with one of them is proposed then.
+(3) Outcomes 2 to 9 of section 31, each as there.
+
+**What it will not show**: block types 1 and 2; anything that does not show in a read; that the second frame of a
+stream is written.
+
+*The other way:* one cell only, or a chain for each of the two (16 runs, two hours). I advise both cells in one
+chain: if nothing differs, both are answered at once, and that is what S4.3's 1,024 writes let one expect.
+
+### S4.4b — four bits of one frame, by writes
+
+Section 46 set the sets of four through the design, because for bit 5 it made no difference who wrote. What stayed
+open is the write side: more than one bit of a frame standing changed by writes.
+
+**One run**, the RAM as loaded. The first set of four of `0x00401220` as section 47 has it (cells 126, 122, 44, 40;
+words 61 and 62, so two places). Three states:
+
+- *before*: the readings, the frames of both columns (72), the readings;
+- *the four*: four writes, one cell each — each stream built from a reading that already has the cells before it
+  turned — the readings after each, held to the RAM with the cells so far; the frames with all four standing; the
+  readings;
+- *after*: four writes back, in the opposite order, the readings after each; the frames; the readings.
+
+Eight writes, each of one flip: the image is as it is.
+
+**Bit 5, said beforehand**, by the count of cells standing in the frame a record delivers: one, two, three —
+raised; **four — quiet**, as candidate (d) has it and as the run of the fours read that very content when the
+design had set it; none — quiet. So: raised after readings C of writes 1 to 3 and A and B of writes 2 to 4; quiet
+after reading C of write 4, after the read of the list that takes in the frame with all four standing, and after
+readings A and B of write 5; raised after C of 5, 6, 7 and A and B of 6, 7, 8; quiet after C of 8. And in every
+state after the two reads of the shift registers' frames, which stand as loaded in this run.
+
+**What may come out**: every write taken, the design reads the four cells and no other, the frames differ in those
+four bits and no other, bit 5 as said — several bits of a frame can stand changed by writes, and a content reached
+by writes is to bit 5 what the same content set by the design is. Or: a write with another already standing is
+not taken, or disturbs it (the prober stops at reading C or at a reading of the design); or bit 5 is otherwise
+(reported; the run is not failed for it).
+
+### S4.4c — the shift registers: four kinds of place, one write each
+
+**The question** is section 5's: S2.4 found every output at two places, once as it is and once inverted — what the
+design reads when one of the two is written and the other is not "is a question with more than one answer". And
+before it: is a write to such a place taken at all, and does the place keep it.
+
+**Four runs, one place each**, the places taken from the stored map by a rule fixed here:
+
+| run | kind | the rule | by the stored map |
+|---|---|---|---|
+| 1 | a place that reads as it is | in the first frame, by address, that has such places: of the cell with the lowest number that has exactly two places | cell 4 (register 0, output 4): `0x00001821`, word 40, bit 15 |
+| 2 | its partner, inverted | the other place of that cell | `0x00001820`, word 40, bit 14 |
+| 3 | a place that read otherwise before any shift | of the cell with the lowest number that has one | cell 0 (register 0, output 0): `0x00001822`, word 40, bit 15 |
+| 4 | the one place of an output that has only one | of the cell with the lowest number that has exactly one place | cell 31 (register 0, output 31): `0x00001821`, word 40, bit 0 |
+
+None of the four frames written is the last of its column; the second frame of each stream is a frame of the
+registers too.
+
+**A run**, under `s2a`, loaded anew:
+
+- *State 0, the base.* 32 shifts of zero. The readings: the RAM, zero, held; **the shift registers at all 32
+  addresses, zero, held** — if they do not read so, the run ends before anything is written; the count (no write
+  of the RAM, 32 shifts), held. The frames of both columns. The readings.
+- *State 1, the place turned over.* `MARK_WRITE`: the place flipped. Then the readings, with the shift registers'
+  32 addresses **recorded, not held**; the RAM and the count held. The frames. The readings again, recorded.
+- *State 2, back.* `MARK_WRITE`: the same place flipped again — **made whatever the design read in state 1**. The
+  readings, recorded. The frames. The readings.
+
+Two writes a run. What the prober itself holds of a write is unchanged: readings A and B alike, reading C what
+was sent, STAT.
+
+**What may come out, said beforehand.** For each run, each of these is an answer and none a fault of the run:
+
+1. *Taken and kept, and the design reads that output turned* — all four registers' other outputs as before, the
+   frames other in that one bit. The place sets the output.
+2. *Taken and kept, and the design reads nothing turned.* The place is read back with the output and does not
+   set it — or sets something the design does not show until a shift (S4.4d).
+3. *Taken and kept, and the design reads another output turned* — the judge says which: the next output of the
+   register, the one before, another register's.
+4. *Taken, and a second place turns with it* — the partner, in the frame beside it: the judge lists every bit of
+   the 72 frames that differs from state 0.
+5. **Reading C is not what was sent**: the place did not take the write, or did not keep it until it was read.
+   The prober stops there (`0xb42`), as the image has it; nothing more is written; **the board is switched off and
+   on** (section 13, point 7). For a place of this kind that is a finding, stored with the raw words of readings
+   A, B and C, and the run is not made again.
+6. After the write back: the frames as in state 0 and the design reading zero everywhere — or not, and the judge
+   says what stayed.
+7. Outcomes 2 to 9 of section 31 otherwise (a transfer that does not end, an error bit, STAT, an edge of INIT, a
+   design that no longer answers), each as there.
+8. Bit 5 by the rule above, from the frames each record delivered; where the rule says nothing, that is said.
+
+The runs differ only in their place; run 1 is made alone, stored, committed and read before run 2.
+
+**General knowledge, for this document only** and in no program: in this family a shift register in a LUT is
+commonly described as pairs of latches, one of each pair feeding the next stage. If that is so here, the place
+that reads as it is would be what the design reads, and the inverted place what the next stage takes at a shift —
+and a place that the logic drives all the time might not keep a write (outcome 5). Nothing is built on it; the
+outcomes above are listed without it.
+
+### S4.4d — the same places, then one shift
+
+**Four runs**, the places of S4.4c. A run:
+
+- *State 0*: the base, as in S4.4c.
+- *State 1*: `MARK_WRITE`, the place flipped; the readings, recorded; the frames.
+- *State 2*: **one shift of zero**; the readings, recorded; the frames.
+- *State 3*: 32 shifts of zero; the readings, recorded; the frames.
+
+One write a run, and none back: what returns the registers to the base is the shifting. The judge holds the count
+of shifts (32, 33, 65) and, in state 3, the frames to the base and the outputs to zero — S2.4 has every place
+following its output once shifted — and says what it found if that is not so; the next run's load clears the
+configuration in any case.
+
+**What it tells**: after the one shift, whether what was written shows at the next output, at the same output,
+or nowhere; and which bits of the four frames moved. With S4.4c's answer for the same place that says what a
+place is to the register — its output, the next stage's source, or neither. A run is not made for a place whose
+run of S4.4c stopped at reading C.
+
+### S4.4e — every place, outlined only
+
+The 256 places, each written and written back with the design read between — S4.3's shape, eight runs, a word of
+a frame a run, the frame `0x00001823` last (its second frame is `0x00001880`, all zero under `s2a`). **What the
+prober is to hold after each write is not known before S4.4c and S4.4d are read**, so its lists, its judge and
+whether a part with the registers all one is made are fixed in a section of their own then, with the owner's word.
+Its document would have a schema of its own, as S4.3's has.
+
+### S4.4f — the sites of `s2b`
+
+`s2b` has 110 sites, 440 memories, 28,160 cells. At S4.3's rate every cell would be some 110 hours of the board.
+A sample is what can be asked — one cell of each memory, say: 440 cells, and by the image's bounds (four
+addresses and eight places a run) four sites a run, 28 runs or more, with a host side of S4.3's size for a second
+design. What it would add: that the bits S2.5 located at other sites are those sites' cells from the write side.
+**I propose to decide it when S4.4e is in**, as a proposal of its own or not at all; S5, which writes LUTs used as
+logic at other sites, may be the better place for the question.
+
+### Not proposed
+
+- **Whether the second frame of a stream is written.** To tell, the second frame would have to be sent otherwise
+  than read; section 3 forbids that and the image cannot do it. The method does not need the answer: what is sent
+  second is always what stood there. S4.4a says, within what a read shows, that it lands nowhere else.
+- **A write while user logic reads or writes the RAM.** Every access of the design is the prober's own, one after
+  another; a design that works its RAM by itself would be a new design. Not in S4.
+- **Flip-flops** (section 13, point 11), and the frames of the shift registers written as loaded, without the
+  shifts first: there is no rule for bit 5 there.
+
+### What has to be built, and in what order
+
+1. **For a and b** — the RAM only: the shares cut anew and the lists of the pass, the list of the four, on the
+   functions of `host/s4_1_states.py` and `host/s4_3_states.py`; a judge for each on `host/s4_judge.py`; the
+   chain of the pass; the run script's entries; tests; the twin as it is (its model of a write is there).
+2. **For c and d**: the lists (the rule for the four places from the stored map; no address, word or bit in a
+   program); the rule for bit 5 by content, as a function with tests of its own; a judge that derives, from the
+   log and the frames alone, which outcome a run is; **the twin's model of a place of the shift registers under a
+   write**, with a switch for each outcome named above — kept, not kept, the output following or not, the partner
+   following, what a shift then does.
+3. **The image is meant to stay as it is.** If building shows it must change, the owner hears of it first.
+4. Tests; mutants of everything new, and every mutant of each file that is changed (section 28); the rehearsal of
+   storing a run; the "as built" section; the review; the tool.
+
+### For the owner
+
+1. **The cut into six parts and their order** (the table above): a, the pass; b, four bits of a frame; c and d,
+   the shift registers at four places; e, every place; f, `s2b`. *The other way:* the shift registers first and the
+   pass after — the pass then could have a place of a shift register standing too; I advise the pass first, with
+   writes of a kind already made 1,024 times.
+2. **S4.4a**: eight runs, three states, two cells standing at once — one in `0x00401220`, one in `0x00401223` — the
+   reads of S2.2 cut anew, every frame held to what S2.2 stored. *The other way:* one cell, or a chain for each.
+3. **S4.4b**: one run, the first set of four of `0x00401220`, written one by one and back in the opposite order;
+   bit 5 said beforehand as above.
+4. **The rule for bit 5 in the shift registers' frames**: 32 zeros shifted in before anything is written; then by
+   content — none other than the base, quiet; one to three, raised; four or more, nothing said. *The other way:*
+   the registers as loaded — every read of them raises the bit whatever is written, and bit 5 tells nothing.
+5. **S4.4c**: four runs, the four places by the rule above; the readings of the shift registers after a write are
+   recorded and not held; the write back is made whatever the design read. *The other way:* hold the readings to
+   one expected answer — there is none to hold them to; or stop after the first write and not write back — then
+   every run ends with the board switched off.
+6. **A stop at reading C in S4.4c or S4.4d is a named outcome, not a fault** — and still a stop: nothing more is
+   written, the board is switched off and on by hand, and that is asked of the owner.
+7. **S4.4d**: the same four places, one write, one shift, then 32; no write back.
+8. **S4.4e is outlined only**, and fixed in a section of its own when c and d are read.
+9. **S4.4f, `s2b`, is decided when e is in**; I lean to leaving the question to S5.
+10. **Not proposed**: the second frame; a write during the design's own accesses; flip-flops; the registers' frames
+    written as loaded.
+11. **The image is not changed**; if it has to be, the owner hears of it first.
+12. **Mutants**: the new ones, and every mutant of each file that is changed, judged by the tool before the board;
+    not the complete set (section 18). Where the tool runs, and its cost, is put to the owner when the list is
+    known.
+13. **An external review of each "as built" commit** before its part goes on the board, as before; whether one is
+    made is the owner's to say.
+14. **Built and run in two rounds**: a and b built, reviewed and run; then c and d. *The other way:* all four
+    built first — one review, but the first board answer comes later, and c and d are built before a has said
+    what a write leaves alone.
+15. **The scratch findings of this section** (the four frames' stored contents and their answers; the loaded
+    contents against D; the sets of four among the places of words 40 and 41) **are put on file as a script and
+    its record**, as sections 41 to 45 were — no tests, no mutants, saying of itself what it is — with the first
+    round's build. The rule of point 4 rests on the stored table and on the board's own state 0, not on them.
+    *The other way:* they stay as said here.
+16. **Words for the board**, one a part: a (run 0 alone, committed and read, then the chain); b; c (run 1 alone,
+    committed and read, then runs 2 to 4); d; e when it is proposed.
+17. **No grading** (section 13, point 12): S4.4 writes no bit that S2 did not locate and grade.
+
+### What it costs
+
+- **Host**: the first round is close to what is there — lists and two judges on S4.3's; the second has the new
+  things: the rule by content, the outcome-naming judge, the twin's model of a place under a write.
+- **The suite** 26 minutes a time; **the mutants** said when the list is known, some hours on four workers at most
+  for a round by what sections 34 and 47 took.
+- **Board**: a, about an hour; b, c and d, each a sitting of a quarter of an hour or less; and the owner's hand
+  for the power after any stop in a run that wrote.
+
+If this is agreed, the first round is built in the order above and its "as built" section is what the owner sees
+next.

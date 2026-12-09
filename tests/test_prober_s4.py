@@ -97,7 +97,7 @@ class Run:
     """One run of stage 10 on the twin. `kind`: which of the lists of S4.0, S4.1 and S4.2; or `entries` given."""
 
     def __init__(self, kind: str = st.LOADED, fault: str = "", entries=None, wblk=None, cells=None, creg: str = "", reads=None,
-                 n_states=None, srl_cells=None, device=None, frames=None, bit5: bool = False, **over) -> None:
+                 n_states=None, srl_cells=None, device=None, frames=None, bit5: bool = False, quiet4=None, **over) -> None:
         subprocess.run(["make", "-s", "-C", str(ROOT / "prober"), "twin"], check=True)
         tmp = Path(scratch_dirs.mkdtemp(prefix="smtwin10_"))
         self.reads = READS if reads is None else reads
@@ -122,7 +122,7 @@ class Run:
         (tmp / "wblk.txt").write_text("\n".join(f"{x:x}" for x in self.wblk) + "\n")
         (tmp / "rammap.txt").write_text("".join("%d %d %x %d %d %d\n" % c for c in self.cells))
         env = dict(os.environ)
-        for name in ("SM_FAULT", "SM_CREG", "SM_SHIFTS", "SM_SRLMAP", "SM_DESIGN", "SM_BINIT", "SM_BMAP", "SM_FFMAP", "SM_DMAP", "SM_BIT5"):
+        for name in ("SM_FAULT", "SM_CREG", "SM_SHIFTS", "SM_SRLMAP", "SM_DESIGN", "SM_BINIT", "SM_BMAP", "SM_FFMAP", "SM_DMAP", "SM_BIT5", "SM_QUIET4"):
             env.pop(name, None)
         env["SM_DIRTY"] = "1"                           # memory that holds something, as on a board
         env["SM_FAR_RULE"] = "skip"
@@ -140,6 +140,9 @@ class Run:
         if srl_cells is not None:                       # where outputs of the shift registers show, in the form of the RAM's places
             (tmp / "srlmap.txt").write_text("".join("%d %d %x %d %d %d\n" % c for c in srl_cells))
             env["SM_SRLMAP"] = str(tmp / "srlmap.txt")
+        if quiet4 is not None:                          # S4.4b: the sets of four places said quiet, each ((word, bit), ...) (prober/twin_hal.c)
+            (tmp / "quiet4.txt").write_text("".join(" ".join(f"{w} {b}" for w, b in four) + "\n" for four in quiet4))
+            env["SM_QUIET4"] = str(tmp / "quiet4.txt")
         done = subprocess.run([str(TWIN), "run", str(tmp / "frames.txt"), str(tmp / "params.txt"), str(tmp / "result.bin")],
                               capture_output=True, text=True, env=env, timeout=120)
         if done.returncode:

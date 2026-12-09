@@ -3913,3 +3913,272 @@ as the close of S4 is decided when S4.4e is in.
 
 The host side of the first round is built next, in the order section 49 gives; its "as built" section follows here
 before anything is put to the owner for review. Nothing goes on the board without the owner's word for that part.
+
+
+## 51. S4.4a and S4.4b as built (2026-12-09; host side, nothing on a board yet)
+
+Section 49 is the proposal and section 50 the owner's decisions. This section says what was built for the first
+round — the pass over block type 0 and the four bits of one frame — what a rehearsal on the twin showed, where the
+programs differ from section 49, and what they do not hold. **Nothing of S4.4 has been run on a board.** What is
+said of a run below is of the twin, a program written here. A reviewer read the tree before it was committed; what
+was found and what was done about it is below. The mutant tool has not judged it.
+
+### The runs
+
+The lists' program prints the nine runs from the stored map, the census and the stored sets of four
+(`python3 host/s4_4_states.py`); the numbers below are its numbers.
+
+**The pass, S4.4a.** Every run turns over cell 8 (`0x00401220`, word 62, bit 31; the address after it
+`0x00401221`) and then cell 1 (`0x00401223`, word 62, bit 31; the address after it `0x00401280`, in the column
+after), and turns them back in the opposite order: four writes. 1,960 entries in the list of accesses (1,951
+accesses), the same in all eight.
+
+| run | set | the share, first and last address | reads a state | frames a state | records | words of result |
+|---|---|---|---|---|---|---|
+| 0 | `s4_4a0` | `0x00000000` – `0x000006a3` | 164 | 488 | 524 | 255,502 |
+| 1 | `s4_4a1` | `0x00000700` – `0x00000da3` | 160 | 472 | 512 | 249,742 |
+| 2 | `s4_4a2` | `0x00000e00` – `0x000014a3` | 164 | 492 | 524 | 255,502 |
+| 3 | `s4_4a3` | `0x00001500` – `0x00001ba9` | 162 | 480 | 518 | 252,622 |
+| 4 | `s4_4a4` | `0x00400000` – `0x004006a3` | 164 | 488 | 524 | 255,502 |
+| 5 | `s4_4a5` | `0x00400700` – `0x00400da3` | 160 | 472 | 512 | 249,742 |
+| 6 | `s4_4a6` | `0x00400e00` – `0x004014a3` | 164 | 492 | 524 | 255,502 |
+| 7 | `s4_4a7` | `0x00401500` – `0x00401ba9` | 162 | 480 | 518 | 252,622 |
+
+- **Eight shares, as section 49 reckoned**: with the log and the twenty records of the writes, the result's area
+  (262,144 words) leaves room for 168 reads a state; S2.2's 1,300 reads, cut by S2.2's own function for that room,
+  come to eight shares of 160 to 164. Together 3,864 frames a state: every address of block type 0 the census has,
+  each in one share.
+- Run 3 has the four frames of the shift registers in its share, run 6 the column of the RAM.
+
+**The four, S4.4b.** One run, the set `s4_4b`: the first set of four of `0x00401220` in the stored file of section
+45, in the order that file has its cells — 40 (word 62, bit 23), 44 (62, 21), 122 (61, 2), 126 (61, 0) — a write
+each, and back in the opposite order: eight writes. The block has the one address and two places, word 61 and word
+62, each with the mask of the run's two cells in it. 2,744 entries (2,731 accesses); 24 reads a state, 72 frames —
+the two columns S4.1 read; 124 records; 65,062 words.
+
+- **Nine sets**, each written whole by `tests/test_prober_image.py` with the others
+  (`build/prober/expected_s4_4a0.json` to `…a7.json`, `expected_s4_4b.json`).
+- **The image is the one that ran S4.0 to S4.3**: sha256 `413c28e3…6189`, 23,392 bytes. Nothing of the prober was
+  changed; point 11 of section 50 did not come up.
+
+### What is new in the programs
+
+- **`host/s4_4_states.py`**: the cells of each part by rule from the stored map (the pass: in the first and in the
+  last frame with cells, the cell section 24's rule `up` gives; the four: the first stored set, by S2.3's map), the
+  three states, the list of accesses — the readings after every write, held to the RAM with the cells turned over
+  so far — the write list (each cell's flip, then each again in the opposite order), the places with their masks,
+  the room for reads and the shares, the reads of the four, the plan. On the functions of `host/s4_1_states.py`,
+  `host/s2_3_states.py`, `host/s2_2_shares.py` and `host/s4_b5_states.py`, none of which is changed.
+- **`host/s4_4_judge.py`**: the judge of both parts, on the judge of the stage (`host/s4_judge.py`, not changed).
+  One object of it for each set. What it holds is below.
+- **`host/s4_4_chain.py`**: the pass as a chain of its eight runs.
+
+      python3 host/s4_4_chain.py --dir DIR                      where the chain stored in DIR stands; sends nothing, writes nothing
+      python3 host/s4_4_chain.py --dir DIR --go [--max-new N]   go on with it on the board
+
+  The four is one run and has no chain: `python3 host/s1a_run.py --stage s4_4b --go --out DIR`.
+- **`host/s1a_run.py`**: the nine sets in its table. The judge of each is given, beside what S4.3's judge is given,
+  the sets of four and **every frame the eight stored runs of S2.2 have** (`evidence/s2_2_17A6_2026-11-22/run00`
+  to `run07`): 3,864 frames, taken from the raw words — for each address its frame in S2.2's first state, the RAM
+  all zero. A run of S2.2 that did not pass, a result that is not the board's, an address in two runs, or a frame
+  that S2.2 did not read the same in its first state and its last, is refused.
+- **The twin** (`prober/twin_hal.c`, no part of the image): `SM_QUIET4=<file>`, sets of four places; under
+  `SM_BIT5=rule` a frame whose turned bits are whole sets and nothing else does not raise bit 5. Without it the
+  twin could not show the one thing S4.4b says of bit 5 that S4.3 did not: quiet with all four standing. It is a
+  model of what section 48 read, written here. Two of its limits were raised for a share of the pass (640 frames,
+  32 sets).
+
+### What the judge holds
+
+Beside what the stage's judge holds of every write — the stream made again from reading B and the write list, A
+against B, C against what was sent, STAT:
+
+1. **The lists and the block are the step's own**, made again from the design's record, the census, the stored
+   maps and the sets of four; the word of what the run may write; the number of writes.
+2. **At each write** the bit at the place is, in reading B, what the cell holds before the flip — at a cell's
+   second write, the other way — and reading C differs from reading B in that one bit of the 202 words.
+3. **The design, from the log alone**: the judge keeps a RAM of its own, turned over where the schedule has a
+   write, and holds every reading of the RAM to it; the shift registers as loaded; no write by user logic and no
+   shift counted; the counter going on. And the RAM, when a state's frames are read, is the step's state.
+4. **Every frame a read of the list delivered, in each of the three states, is the frame S2.2 stored for its
+   address** — but for the places of the cells that then stand turned over, which read the other way. This is
+   section 49's point 1 for the pass, and the same is held of the four.
+5. **The run's table**, a line a cell, as in S4.3: the bit at both of its writes, what the design read at the
+   cell's address before, between and after. A run that passes has every cell following.
+6. The five registers against what S3.0 and S4.0 read; the words the run was given; the edges of INIT.
+7. **Bit 5, against what was said beforehand**: after every record that takes in a frame with places of the shift
+   registers (as loaded in these runs), and after every record — a read of the list, or reading A, B or C of a
+   write — that takes in a frame of the RAM whose cells standing turned over are fewer than four places from a
+   pattern said quiet (`host/s4_b5_states.py`, `predicted_of_frame`, not changed). Where a frame is four or more
+   places from every such pattern nothing is said, and the verdict lists the records. A run in which bit 5 is not
+   as said passes; the chain halts after it.
+
+**The chain** asks of each stored run what S4.3's chain asks (`host/s4_3_chain.py`, `bound`, used and not
+changed), judges it again from its raw words, and goes on only from a run that passes, has both cells following,
+held three times its frames to S2.2's, showed bit 5 as said and no other bit of the status outside the error mask.
+Run 0 is made alone and nothing follows until its directory is committed. Complete is: eight runs, every address
+of block type 0 in exactly one run's list, 11,592 frames held, the same two cells in every run. The closing is
+written into `chain.json`; the pass makes no document of its own.
+
+### The rehearsal: the board's own lists on the twin
+
+`build/scratch_s4_4/rehearsal.py` (scratch, not in the tree): the nine sets as the run script has them, run on the
+twin behind the pretend console, with the census, both stored maps, the stored sets of four and the frames of
+S2.2; the twin's frames are S2.2's, its registers read what the board's read in S4.0. Stored, judged and, for the
+pass, assessed by the chain.
+
+- **The pass**: eight runs, each PASS with no problem, each result of the planned length, both cells following in
+  each. The chain: complete — 3,864 addresses, each read in one run; **11,592 frames held to S2.2's, no bit
+  differing**; 192 frames of readings of writes held the same way; 32 writes. Bit 5 after 56 records, each as
+  said: six a run (reading C of the two first writes, readings A and B of the two writes back), six more in run 3
+  (the two reads of the shift registers' frames, in three states), two more in run 6 (the two reads that take in a
+  frame with a cell standing).
+- **The four**: PASS, all four cells following; 216 frames of the list and 48 of the readings of writes held to
+  S2.2's; bit 5 after 24 records, the 24 said: readings C of writes 1 to 3 and 5 to 7, readings A and B of writes 2
+  to 4 and 6 to 8, the two reads of the shift registers' frames in each state — and quiet with all four standing,
+  as section 49 has it.
+- A stored run of the pass takes about 1.5 MB, the pass 12 MB, the four 0.4 MB; a board's run has its console log
+  besides.
+
+It shows that the lists, the judge, the run script's entries and the chain fit together at the board's sizes, and
+that the frames S2.2 stored are consistent with the stored maps under the judge's rule. It shows nothing of the
+board.
+
+### Where this differs from section 49
+
+- **State 2 is not compared with state 0** (section 49, S4.4a, point 2). Each is held to the frame S2.2 stored,
+  bit for bit; two states that both pass are the same.
+- **The readings of the writes are held to S2.2's frames too**: both frames of readings A, B and C of every write,
+  with the cells standing before the write (A, B) and after it (C) — 192 frames in the pass. Section 49 said this
+  of the reads of the list only. A reading is held wherever its own transfer was clean, so also the reading C at
+  which a write stops (as S4.3's judge does since its review).
+- **The second frame of a reading decides nothing for bit 5 in a clean run of this round**: the frame after the one
+  written has no cell turned over and no place of the shift registers. The judge says the bit by both frames all
+  the same; the one test that makes the second frame decide uses a made-up map of the shift registers.
+- **Section 49 named the four as "cells 126, 122, 44, 40"**; they are written in the order the stored file has
+  them, 40, 44, 122, 126, and back from 126.
+- **One check I had written is not in the judge, because nothing can reach it**: that a run which went through
+  made as many whole writes as the step has. The stage's judge goes on from a write only where it is whole, and a
+  run that went through has the plan's records. (S4.3's judge has the same line, and no test of S4.3 reaches it
+  either; that file is not changed here.)
+- **A result of the pass has the layout of a result of `s4_2a`.** Both lists have ten sets of readings — 1,951
+  accesses — though the pass has four writes among them and `s4_2a` two; so the header is as long and the record
+  as wide. The run script tells results apart by layout only to say that a result is not of the stage it ran; where
+  several stages have one layout it takes the result for the run it made (as for the eight runs of a part of
+  S4.3, and for `s4_1b` and `s4_1c`), and the judge holds the lists and the block to the plan. A test of S4.2 said
+  no other stage has `s4_2a`'s layout; the whole suite failed on it, and it now says which stages have. Nothing
+  else was changed for it.
+- **Two things the chain and the lists hold that nothing on file can make happen**: the closing (runs that each
+  pass and are not the pass together), and the column after the frame of the four (the first frame with cells is
+  never the last of its column where the map has four frames). Each has a test with the case made up.
+- **The made-up device of the tests has one share**; so that the chain can be tested with several runs, what is
+  known may carry `reads_a_state_at_most`, a smaller room for reads. Only tests give it: the run script's `known`
+  has no such word, and with the board's census a larger number than the room changes nothing.
+
+### What the programs do not hold
+
+- **Anything of the device.** On the twin a frame reads as S2.2 stored it because the twin was given S2.2's
+  frames. Whether the board's 3,864 frames do, with two cells turned over by writes and after, is what the pass is
+  for.
+- **Whether the second frame of a stream is written** (section 50, point 10): on the twin a second frame not
+  written at all (`wpad`) passes every check, and one gone astray (`wstray`) shows only where the frames it lands
+  on and comes from differ.
+- **Block types 1 and 2**, and anything that does not show in a read of a frame.
+- **Why bit 5 shows.** What is said beforehand is the rule of sections 46 to 48 and S2.2's reads of the shift
+  registers' frames.
+- **A result made into something no prober writes can end the stage's judge in an error** — a write's record made
+  into a record of another kind, a reading C that says it read no frame (`host/s4_judge.py`, as it stands since
+  S4.2, not changed here). The run script stores what a judge raises as the judge's error and fails the run, and
+  the chain halts at such a stored result and says so; a test holds the second.
+- The chain's `--go` path is not run by any test: it resets the board. Its parts are.
+- **The places that count stored runs move when runs are stored** (`tests/test_evidence_audit.py`,
+  `tests/test_status_seen.py`), as in every step so far; nothing is stored yet.
+
+### The scratch findings of section 49, on file (section 50, point 15)
+
+`evidence/bit5_srl_frames_2026-12-09/`: `srl_frames.py`, its record `srl_frames.json` and `summary.txt`. No tests,
+no mutants, read by its writer only; it reads the table of section 43 and the stored map of S2.4, and takes about
+eight seconds. What it gives is what section 49 said: `0x00001820` as loaded in 142 reads, the bit raised after
+each (30 ones); the loaded contents of the other three with 30, 28 and 42 ones, never read without the bit; with
+the registers all zero or all one every one of the four quiet; none of the loaded contents in D, and none within
+three places of anything D gives; among the 64 places of words 40 and 41, 38 independent remainders, no two and no
+three that cancel, thirteen sets of four. The four frames have 634 contents in the table in all; 314 of them occur
+only in runs of S2.4 and 308 only in runs of S2.5.
+
+### The review of the tree before it was committed (2026-12-09)
+
+Another model read the tree as built, before this commit; the owner passed its findings on. Each was checked
+against the source or made to happen. All stand but half of one, and none changes a verdict.
+
+1. **The chain did not itself ask that no bit differs from S2.2's frames.** It reads the run's number, the table,
+   the frames held and bit 5 from a verdict and does not take the word PASS for them; the count of bits that
+   differ it only added up. No judge here passes a run with such a bit. **Asked now**, with the others. And the
+   closing took runs that turn over no cell at all for runs that turn over the same cells. **Refused now.**
+2. **The judge's command** took a digit that is no number to Python (`²`) and ended in a traceback, and ended in
+   one where the run's set is not built or what is known is refused. **Both are said now, with exit 2**, as the
+   command of `host/s4_b5_judge.py` does since its review. The command of `host/s4_3_judge.py` has the same two
+   lines; that file is not changed in this round — the owner said on 2026-12-09 to leave it for now — and the two
+   are noted for when it is.
+3. **A map of the RAM that lacks a cell which is none of the run's**: the plan can be made, the places by frame
+   cannot; the judge said so, and then said of every frame with a cell turned over that it differs from S2.2's in
+   one bit — eight more lines in a run of the pass, made to happen here. **Now** the frames are held to nothing
+   where the places cannot be had, and the one line says why. (The review named a damaged map of the shift
+   registers as a second way to this; that one is said once and nothing follows — checked.)
+4. **The twin's quiet sets** are taken away one by one where each stands whole, which is right only for sets that
+   share no place — all that this round and its tests give it. **Said in the twin now**; not changed.
+5. **The eight sets of the pass read the stored runs of S2.2 eight times over** when the chain takes them up,
+   1.2 seconds here. **Not changed**: each set's `known` comes from the run script, as a single run's does, and
+   the chain takes them up once a command.
+6. **Documents**: the README's status date and its count of tests; its date for S4.1, which read 2026-12-06 where
+   the first two runs of S4.1 were on 2026-12-05 (a review had said so once before, and it had been left); the
+   README and the mutant list naming a section 51 that was not written yet; the proposal's notes, which ended on
+   2026-12-07. **Each put right in this commit.**
+
+The corrections have been read by nobody but me; the mutant tool judges them.
+
+### Tests and mutants
+
+- **`tests/test_s4_4_host.py`, 68 tests**: the rule on the stored map and on made-up ones; the lists entry for
+  entry; the nine sets against the plans; the frames S2.2 stored, and each refusal; the judge on the twin — clean
+  runs of both parts, the pass in several runs, each fault the twin has for a write; runs that are not the step's
+  own; results changed by hand where the twin has no such fault; runs made, stored and judged through the run
+  script; the chain. The file also passes alone in a copy laid out as the mutant tool lays its copies, with no
+  built sets — the condition under which the tool refused its first run in section 47.
+- **The whole suite: 1,998 tests, all pass** (two skipped, as before), 28 minutes here — on the programs as they
+  are committed, after the review's corrections. Its first run, before the review, failed one test: the test of
+  S4.2 that said no other stage has the layout of `s4_2a` (above).
+- **The mutant list has 3,233 entries; 223 are of this round** — 52 of the lists, 111 of the judge and its layouts,
+  56 of the chain, 4 of the run script; seven of them written for the review's corrections. No name is there
+  twice, and each of the 223 anchors occurs once in its file. The change to `host/s1a_run.py` moved no anchor of
+  the 235 older entries of that file (counted against the file as it was before).
+- **My own screening, which is not the tool's verdict**: each mutant, one at a time, against the new test file,
+  in four copies of the tree (forty minutes a pass). Of the 216 written before the review, 206 died and **ten
+  lived**:
+  - four of the judge that S4.3's tests kill in S4.3's judge and whose tests I had not carried over — a header
+    that says the run stopped, a write counted one access late, the layout's room for records, a write that is not
+    the step's whose cell still followed;
+  - one of the judge with no test at all: a record of which nothing is said, with bit 5 shown after it, was
+    to be counted nowhere as "shown where it was not said";
+  - three of the chain: two where the test looked for the right sentence among the reasons and would have taken
+    others beside it, and the closing, which no test had failing inside a chain;
+  - two of the lists: a frame after which the census goes on into another block type, and the reads of the four
+    where its frame is the last of a column.
+
+  A test was written or made stricter for each, and the ten then died. Two of those tests make up the case,
+  because nothing on file gives it, and say so: neither census has a frame of block type 0 with another block
+  type after it, and runs that each pass cannot fail the closing (each run's judge already holds its list to the
+  plan). After the review's corrections all 223 were screened again, on the programs as they are committed:
+  **223 died, none lived.** The 235 older mutants of the run script were not screened by me at all. The tool
+  judges all 458.
+
+### What is next
+
+1. The review by another reader (section 50, point 13) is the one above. It read the tree before this commit; the
+   corrections made for it have been read by nobody but me.
+2. **The mutant tool** on what it has not judged and on every mutant of each file changed (point 12): **458** — the
+   223 of this round and the other 235 of `host/s1a_run.py`, the one file with mutants that the round changed.
+   By what section 34 measured for the like batch of S4.3 (423 in six hours and eighteen minutes, four jobs, most
+   of it for the older mutants of the run script), some six to seven hours here with four jobs, about twice that
+   on the server with two. An estimate; where it runs is the owner's to say.
+3. On the owner's word for each, and only then: the board — run 0 of the pass alone, stored, committed and read;
+   then the chain; the four as a word of its own (section 50, point 16).

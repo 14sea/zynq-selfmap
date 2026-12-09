@@ -173,6 +173,9 @@
  * read of frames that takes in a frame with a place of a shift register's output (SM_SRLMAP), or a frame of which a bit
  * stands changed by a write: for every frame the twin keeps which bits the writes have turned over, and a bit turned
  * over twice stands as it was. What raises the bit on the device is not established; this is what was seen, as a model.
+ * SM_QUIET4=<file> (S4.4b), with SM_BIT5=rule: a line for each set of four places of a frame — four pairs, word and
+ * bit, decimal — that the run of the fours read quiet when just those four stood other than loaded. A frame whose
+ * bits standing changed by writes are whole sets of these, and nothing else, does not raise the bit.
  *
  * SM_DIRTY=1 (review of 5936a8e): memory holds something when the prober starts, as on a board, where the result of
  * the run before lies where this run's will. Every word then holds a word of its own, and a result that takes in a
@@ -196,10 +199,12 @@ static unsigned n_dma, n_read_dma, n_far_read; static int done_pending, drop_on_
 static char uart[4096]; static unsigned uart_n;
 
 /* frames */
-#define MAX_FRAMES 400
+#define MAX_FRAMES 640
 static uint32_t f_far[MAX_FRAMES], f_words[MAX_FRAMES][FRAME_WORDS]; static unsigned n_frames;
 static uint32_t f_turned[MAX_FRAMES][FRAME_WORDS];        /* S4.3, SM_BIT5=rule: the bits of a frame that stand changed by writes */
 static int bit5_rule, bit5_due;
+#define MAX_QUIET4 32
+static struct { uint32_t word[4], bit[4]; } quiet4[MAX_QUIET4]; static unsigned n_quiet4;   /* SM_QUIET4: the sets of four said quiet */
 
 /* engine */
 static int synced, rcfg; static uint32_t far_reg;
@@ -417,8 +422,18 @@ static int raises_bit5(uint32_t far)
     unsigned i, k;
     for (i = 0; i < n_srl_places; i++) if (srl_place[i].far == far) return 1;
     for (i = 0; i < n_frames; i++)
-        if (f_far[i] == far)
-            for (k = 0; k < FRAME_WORDS; k++) if (f_turned[i][k]) return 1;
+        if (f_far[i] == far) {
+            uint32_t left[FRAME_WORDS]; unsigned q, j;
+            memcpy(left, f_turned[i], sizeof left);
+            /* Each set in the file's order, taken away where it stands whole. That is right for sets that share no
+               place, which is all that S4.4b and the tests give it. Sets that overlap would have to be combined
+               (a place two sets share cancels), and this does not do that. */
+            for (q = 0; q < n_quiet4; q++) {            /* a whole set of four standing is taken away: it raises nothing */
+                for (j = 0; j < 4; j++) if (!(left[quiet4[q].word[j]] >> quiet4[q].bit[j] & 1u)) break;
+                if (j == 4) for (j = 0; j < 4; j++) left[quiet4[q].word[j]] &= ~(1u << quiet4[q].bit[j]);
+            }
+            for (k = 0; k < FRAME_WORDS; k++) if (left[k]) return 1;
+        }
     return 0;
 }
 static void frame_flip(uint32_t far, uint32_t word, uint32_t bit)            /* a fault: one bit of a kept frame changes */
@@ -867,6 +882,19 @@ int main(int argc, char **argv)
         FILE *f; unsigned long rc; uint32_t total;
         fault = getenv("SM_FAULT");
         bit5_rule = getenv("SM_BIT5") && !strcmp(getenv("SM_BIT5"), "rule");
+        if (getenv("SM_QUIET4")) {
+            FILE *m = fopen(getenv("SM_QUIET4"), "r"); unsigned long v[8]; int r, j;
+            if (!m) return 2;
+            while ((r = fscanf(m, "%lu %lu %lu %lu %lu %lu %lu %lu", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7])) != EOF) {
+                if (r != 8 || n_quiet4 >= MAX_QUIET4) { fclose(m); return 2; }   /* a line that is no set of four, or more sets than there is room for */
+                for (j = 0; j < 4; j++) {
+                    if (v[2 * j] >= FRAME_WORDS || v[2 * j + 1] >= 32) { fclose(m); return 2; }
+                    quiet4[n_quiet4].word[j] = (uint32_t)v[2 * j]; quiet4[n_quiet4].bit[j] = (uint32_t)v[2 * j + 1];
+                }
+                n_quiet4++;
+            }
+            fclose(m);
+        }
         if (getenv("SM_DIRTY"))                         /* memory as a board has it: not zero when the prober starts */
             for (i = 0; i < DDR_WORDS; i++) ddr[i] = DIRTY(i);
         far_skips_data_only = getenv("SM_FAR_RULE") && !strcmp(getenv("SM_FAR_RULE"), "skipdata");

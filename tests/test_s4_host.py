@@ -1045,7 +1045,11 @@ class TheSets(unittest.TestCase):
             same = [other for other, m in s1a_run.STAGES.items() if (m["judge"].HDR, m["judge"].REC) == (module.HDR, module.REC)]
             # the two runs that set the RAM make the same accesses but for the values written, and have one layout: the run
             # script takes a result for the run it made where several have its layout (s1a_run.execute)
-            self.assertEqual(same, ["s4_1b", "s4_1c"] if kind in (st.SET, st.ONES) else [name], "the run script knows a result by its layout")
+            # (2026-12-09) and the eight runs of S4.4's pass make as many accesses as `s4_2a` — ten sets of readings each,
+            # though the pass has four writes among them and `s4_2a` two — so their results have its layout too
+            pass_ = [f"s4_4a{k}" for k in range(8)]
+            self.assertEqual(same, ["s4_1b", "s4_1c"] if kind in (st.SET, st.ONES) else [name] + pass_ if kind == st.UP else [name],
+                             "the run script knows a result by its layout")
 
     def test_what_the_frame_written_holds_by_the_map_s2_3_stored(self):
         """Section 20, as a number: by S2.3's map the frame the runs write has 64 cells of the RAM, those at the even

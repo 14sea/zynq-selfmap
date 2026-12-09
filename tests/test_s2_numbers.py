@@ -53,6 +53,7 @@ LISTED = {
     ("s4_1_states.py", 128): "MAX_WRITES: how many writes the image lets a run make (prober/sm.h), held to it by tests/test_s4_host.py; not a count of the part",
     ("s4_judge.py", 28): "the address of a read in the low 28 bits of a word of the list, the prober's own format, and indices of the parameter block",
     ("s4_3_judge.py", 28): "the address of a read in the low 28 bits of a word of a stored list of reads, the prober's own format",
+    ("s4_4_chain.py", 28): "the address of a read in the low 28 bits of a word of a set's list of reads, the prober's own format",
     ("s4_judge.py", 36): "0x24: an outcome code of the prober's transfers, not a count",
     ("s4_judge.py", 1280): "0x500: a status code of the prober, not a count",
     ("s3_1c_judge.py", 50): "LOG_ACCESSES: how many accesses the capture run's own list makes, the prober's first among them — a count of this "

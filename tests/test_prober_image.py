@@ -584,6 +584,32 @@ class Image(unittest.TestCase):
                     wblk=[f"{w:08x}" for w in plan_43["wblk"]], records=plan_43["records"], result_words=plan_43["result_words"],
                     console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_43["records"], plan_43["result_words"])]),
                     indent=1) + "\n")
+        # S4.4a and S4.4b (docs/s4_plan.md, sections 49 and 50): the eight sets of the pass and the set of the four,
+        # written whole as S4.3's are — the three lists from host/s4_4_states.py for that run of that part.
+        import s4_4_states
+        found = json.loads(s4_4_states.FOUND.read_text())
+        runs_44 = s4_4_states.plan(s4_4_states.PASS, 0, design, census, *maps, found)["runs"]
+        for kind, runs in ((s4_4_states.PASS, runs_44), (s4_4_states.FOUR, 1)):
+            for run in range(runs):
+                plan_44 = s4_4_states.plan(kind, run, design, census, *maps, found)
+                cells = ", ".join(f"cell {c['cell']} at {c['address']:#010x}/{c['word']}/{c['bit']}" for c in plan_44["cells"])
+                p44 = [0] * 32
+                p44[0:10] = [0x31504D53, 1, 10, min(block0), max(block0), 0xB99, 0, len(plan_44["states"]), 0, 0x00200000]
+                p44[15] = 2 << 8
+                p44[16], p44[18], p44[19] = len(plan_44["reads"]), len(plan_44["entries"]), plan_44["may_write"]
+                p44[20], p44[21], p44[22] = plan_44["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+                p44[24], p44[25], p44[26] = PL_BASE, PL_BASE + 0x1F, int(design["id"], 16)
+                p44[28:32] = slcr
+                (BUILD / f"expected_{s4_4_states.set_name(kind, run)}.json").write_text(json.dumps(dict(
+                    e22, stage=(f"S4.4a, the pass, run {run} of {runs}: {cells} turned over by writes and turned back, and the reads "
+                                f"{plan_44['reads'][0][0]:#010x} to {plan_44['reads'][-1][0] + plan_44['reads'][-1][1] - 1:#010x} of block type 0 before, with "
+                                "both standing, and after" if kind == s4_4_states.PASS else
+                                f"S4.4b, the four: {cells} turned over by a write each, one after the other, and turned back in the opposite order"),
+                    params=[f"{w:08x}" for w in p44], pl_design=pl_2a,
+                    list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_44["reads"])], acc=[f"{w:08x}" for w in plan_44["acc"]],
+                    wblk=[f"{w:08x}" for w in plan_44["wblk"]], records=plan_44["records"], result_words=plan_44["result_words"],
+                    console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_44["records"], plan_44["result_words"])]),
+                    indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

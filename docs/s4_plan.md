@@ -3877,3 +3877,39 @@ logic at other sites, may be the better place for the question.
 
 If this is agreed, the first round is built in the order above and its "as built" section is what the owner sees
 next.
+
+## 50. Decisions on S4.4 (owner, 2026-12-09)
+
+The owner: all seventeen points of section 49 as recommended; and of `s2b`, that whether it is left to S5 or made
+as the close of S4 is decided when S4.4e is in.
+
+1. **Six parts in the order of section 49**: a, the pass over block type 0; b, four bits of one frame; c and d, the
+   shift registers at four places; e, every place; f, `s2b`.
+2. **S4.4a**: eight runs, three states, two cells standing at once — one in `0x00401220`, one in `0x00401223` — the
+   reads of S2.2 cut anew, every frame held to what S2.2 stored.
+3. **S4.4b**: one run, the first set of four of `0x00401220`, written one by one and back in the opposite order; bit
+   5 as section 49 says beforehand.
+4. **The rule for bit 5 in the shift registers' frames**: 32 zeros shifted in before anything is written; then by
+   what each record delivers — none other than the base, quiet; one to three places, raised; four or more, nothing
+   said.
+5. **S4.4c**: four runs, the four places by the rule of section 49; the readings of the shift registers after a
+   write are recorded and not held; the write back is made whatever the design read.
+6. **A stop at reading C in S4.4c or S4.4d is a named outcome, not a fault** — and a stop: nothing more is written,
+   and the board is switched off and on by hand.
+7. **S4.4d**: the same four places, one write, one shift, then 32; no write back.
+8. **S4.4e is outlined only**, and fixed in a section of its own when c and d are read.
+9. **S4.4f, `s2b`**: decided when e is in — left to S5, or made as the close of S4.
+10. **Not proposed, and not made**: whether the second frame of a stream is written; a write during the design's own
+    accesses; flip-flops; the shift registers' frames written as loaded.
+11. **The image is not changed**; if it has to be, the owner hears of it first.
+12. **Mutants**: the new ones, and every mutant of each file that is changed, judged by the tool before the board;
+    not the complete set. Where the tool runs, and its cost, is put to the owner when the list is known.
+13. **An external review of each "as built" commit** before its part goes on the board.
+14. **Two rounds**: a and b built, reviewed and run; then c and d.
+15. **The scratch findings of section 49 go on file as a script and its record**, with the first round's build.
+16. **A word for the board for each part**: a (run 0 alone, committed and read, then the chain); b; c (run 1 alone,
+    committed and read, then runs 2 to 4); d; e when it is proposed.
+17. **No grading.**
+
+The host side of the first round is built next, in the order section 49 gives; its "as built" section follows here
+before anything is put to the owner for review. Nothing goes on the board without the owner's word for that part.

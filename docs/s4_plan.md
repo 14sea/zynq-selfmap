@@ -4182,3 +4182,69 @@ The corrections have been read by nobody but me; the mutant tool judges them.
    on the server with two. An estimate; where it runs is the owner's to say.
 3. On the owner's word for each, and only then: the board — run 0 of the pass alone, stored, committed and read;
    then the chain; the four as a word of its own (section 50, point 16).
+
+## 52. The mutants of the first round of S4.4: 458 judged, 458 killed (2026-12-09)
+
+The owner had section 51 pushed and said where the mutant tool runs: on a Colab machine (2026-12-09). Nothing of
+S4.4 has run on a board.
+
+### The run
+
+- **What was judged** (section 50, point 12): the 223 mutants of this round, which the tool had not judged, and the
+  other 235 of `host/s1a_run.py`, the one file with mutants that the round changed — 458 of the 3,233 in the list.
+  The tool's own `main()`, its choice of mutants replaced by a script that is in the record.
+- **Where**: a Colab machine with 24 virtual processors, twelve jobs; the repository cloned from its public origin
+  at `c74968c`, the tree with nothing changed or new; the same compiler, its hash checked. No board.
+- **The result**: started 16:35:29Z, ended 23:17:29Z, exit 0. The unmutated tree 1,998 OK (5 skipped, as in the
+  tool's copies in the earlier records); all 24 sets of nearest tests pass unmutated. **458 judged, 458
+  killed, each by its nearest tests alone; none survived, none broken, none stale.** The twelve copies restored and
+  passing with 1,998 tests. `evidence/host_checks/mutants_2026-12-09_s4_4.txt`: the command, the script, the
+  output as it was written.
+- The 223 of this round all died to `tests/test_s4_4_host.py` alone, as my own screening had said (section 51).
+  The names in the output are the 458 chosen, in the list's order, each once (checked by a script when the record
+  was written).
+
+### The first run was refused, and what that shows
+
+A first run on the same machine (14:35:20Z to 15:33:20Z) ended with exit 2 and judged nothing. The unmutated tree
+passed; `tests/test_s1b2_end.py`, run alone in the tool's copy, did not: 17 tests, 26 errors, each that
+`build/pl/carrier.bit` is not there.
+
+- **The cause is not of this round.** `build/` is not in git. A clone has no staged designs until
+  `host/stage_designs.py` has put them there from their copies in git (docs/s2_plan.md, section 24).
+  `tests/test_s1b2_end.py` reads the carrier (`s1a_run.PL.read_bytes()`) without making sure of it. In the whole
+  suite other tests have staged it by then; alone, in a clone, nothing has. The trees here and on the owner's server
+  have had the designs all along, which is why no earlier run of the tool met it. The same kind of fault as the one
+  section 47 records for built sets, in a file that S1b.2 wrote.
+- **What was done**: on the machine, `python3 -B host/stage_designs.py` — five designs from their copies in git,
+  each held to its recorded hash; the tree still `c74968c` with nothing changed or new. **No program and no test
+  was changed.** Then the run above.
+- **What it does not show**: whether other test files have the same gap. In the clone without staged designs, five
+  sets of nearest tests had passed before the refusal (`test_prober_s3_0.py`; `test_s1_census.py`;
+  `test_s1a_run.py`; the set of seven files; `test_s1b2.py` with `test_s1b4a.py`); the other nineteen ran only with
+  the designs staged.
+- **Open, the owner's to say**: `tests/test_s1b2_end.py` should stage the design itself, and a check that every test
+  file that reads a design does so alone, in a tree with none staged, would find the others if there are any. A
+  change to tests only.
+- The nine lines of the refused run are in the record, below the output of the run.
+
+### What I had said, against what it was
+
+- The time: I said two and a half to four hours. The run took 6 h 42 min, and the refused run and what followed it
+  two hours before that. The unmutated suite and the 24 sets of nearest tests, one after another in one copy, took
+  about an hour and a half before the first mutant; the 235 older mutants of the run script took about four hours
+  with twelve jobs (most of their nearest tests are several files); the closing — twelve copies restored, the
+  suite on each — the rest. Section 51's estimate for this machine's kind was not measured, and it was wrong by
+  about half.
+- After the refusal I queued a check of all 24 sets ahead of the second run and then lost it: a command of mine
+  that was cut short left the machine's kernel taking no further work for half an hour, until the owner asked how
+  far the run was. The kernel was started again and the run begun without that check. Nothing of the result depends
+  on it; it cost time.
+
+### What is next
+
+1. **The board, on the owner's word for each step and only then** (section 50, point 16): run 0 of the pass alone,
+   stored, committed and read; then the chain; the four as a word of its own.
+2. Not done, and noted: the gap in `tests/test_s1b2_end.py` (above); the two lines of the command of
+   `host/s4_3_judge.py` (section 51, the review, point 2), left on the owner's word.
+3. The second round (S4.4c, S4.4d) is not begun.

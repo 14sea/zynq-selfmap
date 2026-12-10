@@ -1,0 +1,148 @@
+# Every mutant of host/s4_4_judge.py, by the tool, after the judge's bound on the counter's step was changed for the pass (docs/s4_plan.md, sections 54 and
+#   55; section 50, point 12): 115 of the 3,237 in the list - the 111 the tool judged on 2026-12-09 (evidence/host_checks/mutants_2026-12-09_s4_4.txt), one
+#   of them changed with the line it mutates, and the four that are new.
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=2 TMPDIR=$HOME/selfmap/tmp python3 -B $HOME/selfmap/runs/s55_chosen.py     (run from the tree's root; the script is below)
+#   on the owner's server, as the owner said (2026-12-10): aarch64, 2 cores, Ubuntu 26.04.1, Python 3.14.4, Icarus Verilog 12.0; the tree a clone brought to
+#   this commit from its public origin; the five designs in build/pl there are byte for byte those of the machine the work is done on. No board.
+# started 2026-12-10T06:40:25Z on 82002f5397c88678269763e1dc743f479d16832d with a working tree of nothing changed or new; two jobs.
+# ended 2026-12-10T09:28:29Z, exit 0 (2 h 48 min): the unmutated tree 2,000 OK (5 skipped) and the one set of nearest tests, tests/test_s4_4_host.py, passes
+#   (70); 115 judged, 115 killed, every one of them by its nearest tests; none survived, none broken, none stale; both copies restored and passing with the
+#   2,000 tests of the unmutated tree. The tree was looked at after the run as well: at 82002f5, nothing changed or new.
+# The script, $HOME/selfmap/runs/s55_chosen.py (sha256 dc5c371e3415aadad3f236c7091b9a20310b1d6feda0478ffc71baa8d3a7b5a9): the tool's own main(), its choice of mutants replaced.
+#   | """The mutants of host/s4_4_judge.py, every one, by the tool (docs/s4_plan.md, section 55): the judge's bound on the
+#   | counter's step was changed. Run from the root of the tree."""
+#   | import importlib.util
+#   | import sys
+#   | from pathlib import Path
+#   |
+#   | spec = importlib.util.spec_from_file_location("mutants", Path("tests/mutants.py").resolve())
+#   | m = importlib.util.module_from_spec(spec)
+#   | spec.loader.exec_module(m)
+#   | chosen = [mu for mu in m.MUTANTS if mu[0] == "host/s4_4_judge.py"]
+#   | assert len(chosen) == 115 and len({mu[1] for mu in chosen}) == 115 and len(m.MUTANTS) == 3237, (len(chosen), len(m.MUTANTS))
+#   | print(f"chosen: {len(chosen)} of the {len(m.MUTANTS)} in the list — every mutant of host/s4_4_judge.py", flush=True)
+#   | m.taken = lambda only, start, end=None: chosen
+#   | sys.argv = sys.argv[:1]
+#   | sys.exit(m.main())
+# What follows is the run's output as it was written (sha256 93feb344568fdfa0221abc4716d8ab822b1921c388e63a91ed6e399c9a69c738), nothing changed.
+chosen: 115 of the 3237 in the list — every mutant of host/s4_4_judge.py
+unmutated: Ran 2000 OK (skipped=5); 0 test(s): 
+unmutated, test_s4_4_host.py: Ran 70 OK; 0 test(s): 
+KILLED   layout s4.4: the pass has seven sets                           Ran 70 FAILED (failures=11, errors=1); 6 test(s): the_command_says_where_a_chain_stands_and_t, the_nine_sets_are_the_plans [test_s4_4_host.py]
+KILLED   layout s4.4: the logs' rooms are those of the other part       Ran 70 FAILED (failures=22); 13 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4_host.py]
+KILLED   layout s4.4: the header's size does not count the fixed block  Ran 70 FAILED (failures=23); 14 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4_host.py]
+KILLED   layout s4.4: the records' room is the whole area               Ran 70 FAILED (failures=9); 1 test(s): the_nine_sets_are_the_plans [test_s4_4_host.py]
+KILLED   layout s4.4: every set is judged as run 0                      Ran 70 FAILED (failures=8); 8 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4_host.py]
+KILLED   layout s4.4: every set is judged as of the pass                Ran 70 FAILED (failures=1); 1 test(s): a_run_of_each_part_passes_and_is_stored_who [test_s4_4_host.py]
+KILLED   judge s4.4: a directory of S2.2 with no list is read as a run  Ran 70 FAILED (errors=1); 1 test(s): what_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: a run of S2.2 that did not pass is taken           Ran 70 FAILED (failures=1); 1 test(s): what_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: a result of S2.2 that is not the board's is taken  Ran 70 FAILED (failures=1); 1 test(s): what_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: a result of S2.2 that is no whole number of words is read Ran 70 FAILED (errors=1); 1 test(s): what_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: a stored result of S2.2 too short for a header is read Ran 70 FAILED (errors=1); 1 test(s): what_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: a read of S2.2 that was not clean gives a frame    Ran 70 FAILED (failures=1); 1 test(s): a_frame_read_in_one_state_only_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: the frame S2.2 stored is taken a frame early       Ran 70 FAILED (failures=1); 1 test(s): every_frame_of_block_type_0_once [test_s4_4_host.py]
+KILLED   judge s4.4: every frame of a read of S2.2 is taken for the first address of the read Ran 70 FAILED (failures=4, errors=4); 8 test(s): a_frame_read_in_one_state_only_is_refused, every_frame_of_block_type_0_once [test_s4_4_host.py]
+KILLED   judge s4.4: an address two runs of S2.2 read is taken from the later Ran 70 FAILED (failures=1); 1 test(s): what_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: a frame S2.2 read in one state only is taken       Ran 70 FAILED (failures=1); 1 test(s): a_frame_read_in_one_state_only_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: a frame S2.2 read otherwise in its last state than in its first is taken Ran 70 FAILED (failures=1); 1 test(s): what_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: the frame S2.2 stored is that of its second state, the RAM all one Ran 70 FAILED (failures=1); 1 test(s): every_frame_of_block_type_0_once [test_s4_4_host.py]
+KILLED   judge s4.4: a directory with no stored run of S2.2 gives no frame and no word Ran 70 FAILED (failures=1); 1 test(s): what_is_refused [test_s4_4_host.py]
+KILLED   judge s4.4: the stored runs of S2.2 are not named in what is given Ran 70 FAILED (failures=2); 2 test(s): what_is_refused, what_the_run_script_gives_the_judge [test_s4_4_host.py]
+KILLED   judge s4.4: the plan is made without what is said of the reads a state may have Ran 70 FAILED (failures=15); 12 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4_host.py]
+KILLED   judge s4.4: a plan that cannot be made ends the judging with a traceback Ran 70 FAILED (errors=2); 2 test(s): the_runs_of_the_pass_where_fewer_reads_are_, what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: the list of reads is not held to the step's        Ran 70 FAILED (failures=3); 3 test(s): a_run_of_the_other_part_or_of_another_step, the_judge_s_own_command [test_s4_4_host.py]
+KILLED   judge s4.4: the list of accesses is not held to the step's     Ran 70 FAILED (failures=3); 3 test(s): a_run_of_the_other_part_or_of_another_step, a_run_that_may_write_more_or_shifts [test_s4_4_host.py]
+KILLED   judge s4.4: the write block is not held to the step's          Ran 70 FAILED (failures=4); 4 test(s): a_map_that_has_the_first_cell_elsewhere, a_run_of_the_other_part_or_of_another_step [test_s4_4_host.py]
+KILLED   judge s4.4: the word of what the run may write is not held     Ran 70 FAILED (failures=1); 1 test(s): a_run_that_may_write_more_or_shifts [test_s4_4_host.py]
+KILLED   judge s4.4: the number of writes is not held                   Ran 70 FAILED (failures=1); 1 test(s): a_run_of_the_other_part_or_of_another_step [test_s4_4_host.py]
+KILLED   judge s4.4: a run that stopped is said to have gone through    Ran 70 FAILED (failures=1); 1 test(s): a_header_that_says_the_run_stopped [test_s4_4_host.py]
+KILLED   judge s4.4: what is missing of what is known is not said       Ran 70 FAILED (failures=5); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: a write list that turns over no cell is not said   Ran 70 FAILED (failures=1); 1 test(s): a_write_list_that_turns_over_a_bit_that_is_ [test_s4_4_host.py]
+KILLED   judge s4.4: a bit turned over does not turn the cell over in what the RAM is held to Ran 70 FAILED (failures=31); 27 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: a cell turned back stays turned over in what the RAM is held to Ran 70 FAILED (failures=31); 27 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: a write of a bit is taken to stand after the access it stands before Ran 70 FAILED (failures=1); 1 test(s): a_write_is_counted_from_the_first_access_to [test_s4_4_host.py]
+KILLED   judge s4.4: the RAM read at an address the log has not set is looked up Ran 70 FAILED (errors=1); 1 test(s): the_counter_and_the_shift_registers_in_the_ [test_s4_4_host.py]
+KILLED   judge s4.4: the readings of the RAM are not held to what it holds Ran 70 FAILED (failures=3); 3 test(s): a_reading_of_the_ram_in_the_log, a_write_that_does_not_take_or_is_not_follow [test_s4_4_host.py]
+KILLED   judge s4.4: a reading that differs is not seen from the cell last turned over Ran 70 FAILED (failures=2); 2 test(s): a_reading_of_the_ram_in_the_log, a_write_that_does_not_take_or_is_not_follow [test_s4_4_host.py]
+KILLED   judge s4.4: the shift registers read at an address the log has not set are looked up Ran 70 FAILED (errors=1); 1 test(s): the_counter_and_the_shift_registers_in_the_ [test_s4_4_host.py]
+KILLED   judge s4.4: the shift registers' readings are not held to what the design loads Ran 70 FAILED (failures=1); 1 test(s): the_counter_and_the_shift_registers_in_the_ [test_s4_4_host.py]
+KILLED   judge s4.4: a write or a shift the design counted is not said  Ran 70 FAILED (failures=1); 1 test(s): the_counter_and_the_shift_registers_in_the_ [test_s4_4_host.py]
+KILLED   judge s4.4: a counter that stood is not said                   Ran 70 FAILED (failures=1); 1 test(s): the_counter_and_the_shift_registers_in_the_ [test_s4_4_host.py]
+KILLED   judge s4.4: a counter that went back is not said               Ran 70 FAILED (failures=3); 2 test(s): a_write_that_does_not_take_or_is_not_follow, the_counters_step_is_held_to_the_bound_of_t [test_s4_4_host.py]
+KILLED   judge s4.4: the four has the bound of the pass for the counter Ran 70 FAILED (failures=2); 2 test(s): the_bound_of_the_pass_is_from_the_run_the_b, the_counters_step_is_held_to_the_bound_of_t [test_s4_4_host.py]
+KILLED   judge s4.4: the pass has the bound of the four for the counter Ran 70 FAILED (failures=2); 2 test(s): the_bound_of_the_pass_is_from_the_run_the_b, the_counters_step_is_held_to_the_bound_of_t [test_s4_4_host.py]
+KILLED   judge s4.4: the counter's step is held to the bound of the pass whatever the part Ran 70 FAILED (failures=1); 1 test(s): the_counters_step_is_held_to_the_bound_of_t [test_s4_4_host.py]
+KILLED   judge s4.4: a step of the counter that is the bound is said to be above it Ran 70 FAILED (failures=2); 1 test(s): the_counters_step_is_held_to_the_bound_of_t [test_s4_4_host.py]
+KILLED   judge s4.4: a shift is taken for a reading of the shift registers Ran 70 FAILED (failures=1); 1 test(s): a_run_that_may_write_more_or_shifts [test_s4_4_host.py]
+KILLED   judge s4.4: the RAM when a state's frames are read is not held to the step's state Ran 70 FAILED (failures=1); 1 test(s): a_run_of_the_other_part_or_of_another_step [test_s4_4_host.py]
+KILLED   judge s4.4: the registers are not held to what S3.0 read       Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: the IDCODE word the run was given is not held      Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: the CTL0 word the run was given is not held        Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: the COR1 word the run was given is not held        Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: RBCRC_EN in what S4.0 read is not said             Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: COR1 as the run read it is not held to S4.0's      Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: frames of S2.2 that were not given are not said    Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: a frame is held to S2.2's without the cells that stand turned over Ran 70 FAILED (failures=30); 26 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: a frame of S2.2 that is not a frame's length is taken Ran 70 FAILED (failures=1); 1 test(s): the_frames_s2_2_stored_are_not_those_of_the [test_s4_4_host.py]
+KILLED   judge s4.4: frames of a state the log does not come to are not said to be held to nothing Ran 70 FAILED (failures=1); 1 test(s): frames_of_a_state_that_the_log_does_not_com [test_s4_4_host.py]
+KILLED   judge s4.4: a frame S2.2 has none of is not said               Ran 70 FAILED (failures=1); 1 test(s): the_frames_s2_2_stored_are_not_those_of_the [test_s4_4_host.py]
+KILLED   judge s4.4: a frame that is not the frame S2.2 stored is not said Ran 70 FAILED (failures=18); 6 test(s): a_frame_of_a_read_of_the_list_in_each_state, a_write_that_changes_something_else_of_a_fr [test_s4_4_host.py]
+KILLED   judge s4.4: a state whose reads are not those of the first is not said Ran 70 FAILED (failures=1); 1 test(s): a_state_whose_reads_are_not_those_of_the_fi [test_s4_4_host.py]
+KILLED   judge s4.4: a state with no frame read cleanly is not said     Ran 70 FAILED (failures=1); 1 test(s): a_state_whose_reads_are_not_those_of_the_fi [test_s4_4_host.py]
+KILLED   judge s4.4: the frames of the first state alone are held to S2.2's Ran 70 FAILED (failures=28, errors=3); 21 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: the first frame of a read alone is held to S2.2's  Ran 70 FAILED (failures=25, errors=3); 20 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: the bits that differ are not counted in the verdict Ran 70 FAILED (failures=2); 2 test(s): a_write_that_changes_something_else_of_a_fr, the_frames_s2_2_stored_are_not_those_of_the [test_s4_4_host.py]
+KILLED   judge s4.4: whether a cell turned over reads otherwise is said without looking Ran 70 FAILED (failures=1); 1 test(s): the_place_of_a_cell_in_a_state [test_s4_4_host.py]
+KILLED   judge s4.4: reading C of a write is held with the cells that stood before it Ran 70 FAILED (failures=29); 25 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: readings A and B of a write are held with the cell it turns over Ran 70 FAILED (failures=31); 27 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: reading C of a write is not held to the frames S2.2 stored Ran 70 FAILED (failures=7); 7 test(s): a_clean_run_of_the_pass, a_reading_of_a_write [test_s4_4_host.py]
+KILLED   judge s4.4: the readings of a write are held only where the record has no code Ran 70 FAILED (failures=1); 1 test(s): a_write_that_changes_something_else_of_a_fr [test_s4_4_host.py]
+KILLED   judge s4.4: the second frame of a reading of a write is not held to the frame S2.2 stored Ran 70 FAILED (failures=7); 5 test(s): a_clean_run_of_the_pass, a_reading_of_a_write [test_s4_4_host.py]
+KILLED   judge s4.4: a reading of a write that is not the frame S2.2 stored is not said Ran 70 FAILED (failures=8); 5 test(s): a_reading_of_a_write, a_write_that_changes_something_else_of_a_fr [test_s4_4_host.py]
+KILLED   judge s4.4: a write does not leave its cell turned over for the readings of the next Ran 70 FAILED (failures=29); 25 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: a write that is not the step's is said and its cell still follows Ran 70 FAILED (failures=1); 1 test(s): a_map_that_has_the_first_cell_elsewhere [test_s4_4_host.py]
+KILLED   judge s4.4: a write that is not the step's is not said         Ran 70 FAILED (failures=2); 2 test(s): a_map_that_has_the_first_cell_elsewhere, a_run_of_the_other_part_or_of_another_step [test_s4_4_host.py]
+KILLED   judge s4.4: the bit before a write is not held to what the writes before it leave Ran 70 FAILED (failures=2); 2 test(s): the_bit_at_the_place_before_a_write, what_makes_a_cell_follow_the_bit_before_eac [test_s4_4_host.py]
+KILLED   judge s4.4: the bit before a cell's second write is said to be as before its first Ran 70 FAILED (failures=30); 26 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: reading C is not held to differ from reading B in the one bit Ran 70 FAILED (failures=2); 1 test(s): a_write_that_changes_something_else_of_a_fr [test_s4_4_host.py]
+KILLED   judge s4.4: reading C against reading B is looked at in the frame written alone Ran 70 FAILED (failures=1); 1 test(s): a_write_that_changes_something_else_of_a_fr [test_s4_4_host.py]
+KILLED   judge s4.4: a cell follows whatever its bit read before its first write Ran 70 FAILED (failures=1); 1 test(s): what_makes_a_cell_follow_the_bit_before_eac [test_s4_4_host.py]
+KILLED   judge s4.4: a cell follows whatever its bit read before its second write Ran 70 FAILED (failures=1); 1 test(s): what_makes_a_cell_follow_the_bit_before_eac [test_s4_4_host.py]
+KILLED   judge s4.4: a cell follows whatever the design read of it before Ran 70 FAILED (failures=1); 1 test(s): what_makes_a_cell_follow_the_design_s_readi [test_s4_4_host.py]
+KILLED   judge s4.4: a cell follows whatever the design read of it between its writes Ran 70 FAILED (failures=1); 1 test(s): what_makes_a_cell_follow_the_design_s_readi [test_s4_4_host.py]
+KILLED   judge s4.4: a cell follows whatever the design read of it afterwards Ran 70 FAILED (failures=1); 1 test(s): what_makes_a_cell_follow_the_design_s_readi [test_s4_4_host.py]
+KILLED   judge s4.4: a cell's value before is taken from the readings after its first write too Ran 70 FAILED (failures=1); 1 test(s): what_makes_a_cell_follow_the_design_s_readi [test_s4_4_host.py]
+KILLED   judge s4.4: a cell's value before is the first reading of the run Ran 70 FAILED (failures=1); 1 test(s): what_makes_a_cell_follow_the_design_s_readi [test_s4_4_host.py]
+KILLED   judge s4.4: a cell's value after is the last reading of the run Ran 70 FAILED (failures=1); 1 test(s): what_makes_a_cell_follow_the_design_s_readi [test_s4_4_host.py]
+KILLED   judge s4.4: cells that do not follow in a run that went through are not said Ran 70 FAILED (failures=1); 1 test(s): what_makes_a_cell_follow_the_design_s_readi [test_s4_4_host.py]
+KILLED   judge s4.4: an edge of INIT recorded before the run is not said Ran 70 FAILED (failures=1); 1 test(s): an_edge_of_init_before_the_run [test_s4_4_host.py]
+KILLED   judge s4.4: an edge of INIT in the run is not said             Ran 70 FAILED (failures=2); 2 test(s): a_register_and_the_status, a_write_that_does_not_take_or_is_not_follow [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 is not said for a read of the shift registers' frames Ran 70 FAILED (failures=17, errors=3); 19 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 is not said for a frame with cells standing turned over Ran 70 FAILED (failures=20, errors=3); 19 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: a frame of which nothing is said is said to be quiet Ran 70 FAILED (failures=1); 1 test(s): nothing_is_said_of_a_frame_four_places_from [test_s4_4_host.py]
+KILLED   judge s4.4: sets of four that are none are taken for sets that say nothing Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 is said for the first frame of a read of the list alone Ran 70 FAILED (failures=17, errors=3); 19 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 is said for the frame written alone, not for the frame read with it Ran 70 FAILED (failures=1); 1 test(s): bit_5_by_the_second_frame_of_a_reading_of_a [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 is said for reading A and not for reading B  Ran 70 FAILED (failures=20, errors=3); 19 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 is said for the write and not for reading C  Ran 70 FAILED (failures=20, errors=3); 19 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: a write does not turn the cell over in what bit 5 is said by Ran 70 FAILED (failures=20, errors=3); 19 test(s): a_bit_of_the_status_that_is_not_bit_5_halts, a_clean_run_of_the_four_and_bit_5_as_sectio [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 is as said where nothing was said of a record Ran 70 FAILED (failures=1); 1 test(s): nothing_is_said_of_a_frame_four_places_from [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 is as said wherever it showed                Ran 70 FAILED (failures=2); 2 test(s): a_passing_run_in_which_bit_5_is_not_as_said, bit_5_not_as_said_is_a_passing_run_and_said [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 that stayed set after clearing is as said    Ran 70 FAILED (failures=1); 1 test(s): bit_5_where_it_was_said_and_not_cleared_as_ [test_s4_4_host.py]
+KILLED   judge s4.4: bit 5 that was not cleared is as said              Ran 70 FAILED (failures=1); 1 test(s): bit_5_where_it_was_said_and_not_cleared_as_ [test_s4_4_host.py]
+KILLED   judge s4.4: a record of which nothing is said is counted as shown where it was not said Ran 70 FAILED (failures=1); 1 test(s): nothing_is_said_of_a_frame_four_places_from [test_s4_4_host.py]
+KILLED   judge s4.4: a run that did not complete is not said            Ran 70 FAILED (failures=2); 2 test(s): a_header_that_says_the_run_stopped, a_write_that_does_not_take_or_is_not_follow [test_s4_4_host.py]
+KILLED   judge s4.4: what is no record of what is known is given to the stage's judge Ran 70 FAILED (errors=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: the command exits 0 whatever the verdict           Ran 70 FAILED (failures=1); 1 test(s): the_judge_s_own_command [test_s4_4_host.py]
+KILLED   judge s4.4: the command judges every result as run 0           Ran 70 FAILED (failures=1); 1 test(s): the_judge_s_own_command [test_s4_4_host.py]
+KILLED   judge s4.4: a set that is not built ends the command with a traceback Ran 70 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4_host.py]
+KILLED   judge s4.4: a refusal of what is known ends the command with a traceback Ran 70 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4_host.py]
+KILLED   judge s4.4: the command takes a digit that is no number        Ran 70 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4_host.py]
+KILLED   judge s4.4: the frames of the list are held without the cells' places Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: the readings of the writes are held without the cells' places Ran 70 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4_host.py]
+KILLED   judge s4.4: the command judges a result that is no whole number of words Ran 70 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4_host.py]
+KILLED   judge s4.4: the command takes a run the part does not have     Ran 70 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4_host.py]
+KILLED   judge s4.4: the command takes a part that is none              Ran 70 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4_host.py]
+restored: Ran 2000 OK (skipped=5); 0 test(s):  (2 copies)
+judged by their nearest tests alone: 115; by the whole suite: 0
+115 mutants, 0 survived

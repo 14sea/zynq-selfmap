@@ -4431,3 +4431,44 @@ million — and the one run the board made. A second run on the board says wheth
 2. **The owner's word for the pass anew** (section 54, point 3), when the board is at hand: run 0 alone, stored,
    committed and read; then the chain. The four as a word of its own.
 3. This commit may be pushed (the owner, the same answer).
+
+
+## 56. The mutants of the changed judge, by the tool (2026-12-10; host side)
+
+Section 55's first point of what is next, done. Nothing here ran on a board.
+
+### What ran
+
+- **The tool on every mutant of `host/s4_4_judge.py`**: 115 of the 3,237 in the list — the 111 the tool judged
+  on 2026-12-09 (section 52), one of them changed with the line it mutates, and the four of section 55.
+- **Where**: the owner's server, two jobs, on `82002f5` with nothing changed or new, before the run and after
+  it. The designs in `build/pl` there are byte for byte those of this machine.
+- **When**: 2026-12-10, 06:40:25Z to 09:28:29Z — 2 h 48 min; section 55 reckoned two and a half to three hours.
+- **The record**: `evidence/host_checks/mutants_2026-12-10_s4_4_judge.txt` — the command, the script, and the
+  output as it was written.
+
+### What it says
+
+- The unmutated tree: 2,000 tests, OK. The one set of nearest tests, `tests/test_s4_4_host.py`: 70, OK.
+- **115 judged, 115 killed**, every one by its nearest tests with all 70 run; none survived, none broken, none
+  stale. Both copies restored, and each passes the 2,000 again.
+- The six of the counter, which section 55 gave only as a screening of my own, are now the tool's: a counter
+  that stood; a counter that went back; the four given the pass's bound; the pass given the four's; the step held
+  to the pass's bound whatever the part; a step that is the bound said to be above it. The four new ones fall to
+  the two tests section 55 added, and to no other.
+
+### Where things stand
+
+- What the owner asked for before the board again (section 54, point 3) is done on the host: the change with its
+  tests, the whole suite, the mutants of the judge by the tool.
+- **Not established**: that the pass's runs stay under 2^26 on the board (section 55: the rehearsal cannot show
+  it). Run 0, made again, says so for one share of eight.
+- The board has not been used since the halt and the owner's switching it off and on. `evidence/s4_4a_17A6`
+  holds no run of the pass but the one set aside; the chain stands at "go on", next run 0.
+
+### What is next
+
+1. **The owner's word for the pass anew**, when the board is at hand: the check before (a log of its own, beside
+   the first), run 0 alone, stored, committed and read; then the chain, seven runs more. Any halt stops it as
+   the first did.
+2. The four (S4.4b) as a word of its own.

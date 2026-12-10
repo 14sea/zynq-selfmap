@@ -1171,6 +1171,51 @@ class Tampered(unittest.TestCase):
             words[64 + 16 + 2 * writes[2] + 1] = 0x00010002
         self.assertTrue(has(tampered(PASS, counted), "the design counted 2 write(s) and 1 shift(s); a run of S4.4a or S4.4b makes neither"))
 
+    def first_step_of(self, kind):
+        """(`n -> change`, the access of the counter's second reading): the change makes the first step of the counter in
+        a clean run of the part n — every reading after the first moved by as much, the other steps as they were."""
+        p, r, _ = clean(kind)
+        count = st9.registers(DESIGN)["COUNT"]
+        counts = [k for k in range(len(p["log"])) if r.words[64 + 16 + 2 * k] & ~3 == count]
+        was = (r.words[64 + 16 + 2 * counts[1] + 1] - r.words[64 + 16 + 2 * counts[0] + 1]) % 2 ** 32
+
+        def first_step(n):
+            def change(words, r):
+                for k in counts[1:]:
+                    words[64 + 16 + 2 * k + 1] = (words[64 + 16 + 2 * k + 1] + n - was) % 2 ** 32
+            return change
+        return first_step, counts[1]
+
+    def test_the_counters_step_is_held_to_the_bound_of_the_part(self):
+        """Section 54: between two readings of the counter a run of the pass reads its share and is held to 2^26; a run
+        of the four reads 72 frames there, as the runs of S4.1 to S4.3 did, and is held to their bound."""
+        self.assertEqual(J4.COUNTER_STEP_MAX, {PASS: 1 << 26, FOUR: s4_judge.COUNTER_STEP_MAX})
+        self.assertEqual(s4_judge.COUNTER_STEP_MAX, 1 << 24)
+        between = (J4.COUNTER_STEP_MAX[FOUR] + J4.COUNTER_STEP_MAX[PASS]) // 2
+        for kind in (PASS, FOUR):
+            with self.subTest(kind=kind):
+                first_step, second_reading = self.first_step_of(kind)
+                bound = J4.COUNTER_STEP_MAX[kind]
+                ok = tampered(kind, first_step(bound))
+                self.assertEqual((ok["verdict"], ok["problems"], ok["pl"]["counter_largest_step"], ok["pl"]["counter_not_a_step_at"]), ("PASS", [], bound, []))
+                v = tampered(kind, first_step(bound + 1))
+                self.assertEqual((v["verdict"], len(v["problems"]), v["pl"]["counter_not_a_step_at"]), ("FAIL", 1, [second_reading]))
+                self.assertIn(f"PL access {second_reading}: the counter read", v["problems"][0])
+                self.assertIn(f"it went on by {bound + 1}, more than {bound}: the design began again, or its clock is not the one it had", v["problems"][0])
+                self.assertEqual(tampered(kind, first_step(between))["verdict"], {PASS: "PASS", FOUR: "FAIL"}[kind], "a step between the two bounds")
+
+    def test_the_bound_of_the_pass_is_from_the_run_the_board_made(self):
+        """Run 0 of the pass on 2026-12-10, at which the chain halted for the bound the judge then had, set aside as
+        it was stored (docs/s4_plan.md, section 54). The numbers in the judge's comment are that run's."""
+        d = ROOT / "evidence" / "s4_4a_17A6" / "halted_at_run00"
+        stored = json.loads((d / "run00" / "verdict.json").read_text())
+        self.assertEqual((stored["verdict"], stored["pl"]["counter_largest_step"], stored["pl"]["counter_not_a_step_at"], stored["frames"]["frames_a_state"]),
+                         ("FAIL", 23373866, [389, 1169, 1949], 488))
+        self.assertEqual([("more than 16777216: the design began again" in x) for x in stored["problems"]], [True] * 3, "the three, and nothing else")
+        self.assertIn("a step of 23,373,866 across 488 frames (evidence/s4_4a_17A6/halted_at_run00)", (ROOT / "host" / "s4_4_judge.py").read_text())
+        self.assertEqual((J4.COUNTER_STEP_MAX[PASS] // 23373866, J4.COUNTER_STEP_MAX[FOUR] // 23373866), (2, 0))
+        self.assertEqual(json.loads((d / "chain.json").read_text())["state"], "halted")
+
     def test_a_register_and_the_status(self):
         _, r, v0 = clean(PASS)
 

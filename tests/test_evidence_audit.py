@@ -40,6 +40,11 @@ ADDED_SINCE = {"params.polling_loop", "params.diagnostic.polling_loop", "params.
 # The one run in which today's judge lists a problem the stored verdict does not have: the run that first met the
 # overflow. Its header says the reference frame changed; its records imply a failure of the interface. Failed then, failed now.
 ONE_PROBLEM_MORE = {"fifo_rate_17A6_2026-11-14/s1b1_run03": "the header's status is 0x300; the records imply 0x221"}
+# The one run that the judge of its day failed and the judge now passes: run 0 of the pass of S4.4 on 2026-12-10, at
+# which its chain halted. Its three problems were one — the counter's step across the 488 frames of a state, above a
+# bound taken from runs that read 72. The bound of the pass was changed for it (docs/s4_plan.md, sections 54 and 55);
+# the run was set aside as it was stored, and the pass does not rely on it. What differs in its verdict, and nothing else:
+FAILED_BY_A_BOUND_SINCE_CHANGED = {"s4_4a_17A6/halted_at_run00/run00": ["pl.counter_not_a_step_at", "problems", "verdict"]}
 
 
 def name(d: Path) -> str:
@@ -159,11 +164,16 @@ class EveryStoredRun(unittest.TestCase):
         for k, v in a.items():
             if v["result"] is None:
                 continue
+            if k in FAILED_BY_A_BOUND_SINCE_CHANGED:           # the one exception: failed then for the bound, and for nothing else
+                self.assertEqual((v["verdict_stored"], v["judge_in_the_record"], v["verdict_now"], v["problems_now"]), ("FAIL", "FAIL", "PASS", []), k)
+                self.assertEqual([("more than 16777216: the design began again" in x) for x in v["problems_stored"]], [True] * 3, k)
+                continue
             self.assertEqual(v["verdict_now"], v["verdict_stored"], k)
             self.assertIn(v["verdict_now"], ("PASS", "FAIL"), k)
             if v["own_result"] and v["judge_in_the_record"] is not None:
                 self.assertEqual(v["judge_in_the_record"], v["verdict_now"], f"{k}: what the run script recorded of the judge")
-        self.assertEqual(collections.Counter(v["verdict_now"] for v in a.values() if v["result"] is not None), {"PASS": 260, "FAIL": 45})
+        self.assertEqual(collections.Counter(v["verdict_stored"] for v in a.values() if v["result"] is not None), {"PASS": 260, "FAIL": 45})
+        self.assertEqual(collections.Counter(v["verdict_now"] for v in a.values() if v["result"] is not None), {"PASS": 261, "FAIL": 44}, "the one exception")
 
     def test_the_stored_verdict_is_the_judges_word_as_it_is_now_or_an_older_form_of_it(self) -> None:
         """An older form lacks fields and has nothing else: whatever a stored verdict says, the judge says now."""
@@ -171,6 +181,9 @@ class EveryStoredRun(unittest.TestCase):
         older = collections.Counter()
         for k, v in a.items():
             if v["result"] is None:
+                continue
+            if k in FAILED_BY_A_BOUND_SINCE_CHANGED:           # the run the bound failed: the three fields the bound decides, and no other
+                self.assertEqual((v["changed"], v["added"]), (FAILED_BY_A_BOUND_SINCE_CHANGED[k], []), k)
                 continue
             if k in ONE_PROBLEM_MORE:                        # the one exception, and only in its list of problems
                 self.assertEqual(v["changed"], ["problems"], k)
@@ -184,7 +197,7 @@ class EveryStoredRun(unittest.TestCase):
                 older[top] += 1
                 self.assertIn(top, OLDER_FORM, f"{k}: its stored verdict is not what the judge writes now")
         self.assertEqual(dict(older), OLDER_FORM)
-        self.assertEqual(sum(1 for v in a.values() if v["result"] is not None and not v["changed"] and not v["added"]), 305 - sum(OLDER_FORM.values()))
+        self.assertEqual(sum(1 for v in a.values() if v["result"] is not None and not v["changed"] and not v["added"]), 305 - sum(OLDER_FORM.values()) - len(FAILED_BY_A_BOUND_SINCE_CHANGED))
         self.assertEqual({x for v in a.values() if v["result"] is not None for x in v["added"]}, ADDED_SINCE, "each of the additions listed is one that is met")
 
     def test_a_change_is_not_taken_for_an_addition(self) -> None:

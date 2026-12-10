@@ -172,7 +172,7 @@ class OverTheStoredRuns(unittest.TestCase):
     S4_2 = ["s4_2a_17A6/run", "s4_2b_17A6/run"]                                 # and the two of S4.2 (2026-12-06), which read it too
     S4_3 = [f"s4_3_part1_17A6/run{k:02d}" for k in range(8)]                    # and the eight runs of S4.3, part 1 (2026-12-07): every run of S4.3 reads it and writes
     S4_3_PART_2 = [f"s4_3_part2_17A6/run{k:02d}" for k in range(8)]             # and the eight runs of S4.3, part 2 (2026-12-07)
-    S4_4A = ["s4_4a_17A6/run00"]                                                # and run 0 of the pass of S4.4 (2026-12-10), at which its chain halted: the judge failed it for the counter's step
+    S4_4A = ["s4_4a_17A6/halted_at_run00/run00"]                                # and run 0 of the pass of S4.4 (2026-12-10), at which its chain halted: the judge failed it for the counter's step, and it was set aside
     S4_B5 = ["s4_b5_17A6/run"]                                                  # and the run of the fours (2026-12-08): the run that asks where it shows
 
     def test_no_other_stored_run_has_such_a_bit(self) -> None:

@@ -4374,3 +4374,60 @@ The board has been switched off and on. All three points as recommended: the pas
 else stays at 2^24; the stored run 0 is set aside as the halted run it is, and run 0 is made again with the judge
 changed; before the board the change with its tests, the suite, and the mutants of the judge by the tool — and
 then a word for the pass anew. Sections 53 and 54 and the stored run may be pushed.
+
+
+## 55. The bound of the pass, as changed; the halted run set aside (2026-12-10; host side)
+
+What section 54 put to the owner and the owner agreed, made. Nothing here ran on a board.
+
+### What was changed
+
+- **`host/s4_4_judge.py`**: the counter's step is held to a bound of the part — `COUNTER_STEP_MAX`, 2^26 for a run
+  of the pass, and for the four the bound of S4.1 to S4.3 (`host/s4_judge.py`, 2^24), not changed. Two lines of the
+  check name the part's bound where they named the one bound; the comment says where the pass's is from. Nothing
+  else of the judge, and no other program: the run script, the chain, the lists, the prober and its image are as
+  they were.
+- **The halted run is set aside**: `evidence/s4_4a_17A6/halted_at_run00/` has `run00/`, `run00.out`, the chain's
+  file and its output and times (`first_run.out`, `first_run.times`) as they were stored in `a985e14`, moved and
+  not changed — as S2.2's halted run was (`halted_at_run01`) — and a copy of the set the run was given. The chain
+  lists the directory as set aside and stands at "go on", next run 0, with nothing stored.
+- **What the judge now says of the stored run**: PASS, no problem. Three fields of its verdict differ from the
+  stored one and no other — `verdict`, `problems`, `pl.counter_not_a_step_at` — and
+  `tests/test_evidence_audit.py` names the run as the one exception to "no run is judged otherwise now than it
+  was", with what must hold of it: failed then and in its record, three problems, each the bound of 2^24. The pass
+  does not rely on this run: run 0 is made again.
+
+### Tests and mutants
+
+- `tests/test_s4_4_host.py`, two tests more (70): a step that is the part's bound passes and one above it fails,
+  for the pass and for the four, and a step between the two bounds passes the one and fails the other; the pass's
+  bound holds the step the board showed twice over, the four's bound does not hold it once, and the numbers in the
+  judge's comment are the stored run's.
+- `tests/test_status_seen.py`: the run under its new place. `tests/test_evidence_audit.py`: the exception above;
+  260 PASS and 45 FAIL as stored, 261 and 44 as judged now.
+- **Mutants**: the one of the changed line brought in step, and four new — the four given the pass's bound; the
+  pass given the four's; the step held to the pass's bound whatever the part; a step that is the bound said to be
+  above it. The list has 3,237; 115 are of `host/s4_4_judge.py`. **A screening of my own, not the tool's
+  verdict**: the six of the counter, each against `tests/test_s4_4_host.py` alone — all six fail it, with all 70
+  tests run.
+- **The whole suite** on this tree, 06:09:21Z to 06:38:39Z: 2,000 tests, OK (2 skipped).
+- **The mutant tool has not judged the changed judge.** By section 50, point 12, every mutant of the file: 115.
+  Where it runs is the owner's to say; reckoned on this machine with four jobs about an hour and a half: the suite
+  before, 28 minutes; 115 mutants at about half a minute each; the suite on each of the four copies after. An
+  estimate — section 52's was wrong by half.
+
+### What the rehearsal could not show, and still cannot
+
+The twin's counter goes on by 37 at every reading whatever is read between two of them. Nothing on the host makes
+a step of the size the board makes; the tests reach the bound by changing a clean run's words. So what holds that
+the pass's runs stay under 2^26 is section 54's reckoning — 472 to 492 frames at about 47,900 a frame, 22.6 to 23.6
+million — and the one run the board made. A second run on the board says whether it holds.
+
+### What is next
+
+1. **The mutant tool on the 115, on the owner's server** (the owner, 2026-12-10, asked where: the server; its result
+   is reported, and the board is not used after it — it is not at hand today). Reckoned there, with two jobs,
+   two and a half to three hours; an estimate.
+2. **The owner's word for the pass anew** (section 54, point 3), when the board is at hand: run 0 alone, stored,
+   committed and read; then the chain. The four as a word of its own.
+3. This commit may be pushed (the owner, the same answer).

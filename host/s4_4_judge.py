@@ -69,6 +69,14 @@ LOG_ACCESSES = {st4.PASS: 1951, st4.FOUR: 2731}
 STEP = {st4.PASS: "S4.4a", st4.FOUR: "S4.4b"}
 BITS_LISTED = J.BITS_LISTED
 NEVER = "a run of S4.4a or S4.4b"
+# The counter's step between two readings (docs/s4_plan.md, section 17, point 1, and section 54). A run of the four
+# reads 72 frames between the two readings around a state, as the runs of S4.1 to S4.3 did, and is held to their bound.
+# A run of the pass reads its share there — 472 to 492 frames — and the counter goes on with the frames read: run 0 of
+# the pass on the board showed a step of 23,373,866 across 488 frames (evidence/s4_4a_17A6/halted_at_run00), above that
+# bound, and the chain halted at it. The pass's bound is four times the other, 2^26: the step that run showed goes into
+# it twice. What a bound cannot tell grows with it: a design that began again while the reading before stood within the
+# bound below 2^32 — for the pass one part in 64 of the counter's range.
+COUNTER_STEP_MAX = {st4.PASS: 1 << 26, st4.FOUR: J.COUNTER_STEP_MAX}
 AT_MOST = "reads_a_state_at_most"                      # in what is known: fewer reads a state than the result has room for. Nothing the run script gives has it
                                                        # (s1a_run.known_for); the tests' made-up device, which is one share otherwise, has
 
@@ -247,10 +255,10 @@ def step(c: dict, kind: str, index: int) -> dict:
                 if counter and value == counter[-1]:
                     stood += 1
                     bad(f"PL access {k_}: the counter read {value:#010x} twice running: the design's clock did not go on")
-                elif counter and (value - counter[-1]) % 2 ** 32 > J.COUNTER_STEP_MAX:
+                elif counter and (value - counter[-1]) % 2 ** 32 > COUNTER_STEP_MAX[kind]:
                     back.append(k_)
                     bad(f"PL access {k_}: the counter read {counter[-1]:#010x} and then {value:#010x} — "
-                        + ("it went back" if value < counter[-1] else f"it went on by {value - counter[-1]}, more than {J.COUNTER_STEP_MAX}")
+                        + ("it went back" if value < counter[-1] else f"it went on by {value - counter[-1]}, more than {COUNTER_STEP_MAX[kind]}")
                         + ": the design began again, or its clock is not the one it had" + (f" — after {len(turns)} write(s) of a bit" if turns else ""))
                 counter.append(value)
             else:

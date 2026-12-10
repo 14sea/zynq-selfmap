@@ -1,0 +1,43 @@
+run00: s4_4a0, 0x00000000 to 0x000006a3, 4 write(s), 1464 frames held to S2.2's, 0 bit(s) not as stored, bit 5 as said — go on
+run01: s4_4a1, 0x00000700 to 0x00000da3, 4 write(s), 1416 frames held to S2.2's, 0 bit(s) not as stored, bit 5 as said — go on
+run02: s4_4a2, 0x00000e00 to 0x000014a3, 4 write(s), 1476 frames held to S2.2's, 0 bit(s) not as stored, bit 5 as said — go on
+run03: s4_4a3, 0x00001500 to 0x00001ba9, 4 write(s), 1440 frames held to S2.2's, 0 bit(s) not as stored, bit 5 as said — go on
+run04: s4_4a4, 0x00400000 to 0x004006a3, 4 write(s), 1464 frames held to S2.2's, 0 bit(s) not as stored, bit 5 as said — go on
+run05: s4_4a5, 0x00400700 to 0x00400da3, 4 write(s), 1416 frames held to S2.2's, 0 bit(s) not as stored, bit 5 as said — go on
+run06: s4_4a6, 0x00400e00 to 0x004014a3, 4 write(s), 1476 frames held to S2.2's, 0 bit(s) not as stored, bit 5 as said — go on
+run07: s4_4a7, 0x00401500 to 0x00401ba9, 4 write(s), 1440 frames held to S2.2's, 0 bit(s) not as stored, bit 5 as said — complete
+{
+ "step": "s4_4a",
+ "runs_planned": 8,
+ "set_aside": [
+  "halted_at_run00"
+ ],
+ "made_with": {
+  "image_bytes": 23392,
+  "image_crc32": "23e6e958",
+  "image_sha256": "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "6a1efe06",
+  "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+ },
+ "closing": {
+  "problems": [],
+  "addresses_of_block_type_0": 3864,
+  "addresses_read": 3864,
+  "states": 3,
+  "frames_held_to_s2_2": 11592,
+  "bits_not_as_s2_2_stored": 0,
+  "frames_of_readings_of_writes_held_to_s2_2": 192,
+  "cells_turned_over_in_every_run": [
+   8,
+   1
+  ],
+  "writes": 32,
+  "bit_5_shown_after_records": 56,
+  "what_it_shows": "in every state of every run \u2014 before, with two cells of the RAM turned over by writes, and after both were turned back \u2014 every frame of block type 0 read was the frame the stored runs of S2.2 have for its address, but for the two bits turned over",
+  "what_it_cannot_show": "whether the second frame of a stream is written; anything that does not show in a read of a frame of block type 0; block types 1 and 2 (docs/s4_plan.md, section 49)"
+ },
+ "state": "complete"
+}
+8 run(s) stored of 8; the chain: complete

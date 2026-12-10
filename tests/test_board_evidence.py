@@ -1817,6 +1817,66 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual(([{k: r[k] for k in ("status_words", "bits")} for r in listed["by_run"]], listed["bits"], sum(s["status_words"] for s in seen)), (seen, [5], 19676))
         self.assertFalse((d / "grade.json").exists(), "nothing was graded")
 
+    def test_the_pass_that_read_every_frame_of_block_type_0_around_two_writes(self) -> None:
+        """S4.4a, 2026-12-10 (docs/s4_plan.md, sections 49 to 57): the eight runs of the pass, assessed again here from
+        the raw words of their results, against the sets and the image kept with the runs: complete — every address of
+        block type 0 read in exactly one run, in three states, with two cells of the RAM turned over by writes in the
+        second; every frame the frame S2.2 stored, but for the two bits, which show in the one run that reads their
+        frames. The run 0 at which the chain first halted lies set aside and is no part of it. Nothing was graded."""
+        import s1a_run, s4_4_chain, s4_4_judge, s4_4_states, stage_designs, status_seen
+        stage_designs.stage()
+        d = ROOT / "evidence" / "s4_4a_17A6"
+        names = [s4_4_states.set_name(s4_4_states.PASS, k) for k in range(8)]
+        knowns = [s1a_run.known_for(n) for n in names]
+        sets = [s1a_run.with_cor1(n, json.loads((d / f"expected_{n}.json").read_text()), known) for n, known in zip(names, knowns)]
+        self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest()} | {s["image_sha256"] for s in sets},
+                         {"413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"})
+        self.assertEqual([hashlib.sha256((d / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest() for k in range(8)],
+                         ['7ca3b786e2d9b162b9ce4a846cecac6eacd795a6d769034e2dabe7af4d388219', 'ca039150c75d23663a9791009407877ec9362c80ca2941e7366bef9cb84698ea',
+                          '9cea4153b43558a0286eb7a8d2444a6899a11f01e00a870b89bc09afdb9ba2b5', '29e32af9d125647a187a2c70a992a46594335bea2789b4af619e89245c59574f',
+                          '9249a35b19f2c6a98dff82e17d1be934376a4d9a93d7c3217ba957ebd7813567', '7fb43a42681bd899961686cc45551bbd78fbf2e664dcd1e8a315241ecbdfd541',
+                          '8d3fb09814de7020e4c0f00824374270f7aa6f604600f3ea6cbf3e8d6ac36810', '48a0922452743d5fe186314ec6223d316a9ec78e28bae3b1990f69ed079176ab'])
+        a = s4_4_chain.assess(d, sets, knowns)
+        self.assertEqual((a["state"], len(a["runs"]), a["runs_planned"], a["set_aside"]), ("complete", 8, 8, ["halted_at_run00"]))
+        self.assertEqual([(r["judge"], r["problems"], r["cells"], r["cells_that_follow"], r["writes"], r["status_bits_other_than_bit_5"], r["bits_not_as_s2_2_stored"],
+                           r["frames_of_readings_of_writes_held_to_s2_2"], r["registers"]["CTL0"], r["registers"]["COR1"]) for r in a["runs"]],
+                         [("PASS", [], [8, 1], 2, 4, [], 0, 24, "0x00000501", "0x00000000")] * 8)
+        shares = [488, 472, 492, 480, 488, 472, 492, 480]
+        self.assertEqual([(r["frames_a_state"], r["frames_held_to_s2_2"]) for r in a["runs"]], [(n, 3 * n) for n in shares])
+        self.assertEqual([(r["first_address_read"], r["last_address_read"]) for r in a["runs"]],
+                         [(f"{half + first:#010x}", f"{half + last:#010x}") for half in (0, 0x00400000)
+                          for first, last in ((0x0000, 0x06a3), (0x0700, 0x0da3), (0x0e00, 0x14a3), (0x1500, 0x1ba9))])
+        self.assertEqual([(r["bit_5"]["as_said"], r["bit_5"]["said_after"], r["bit_5"]["shown_after"], r["bit_5"]["shown_where_it_was_not_said"],
+                           r["bit_5"]["not_shown_where_it_was_said"], r["bit_5"]["nothing_said_of_records"], r["bit_5"]["still_set_after_clearing"]) for r in a["runs"]],
+                         [(True, n, n, [], [], [], []) for n in (6, 6, 6, 12, 6, 6, 8, 6)])
+        c = a["closing"]
+        self.assertEqual((c["problems"], c["addresses_of_block_type_0"], c["addresses_read"], c["states"], c["frames_held_to_s2_2"], c["bits_not_as_s2_2_stored"],
+                          c["frames_of_readings_of_writes_held_to_s2_2"], c["cells_turned_over_in_every_run"], c["writes"], c["bit_5_shown_after_records"]),
+                         ([], 3864, 3864, 3, 11592, 0, 192, [8, 1], 32, 56))
+        self.assertEqual((sum(shares), 3 * sum(shares)), (3864, 11592))
+        # ---- what was written beside the runs is what the program gives now
+        self.assertEqual(json.loads(json.dumps(a)), json.loads((d / "chain.json").read_text()))
+        self.assertEqual(hashlib.sha256((d / "chain.json").read_bytes()).hexdigest(), "ae3500eb44db2060aa76c7a60fa181858b1b94e502af7563cee126223bff18bd")
+        # ---- the stored verdicts: the two bits show in the run whose share holds their frames, in the state they stood, and in no other;
+        #      the counter's step is above the bound the judge first had (section 54) and under the bound of the pass (section 55), in every run
+        files = status_seen.verdicts(d)
+        self.assertEqual([f.parent.name for f in files], [f"run{k:02d}" for k in range(8)])
+        verdicts = [json.loads(f.read_text()) for f in files]
+        self.assertEqual([[(t["state"], t["frame"], t["word"], t["bit"], t["cell"], t["reads_otherwise_than_s2_2_stored"]) for t in v["frames"]["turned_over"]] for v in verdicts],
+                         [[]] * 6 + [[(1, "0x00401220", 62, 31, 8, True), (1, "0x00401223", 62, 31, 1, True)]] + [[]])
+        self.assertEqual([(v["frames"]["differ"], v["frames"]["states_read"], v["pl"]["counter_stood"], v["pl"]["counter_not_a_step_at"], v["pl"]["counter_readings"],
+                           v["pl"]["accesses"], v["pl"]["readings_of_the_ram"], v["init_edges"]) for v in verdicts], [([], 3, 0, [], 20, 1951, 640, [])] * 8)
+        steps = [v["pl"]["counter_largest_step"] for v in verdicts]
+        self.assertEqual((min(steps), max(steps)), (22785038, 23436343))
+        self.assertLess(s4_4_judge.COUNTER_STEP_MAX[s4_4_states.FOUR], min(steps))
+        self.assertLess(2 * max(steps), s4_4_judge.COUNTER_STEP_MAX[s4_4_states.PASS])
+        # ---- the status: bit 5 and no other, in every run, in the words read during it and after records
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual([{k: r[k] for k in ("status_words", "bits", "after_records")} for r in listed["by_run"]],
+                         [dict(status_seen.seen(v), after_records=status_seen.seen_after(v)) for v in verdicts])
+        self.assertEqual((listed["bits"], listed["bits_after_records"], sum(r["status_words"] for r in listed["by_run"])), ([5], [5], 20668))
+        self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

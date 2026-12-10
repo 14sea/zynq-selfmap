@@ -4472,3 +4472,72 @@ Section 55's first point of what is next, done. Nothing here ran on a board.
    the first), run 0 alone, stored, committed and read; then the chain, seven runs more. Any halt stops it as
    the first did.
 2. The four (S4.4b) as a word of its own.
+
+
+## 57. S4.4a on the board: the pass is complete — 11,592 frames held, no bit otherwise than stored (2026-12-10)
+
+The owner, 2026-12-10: section 56 may be pushed (done, `ac3bfa1`); "the device is beside me, it may go on the
+board" — taken as the word for the pass anew (section 54, point 3) and no more. The four has not had its word.
+
+### What was done
+
+- **The console's adapter was not attached to this machine** (the owner had been out with it). It alone was
+  attached; the JTAG adapter was left as it was.
+- **The check before** (10:27:25Z, `precheck_again_console.log`): the prompt, the U-Boot of 2026-08-01, `s2a.bit`
+  on the card with its size, one reset, the status `a802000a` after it.
+- **Run 0 alone**, through the chain (`--go --max-new 1`), 10:27:35Z to 10:35:21Z: the chain returned 0, "go
+  on". Stored as it came and committed (`8e4b2e2`) before anything of its verdict was read; then read: PASS, the
+  counter's largest step 23,376,446.
+- **Runs 1 to 7**, the chain let go on, 10:38:37Z to 11:32:22Z: returned 0, "8 runs stored of 8, complete".
+  Stored as they came and committed (`bcf4c4a`) before their verdicts or the closing were read.
+- Nothing halted, nothing was run again, and nothing else was sent to the board. The board was not switched off
+  between or after; no run ended in a halt.
+
+### What the pass says
+
+`evidence/s4_4a_17A6/RESULT.md` has it in full; `chain.json` has the chain's own closing.
+
+- **Every address of block type 0 the census has, 3,864, was read in exactly one run, in each of three states**:
+  before, with cells 8 and 1 of the RAM turned over by writes, and after both were turned back. **11,592 frames,
+  each the frame S2.2 stored for its address; not a bit otherwise** — but for the two bits written, which show in
+  run 6, whose share holds their frames, in the state they stood, and nowhere else.
+- **32 writes, each whole**; both cells follow in all eight runs — the bit as written at every reading, and the
+  design read the cell so.
+- **Bit 5 of the status after exactly the 56 records the sets said**, cleared each time; no other bit outside
+  the error mask in 20,668 status words.
+- The registers the same before and after in every run; no record with a stop code; no restart.
+
+### The bound on the counter's step, on the board
+
+Section 55 left open whether the pass's runs stay under 2^26. They do, in these eight: the largest step of a run
+was 22,785,038 (472 frames a state) to 23,436,343 (492), against section 54's reckoning of 22.6 to 23.6 million —
+under the bound by a factor of 2.86 and more, and above the bound the judge first had (2^24) in every run. The
+counter never stood and never went back.
+
+### What it does not show
+
+As section 49 said beforehand, and as the closing repeats: whether the second frame of a stream is written;
+anything that does not show in a read of a frame of block type 0; block types 1 and 2. And: only cells 8 and 1,
+two at a time — more bits standing in one frame is the four's question.
+
+### Seen and not asked for
+
+Of the 992 pieces in which the eight results were pulled, four came short at the first attempt (runs 0, 1 and 3)
+and whole at the second; the crc32 of each whole result is the board's. The run set aside had two such pieces.
+The run script has always asked again for a piece that does not match; that it happens about once in 250 pieces
+of 2,048 words is noted, not looked into.
+
+### Tests and what was run on the host
+
+- `tests/test_board_evidence.py`, one test more: the eight runs assessed again from their raw words against the
+  sets and the image kept with them — complete, the numbers above, `chain.json` what the program gives now, the
+  two bits where they show, the counter's step between the two bounds in every run, the status bits.
+- `tests/test_evidence_audit.py` and `tests/test_status_seen.py`: the counts moved by the eight runs (268 PASS
+  and 45 FAIL as stored; 269 and 44 as judged now, the one exception being the run set aside).
+- No program was changed, so the mutant tool was not run.
+- **The whole suite** on this tree: 11:38:28Z to 12:07:04Z, 2,001 tests, OK (2 skipped).
+
+### What is next
+
+1. **The four (S4.4b)**: four bits of one frame changed by writes. It needs the owner's word of its own.
+2. The second round (S4.4c, S4.4d) is not begun.

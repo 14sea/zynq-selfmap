@@ -4248,3 +4248,45 @@ passed; `tests/test_s1b2_end.py`, run alone in the tool's copy, did not: 17 test
 2. Not done, and noted: the gap in `tests/test_s1b2_end.py` (above); the two lines of the command of
    `host/s4_3_judge.py` (section 51, the review, point 2), left on the owner's word.
 3. The second round (S4.4c, S4.4d) is not begun.
+
+
+## 53. The gap of section 52, closed: a test file that read a design nothing had staged (2026-12-10)
+
+The owner, 2026-12-10: section 52 may be pushed (done, `541ff0d`); the gap in `tests/test_s1b2_end.py` is to be
+corrected now; and the board may be used (the pass, section 50, point 16 — what follows this section).
+
+### What was looked for, and what was found
+
+Section 52 left open whether other test files have the gap. So before anything was changed: all 67 test files of
+`541ff0d`, each alone, in clones of the repository — nothing built, no design staged, everything a file left taken
+out before the next (`git clean -xfdq`) — run as the mutant tool runs a set of nearest tests.
+
+- **65 pass alone. Two do not, and they are one fault**: `tests/test_s1b2_end.py` (17 tests, 26 errors) and
+  `tests/test_s1b2_closed.py` (13 tests, 14 errors), every error that `build/pl/carrier.bit` is not there. The
+  second file takes its runs from the first one's `run()`, and all 14 of its errors are raised there.
+- In `run()` the carrier was read before the set was asked for. Asking for the set runs the tests of the image,
+  which stage the designs (docs/s2_plan.md, section 24). The other files that read the carrier pass alone: in a
+  run of the whole file something has asked for a set before the first read. Whether each test of them does so by
+  itself — a single test run with nothing staged — was not looked at; the order is held by nothing.
+- The check of 2026-12-06 (section 21) ran every file alone too, but in the tool's copy of the tree here, which
+  has had the designs in `build/pl` all along. It could not have met this.
+
+### What was changed
+
+`tests/test_s1b2_end.py`: `run()` stages the designs (`host/stage_designs.py`, once for the file) before it reads
+one. Two lines; no program, and no other test.
+
+- The file corrected and the five that import it (`test_s1b2_closed.py`, `test_s1b3a.py`, `test_s1b4a.py`,
+  `test_s1b5a.py`, `test_s1b6a.py`), each alone in a clean clone of the corrected tree: all six pass. The other 61
+  files do not import it and are the bytes that passed alone above.
+- `evidence/host_checks/tests_alone_2026-12-10.txt`: the script and both outputs as written.
+
+### What this does not hold
+
+- **No test holds it.** That every test file passes alone in a tree with nothing built and nothing staged was
+  checked once, by a script, on this tree. A new test file can have the same fault, and the suite here will not
+  say so: the tree here has the designs. The check costs about twelve minutes with four files at a time; it is
+  to be run again when a round adds or changes test files, before the mutant tool is given a clone.
+- **The whole suite as one run has not been run on the corrected tree** when this is committed. It is run when the
+  board is idle, with the counts that the first stored run of the pass moves.
+- The mutant tool has no mutant of a test, and none was added.

@@ -1,0 +1,230 @@
+# Every test file alone, in a clone fresh from git: nothing built, no design staged (2026-12-10; docs/s4_plan.md, section 53).
+# Nothing here ran on a board; SELFMAP_NO_BOARD=1 throughout; the development machine, four files at a time (Python 3.12.3).
+#
+# Why: the mutant tool refused its first run of 2026-12-09 on a machine whose tree was a clone (section 52): tests/test_s1b2_end.py, alone,
+# read build/pl/carrier.bit, which nothing had staged. The check of 2026-12-06 (tests_alone_2026-12-06.txt) ran every file alone in the tool's
+# scratch copy of the tree here - which has had the five designs in build/pl all along - and so could not meet this.
+#
+# What was run: the script below. Four clones of the repository (`git clone`, so no build/ at all); before each file `git clean -xfdq`;
+# then the file as the tool runs a set of nearest tests (python3 -B -m unittest discover -s tests -p <file>), with the compiler named as the
+# tool names it.
+#   RUN 1 - all 67 files, the tree of 541ff0d (nothing changed): 65 pass; tests/test_s1b2_end.py (17 tests, 26 errors) and
+#           tests/test_s1b2_closed.py (13 tests, 14 errors) do not - every error a FileNotFoundError for build/pl/carrier.bit, and those of the
+#           second file raised in the first one's run() (it takes its runs from there).  05:06:04Z to 05:18:28Z.
+#   RUN 2 - the tree of 541ff0d with the correction (tests/test_s1b2_end.py stages the designs before its first run reads one), and of it the
+#           file corrected and the five that import it: 6 of 6 pass. The other 61 files do not import it and are the bytes RUN 1 ran.
+# Not run here: the whole suite as one run on the corrected tree.
+# (The clones are made inside <out-dir>, not beside it as the script's first lines say.)
+#
+# ---- the script (alone.py) ----
+#!/usr/bin/env python3
+"""Every test file of a tree, alone, in a clone that has nothing built and nothing staged.
+
+    alone.py <repo> <out-dir> [<patch>] [<file> ...]
+
+Clones <repo> (its HEAD) four times beside <out-dir>, applies <patch> to each clone if one is named ("-" for none),
+and runs each tests/test_*.py (or the files named) by itself, as the mutant tool runs a set of nearest tests
+(`python3 -B -m unittest discover -s tests -p <file>`), after `git clean -xfdq` has taken out whatever the file before
+it left. One line a file: the file, unittest's last line, the seconds. No console is opened (SELFMAP_NO_BOARD=1)."""
+import os, queue, re, subprocess, sys, threading, time
+from pathlib import Path
+
+repo, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+patch = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != "-" else None
+files = sys.argv[4:] or sorted(p.name for p in (repo / "tests").glob("test_*.py"))
+out.mkdir(parents=True, exist_ok=True)
+xgcc = subprocess.run(["make", "-s", "-C", str(repo / "prober"), "xgcc"], capture_output=True, text=True).stdout.strip()
+head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+q: "queue.Queue[str]" = queue.Queue()
+for f in files:
+    q.put(f)
+lines, lock = {}, threading.Lock()
+
+
+def worker(k: int) -> None:
+    clone, tmp = out / f"clone{k}", out / f"tmp{k}"
+    if not clone.exists():
+        subprocess.run(["git", "clone", "-q", str(repo), str(clone)], check=True)
+        if patch:
+            subprocess.run(["git", "-C", str(clone), "apply", patch], check=True)
+    while True:
+        try:
+            f = q.get_nowait()
+        except queue.Empty:
+            return
+        subprocess.run(["git", "-C", str(clone), "clean", "-xfdq"], check=True)
+        subprocess.run(["rm", "-rf", str(tmp)]); tmp.mkdir()
+        t = time.time()
+        r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-p", f], cwd=clone, capture_output=True, text=True,
+                           env={**os.environ, "SELFMAP_NO_BOARD": "1", "XGCC": xgcc, "TMPDIR": str(tmp)})
+        text = r.stdout + r.stderr
+        (out / f"{f}.out").write_text(text)
+        ran = re.findall(r"^Ran (\d+) tests? in", text, re.M)
+        last = text.strip().splitlines()[-1] if text.strip() else "(nothing)"
+        with lock:
+            lines[f] = f"{f}: Ran {ran[-1] if ran else '?'}; {last}; rc={r.returncode}; {time.time() - t:.0f} s"
+            print(lines[f], flush=True)
+
+
+print(f"# {repo} at {head}{' with ' + patch if patch else ''}; {len(files)} file(s), each alone in a clean clone", flush=True)
+ts = [threading.Thread(target=worker, args=(k,)) for k in range(4)]
+[t.start() for t in ts]; [t.join() for t in ts]
+print("# in the files' order:")
+for f in files:
+    print(lines.get(f, f"{f}: NOT RUN"))
+bad = [f for f in files if "; OK" not in lines.get(f, "") or "rc=0" not in lines.get(f, "")]
+print(f"# {len(files) - len(bad)} of {len(files)} pass alone; not passing: {' '.join(bad) or 'none'}")
+# ---- RUN 1: its output as written ----
+# /home/test/zynq_selfmap at 541ff0d8e0df8775501d05f9a832c13fa9cd43af; 67 file(s), each alone in a clean clone
+test_grade_s1b1.py: Ran 5; OK; rc=0; 1 s
+test_grade_s2.py: Ran 30; OK (skipped=1); rc=0; 1 s
+test_grade_s3.py: Ran 30; OK (skipped=1); rc=0; 4 s
+test_mutants_tool.py: Ran 32; OK; rc=0; 7 s
+test_diag.py: Ran 21; OK; rc=0; 20 s
+test_pl_s2a.py: Ran 17; OK; rc=0; 7 s
+test_pl_s3a.py: Ran 18; OK; rc=0; 7 s
+test_board_evidence.py: Ran 36; OK; rc=0; 44 s
+test_prober_dirty.py: Ran 3; OK; rc=0; 13 s
+test_prober_image.py: Ran 10; OK; rc=0; 5 s
+test_prober_packets.py: Ran 18; OK; rc=0; 5 s
+test_pl_s2b.py: Ran 14; OK; rc=0; 48 s
+test_prober_s1b0.py: Ran 15; OK; rc=0; 2 s
+test_prober_s1b0b.py: Ran 13; OK; rc=0; 2 s
+test_prober_s2.py: Ran 38; OK; rc=0; 3 s
+test_prober_s1b1.py: Ran 22; OK; rc=0; 4 s
+test_prober_s2_2.py: Ran 57; OK; rc=0; 5 s
+test_prober_s2_3.py: Ran 39; OK; rc=0; 5 s
+test_prober_s3_0.py: Ran 14; OK; rc=0; 6 s
+test_prober_twin.py: Ran 22; OK; rc=0; 2 s
+test_ps_look.py: Ran 13; OK; rc=0; 2 s
+test_ret2uboot.py: Ran 11; OK; rc=0; 1 s
+test_prober_s4.py: Ran 56; OK; rc=0; 18 s
+test_s1a_host.py: Ran 18; OK; rc=0; 3 s
+test_s1_census.py: Ran 27; OK; rc=0; 23 s
+test_pl_s3b.py: Ran 23; OK; rc=0; 97 s
+test_s1b0_host.py: Ran 15; OK; rc=0; 21 s
+test_s1b0b_host.py: Ran 20; OK; rc=0; 19 s
+test_s1b1_host.py: Ran 27; OK; rc=0; 29 s
+test_s1b2_closed.py: Ran 13; FAILED (errors=14); rc=1; 1 s
+test_s1b2.py: Ran 28; OK; rc=0; 24 s
+test_s1b2_end.py: Ran 17; FAILED (errors=26); rc=1; 5 s
+test_s1b3a.py: Ran 24; OK; rc=0; 8 s
+test_evidence_audit.py: Ran 8; OK; rc=0; 191 s
+test_s1b4.py: Ran 23; OK; rc=0; 17 s
+test_s1b3.py: Ran 24; OK; rc=0; 28 s
+test_s1b4a.py: Ran 21; OK; rc=0; 8 s
+test_s1b5.py: Ran 18; OK; rc=0; 12 s
+test_s1b5a.py: Ran 18; OK; rc=0; 9 s
+test_s1b6a.py: Ran 17; OK; rc=0; 10 s
+test_s2_4_host.py: Ran 38; OK; rc=0; 112 s
+test_s1a_run.py: Ran 50; OK; rc=0; 251 s
+test_s2_4_predict.py: Ran 19; OK; rc=0; 6 s
+test_s2_4_states.py: Ran 14; OK; rc=0; 2 s
+test_s2_2_host.py: Ran 98; OK; rc=0; 174 s
+test_s2_3_host.py: Ran 121; OK; rc=0; 193 s
+test_s2_5_predict.py: Ran 9; OK; rc=0; 0 s
+test_s2_host.py: Ran 46; OK; rc=0; 31 s
+test_s2_numbers.py: Ran 5; OK; rc=0; 0 s
+test_s2_4_part2.py: Ran 39; OK; rc=0; 115 s
+test_s2_5_host.py: Ran 45; OK (skipped=1); rc=0; 135 s
+test_s3_1_host.py: Ran 48; OK; rc=0; 71 s
+test_s3_3_host.py: Ran 39; OK; rc=0; 42 s
+test_s3_2_host.py: Ran 42; OK; rc=0; 123 s
+test_s3_4_predict.py: Ran 15; OK; rc=0; 1 s
+test_s3_4_states.py: Ran 19; OK; rc=0; 15 s
+test_s3_4_host.py: Ran 37; OK; rc=0; 128 s
+test_s4_4_host.py: Ran 68; OK; rc=0; 48 s
+test_s3_4_part2.py: Ran 46; OK; rc=0; 142 s
+test_s4_3_host.py: Ran 79; OK; rc=0; 106 s
+test_scratch_dirs.py: Ran 3; OK; rc=0; 0 s
+test_stage_designs.py: Ran 8; OK; rc=0; 5 s
+test_s2_5_part2.py: Ran 40; OK (skipped=1); rc=0; 309 s
+test_suite_environment.py: Ran 2; OK; rc=0; 0 s
+test_status_seen.py: Ran 19; OK; rc=0; 2 s
+test_s4_b5_host.py: Ran 52; OK; rc=0; 16 s
+test_s4_host.py: Ran 122; OK; rc=0; 63 s
+# in the files' order:
+test_board_evidence.py: Ran 36; OK; rc=0; 44 s
+test_diag.py: Ran 21; OK; rc=0; 20 s
+test_evidence_audit.py: Ran 8; OK; rc=0; 191 s
+test_grade_s1b1.py: Ran 5; OK; rc=0; 1 s
+test_grade_s2.py: Ran 30; OK (skipped=1); rc=0; 1 s
+test_grade_s3.py: Ran 30; OK (skipped=1); rc=0; 4 s
+test_mutants_tool.py: Ran 32; OK; rc=0; 7 s
+test_pl_s2a.py: Ran 17; OK; rc=0; 7 s
+test_pl_s2b.py: Ran 14; OK; rc=0; 48 s
+test_pl_s3a.py: Ran 18; OK; rc=0; 7 s
+test_pl_s3b.py: Ran 23; OK; rc=0; 97 s
+test_prober_dirty.py: Ran 3; OK; rc=0; 13 s
+test_prober_image.py: Ran 10; OK; rc=0; 5 s
+test_prober_packets.py: Ran 18; OK; rc=0; 5 s
+test_prober_s1b0.py: Ran 15; OK; rc=0; 2 s
+test_prober_s1b0b.py: Ran 13; OK; rc=0; 2 s
+test_prober_s1b1.py: Ran 22; OK; rc=0; 4 s
+test_prober_s2.py: Ran 38; OK; rc=0; 3 s
+test_prober_s2_2.py: Ran 57; OK; rc=0; 5 s
+test_prober_s2_3.py: Ran 39; OK; rc=0; 5 s
+test_prober_s3_0.py: Ran 14; OK; rc=0; 6 s
+test_prober_s4.py: Ran 56; OK; rc=0; 18 s
+test_prober_twin.py: Ran 22; OK; rc=0; 2 s
+test_ps_look.py: Ran 13; OK; rc=0; 2 s
+test_ret2uboot.py: Ran 11; OK; rc=0; 1 s
+test_s1_census.py: Ran 27; OK; rc=0; 23 s
+test_s1a_host.py: Ran 18; OK; rc=0; 3 s
+test_s1a_run.py: Ran 50; OK; rc=0; 251 s
+test_s1b0_host.py: Ran 15; OK; rc=0; 21 s
+test_s1b0b_host.py: Ran 20; OK; rc=0; 19 s
+test_s1b1_host.py: Ran 27; OK; rc=0; 29 s
+test_s1b2.py: Ran 28; OK; rc=0; 24 s
+test_s1b2_closed.py: Ran 13; FAILED (errors=14); rc=1; 1 s
+test_s1b2_end.py: Ran 17; FAILED (errors=26); rc=1; 5 s
+test_s1b3.py: Ran 24; OK; rc=0; 28 s
+test_s1b3a.py: Ran 24; OK; rc=0; 8 s
+test_s1b4.py: Ran 23; OK; rc=0; 17 s
+test_s1b4a.py: Ran 21; OK; rc=0; 8 s
+test_s1b5.py: Ran 18; OK; rc=0; 12 s
+test_s1b5a.py: Ran 18; OK; rc=0; 9 s
+test_s1b6a.py: Ran 17; OK; rc=0; 10 s
+test_s2_2_host.py: Ran 98; OK; rc=0; 174 s
+test_s2_3_host.py: Ran 121; OK; rc=0; 193 s
+test_s2_4_host.py: Ran 38; OK; rc=0; 112 s
+test_s2_4_part2.py: Ran 39; OK; rc=0; 115 s
+test_s2_4_predict.py: Ran 19; OK; rc=0; 6 s
+test_s2_4_states.py: Ran 14; OK; rc=0; 2 s
+test_s2_5_host.py: Ran 45; OK (skipped=1); rc=0; 135 s
+test_s2_5_part2.py: Ran 40; OK (skipped=1); rc=0; 309 s
+test_s2_5_predict.py: Ran 9; OK; rc=0; 0 s
+test_s2_host.py: Ran 46; OK; rc=0; 31 s
+test_s2_numbers.py: Ran 5; OK; rc=0; 0 s
+test_s3_1_host.py: Ran 48; OK; rc=0; 71 s
+test_s3_2_host.py: Ran 42; OK; rc=0; 123 s
+test_s3_3_host.py: Ran 39; OK; rc=0; 42 s
+test_s3_4_host.py: Ran 37; OK; rc=0; 128 s
+test_s3_4_part2.py: Ran 46; OK; rc=0; 142 s
+test_s3_4_predict.py: Ran 15; OK; rc=0; 1 s
+test_s3_4_states.py: Ran 19; OK; rc=0; 15 s
+test_s4_3_host.py: Ran 79; OK; rc=0; 106 s
+test_s4_4_host.py: Ran 68; OK; rc=0; 48 s
+test_s4_b5_host.py: Ran 52; OK; rc=0; 16 s
+test_s4_host.py: Ran 122; OK; rc=0; 63 s
+test_scratch_dirs.py: Ran 3; OK; rc=0; 0 s
+test_stage_designs.py: Ran 8; OK; rc=0; 5 s
+test_status_seen.py: Ran 19; OK; rc=0; 2 s
+test_suite_environment.py: Ran 2; OK; rc=0; 0 s
+# 65 of 67 pass alone; not passing: test_s1b2_closed.py test_s1b2_end.py
+# ---- RUN 2: its output as written ----
+# /home/test/zynq_selfmap at 541ff0d8e0df8775501d05f9a832c13fa9cd43af with /tmp/claude-1000/s/104319439391/scratchpad/alone/fix.patch; 6 file(s), each alone in a clean clone
+test_s1b2_closed.py: Ran 13; OK; rc=0; 4 s
+test_s1b2_end.py: Ran 17; OK; rc=0; 6 s
+test_s1b3a.py: Ran 24; OK; rc=0; 7 s
+test_s1b4a.py: Ran 21; OK; rc=0; 7 s
+test_s1b5a.py: Ran 18; OK; rc=0; 7 s
+test_s1b6a.py: Ran 17; OK; rc=0; 8 s
+# in the files' order:
+test_s1b2_end.py: Ran 17; OK; rc=0; 6 s
+test_s1b2_closed.py: Ran 13; OK; rc=0; 4 s
+test_s1b3a.py: Ran 24; OK; rc=0; 7 s
+test_s1b4a.py: Ran 21; OK; rc=0; 7 s
+test_s1b5a.py: Ran 18; OK; rc=0; 7 s
+test_s1b6a.py: Ran 17; OK; rc=0; 8 s
+# 6 of 6 pass alone; not passing: none

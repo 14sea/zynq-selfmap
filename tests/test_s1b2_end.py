@@ -21,6 +21,7 @@ import s1a_run  # noqa: E402
 import s1b2_end as layout  # noqa: E402
 import s1b2_judge  # noqa: E402
 import s1b2e_judge  # noqa: E402
+import stage_designs  # noqa: E402
 import test_s1a_run as fake  # noqa: E402
 from test_prober_s1b1 import frames_for  # noqa: E402
 
@@ -69,6 +70,7 @@ def run(stage: str, end: str = ONE, fault: str = "", frames: dict | None = None,
     run record, the verdict, the board and the directory."""
     succ, shows = ENDS[end]
     model = frames_for(COLUMN + [H1, H2, NEXT_ROW, NEXT_ROW + 1]) if frames is None else frames
+    once("the designs staged", stage_designs.stage)   # a tree fresh from git has none until this has run (docs/s2_plan.md, section 24): this file, alone, read the carrier there and found nothing (docs/s4_plan.md, section 52)
     pl = s1a_run.PL.read_bytes()
     exp = the_set(stage)
     if start is not None:

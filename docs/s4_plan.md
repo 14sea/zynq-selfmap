@@ -4872,3 +4872,158 @@ judge tells the outcomes of section 49 apart. It shows nothing of the board.
 3. On the owner's word for each, and only then: the board — **c**: run 1 alone, stored, committed and read; then
    what the owner decides for runs 2 to 4 (above); **d** as a word of its own (point 16), and for no place whose
    run of c stopped.
+
+## 60. The owner's decisions on section 59, and the chain of S4.4c and S4.4d (2026-12-10; host side)
+
+**The owner read section 59 on 2026-12-10 and decided**, point by point of its "For the owner":
+
+1. **Runs 2 and 3 are decided when run 1 of S4.4c has been read**, not before.
+2. **A stop at reading C is FAIL with the one line and `a_named_outcome`**, as built.
+3. **A chain is to be built** ("better with a chain"). This section is that chain. Section 59 said "no chain"; that
+   is no longer so.
+4. S4.4d for a place whose run of S4.4c stopped: not made (section 49). The chain now refuses it (below).
+5. **The mutant tool runs on this machine**, and **the review is the owner's own**. The commit of section 59,
+   `8171fba`, was pushed at the owner's word.
+
+Nothing of S4.4c or S4.4d has been run on a board.
+
+### What the chain is
+
+`host/s4_4c_chain.py`, one program for both parts:
+
+    python3 host/s4_4c_chain.py --part c --dir DIR                      where the chain stored in DIR stands; sends nothing, writes nothing
+    python3 host/s4_4c_chain.py --part c --dir DIR --go                 run 1 of S4.4c, and no other
+    python3 host/s4_4c_chain.py --part c --dir DIR --go --runs 4,2,3    then the runs named, in the order named
+    python3 host/s4_4c_chain.py --part d --dir DIR --c DIR_OF_C --go --runs 1,4
+
+- **Which runs are made, and in what order, is given with `--runs`.** That is where the owner's decision on runs
+  2 and 3 goes: the chain decides nothing about them. Without `--runs` it makes run 1 of S4.4c and nothing else,
+  and no run of S4.4d at all.
+- **The stored runs are the chain's state**: `DIR/run00`, `DIR/run01`, ... in the order they were made; which run
+  of the part each is, its record says. Every stored run is judged again from its raw words each time the chain is
+  looked at, and held to the image, the design, the lists, the write block and the word for COR1, as the chains
+  before this one hold theirs (`host/s4_3_chain.py`, `bound`, not changed).
+- **The first run is made alone**, and in S4.4c it is run 1 (section 49): no further run before `DIR/run00` is
+  committed as it stands. **No run is made twice.**
+- **S4.4d is made only for a place whose run of S4.4c is stored as one that went through**: the runs under
+  `DIR_OF_C` are read, each by itself, and judged again; a run of S4.4d for any other place is not started, and
+  one found stored halts the chain.
+- Before every run: a U-Boot `reset`, the image of the build held to the one kept with the runs, and the run
+  script's own dry run — as the chain of the pass.
+
+### Where it halts, and what is the owner's to say
+
+**A run that went through and passes: the chain goes on** with the next run named. What the run set down — which
+outputs the design read turned, which bits of the frames were other than the base, whether all was as the base at
+the end — is copied into `DIR/chain.json` and changes nothing in what the chain does: no outcome of section 49 is
+better than another to it.
+
+**The chain halts, and going on is the owner's to say**, at a run that
+
+- **stopped at reading C** with nothing else wrong. The run stays where it is, as a finding; it is not made again;
+  the board is switched off and on by hand;
+- passes or stopped so, and **bit 5 did not show after exactly the records it was said to**;
+- passes or stopped so, and a bit of the status showed that is outside the error mask and in no clean run so far.
+
+The owner's word is `--past runNN`, given from then on every time the chain is asked or driven; before a run is
+made after it, that directory must be committed as it stands. A `--past` for a run that is not left to the owner
+halts the chain.
+
+**Anything else halts it for good**: no record, a record of another stage, a result that is not the one whose
+checksum the board gave, a verdict that is not the judge's, a failing run that is no stop at reading C, a run
+stored twice, a first run of S4.4c that is not run 1. No `--past` goes by such a run; the directory stays until
+someone has looked and moved it.
+
+**Complete**: all four runs stored and none left to the owner without the owner's word.
+
+### Where this differs from the chain of the pass
+
+- The pass had eight runs in a fixed order; here **the order is given from outside**, and a chain may stand at
+  "go on" with nothing to do — it then says it is held, and that the next run is the owner's to name.
+- **A failing run can be a finding** (the stop at reading C). The chain of the pass had one kind of halt; this
+  one has two, and only one of them can be gone past.
+- **A passing run with bit 5 not as said** halted the pass's chain with no way on but by hand; here `--past` is
+  that way, and the same for a status bit.
+- The chain has no closing computation: nothing is added up over the runs. `closing` lists which runs went
+  through and which stopped.
+
+### What it does not hold
+
+- **That the board was switched off and on after a stop.** The chain says it must be and cannot see whether it
+  was. The reset before the next run is U-Boot's; the prober's own gates and the base it holds before the first
+  write are what stand between a board left in an unknown state and a write.
+- **The owner's word is an argument, not something stored**: `chain.json` shows the `--past` it was last given.
+- **Whether a run of S4.4c was read before S4.4d was begun.** It asks only that it went through.
+
+### A review of `8171fba`, and what was changed for it
+
+The owner brought a review of the commit of section 59 the same day. It found no way to a wrong PASS and nothing
+against the rules of section 1; five things, each checked here against the source:
+
+1. **At a stop at reading C, whether the place itself was as sent was read off the list of bits that differ — and
+   that list is cut short at 64** (`host/s4_judge.py`). With more than 64 bits not as sent before the place, a
+   place that had not taken the write was said to be "as sent". Made again here on the twin: the run of a place
+   that does not keep the write, with three words of reading C turned over — 97 bits, and the line said "the
+   place itself is as sent". **Changed**: it is read off the two frames — the bit at the place in reading C
+   against reading B, which is what was sent there, turned over. The verdict was FAIL either way; what was wrong
+   was the one line, which is what a reader takes from such a run.
+2. **The two lists of the run's table are cut short at 64 and said no count.** **Changed**: beside them
+   `outputs_that_read_one` and `how_many_bits_other_than_the_base`, of everything; the chain's line of a run
+   says those.
+3. **Where bit 5 is said of readings A, B and C, the second frame is taken to be at the address one above the
+   first.** So it is for the four places, and for every place the rule can give: the address after a frame, by
+   the census, in the registers' four frames. **Not changed**: nothing in the parts as built can make it
+   otherwise, so no test could hold a change. It is a thing to settle when a write to the last frame of a column
+   is proposed (S4.4e), where the first round's judge takes the address from the plan.
+4. **A digit that is no number** in a place's word or bit of the stored map ("²") was refused by Python and not by
+   the program's own line. **Changed**.
+5. **The README's count of write streams stopped at S4.3.** **Changed**: 1,075, counted again from the stored
+   verdicts — 3, 4 and 1,024; 36 in S4.4a (32 in the pass, 4 in the run set aside); 8 in S4.4b.
+
+### Tests and mutants
+
+- **`tests/test_s4_4c_host.py` has 69 tests now**: the 49 of section 59; 19 of the chain (`TheChain`) — run 1
+  alone and then the runs named, in the order named; that nothing is made without a run named; the first run of
+  S4.4c; a stop at reading C and the owner's word past it; no run twice; a failing run that is no such stop; bit 5
+  not as said, in a run that went through and in one that stopped; a bit of the status; a result the judge cannot
+  read through; each thing a stored run must show; the directory and what the chain is made with; what keeps a
+  run from being started; S4.4d and the runs of S4.4c that went through; the command, looked at and driven; and
+  one for the review's first two points (more than the lists hold).
+- The chain's tests use the twin as it was — every place of an output follows a write — so that **runs 2 and 3 of
+  the made-up device stop at reading C** as section 59 found, and told "alone" where all four are to go through.
+- **The whole suite** on this tree, 19:49:21Z to 20:20:20Z on 2026-12-10: 2,071 tests, OK (2 skipped) — the 2,051
+  of section 59 and these 20.
+- **The mutant list has 3,532 entries; 295 are of this round**: 79 of the lists, 117 of the judge and its layouts,
+  5 of the run script, 94 of the chain. Against section 59's 195: the chain's 94; two of the lists and four of
+  the judge that are new with the review's changes; and three whose line changed with them.
+- **My own screening, which is not the tool's verdict** (as in section 59: clean copies laid out as the tool lays
+  its own, with no built sets; it stops unless the unmutated tree passes with the number of tests said; a mutant
+  counts as killed only where as many tests ran):
+  - *the chain's 94 against the chain's 19 tests*: 93 died and **one lived** — where two directories must be
+    committed before the next run, only the last one asked about decided. A test was missing, and is there now;
+  - *then all 295 against the whole file, on the programs as they are committed* (18:39Z to 19:49Z): **295 died of
+    295**, none not run, none timed out; the unmutated tree passed with its 69 tests in each of the four copies.
+- **The 239 older mutants of the run script were not screened by me.** The tool judges all 534.
+
+### For the owner
+
+1. **The first run of S4.4d is made alone too**, whichever it is, and committed before the next. Section 50,
+   point 16, asked that of S4.4c only. *The other way:* S4.4d's runs one after another from the start.
+2. **S4.4d is refused for a place whose run of S4.4c was not made at all**, not only for one that stopped
+   (section 49 names only the stop). If runs 2 and 3 of S4.4c are left out, runs 2 and 3 of S4.4d are too, unless
+   the owner says otherwise — and then the program has to be changed.
+3. **`--past` covers three things**: the stop at reading C, bit 5 not as said, a status bit. *The other way:* the
+   stop only, the other two staying halts with no way on, as in the pass.
+
+### What is next
+
+1. **The mutant tool**, on what it has not judged and on every mutant of each file changed (section 50, point
+   12): **534** — the 295 of this round and the other 239 of `host/s1a_run.py`. **On two machines, as the owner
+   said: here with eight jobs, and the same 534 on the owner's server with two**, the tree brought there as a
+   bundle. By what the batches before took (423 of S4.3: six hours and eighteen minutes here with four jobs,
+   thirteen hours and eight minutes there), some five to six hours here and sixteen to eighteen there — an
+   estimate. The two records are compared line for line and stored under `evidence/host_checks/`.
+2. **The review of this commit is the owner's.**
+3. On the owner's word for each, and only then: the board — **c**: `--part c --go` makes run 1 alone; it is
+   stored, committed and read; the owner then names the runs to follow (`--runs`), and says so again past any run
+   the chain leaves to the owner (`--past`). **d** as a word of its own.

@@ -313,6 +313,7 @@ def step(c: dict, kind: str, index: int) -> dict:
 
     # ---- what the design read of the registers' outputs, set by set: zero everywhere, or which outputs not
     read_sets: list[dict] = []
+    read_one: dict[int, set[tuple[int, int]]] = {}       # state -> every output that read one in a set of its readings, none left out
     last_state = len(plan["states"]) - 1 if plan is not None else None
     for s in sets:
         turned = [{"register": k, "output": a, "seen_from_the_place": seen_from(place, k, a), "cell": st24.number(k, a)}
@@ -322,6 +323,7 @@ def step(c: dict, kind: str, index: int) -> dict:
         row = {"first_access": s["first_access"], "state": state, "after_the_frames": s["after_the_frames"], "writes_before": s["writes_before"],
                "shifts_before": s["shifts_before"], "outputs_read": len(s["read"]), "outputs_that_read_one": turned[:BITS_LISTED], "how_many_read_one": len(turned)}
         read_sets.append(row)
+        read_one.setdefault(state, set()).update((o["register"], o["output"]) for o in turned)
         if other:
             bad(f"PL access {s['first_access']} on: the shift registers read a word with a bit above their four at address(es) {other[:8]}")
         if s["writes_before"] == 0 and turned:           # 2. the base, by the log: zero at every address before anything is written
@@ -428,7 +430,9 @@ def step(c: dict, kind: str, index: int) -> dict:
             said["c_is_b_but_for_the_bit"] = differ_c == [(0, word, bit)]
             said["c_is_what_was_sent"] = w["c_is_what_was_sent"]
 
-    # ---- a stop at reading C: which bits of the two frames are not what was sent, each named by the map
+    # ---- a stop at reading C: which bits of the two frames are not what was sent, each named by the map. The list is
+    #      cut short (BITS_LISTED); whether the place itself is as sent is read off the frames: what was sent there is
+    #      what reading B had, turned over (review of 8171fba).
     stop_at_c = None
     stopped = [w for w in writes if w.get("c_is_what_was_sent") is False]
     if stopped and place is not None:
@@ -436,8 +440,9 @@ def step(c: dict, kind: str, index: int) -> dict:
         far = int(w["address"], 16)
         at_ = {"the one written": far, "the one after it": place["next"]}
         bits = [what_is(at_[x["frame"]], x["word"], x["bit"]) for x in w["c_differs"]]
+        b_c = [recs[w["records"][j]]["frames"][0][place["word"]] >> place["bit"] & 1 for j in (1, 3)]
         stop_at_c = {"write": w["entry"], "record": w["records"][3], "bits_not_as_sent": w["c_differs_in_bits"], "listed": bits,
-                     "the_place_is_as_sent": not any(b["what"] == "the place written" for b in bits)}
+                     "the_place_is_as_sent": b_c[0] != b_c[1]}
 
     # ---- the run's table: the one place, and what was set down of it
     table: dict | None = None
@@ -458,8 +463,9 @@ def step(c: dict, kind: str, index: int) -> dict:
             if s["name"] != stc.BASE:                    # what was set down of every state after the write
                 rows = [r for r in read_sets if r["state"] == k]
                 table[s["name"].replace(" ", "_")] = {
-                    "the_design_read_one_at": outputs_of(rows), "sets_of_readings": len(rows),
+                    "the_design_read_one_at": outputs_of(rows), "outputs_that_read_one": len(read_one.get(k, ())), "sets_of_readings": len(rows),
                     "bits_of_the_frames_other_than_the_base": [what_is(*x) for x in other_than_base[k][:BITS_LISTED]] if k in other_than_base else None,
+                    "how_many_bits_other_than_the_base": len(other_than_base[k]) if k in other_than_base else None,
                     "as_the_base": len(rows) == 2 and not outputs_of(rows) and other_than_base.get(k) == []}
     out["table"] = table
 

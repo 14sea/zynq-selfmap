@@ -14,6 +14,7 @@ prober/twin_hal.c): no run of a board has made one, and the judge sets down whic
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import shutil
@@ -33,6 +34,7 @@ import s2_4_states as st24  # noqa: E402
 import s4_1_states as st  # noqa: E402
 import s4_4_judge  # noqa: E402
 import s4_4_states  # noqa: E402
+import s4_4c_chain  # noqa: E402
 import s4_4c_judge as JC  # noqa: E402
 import s4_4c_states as stc  # noqa: E402
 import s4_judge  # noqa: E402
@@ -243,6 +245,8 @@ class TheRule(unittest.TestCase):
                               (with_entry(3, address="0x00000b03/101/1"), "is at no place of a frame: '0x00000b03/101/1'"),
                               (with_entry(3, address="0x00000b03/10/32"), "is at no place of a frame"),
                               (with_entry(3, address="0x00000b03/x/1"), "is at no place of a frame"), (with_entry(3, address="0x00000b03/10/y"), "is at no place of a frame"),
+                              (with_entry(3, address="0x00000b03/\u00b2/1"), "is at no place of a frame: '0x00000b03/\u00b2/1'"),     # a digit that is no number
+                              (with_entry(3, address="0x00000b03/10/\u00b2"), "is at no place of a frame: '0x00000b03/10/\u00b2'"),
                               (with_entry(5, inverted=1), "does not say whether the place 0x00000b02/10/2 is inverted"),
                               (with_entry(5, address=e[4]["address"]), "has the place 0x00000b03/10/2 twice")):
             with self.assertRaisesRegex(ValueError, text):
@@ -1043,6 +1047,51 @@ class Tampered(unittest.TestCase):
         self.assertEqual((v["verdict"], row(v, "turned_back")), ("PASS", ([(0, 3, "another output of the register")], [], False)))
         self.assertEqual(v["the_design_read"][5]["outputs_that_read_one"], [{"register": 0, "output": 3, "seen_from_the_place": "another output of the register", "cell": 3}])
 
+    def test_more_than_the_lists_hold_and_what_is_counted_is_not_cut_short(self):
+        """The lists of a verdict hold 64 entries (review of 8171fba). What is said of the place at a stop, and the
+        counts beside the lists of the table, are of everything and not of what the lists hold."""
+        self.assertEqual(JC.BITS_LISTED, 64)
+        # reading C not what was sent in 97 bits, 96 of them before the place — which did not take the write
+        p, r, v0 = clean(PLACE, 1, "unkept")
+        c = v0["writes"][0]["records"][3]
+
+        def many(words, r, c=c):
+            for wd in range(3):
+                words[frame_at(r, c, 0, wd)] ^= 0xFFFFFFFF
+        v = tampered(PLACE, many, 1, "unkept")
+        at = v["run"]["stopped_at_reading_c"]
+        self.assertEqual((at["bits_not_as_sent"], len(at["listed"]), at["the_place_is_as_sent"], v["table"]["writes"][0]["b"], v["table"]["writes"][0]["c"]), (97, 64, False, 0, 0))
+        self.assertNotIn("the place written", [b["what"] for b in at["listed"]], "the place is past the end of the list")
+        self.assertEqual((v["verdict"], v["problems"]), ("FAIL", [STOP.format(n=97, place=AMONG)]))
+        # and the same 96 bits where the place took the write and another place of its cell followed
+        p, r, v0 = clean(PLACE, 2)
+        c = v0["writes"][0]["records"][3]
+        v = tampered(PLACE, lambda words, r: many(words, r, c), 2)
+        at = v["run"]["stopped_at_reading_c"]
+        self.assertEqual((at["bits_not_as_sent"], len(at["listed"]), at["the_place_is_as_sent"], v["problems"]), (97, 64, True, [STOP.format(n=97, place=AS_SENT)]))
+        # every output of the four registers read as one, in both sets of readings after the write: 128 of them
+        p, r, v0 = clean(PLACE, 4)
+        srl = readings(p, r, "SRL_DATA")
+
+        def ones(words, r):
+            for n in srl[2 * 32:4 * 32]:
+                words[LOG + 2 * n + 1] |= 0xF
+        v = tampered(PLACE, ones, 4)
+        t = v["table"]["turned_over"]
+        self.assertEqual((v["verdict"], t["outputs_that_read_one"], len(t["the_design_read_one_at"]), [s["how_many_read_one"] for s in v["the_design_read"]]),
+                         ("PASS", 128, 64, [0, 0, 128, 128, 0, 0]))
+        self.assertEqual((v0["table"]["turned_over"]["outputs_that_read_one"], v0["table"]["turned_back"]["outputs_that_read_one"]), (1, 0))
+        # a frame of the state after the write other than the base in 96 bits and the one written
+        i, j = record_of(v0, 1, 0xA00)
+
+        def frame(words, r):
+            for wd in range(3):
+                words[frame_at(r, i, j, wd)] ^= 0xFFFFFFFF
+        v = tampered(PLACE, frame, 4)
+        t = v["table"]["turned_over"]
+        self.assertEqual((t["how_many_bits_other_than_the_base"], len(t["bits_of_the_frames_other_than_the_base"]), v["frames"]["states"][1]["bits_other_than_the_base"]), (97, 64, 97))
+        self.assertEqual((v0["table"]["turned_over"]["how_many_bits_other_than_the_base"], v0["table"]["turned_back"]["how_many_bits_other_than_the_base"]), (1, 0))
+
     def test_a_reading_of_the_registers_before_the_write_and_a_word_that_is_none_of_theirs(self):
         p, r, v0 = clean(PLACE, 4)
         srl = readings(p, r, "SRL_DATA")
@@ -1239,6 +1288,7 @@ class Tampered(unittest.TestCase):
         self.assertEqual((vc["table"]["turned_back"]["sets_of_readings"], vc["table"]["turned_back"]["as_the_base"]), (2, True))
         self.assertEqual((v["table"]["turned_back"]["sets_of_readings"], v["table"]["turned_back"]["bits_of_the_frames_other_than_the_base"],
                           v["table"]["turned_back"]["as_the_base"]), (1, [], False))
+        self.assertEqual((v["table"]["turned_back"]["how_many_bits_other_than_the_base"], v["table"]["turned_back"]["outputs_that_read_one"]), (0, 0))
 
     def test_a_state_whose_reads_are_not_those_of_the_first(self):
         _, _, v0 = clean(PLACE, 4)
@@ -1258,6 +1308,7 @@ class Tampered(unittest.TestCase):
         v = tampered(PLACE, every, 4)
         self.assertTrue(has(v, "frames were read cleanly in 2 state(s); the run has 3"), v["problems"][-4:])
         self.assertEqual((v["frames"]["states_read"], v["table"]["turned_back"]["bits_of_the_frames_other_than_the_base"], v["table"]["turned_back"]["as_the_base"]), (2, None, False))
+        self.assertIsNone(v["table"]["turned_back"]["how_many_bits_other_than_the_base"], "no frame of the state was read: nothing is counted")
 
     def test_bit_5_where_it_was_said_and_not_cleared_as_it_is_to_be(self):
         _, _, v0 = clean(PLACE, 4)
@@ -1321,18 +1372,21 @@ def the_set(kind: str, k: int) -> tuple[dict, dict]:
                    console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (p["records"], p["result_words"])])
 
 
-def run4c(kind: str, k: int, srlw: str = "", fault: str = ""):
+def run4c(kind: str, k: int, srlw: str = "", fault: str = "", out: Path | None = None, bit5: bool = True):
     """Run k of a part through the run script, on the pretend board, over the made-up device."""
     name = stc.set_name(kind, k)
     p, exp = the_set(kind, k)
-    out = Path(scratch_dirs.mkdtemp(prefix="smout44c_"))
+    out = Path(scratch_dirs.mkdtemp(prefix="smout44c_")) if out is None else out
+    out.mkdir(parents=True, exist_ok=True)
     (out / "list.bin").write_bytes(s1a_run.list_bytes(exp))
     (out / "acc.bin").write_bytes(s1a_run.acc_bytes(exp))
     (out / "wblk.bin").write_bytes(s1a_run.wblk_bytes(exp))
     exp = dict(exp, list_file=str(out / "list.bin"), acc_file=str(out / "acc.bin"), wblk_file=str(out / "wblk.bin"))
     tmp = Path(scratch_dirs.mkdtemp(prefix="smsrl44c_"))
     (tmp / "srlmap.txt").write_text("".join("%d %d %x %d %d %d\n" % c for c in SRL_CELLS))
-    env = {"SM_SRLMAP": str(tmp / "srlmap.txt"), "SM_BIT5": "rule", "SM_SHIFTS": "allowed"}
+    env = {"SM_SRLMAP": str(tmp / "srlmap.txt"), "SM_SHIFTS": "allowed"}
+    if bit5:
+        env["SM_BIT5"] = "rule"
     if srlw:
         env["SM_SRLW"] = srlw
     pl = s1a_run.pl_file(exp).read_bytes()
@@ -1373,6 +1427,506 @@ class ThroughTheRunScript(unittest.TestCase):
         self.assertEqual((v["header"]["status"], v["run"]["a_named_outcome"], v["problems"]), ("0xb42", True, [STOP.format(n=1, place=AS_SENT)]))
         self.assertEqual(json.loads((out / "run.json").read_text())["verdict"], "FAIL", "a stop is a stop: nothing takes this run for one that went through")
         self.assertTrue((out / "result.bin").is_file())
+
+
+def stored_run(kind: str, k: int, srlw: str = "") -> Path:
+    """A stored run of the pretend board, made once and copied by whoever needs it: one that went through or, where
+    another place of the cell follows the write into the frames reading C reads, one that stopped there."""
+    def make():
+        rec, u, out = run4c(kind, k, srlw)
+        assert rec["problems"] == [] and rec["verdict"] == rec["judge"], rec
+        return out
+    return once(("stored 4.4c", kind, k, srlw), make)
+
+
+OWNERS = "going on past it is the owner's to say (--past {name}); if the run wrote, the board is switched off and on by hand first, and the run is committed as it stands"
+NOT_FOR = "no run of S4.4d is made for a place whose run of S4.4c is not stored as one that went through (docs/s4_plan.md, section 49)"
+
+
+class TheChain(unittest.TestCase):
+    """Both parts as chains over the made-up device. On the twin as it was, every place of an output follows a write
+    to one: runs 1 and 4 go through, runs 2 and 3 stop at reading C. Told `alone`, all four go through."""
+
+    def setUp(self) -> None:
+        H9.prepared()
+        self.root = Path(scratch_dirs.mkdtemp(prefix="smchain44c_")) / "chain"
+        self.calls: list[int] = []
+
+    def the_part(self, kind: str = PLACE) -> tuple[dict, dict]:
+        return once(("the part over the made-up device", kind), lambda: ({k: the_set(kind, k)[1] for k in (1, 2, 3, 4)}, {k: known() for k in (1, 2, 3, 4)}))
+
+    def runner(self, srlw: str = "", kind: str = PLACE, **more):
+        def run(k: int, out: Path) -> None:
+            self.calls.append(k)
+            if more:
+                run4c(kind, k, srlw, out=out, **more)
+            else:
+                shutil.copytree(stored_run(kind, k, srlw), out)
+        return run
+
+    def drive(self, order=(1,), kind: str = PLACE, **kw) -> dict:
+        kw.setdefault("committed", lambda path: "")     # the directories here are in no repository: said to be committed, unless a test asks
+        return s4_4c_chain.drive(self.root, kind, *self.the_part(kind), kw.pop("runner", self.runner(kw.pop("srlw", ""), kind)), order, **kw)
+
+    def assess(self, kind: str = PLACE, **kw) -> dict:
+        return s4_4c_chain.assess(self.root, kind, *self.the_part(kind), **kw)
+
+    def test_run_1_alone_then_the_runs_named_in_the_order_named(self):
+        said: list[str] = []
+        not_yet = "run00 has files that are not in the last commit as they stand: ['run.json']"
+        a = self.drive((1, 4, 2, 3), srlw="alone", committed=lambda path: not_yet, say=said.append)
+        self.assertEqual((a["state"], self.calls, a.get("blocked"), a["runs_not_stored"]), ("go on", [1], None, [2, 3, 4]))
+        self.assertEqual(a["held"], "no further run before run00 is committed as it stands: " + not_yet)
+        self.assertEqual(said, ["run00: s4_4c1, the place 0x00000b03/10/2 (as it is), went through; turned_over: the design read one at 1 output(s), 1 bit(s) of the "
+                                "frames other than the base; turned_back: the design read one at 0 output(s), 0 bit(s) of the frames other than the base, bit 5 as said "
+                                "— go on"])
+        self.assertEqual(json.loads((self.root / "chain.json").read_text())["held"], a["held"])
+        self.assertEqual((self.root / "prober.bin").read_bytes(), s1a_run.IMAGE.read_bytes(), "the image the runs are made with is kept with them")
+        asked: list[Path] = []
+        a = self.drive((4, 2, 3), srlw="alone", committed=lambda path: asked.append(path) or "", max_new=1)
+        self.assertEqual((a["state"], self.calls, a["runs_not_stored"]), ("go on", [1, 4], [2, 3]))
+        self.assertEqual({p.name for p in asked}, {"run00"})
+        a = self.drive((4, 2, 3), srlw="alone")
+        self.assertEqual((a["state"], self.calls, [r["decision"] for r in a["runs"]]), ("complete", [1, 4, 2, 3], ["go on", "go on", "go on", "complete"]))
+        self.assertEqual([(r["dir"], r["run"], r["set"], r["outcome"]) for r in a["runs"]],
+                         [("run00", 1, "s4_4c1", "went through"), ("run01", 4, "s4_4c4", "went through"), ("run02", 2, "s4_4c2", "went through"),
+                          ("run03", 3, "s4_4c3", "went through")])
+        c = a["closing"]
+        self.assertEqual((c["went_through"], c["stopped_at_reading_c"], a["runs_not_stored"], a["past"]), ([1, 2, 3, 4], [], [], []))
+        self.assertIn("for each of the four places", c["what_it_shows"])
+        stored = json.loads((self.root / "chain.json").read_text())
+        self.assertEqual((stored["state"], stored["step"], stored["runs_planned"], stored["closing"]), ("complete", "s4_4c", 4, c))
+        self.assertEqual(self.assess()["state"], "complete")
+        a = self.drive((1, 2, 3, 4), srlw="alone")
+        self.assertEqual((a["state"], self.calls), ("complete", [1, 4, 2, 3]), "a complete chain makes no run")
+        # a run that no longer stands
+        (self.root / "run01" / "verdict.json").write_text("{}\n")
+        a = self.drive((1, 2, 3, 4))
+        self.assertEqual(a["state"], "halted")
+        self.assertEqual(a["why"][0], "run01: the verdict stored beside the result is not what the judge says of the stored result")
+        self.assertIn("the run directories after it were not looked at: ['run02', 'run03']", a["why"][1])
+        self.assertNotIn("closing", a)
+
+    def test_which_runs_are_made_is_the_owner_s_to_say(self):
+        a = self.drive(())
+        self.assertEqual((a["state"], self.calls, a.get("blocked")), ("go on", [], None))
+        self.assertEqual(a["held"], "every run named is stored; of runs [1, 2, 3, 4], which is made next is the owner's to say (--runs)")
+        a = self.drive((1,))
+        self.assertEqual((a["state"], self.calls, a["held"]), ("go on", [1], "every run named is stored; of runs [2, 3, 4], which is made next is the owner's to say (--runs)"))
+        self.assertEqual(json.loads((self.root / "chain.json").read_text())["held"], a["held"])
+        a = self.drive((1,))
+        self.assertEqual((a["state"], self.calls), ("go on", [1]), "no run is made twice")
+
+    def test_the_first_run_of_s4_4c_is_run_1(self):
+        a = self.drive((4, 1))
+        self.assertEqual((a["state"], self.calls, a["blocked"]), ("go on", [], True))
+        self.assertEqual(a["held"], "nothing was sent: the first run of S4.4c is run 1 (docs/s4_plan.md, section 49), and run 4 was named")
+        self.assertFalse((self.root / "run00").exists())
+        shutil.copytree(stored_run(PLACE, 4), self.root / "run00")
+        a = self.assess()
+        self.assertEqual((a["state"], a["why"]), ("halted", ["run00: the first run of S4.4c is run 1 (docs/s4_plan.md, section 49); this is run 4"]))
+        shutil.rmtree(self.root / "run00")
+        a = self.drive((1, 4))
+        self.assertEqual((a["state"], self.calls), ("go on", [1, 4]), "after run 1, any")
+
+    def test_a_stop_at_reading_c_halts_it_and_is_left_to_the_owner(self):
+        stop = "the run stopped at reading C of write 0: 1 bit(s) of the two frames are not what was sent, and the place itself is as sent — an outcome section 49 " \
+               "names, and a stop: nothing was written after it, and the board is to be switched off and on"
+        said: list[str] = []
+        a = self.drive((1, 2, 4), say=said.append)
+        self.assertEqual((a["state"], self.calls, [r["decision"] for r in a["runs"]]), ("halted", [1, 2], ["go on", "halt: the owner's to say"]))
+        self.assertEqual(a["why"], ["run01: " + stop, "run01: " + OWNERS.format(name="run01")])
+        self.assertIn("the board is switched off and on by hand", a["after_a_halt"])
+        r = a["runs"][1]
+        self.assertEqual((r["run"], r["outcome"], r["judge"], r["problems"], r["set_down"], r["place"], r["rule"]),
+                         (2, "stopped at reading C", "FAIL", [], None, "0x00000b02/10/2", "the partner"))
+        self.assertEqual((r["stopped_at_reading_c"]["write"], r["stopped_at_reading_c"]["the_place_is_as_sent"], r["stopped_at_reading_c"]["bits_not_as_sent"]), (0, True, 1))
+        self.assertEqual(said[-1], "run01: s4_4c2, the place 0x00000b02/10/2 (the partner), stopped at reading C, bit 5 as said — halt: the owner's to say")
+        a = self.drive((1, 2, 4))
+        self.assertEqual((a["state"], self.calls), ("halted", [1, 2]), "nothing is run again, and nothing after it")
+        # the owner's word, and the run committed as it stands
+        asked: list[str] = []
+        a = self.drive((4,), past=("run01",), committed=lambda path: asked.append(path.name) or ("" if path.name == "run00" else "run01 has files that are not committed"))
+        self.assertEqual((a["state"], self.calls, a.get("blocked"), asked), ("go on", [1, 2], None, ["run00", "run01"]))
+        self.assertEqual(a["held"], "no further run before run01 is committed as it stands: run01 has files that are not committed")
+        self.assertEqual([r["decision"] for r in a["runs"]], ["go on", "gone past, on the owner's word"])
+        a = self.drive((4,), past=("run01",), committed=lambda path: "" if path.name == "run01" else "run00 has files that are not committed")
+        self.assertEqual((a["state"], self.calls, a["held"]), ("go on", [1, 2], "no further run before run00 is committed as it stands: run00 has files that are not committed"),
+                         "each of them, not the last one asked about")
+        a = self.drive((4, 3), past=("run01",))
+        self.assertEqual((a["state"], self.calls, [r["outcome"] for r in a["runs"]]),
+                         ("halted", [1, 2, 4, 3], ["went through", "stopped at reading C", "went through", "stopped at reading C"]))
+        self.assertEqual(a["why"][1], "run03: " + OWNERS.format(name="run03"))
+        self.assertNotIn("closing", a)
+        a = self.assess(past=("run01", "run03"))
+        self.assertEqual((a["state"], [r["decision"] for r in a["runs"]]),
+                         ("complete", ["go on", "gone past, on the owner's word", "go on", "gone past, on the owner's word"]))
+        self.assertEqual((a["closing"]["went_through"], a["closing"]["stopped_at_reading_c"], a["past"]), ([1, 4], [2, 3], ["run01", "run03"]))
+        # without the word, the chain stands where it stood, and what comes after is not looked at
+        a = self.assess(past=("run03",))
+        self.assertEqual((a["state"], len(a["runs"])), ("halted", 2))
+        self.assertEqual(a["why"][1], "run01: the run directories after it were not looked at: ['run02', 'run03']")
+        # a word for a run that is not left to the owner
+        a = self.assess(past=("run00", "run01", "run03", "run07"))
+        self.assertEqual((a["state"], a["why"]), ("halted", ["--past names ['run00', 'run07']: the chain holds no run there that is left to the owner"]))
+
+    def test_no_run_is_stored_twice(self):
+        self.drive((1, 4))
+        shutil.copytree(self.root / "run00", self.root / "run02")
+        a = self.assess()
+        self.assertEqual((a["state"], a["why"]), ("halted", ["run02: run 1 is stored twice, in run00 and here: a run is not made again"]))
+
+    def test_a_run_that_does_not_pass_and_did_not_stop_so_halts_it_for_good(self):
+        said: list[str] = []
+        a = self.drive((1, 4), runner=self.runner(fault="wstat@1"), say=said.append)
+        self.assertEqual((a["state"], self.calls, [r["decision"] for r in a["runs"]]), ("halted", [1], ["halt"]))
+        self.assertEqual(said, ["run00: s4_4c1 — halt"])
+        self.assertTrue(a["why"][0].startswith("run00: the judge says FAIL: ["), a["why"])
+        self.assertEqual((a["runs"][0]["outcome"], a["runs"][0]["owners"]), (None, []))
+        self.assertEqual(self.assess(past=("run00",))["why"], a["why"], "no word of the owner's goes past such a run")
+        a = self.drive((1, 4))
+        self.assertEqual((a["state"], self.calls), ("halted", [1]), "nothing is run again")
+
+    def test_a_passing_run_in_which_bit_5_is_not_as_said_is_left_to_the_owner(self):
+        a = self.drive((1, 4), runner=self.runner(bit5=False))
+        self.assertEqual((a["state"], self.calls, a["runs"][0]["judge"], a["runs"][0]["outcome"]), ("halted", [1], "PASS", "went through"))
+        self.assertEqual(len(a["why"]), 2)
+        self.assertTrue(a["why"][0].startswith("run00: bit 5 of the status did not show after exactly the records it was said to: it showed after 0 "
+                                               "and was said for 5 (where said quiet: []; said and not shown: ["), a["why"])
+        self.assertEqual(a["why"][1], "run00: " + OWNERS.format(name="run00"))
+        self.assertEqual((a["runs"][0]["bit_5"]["as_said"], a["runs"][0]["bit_5"]["shown_after"], a["runs"][0]["bit_5"]["said_after"]), (False, 0, 5))
+        a = self.drive((1, 4), past=("run00",))
+        self.assertEqual((a["state"], self.calls, [r["decision"] for r in a["runs"]]), ("go on", [1, 4], ["gone past, on the owner's word", "go on"]))
+        # a run that stopped at reading C, and bit 5 not as said in it: both are said
+        said: list[str] = []
+        a = self.drive((2,), past=("run00",), runner=self.runner(bit5=False), say=said.append)
+        self.assertEqual((a["state"], self.calls, a["runs"][2]["outcome"], len(a["why"])), ("halted", [1, 4, 2], "stopped at reading C", 3))
+        self.assertTrue(a["why"][0].startswith("run02: the run stopped at reading C of write 0: "), a["why"])
+        self.assertTrue(a["why"][1].startswith("run02: bit 5 of the status did not show after exactly the records it was said to: it showed after 0 and was said for 1 "), a["why"])
+        self.assertEqual(said[-1], "run02: s4_4c2, the place 0x00000b02/10/2 (the partner), stopped at reading C, bit 5 NOT as said — halt: the owner's to say")
+
+    def made_into(self, change, k_: int = 1, judged_: bool = True, srlw: str = ""):
+        """A runner whose run `k_` is a stored run made into another: `change(words)` on the result, its checksum in
+        the run's record, and — `judged_` — the verdict a run script would have stored of it."""
+        def runner(k: int, out: Path) -> None:
+            self.calls.append(k)
+            shutil.copytree(stored_run(PLACE, k, srlw), out)
+            if k != k_:
+                return
+            raw = (out / "result.bin").read_bytes()
+            words = list(struct.unpack("<%dI" % (len(raw) // 4), raw))
+            change(words)
+            raw = struct.pack("<%dI" % len(words), *words)
+            (out / "result.bin").write_bytes(raw)
+            rec = json.loads((out / "run.json").read_text())
+            (out / "run.json").write_text(json.dumps(dict(rec, board_crc32=s4_4c_chain.crc(raw))))
+            if judged_:
+                sets, knowns = self.the_part()
+                v = JC.judge_run(words, knowns[k], s1a_run.planned_words(sets[k]), PLACE, k)
+                self.assertEqual((v["verdict"], v["bit_5"]["as_said"]), (rec["verdict"], True), "no judge says otherwise of the run for it")
+                (out / "verdict.json").write_text(json.dumps(v, indent=1) + "\n")
+        return runner
+
+    def test_a_bit_of_the_status_that_is_not_bit_5_is_left_to_the_owner(self):
+        """A bit outside the error mask and outside the status of every clean run so far: the judge passes such a run.
+        The twin has no such bit: the stored run is made into one — the status after a read, or of a transfer."""
+        hdr = JC.SETS["s4_4c1"].HDR
+        for k_, at, record, outcome in ((4, T.FARBLK + 7, 0, "went through"), (4, 3, 13, "went through"), (2, T.FARBLK + 7, 0, "stopped at reading C")):
+            def change(words, at=at, record=record):
+                words[hdr + record * REC + at] |= 0x80
+            shutil.rmtree(self.root, ignore_errors=True)
+            self.calls = []
+            a = self.drive((1, k_), runner=self.made_into(change, k_))
+            self.assertEqual((a["state"], [r["decision"] for r in a["runs"]], a["runs"][1]["outcome"]), ("halted", ["go on", "halt: the owner's to say"], outcome), (k_, at))
+            self.assertEqual((a["runs"][0]["status_bits_other_than_bit_5"], a["runs"][1]["status_bits_other_than_bit_5"]), ([], [7]))
+            said = [w for w in a["why"] if w.startswith("run01: bit(s) [7] of the status showed in it: outside the error mask")]
+            self.assertEqual((len(said), len(a["why"])), (1, 2 if k_ == 4 else 3), a["why"])
+            self.assertEqual(a["why"][-1], "run01: " + OWNERS.format(name="run01"))
+
+    def test_a_stored_result_the_judge_cannot_read_through_halts_it(self):
+        """Reading C of a write whose record says it read no frame: the stage's judge raises. The chain judges every
+        stored result again, and is to halt at such a one and say so, not end with a traceback."""
+        c = clean(PLACE, 4)[2]["writes"][0]["records"][3]
+        hdr = JC.SETS["s4_4c4"].HDR
+
+        def change(words):
+            words[hdr + c * REC + 14] = 0xF
+        a = self.drive((1, 4), runner=self.made_into(change, 4, judged_=False))
+        self.assertEqual((a["state"], [r["decision"] for r in a["runs"]]), ("halted", ["go on", "halt"]))
+        self.assertEqual(a["why"], ["run01: the judge could not judge the stored result: IndexError: list index out of range"])
+        self.assertNotIn("judge", a["runs"][1])
+
+    def test_a_run_that_left_nothing_behind_is_a_halt(self):
+        said: list[str] = []
+        a = self.drive(runner=lambda k, out: None, say=said.append)
+        self.assertEqual((a["state"], a["why"], said), ("halted", ["run00: there is no run record"], ["run00: None — halt"]))
+        self.assertEqual(a["runs"][0]["decision"], "halt")
+        (self.root / "run00" / "run.json").write_text("[]")
+        self.assertEqual(self.drive()["why"], ["run00: the run record is not a record"])
+
+    def test_what_a_stored_run_must_show(self):
+        self.drive((1, 4))
+        self.assertEqual(self.assess()["state"], "go on")
+        d = self.root / "run01"
+        rec = json.loads((d / "run.json").read_text())
+        kept = {name: (d / name).read_bytes() for name in ("run.json", "wblk.bin", "acc.bin", "list.bin", "result.bin", "verdict.json")}
+
+        def with_(name: str, data: bytes) -> list[str]:
+            (d / name).write_bytes(data)
+            a = self.assess()
+            (d / name).write_bytes(kept[name])
+            self.assertEqual(a["state"], "halted", name)
+            return a["why"]
+
+        self.assertIn("run01: the write block kept beside the run is not the block planned for it", with_("wblk.bin", kept["wblk.bin"][:-1] + b"\x01"))
+        self.assertIn("run01: the list of accesses kept beside the run is not the list planned for it", with_("acc.bin", kept["acc.bin"][:-1] + b"\x01"))
+        self.assertIn("run01: the stored result is not the one whose checksum the board gave", with_("result.bin", kept["result.bin"][:-1] + b"\x01"))
+        self.assertIn("run01: the stored result is not the one whose checksum the board gave", with_("result.bin", kept["result.bin"] + b"\x01"))
+        odd = kept["result.bin"] + b"\x01"              # no whole number of words, and the run record has its checksum
+        (d / "run.json").write_text(json.dumps(dict(rec, board_crc32=s4_4c_chain.crc(odd))))
+        self.assertEqual(with_("result.bin", odd), ["run01: the stored result is not the one whose checksum the board gave"])
+        (d / "run.json").write_bytes(kept["run.json"])
+        (d / "result.bin").unlink()
+        self.assertEqual(self.assess()["why"], ["run01: there is no stored result"])
+        (d / "result.bin").write_bytes(kept["result.bin"])
+        for change, said in ((dict(stage="s4_4d4"), "run01: the run record is of stage s4_4d4: no run of s4_4c"),
+                             (dict(stage="s4_4c5"), "run01: the run record is of stage s4_4c5: no run of s4_4c"),
+                             (dict(stage=["s4_4c4"]), "run01: the run record is of stage ['s4_4c4']: no run of s4_4c"),
+                             (dict(stage=None), "run01: the run record is of stage None: no run of s4_4c"),
+                             (dict(stage="s4_4c2"), "run01: the list of accesses kept beside the run is not the list planned for it"),
+                             (dict(cor1={"word": "f0000001", "from": "somewhere"}), "run01: the run record says the run was given f0000001 for COR1; the set in force has f0000000"),
+                             (dict(card_verified=False), "run01: the card copy was not verified"),
+                             (dict(stop="the console failed"), "run01: the run script stopped: the console failed"),
+                             (dict(went=False), "run01: the prober was not started"),
+                             (dict(problems=["something"]), "run01: the run script found: ['something']"),
+                             (dict(verdict="FAIL"), "run01: the run script's verdict is FAIL; the judge says PASS of the stored result"),
+                             (dict(restart={"step": 3}), "run01: a reply showed an exception or a restart: {'step': 3}")):
+            why = with_("run.json", json.dumps(dict(rec, **change)).encode())
+            self.assertTrue(said in why or (change.get("stage") == "s4_4c2" and any("run01: the write block kept beside the run" in w for w in why)), (change, why))
+        steps = [x for x in rec["steps"] if not x["cmd"].startswith(f"crc32 {s1a_run.WBLK_ADDR:08x}")]
+        why = with_("run.json", json.dumps(dict(rec, steps=steps)).encode())
+        self.assertTrue(any("run01: the run record does not show the write block planned for the run" in w for w in why), why)
+        self.assertEqual(with_("verdict.json", b"not json")[0], "run01: the verdict stored beside the result is not what the judge says of the stored result")
+        self.assertEqual(self.assess()["state"], "go on")
+        # a run that stopped at reading C, and the run script's verdict of it is not the judge's
+        shutil.rmtree(d)
+        shutil.copytree(stored_run(PLACE, 2), d)
+        rec = json.loads((d / "run.json").read_text())
+        (d / "run.json").write_text(json.dumps(dict(rec, verdict="PASS")))
+        a = self.assess()
+        self.assertEqual((a["state"], a["why"]), ("halted", ["run01: the run script's verdict is PASS; the judge says FAIL of the stored result"]))
+        self.assertEqual((a["runs"][1]["outcome"], a["runs"][1]["owners"]), ("stopped at reading C", []), "what is wanting is not left to the owner")
+
+    def test_what_the_chain_says_of_a_run(self):
+        self.drive((1,))
+        v = json.loads((self.root / "run00" / "verdict.json").read_text())
+        a = self.assess()
+        r = a["runs"][0]
+        self.assertEqual((a["state"], r["registers"]), ("go on", {name: v["registers"][name]["value"] for name in v["registers"]}))
+        self.assertEqual(sorted(r["registers"]), ["COR0", "COR1", "CTL0", "IDCODE", "STAT"])
+        self.assertEqual((r["dir"], r["run"], r["set"], r["judge"], r["outcome"], r["place"], r["rule"], r["cell"], r["other_places_of_the_cell"], r["writes"]),
+                         ("run00", 1, "s4_4c1", "PASS", "went through", "0x00000b03/10/2", "as it is", 2, ["0x00000b02/10/2 inverted"], 2))
+        self.assertEqual(r["set_down"], {"turned_over": v["table"]["turned_over"], "turned_back": v["table"]["turned_back"]})
+        self.assertEqual(([o["seen_from_the_place"] for o in r["set_down"]["turned_over"]["the_design_read_one_at"]],
+                          [b["what"] for b in r["set_down"]["turned_over"]["bits_of_the_frames_other_than_the_base"]], r["set_down"]["turned_back"]["as_the_base"]),
+                         (["the output itself"], ["another place of the output itself", "the place written"], True))
+        self.assertEqual(r["bit_5"], {"as_said": True, "said_after": 5, "shown_after": 5, "shown_where_it_was_said_quiet": [], "not_shown_where_it_was_said": [],
+                                      "nothing_said_of_records": [], "still_set_after_clearing": []})
+        self.assertEqual((r["status_bits_other_than_bit_5"], len(r["result_sha256"]), r["stopped_at_reading_c"], r["owners"]), ([], 64, None, []))
+        self.assertEqual((a["made_with"]["image_from"], a["step"], a["runs_planned"], a["set_aside"], a["past"]), ("kept with the runs", "s4_4c", 4, [], []))
+        self.assertNotIn("runs_of_s4_4c_that_went_through", a)
+
+    def test_what_is_under_the_chain_s_directory_and_what_it_is_made_with(self):
+        sets, knowns = self.the_part()
+        self.drive((1, 4))
+        self.assertEqual(self.assess()["state"], "go on")
+        fewer = lambda x: {k: v for k, v in x.items() if k != 3}      # noqa: E731
+        for s_, k_ in ((fewer(sets), knowns), (sets, fewer(knowns)), ({}, {}), (dict(sets, **{"5": sets[1]}), knowns)):
+            self.assertEqual(s4_4c_chain.assess(self.root, PLACE, s_, k_)["why"], ["the part has not a set, and a record of what is known, for each of its runs"])
+        other = {**sets, 4: dict(sets[4], image_sha256=hashlib.sha256(b"another image").hexdigest())}
+        self.assertEqual(s4_4c_chain.assess(self.root, PLACE, other, knowns)["why"], ["the sets of the part do not declare the same image and the same design"])
+        other = {**sets, 4: dict(sets[4], pl_design=dict(sets[4]["pl_design"], bytes=1))}
+        self.assertEqual(s4_4c_chain.assess(self.root, PLACE, other, knowns)["why"], ["the sets of the part do not declare the same image and the same design"])
+        (self.root / "run03").mkdir()
+        self.assertEqual(self.assess()["why"], ["the run directories are not run00, run01, ... without a gap: ['run00', 'run01', 'run03']"])
+        (self.root / "run03").rmdir()
+        (self.root / "run02").write_text("")
+        self.assertEqual(self.assess()["why"], ["what has the name of a run and is not a directory: ['run02']"])
+        (self.root / "run02").unlink()
+        for n in (2, 3, 4):
+            shutil.copytree(self.root / "run00", self.root / f"run{n:02d}")
+        self.assertEqual(self.assess()["why"], ["5 run directories for 4 runs"])
+        for n in (2, 3, 4):
+            shutil.rmtree(self.root / f"run{n:02d}")
+        (self.root / "set_aside_once").mkdir()
+        a = self.assess()
+        self.assertEqual((a["state"], a["set_aside"]), ("go on", ["set_aside_once"]))
+        (self.root / "prober.bin").write_bytes(b"another image")
+        a = self.drive((1, 4, 2))
+        self.assertEqual((a["state"], self.calls, a["why"]), ("halted", [1, 4], ["the image kept with the runs is not the image the set declares"]))
+
+    def test_what_keeps_a_run_from_being_started(self):
+        a = self.drive(refuses=lambda k, out: f"the run script refuses the run (REFUSED: no run {k})")
+        self.assertEqual((a["state"], self.calls, a["blocked"], a["held"]), ("go on", [], True, "nothing was sent: the run script refuses the run (REFUSED: no run 1)"))
+
+        def cannot(k, out):
+            raise RuntimeError("before run00: reset did not give the usual fresh prompt; nothing was run")
+        a = self.drive(runner=cannot)
+        self.assertEqual((a["state"], a["blocked"], a["held"], (self.root / "run00").exists()),
+                         ("go on", True, "before run00: reset did not give the usual fresh prompt; nothing was run", False))
+        self.assertEqual(json.loads((self.root / "chain.json").read_text())["blocked"], True)
+        sets, knowns = self.the_part()
+        other = {k: dict(s, image_sha256=hashlib.sha256(b"another image").hexdigest(), image_bytes=13, image_crc32=s4_4c_chain.crc(b"another image")) for k, s in sets.items()}
+        a = s4_4c_chain.drive(self.root.parent / "other", PLACE, other, knowns, self.runner(), (1,), committed=lambda path: "")
+        self.assertEqual((a["state"], self.calls, a["why"]), ("halted", [], ["the image of the build is not the image the set declares"]))
+        self.drive((1,))
+        (self.root / "prober.bin").write_bytes(s1a_run.IMAGE.read_bytes() + b"\0")
+        self.assertEqual(self.assess()["state"], "halted")
+        (self.root / "prober.bin").write_bytes(s1a_run.IMAGE.read_bytes())
+        real_ = s1a_run.IMAGE
+        (self.root.parent / "built_since.bin").write_bytes(real_.read_bytes() + b"\0")
+        s1a_run.IMAGE = self.root.parent / "built_since.bin"      # the build's image is no longer the one the runs were made with
+        try:
+            a = self.drive((1, 4))
+            self.assertEqual((a["state"], self.calls, a["blocked"]), ("go on", [1], True))
+            self.assertEqual(a["held"], "nothing was sent: the image of the build, which the run script would load, is not the image the set declares")
+            (self.root / "prober.bin").unlink()
+            s1a_run.IMAGE = self.root / "no_image.bin"
+            a = self.drive((1, 4))
+        finally:
+            s1a_run.IMAGE = real_
+        self.assertEqual((a["state"], self.calls, a["why"]), ("halted", [1], ["there is no prober image to hold the set to"]))
+
+    def test_s4_4d_is_made_for_the_places_whose_run_of_s4_4c_went_through(self):
+        c_root = self.root
+        self.drive((1, 2))
+        self.drive((4, 3), past=("run01",))
+        sets_c, knowns_c = self.the_part()
+        allowed = s4_4c_chain.went_through(c_root, sets_c, knowns_c)
+        self.assertEqual(allowed, {1: "run00", 4: "run02"}, "runs 2 and 3 stopped at reading C; each run is read by itself, whatever stands before it")
+        self.root, self.calls = c_root.parent / "chain_d", []
+        said: list[str] = []
+        a = self.drive((4, 2, 1), SHIFT, allowed=allowed, say=said.append)
+        self.assertEqual((a["state"], self.calls, a["blocked"]), ("go on", [4], True), "the first run of S4.4d is the first named")
+        self.assertEqual(a["held"], "nothing was sent: run 2: " + NOT_FOR)
+        self.assertEqual((a["step"], a["runs_of_s4_4c_that_went_through"], a["runs_not_stored"]), ("s4_4d", {"1": "run00", "4": "run02"}, [1, 2, 3]))
+        self.assertTrue(said[0].startswith("run00: s4_4d4, the place 0x00000b03/10/31 (the only place), went through; turned_over: the design read one at 1 output(s), "
+                                           "1 bit(s) of the frames other than the base; one_shift: "), said)
+        self.assertEqual(sorted(a["runs"][0]["set_down"]), ["one_shift", "shifted_through", "turned_over"])
+        a = self.drive((1,), SHIFT, allowed=allowed, committed=lambda path: "run00 is not committed")
+        self.assertEqual((a["state"], self.calls, a["held"]), ("go on", [4], "no further run before run00 is committed as it stands: run00 is not committed"))
+        a = self.drive((1,), SHIFT, allowed=allowed)
+        self.assertEqual((a["state"], self.calls, [r["run"] for r in a["runs"]], a["runs_not_stored"]), ("go on", [4, 1], [4, 1], [2, 3]))
+        # a run of S4.4d that is stored, for a place whose run of S4.4c did not go through
+        a = self.assess(SHIFT, allowed={4: "run02"})
+        self.assertEqual((a["state"], a["why"]), ("halted", ["run01: run 1 is stored: " + NOT_FOR]))
+        self.assertEqual(self.assess(SHIFT, allowed={})["why"], ["run00: run 4 is stored: " + NOT_FOR, "run00: the run directories after it were not looked at: ['run01']"])
+        # which runs of S4.4c went through is read from what is stored, and from nothing that does not stand
+        (c_root / "run02" / "verdict.json").write_text("{}\n")
+        self.assertEqual(s4_4c_chain.went_through(c_root, sets_c, knowns_c), {1: "run00"})
+        (c_root / "run05").mkdir()
+        self.assertEqual(s4_4c_chain.went_through(c_root, sets_c, knowns_c), {}, "a gap in the directories")
+        (c_root / "run05").rmdir()
+        self.assertEqual(s4_4c_chain.went_through(c_root, {k: v for k, v in sets_c.items() if k != 2}, knowns_c), {})
+        (c_root / "prober.bin").write_bytes(b"another image")
+        self.assertEqual(s4_4c_chain.went_through(c_root, sets_c, knowns_c), {})
+        self.assertEqual(s4_4c_chain.went_through(c_root.parent / "nowhere", sets_c, knowns_c), {})
+
+    def test_the_command_says_where_a_chain_stands_and_touches_nothing(self):
+        import subprocess
+        chain = [sys.executable, "-B", str(ROOT / "host" / "s4_4c_chain.py")]
+        r = subprocess.run(chain + ["--part", "c", "--dir", str(self.root)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 run(s) stored of 4; the chain: go on", r.stdout)
+        self.assertFalse(self.root.exists(), "looking at a chain writes nothing")
+        said = json.loads(r.stdout[:r.stdout.rindex("}") + 1])
+        self.assertEqual((said["step"], said["runs_planned"], said["runs_not_stored"], said["state"]), ("s4_4c", 4, [1, 2, 3, 4], "go on"))
+        r = subprocess.run(chain + ["--part", "d", "--dir", str(self.root), "--c", str(self.root.parent / "c")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        said = json.loads(r.stdout[:r.stdout.rindex("}") + 1])
+        self.assertEqual((said["step"], said["runs_of_s4_4c_that_went_through"], said["state"]), ("s4_4d", {}, "go on"))
+        r = subprocess.run(chain + ["--part", "c", "--dir", str(self.root), "--past", "run00"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("--past names ['run00']: the chain holds no run there that is left to the owner", r.stdout)
+        self.assertIn("HALTED — ", r.stdout)
+        for args, said in ((["--part", "d", "--dir", str(self.root)], "REFUSED: --c names where the chain of S4.4c is stored, and is given with --part d and only with it"),
+                           (["--part", "c", "--dir", str(self.root), "--c", str(self.root)], "REFUSED: --c names where the chain of S4.4c is stored"),
+                           (["--part", "c", "--dir", str(self.root), "--runs", "1,5"], "'1,5': the runs of a part are [1, 2, 3, 4], and each is made once"),
+                           (["--part", "c", "--dir", str(self.root), "--runs", "0"], "'0': the runs of a part are [1, 2, 3, 4], and each is made once"),
+                           (["--part", "c", "--dir", str(self.root), "--runs", "2,2"], "'2,2': the runs of a part are [1, 2, 3, 4], and each is made once"),
+                           (["--part", "c", "--dir", str(self.root), "--runs", "2,x"], "'2,x' is not a list of runs, as 4,2,3"),
+                           (["--part", "e", "--dir", str(self.root)], "argument --part: invalid choice: 'e'")):
+            r = subprocess.run(chain + args, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2, args)
+            self.assertIn(said, r.stdout + r.stderr)
+        self.assertFalse(self.root.exists())
+        self.assertEqual(s4_4c_chain.runs_named("4,2,3"), (4, 2, 3))
+
+    def test_the_command_goes_on_with_the_runs_named_and_with_run_1_of_s4_4c_where_none_is(self):
+        """The command's own wiring, with the board's runner and the run script's dry run put aside: which runs it
+        asks for, what it hands on, what it ends with."""
+        seen: list = []
+        real_drive, real_runner, real_part, real_went = s4_4c_chain.drive, s4_4c_chain.board_runner, s4_4c_chain.the_part, s4_4c_chain.went_through
+
+        def drive(root, kind, sets, knowns, runner, order, past, allowed, **kw):
+            seen.append((root, kind, order, past, allowed, kw["max_new"], runner, kw["refuses"](3, root / "run00")))
+            return real_drive(root, kind, sets, knowns, self.runner(kind=kind), order, past, allowed, max_new=kw["max_new"], say=kw["say"], committed=lambda path: "")
+        s4_4c_chain.drive, s4_4c_chain.board_runner = drive, lambda root, kind: ("the board's runner", root, kind)
+        s4_4c_chain.the_part = lambda kind: self.the_part(kind)
+        s4_4c_chain.went_through = lambda c_root, sets, knowns: {1: "run00"} if c_root.name == "c" else real_went(c_root, sets, knowns)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rc = s4_4c_chain.main(["--part", "c", "--dir", str(self.root), "--go"])
+            self.assertEqual((rc, self.calls, seen[-1][1:6]), (0, [1], (PLACE, (1,), (), None, None)))
+            self.assertEqual(seen[-1][6], ("the board's runner", self.root, PLACE))
+            self.assertEqual(seen[-1][7], "", "the run script's own dry run has nothing against run 3 of the part")
+            self.assertIn("run00: s4_4c1, the place 0x00000b03/10/2 (as it is), went through", said.getvalue())
+            self.assertIn("HELD: every run named is stored; of runs [2, 3, 4], which is made next is the owner's to say (--runs)", said.getvalue())
+            self.assertIn("1 run(s) stored of 4; the chain: go on", said.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rc = s4_4c_chain.main(["--part", "c", "--dir", str(self.root), "--go", "--runs", "2,4", "--max-new", "1"])
+            self.assertEqual((rc, self.calls, seen[-1][2:6]), (1, [1, 2], ((2, 4), (), None, 1)))
+            self.assertIn("HALTED — if the run wrote: the board is switched off and on by hand", said.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rc = s4_4c_chain.main(["--part", "c", "--dir", str(self.root), "--go", "--runs", "4", "--past", "run01"])
+            self.assertEqual((rc, self.calls, seen[-1][2:6]), (0, [1, 2, 4], ((4,), ("run01",), None, None)))
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rc = s4_4c_chain.main(["--part", "c", "--dir", str(self.root), "--past", "run01"])
+            self.assertEqual((rc, len(seen)), (0, 3), "without --go nothing is driven")
+            self.assertIn("3 run(s) stored of 4; the chain: go on", said.getvalue())
+            # S4.4d: no run without --runs; the runs of S4.4c that went through are handed on
+            d_root, self.calls = self.root.parent / "d", []
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rc = s4_4c_chain.main(["--part", "d", "--dir", str(d_root), "--c", str(self.root.parent / "c"), "--go"])
+            self.assertEqual((rc, self.calls, seen[-1][:6]), (0, [], (d_root, SHIFT, (), (), {1: "run00"}, None)))
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rc = s4_4c_chain.main(["--part", "d", "--dir", str(d_root), "--c", str(self.root.parent / "c"), "--go", "--runs", "4"])
+            self.assertEqual((rc, self.calls), (1, []), "held and blocked: the command ends with a code")
+            self.assertIn("HELD: nothing was sent: run 4: " + NOT_FOR, said.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rc = s4_4c_chain.main(["--part", "d", "--dir", str(d_root), "--c", str(self.root), "--go", "--runs", "4"])
+            self.assertEqual((rc, self.calls, seen[-1][4]), (0, [4], {1: "run00", 4: "run02"}), "the chain of S4.4c as it is stored")
+            s4_4c_chain.the_part = lambda kind: (_ for _ in ()).throw(ValueError("no set"))
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rc = s4_4c_chain.main(["--part", "c", "--dir", str(self.root)])
+            self.assertEqual((rc, said.getvalue().strip()), (2, "REFUSED: the sets of the part cannot be had: no set"))
+        finally:
+            s4_4c_chain.drive, s4_4c_chain.board_runner, s4_4c_chain.the_part, s4_4c_chain.went_through = real_drive, real_runner, real_part, real_went
+
+    def test_the_run_script_s_own_refusal_is_asked_for(self):
+        self.assertEqual(s4_4c_chain.refusal(PLACE, 1, self.root / "run00"), "")
+        self.assertEqual(s4_4c_chain.refusal(SHIFT, 4, self.root / "run03"), "")
+        (self.root / "run00").mkdir(parents=True)
+        self.assertEqual(s4_4c_chain.refusal(PLACE, 1, self.root / "run00"), "REFUSED: --out must name a directory that does not exist yet")
+
+    def test_the_parts_as_the_run_script_has_them(self):
+        for kind, step in ((PLACE, "s4_4c"), (SHIFT, "s4_4d")):
+            sets, knowns = s4_4c_chain.the_part(kind)
+            self.assertEqual((sorted(sets), sorted(knowns)), ([1, 2, 3, 4], [1, 2, 3, 4]))
+            self.assertEqual([s["params"][s1a_run.P_COR1] for s in sets.values()], ["00000000"] * 4, "what S4.0 read on the board")
+            self.assertEqual(s4_4c_chain.whole(sets, knowns), "")
+            a = s4_4c_chain.assess(self.root, kind, sets, knowns)
+            self.assertEqual((a["state"], a["runs_not_stored"], a["runs_planned"], a["step"], a["runs"]), ("go on", [1, 2, 3, 4], 4, step, []))
 
 
 if __name__ == "__main__":

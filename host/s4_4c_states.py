@@ -91,7 +91,7 @@ def places_of(srl_map: dict) -> dict[int, list[dict]]:
         n = e.get("cell")
         if isinstance(n, bool) or not isinstance(n, int) or not 0 <= n < st24.CELLS:
             raise ValueError(f"an entry of the stored map is of no output of a shift register: {n!r}")
-        if not word.isdigit() or not bit.isdigit() or int(word) >= st.FRAME_WORDS or int(bit) >= 32:
+        if not (word.isascii() and word.isdigit() and bit.isascii() and bit.isdigit()) or int(word) >= st.FRAME_WORDS or int(bit) >= 32:
             raise ValueError(f"an entry of the stored map is at no place of a frame: {e['address']!r}")
         if not isinstance(e.get("inverted"), bool):
             raise ValueError(f"the stored map does not say whether the place {e['address']} is inverted")

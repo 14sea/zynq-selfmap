@@ -4541,3 +4541,53 @@ of 2,048 words is noted, not looked into.
 
 1. **The four (S4.4b)**: four bits of one frame changed by writes. It needs the owner's word of its own.
 2. The second round (S4.4c, S4.4d) is not begun.
+
+
+## 58. S4.4b on the board: the four — all four follow, bit 5 quiet with all four standing (2026-12-10)
+
+The owner, 2026-12-10: section 57 may be pushed (done, `ca03932`); "the four may go on the board" — the word
+for part b (section 50, point 16).
+
+### What was done
+
+- **The check before** (12:16:45Z, `evidence/s4_4b_17A6/precheck_console.log`): the prompt, the U-Boot of
+  2026-08-01, `s2a.bit` on the card with its size, one reset, the status `a802000a` after it.
+- **The one run**, the set `s4_4b` (`host/s1a_run.py --stage s4_4b --go`), 12:16:54Z to 12:19:32Z: return 0, the
+  run script PASS. Stored as it came and committed (`a6bcf7d`) before anything of its verdict was read.
+- Nothing halted, nothing was run again, and nothing else was sent to the board.
+
+### What the run says
+
+`evidence/s4_4b_17A6/RESULT.md` has it in full.
+
+- **Eight writes to the one frame `0x00401220`, each whole**, each taken with the others standing: cells 40, 44,
+  122 and 126 turned over one after the other and back in the opposite order. **All four follow**: the bit as
+  written at every reading, and the design read each cell set for as long as it stood and no other cell changed.
+- **216 frames — the RAM's column and the shift registers' column in three states — each the frame S2.2
+  stored**, but for the four bits in the state they stood.
+- **Bit 5 as said beforehand (section 49), after exactly 24 records**: of the readings that take in the frame,
+  raised with one, two or three of the four standing (18), **quiet with all four (4)** and with none (5); and
+  after the six reads of the shift registers' frames.
+- The counter's largest step 3,475,797: the four reads 72 frames a state and stays under 2^24, as section 54
+  reckoned.
+
+So the first outcome section 49 named: several bits of one frame can stand changed by writes, and a content
+reached by writes is to bit 5 what the same content set by the design was (sections 46 to 48). What the device
+computes is still not established.
+
+### Tests and what was run on the host
+
+- `tests/test_board_evidence.py`, one test more: the run judged again from its raw words against the set and
+  the image kept with it — the verdict stored is the verdict now; the eight writes, the table, the frames, the
+  counter under the four's bound; and bit 5 by the count of cells standing at each reading of the frame.
+- `tests/test_evidence_audit.py` and `tests/test_status_seen.py`: the counts moved by the one run (269 PASS and
+  45 FAIL as stored; 270 and 44 as judged now).
+- No program was changed, so the mutant tool was not run.
+- **The whole suite** on this tree: 12:23:56Z to 12:52:29Z, 2,002 tests, OK (2 skipped).
+
+### Where S4.4 stands
+
+- **The first round is done on the board**: a, the pass (section 57), and b, the four.
+- **The second round is not begun**: c (the shift registers: four kinds of place, one write each) and d are to
+  be built on the host first — lists, judge, tests, mutants, a rehearsal — and put to the owner as sections 51
+  and 52 were, before any word for the board. Part e is not proposed yet.

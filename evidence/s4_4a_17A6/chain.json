@@ -1,0 +1,63 @@
+{
+ "step": "s4_4a",
+ "runs_planned": 8,
+ "runs": [
+  {
+   "dir": "run00",
+   "run": 0,
+   "set": "s4_4a0",
+   "problems": [
+    "the run script's verdict is FAIL: []",
+    "the judge says FAIL: ['PL access 389: the counter read 0x90e40994 and then 0x9248b1be \u2014 it went on by 23373866, more than 16777216: the design began again, or its clock is not the one it had', 'PL access 1169: the counter read 0x925fe99b and then 0x93c48b61 \u2014 it went on by 23372230, more than 16777216: the design began again, or its clock is not the one it had \u2014 after 2 write(s) of a bit', 'PL access 1949: the counter read 0x93dbc506 and then 0x95406ba6 \u2014 it went on by 23373472, more than 16777216: the design began again, or its clock is not the one it had \u2014 after 4 write(s) of a bit']"
+   ],
+   "result_sha256": "47f57a25e5602499478711db333c05dd200ec4aa188e1703c4f33899511c575d",
+   "judge": "FAIL",
+   "status_bits_other_than_bit_5": [],
+   "first_address_read": "0x00000000",
+   "last_address_read": "0x000006a3",
+   "frames_a_state": 488,
+   "frames_held_to_s2_2": 1464,
+   "frames_of_readings_of_writes_held_to_s2_2": 24,
+   "bits_not_as_s2_2_stored": 0,
+   "cells": [
+    8,
+    1
+   ],
+   "cells_that_follow": 2,
+   "writes": 4,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "bit_5": {
+    "as_said": true,
+    "said_after": 6,
+    "shown_after": 6,
+    "shown_where_it_was_not_said": [],
+    "not_shown_where_it_was_said": [],
+    "nothing_said_of_records": [],
+    "still_set_after_clearing": []
+   },
+   "decision": "halt"
+  }
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_bytes": 23392,
+  "image_crc32": "23e6e958",
+  "image_sha256": "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "6a1efe06",
+  "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+ },
+ "state": "halted",
+ "why": [
+  "run00: the run script's verdict is FAIL: []",
+  "run00: the judge says FAIL: ['PL access 389: the counter read 0x90e40994 and then 0x9248b1be \u2014 it went on by 23373866, more than 16777216: the design began again, or its clock is not the one it had', 'PL access 1169: the counter read 0x925fe99b and then 0x93c48b61 \u2014 it went on by 23372230, more than 16777216: the design began again, or its clock is not the one it had \u2014 after 2 write(s) of a bit', 'PL access 1949: the counter read 0x93dbc506 and then 0x95406ba6 \u2014 it went on by 23373472, more than 16777216: the design began again, or its clock is not the one it had \u2014 after 4 write(s) of a bit']"
+ ],
+ "after_a_halt": "if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)"
+}

@@ -1,0 +1,23 @@
+run00: s4_4a0, 0x00000000 to 0x000006a3, 4 write(s), 1464 frames held to S2.2's, 0 bit(s) not as stored, bit 5 as said — halt
+{
+ "step": "s4_4a",
+ "runs_planned": 8,
+ "set_aside": [],
+ "made_with": {
+  "image_bytes": 23392,
+  "image_crc32": "23e6e958",
+  "image_sha256": "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "6a1efe06",
+  "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+ },
+ "state": "halted",
+ "why": [
+  "run00: the run script's verdict is FAIL: []",
+  "run00: the judge says FAIL: ['PL access 389: the counter read 0x90e40994 and then 0x9248b1be \u2014 it went on by 23373866, more than 16777216: the design began again, or its clock is not the one it had', 'PL access 1169: the counter read 0x925fe99b and then 0x93c48b61 \u2014 it went on by 23372230, more than 16777216: the design began again, or its clock is not the one it had \u2014 after 2 write(s) of a bit', 'PL access 1949: the counter read 0x93dbc506 and then 0x95406ba6 \u2014 it went on by 23373472, more than 16777216: the design began again, or its clock is not the one it had \u2014 after 4 write(s) of a bit']"
+ ],
+ "after_a_halt": "if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)"
+}
+HALTED — if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)
+1 run(s) stored of 8; the chain: halted

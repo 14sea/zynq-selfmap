@@ -87,6 +87,8 @@ import s4_3_judge  # noqa: E402
 import s4_3_states  # noqa: E402
 import s4_4_judge  # noqa: E402
 import s4_4_states  # noqa: E402
+import s4_4c_judge  # noqa: E402
+import s4_4c_states  # noqa: E402
 import s4_b5_judge  # noqa: E402
 import s4_b5_states  # noqa: E402
 import s4_judge  # noqa: E402
@@ -288,6 +290,14 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": ROOT / "pl" / "s2a" / "design.json",
                     "census": s2_2_shares.CENSUS, "s4": layout.KIND, "s4_4": layout.RUN, "s4_0": S4_0_VERDICT, "fours": s4_4_states.FOUND}
              for name, layout in s4_4_judge.SETS.items()},
+          # S4.4c and S4.4d (sections 49 and 50): one place of the shift registers turned over by a write, the registers
+          # shifted to all zero first. s4_4c1 to s4_4c4: the place turned back by a second write. s4_4d1 to s4_4d4: the
+          # registers shifted once after the write, and then 32 times. All three lists of each are the set's own, written
+          # with it. Their judge holds the base to the frames S2.4, part 1, stored with the registers all zero, and
+          # says bit 5 by how far each frame read is from those (known_for below).
+          **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": ROOT / "pl" / "s2a" / "design.json",
+                    "census": s2_2_shares.CENSUS, "s4": layout.KIND, "s4_4c": layout.RUN, "s4_0": S4_0_VERDICT}
+             for name, layout in s4_4c_judge.SETS.items()},
           # The run of the fours (sections 45 and 46): where bit 5 of the status shows — stage 9, a run that only reads,
           # of the kind of S2.3's singles: forty states of the RAM, set through the design, over the reads that deliver
           # the frames with its cells. Both lists are made at run time (with_plan below; s4_b5_states.plan) from the
@@ -399,6 +409,8 @@ def known_for(stage: str) -> dict:
                 known = dict(known, frame_after_in_s2_2=s4_3_judge.stored_by_s2_2(s4_3_states.S2_2, run["next"]))
         if "s4_4" in STAGES[stage]:                  # S4.4a and S4.4b: every frame of block type 0 as the stored runs of S2.2 have it
             known = dict(known, frames_in_s2_2=s4_4_judge.stored_by_s2_2(s4_4_states.S2_2))
+        if "s4_4c" in STAGES[stage]:                 # S4.4c and S4.4d: every frame of block type 0 as the stored runs of S2.4, part 1, have it with the registers all zero
+            known = dict(known, frames_all_zero=s4_4c_judge.stored_all_zero(s4_4c_states.ALL_ZERO))
     return known
 
 

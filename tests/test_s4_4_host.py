@@ -358,7 +358,7 @@ class TheSets(unittest.TestCase):
 
     def test_the_nine_sets_are_the_plans(self):
         design, census, ram_map, srl_map, found = real()
-        self.assertEqual({n for n in s1a_run.STAGES if n.startswith("s4_4")}, set(J4.SETS))
+        self.assertEqual({n for n, m in s1a_run.STAGES.items() if "s4_4" in m}, set(J4.SETS))
         for name, layout in J4.SETS.items():
             with self.subTest(set=name):
                 exp = json.loads(s1a_run.STAGES[name]["expected"].read_text())

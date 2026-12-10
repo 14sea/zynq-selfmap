@@ -176,6 +176,22 @@
  * SM_QUIET4=<file> (S4.4b), with SM_BIT5=rule: a line for each set of four places of a frame — four pairs, word and
  * bit, decimal — that the run of the fours read quiet when just those four stood other than loaded. A frame whose
  * bits standing changed by writes are whole sets of these, and nothing else, does not raise the bit.
+ * S4.4c and S4.4d (docs/s4_plan.md, section 49): a write to a place of a shift register's output. What the device does
+ * there is not known when this is written; the twin can be told each of the outcomes section 49 names, and none of them
+ * is a claim about the device. SM_SRLW=<word>,<word>.. says what a write that turns such a place over does:
+ *   (nothing said)                   the output the place is of turns over, every place of that output with it, and at
+ *                                    the next shift what was written moves on with the register — the twin as it was
+ *   unkept                           nothing: the place reads as before (reading C is not what was sent)
+ *   alone                            the place turns over and no other place of its output does
+ *   out:none|next|before|other       which output the design then reads turned: none; the next of the register; the one
+ *                                    before it; the same output of the register after it. Without it: the place's own
+ *   shift:same|nowhere               after the next shift what was written shows at the same output / at none. Without
+ *                                    it: at the next output of the register
+ * Whatever is said, a shift ends it: every place then reads what its output holds, as S2.4 found them.
+ * With SM_BIT5=rule, once the registers have been shifted, a frame with places of the shift registers raises bit 5
+ * where one of those places reads other than it does with every output zero, and not otherwise: with nothing shifted
+ * it raises it at every read, as before. That is a model of the rule proposed in section 49 and of nothing more: the
+ * board read such frames quiet with every output one as well, and in the code states, which this does not give.
  *
  * SM_DIRTY=1 (review of 5936a8e): memory holds something when the prober starts, as on a board, where the result of
  * the run before lies where this run's will. Every word then holds a word of its own, and a result that takes in a
@@ -233,11 +249,15 @@ static unsigned n_stat_reads; static int disturbed;
 static uint32_t slcr_word[N_SLCR] = { 0x0000000Fu, 0x00000000u, 0x00400800u, 0x0000003Fu };
 static uint32_t pl_scratch, pl_count = 0x00010000u, pl_ram_addr, pl_srl_addr, pl_ram[RAM_DEPTH], pl_srl[SRL_DEPTH];
 static uint32_t pl_ram_writes, pl_srl_shifts; static unsigned n_srl_reads; static int shifts_allowed;
+/* S4.4c, SM_SRLW: what a write to a place of a shift register's output does, until the next shift */
+static int srlw_unkept, srlw_alone, srlw_out, srlw_shift;   /* out: 0 the place's own, 1 none, 2 the next, 3 the one before, 4 another register's; shift: 0 next, 1 same, 2 nowhere */
+static uint32_t srl_w[SRL_DEPTH], srl_o[SRL_DEPTH];         /* per output, bit k register k: whose place a write turned over; which the design reads turned by a write */
 /* where cells of the RAM show in configuration memory (SM_RAMMAP) */
 #define MAX_PLACES 1024
 static struct { uint32_t addr, mem, far, word, bit, inv; } place[MAX_PLACES]; static unsigned n_places;
 static unsigned char place_deaf[MAX_PLACES], place_shows[MAX_PLACES];        /* S4.2, the fault wdeaf: a place that reads what was written to it, not its cell */
 static struct { uint32_t addr, mem, far, word, bit, inv; } srl_place[MAX_PLACES]; static unsigned n_srl_places;   /* SM_SRLMAP: the shift registers' */
+static unsigned char srl_px[MAX_PLACES];                                     /* S4.4c: a place that reads the other way than its output gives, until the next shift */
 #define PL_ID_WORD 0x53324131u                         /* "S2A1": what pl/s2a answers with */
 /* the second probe design, s2b (SM_DESIGN=s2b): RAM at B_SITES sites behind the same offsets */
 #define B_ID_WORD  0x53324231u                         /* "S2B1" */
@@ -332,7 +352,7 @@ static const uint32_t *frame(uint32_t far)
     for (i = 0; i < n_srl_places && !fault_on("masked"); i++)                 /* the outputs of the shift registers that show in it */
         if (srl_place[i].far == far) {
             uint32_t cell = (srl_place[i].mem < 4u ? (pl_srl[srl_place[i].addr] >> srl_place[i].mem) & 1u
-                             : pl_srl_shifts ? (pl_srl[0] >> (srl_place[i].mem - 4u)) & 1u : 0u) ^ srl_place[i].inv;
+                             : pl_srl_shifts ? (pl_srl[0] >> (srl_place[i].mem - 4u)) & 1u : 0u) ^ srl_place[i].inv ^ srl_px[i];
             if (!shown++) memcpy(changed, f, sizeof changed);
             changed[srl_place[i].word] = (changed[srl_place[i].word] & ~(1u << srl_place[i].bit)) | cell << srl_place[i].bit;
         }
@@ -387,6 +407,29 @@ static const uint32_t *frame(uint32_t far)
     return changed;
 }
 
+/* S4.4c: a write turns place i of a shift register's output over. What follows is what SM_SRLW says (above). */
+static int srl_is_of(unsigned j, uint32_t k, uint32_t a)
+{
+    return srl_place[j].mem < 4u ? srl_place[j].mem == k && srl_place[j].addr == a : srl_place[j].mem - 4u == k && a == 0u;
+}
+static void srl_turn(unsigned i)
+{
+    uint32_t k = srl_place[i].mem < 4u ? srl_place[i].mem : srl_place[i].mem - 4u, a = srl_place[i].mem < 4u ? srl_place[i].addr : 0u;
+    uint32_t tk = k, ta = a; unsigned j; int none = srlw_out == 1;
+    if (srlw_unkept) return;
+    if (srlw_out == 2) ta = a + 1u;
+    if (srlw_out == 3) { if (a) ta = a - 1u; else none = 1; }
+    if (srlw_out == 4) tk = (k + 1u) & 3u;
+    if (ta >= SRL_DEPTH) none = 1;
+    for (j = 0; j < n_srl_places; j++)                   /* the place, and with it every place of its output unless it turns alone */
+        if (j == i || (!srlw_alone && srl_is_of(j, k, a))) srl_px[j] ^= 1u;
+    if (!none) {                                         /* the output the design reads turned; its places read from it, so each is kept as it now reads */
+        pl_srl[ta] ^= 1u << tk; srl_o[ta] ^= 1u << tk;
+        for (j = 0; j < n_srl_places; j++) if (srl_is_of(j, tk, ta)) srl_px[j] ^= 1u;
+    }
+    srl_w[a] ^= 1u << k;
+}
+
 /* S4: one frame written at an address. A bit that is a place of the RAM or of a shift register's output sets the cell
  * (frame() gives such a place from the cell); the frame itself is kept, made new if the file of frames had none. */
 static void frame_store(uint32_t far, const uint32_t *words, int deaf)
@@ -403,10 +446,10 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
             if (deaf) continue;                         /* the fault wdeaf: the frame holds the bit, the cell is as it was */
             pl_ram[place[i].addr] = (pl_ram[place[i].addr] & ~(1u << place[i].mem)) | v << place[i].mem;
         }
-    for (i = 0; i < n_srl_places; i++)
-        if (srl_place[i].far == far && srl_place[i].mem < 4u) {
-            uint32_t v = ((words[srl_place[i].word] >> srl_place[i].bit) & 1u) ^ srl_place[i].inv;
-            pl_srl[srl_place[i].addr] = (pl_srl[srl_place[i].addr] & ~(1u << srl_place[i].mem)) | v << srl_place[i].mem;
+    for (i = 0; i < n_srl_places; i++)                   /* a place of a shift register that is written other than it reads: turned over */
+        if (srl_place[i].far == far && (turned[srl_place[i].word] >> srl_place[i].bit & 1u)) {
+            srl_turn(i);
+            turned[srl_place[i].word] &= ~(1u << srl_place[i].bit);   /* what such a place then reads is its output's to say, and bit 5 goes by that (raises_bit5) */
         }
     for (i = 0; i < n_frames; i++) if (f_far[i] == far) break;
     if (i == n_frames) {
@@ -420,7 +463,12 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
 static int raises_bit5(uint32_t far)
 {
     unsigned i, k;
-    for (i = 0; i < n_srl_places; i++) if (srl_place[i].far == far) return 1;
+    for (i = 0; i < n_srl_places; i++)
+        if (srl_place[i].far == far) {
+            if (!pl_srl_shifts) return 1;                /* nothing shifted: as loaded, every read of such a frame raised it */
+            if (((srl_place[i].mem < 4u ? pl_srl[srl_place[i].addr] >> srl_place[i].mem : pl_srl[0] >> (srl_place[i].mem - 4u)) & 1u) ^ srl_px[i])
+                return 1;                                /* shifted: a place that reads other than with every output zero */
+        }
     for (i = 0; i < n_frames; i++)
         if (f_far[i] == far) {
             uint32_t left[FRAME_WORDS]; unsigned q, j;
@@ -784,8 +832,14 @@ void hal_wr(uint32_t a, uint32_t v)
     case PL_BASE + PL_SRL_DATA: if (design_b) { printf("VIOLATION write %08x: read only in s2b\n", a); break; }
                                 {                       /* a write shifts: the design does it, this prober must never ask for it */
                                     unsigned k;
+                                    for (k = 0; k < SRL_DEPTH; k++) pl_srl[k] ^= srl_o[k];   /* S4.4c: what writes turned over, taken out */
                                     for (k = SRL_DEPTH - 1u; k > 0u; k--) pl_srl[k] = pl_srl[k - 1u];
                                     pl_srl[0] = v & 0xFu; pl_srl_shifts = (pl_srl_shifts + 1u) & 0xFFFFu;
+                                    for (k = 0; k < SRL_DEPTH; k++) {                         /* and put where SM_SRLW says it shows after a shift */
+                                        if (srlw_shift == 0 && k + 1u < SRL_DEPTH) pl_srl[k + 1u] ^= srl_w[k];
+                                        if (srlw_shift == 1) pl_srl[k] ^= srl_w[k];
+                                    }
+                                    memset(srl_w, 0, sizeof srl_w); memset(srl_o, 0, sizeof srl_o); memset(srl_px, 0, sizeof srl_px);
                                     if (!shifts_allowed) printf("VIOLATION shift %08x\n", v);
                                 } break;
     default: printf("VIOLATION write %08x\n", a); wild(); break;
@@ -930,6 +984,17 @@ int main(int argc, char **argv)
         if (getenv("SM_WBLK") && load_words(getenv("SM_WBLK"), &ddr[(WBLK_ADDR - DDR_BASE) / 4u], WBLK_WORDS + 8u) < 0) return 2;
         stage10 = ddr[(PARAM_ADDR - DDR_BASE) / 4u + P_MAGIC] == PARAM_MAGIC && ddr[(PARAM_ADDR - DDR_BASE) / 4u + P_STAGE] == 10u;
         shifts_allowed = getenv("SM_SHIFTS") && !strcmp(getenv("SM_SHIFTS"), "allowed");
+        if (getenv("SM_SRLW")) {                        /* S4.4c: what a write to a place of a shift register does; a word that is none of these is refused */
+            char said[128], *w; static const char *const words[] = { "unkept", "alone", "out:none", "out:next", "out:before", "out:other", "shift:same", "shift:nowhere" };
+            if (strlen(getenv("SM_SRLW")) >= sizeof said) return 2;
+            strcpy(said, getenv("SM_SRLW"));
+            for (w = strtok(said, ","); w; w = strtok(NULL, ",")) {
+                unsigned q;
+                for (q = 0; q < sizeof words / sizeof words[0]; q++) if (!strcmp(w, words[q])) break;
+                if (q == 0) srlw_unkept = 1; else if (q == 1) srlw_alone = 1; else if (q <= 5) srlw_out = (int)q - 1; else if (q <= 7) srlw_shift = (int)q - 5;
+                else return 2;
+            }
+        }
         if (getenv("SM_RAMMAP")) {
             FILE *m = fopen(getenv("SM_RAMMAP"), "r"); unsigned long a, b, c, d, e, g;
             if (!m) return 2;

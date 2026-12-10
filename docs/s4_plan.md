@@ -4290,3 +4290,87 @@ one. Two lines; no program, and no other test.
 - **The whole suite as one run has not been run on the corrected tree** when this is committed. It is run when the
   board is idle, with the counts that the first stored run of the pass moves.
 - The mutant tool has no mutant of a test, and none was added.
+
+
+## 54. S4.4a, run 0 on the board: the chain halted at it — the judge's bound on the counter, not the board (2026-12-10)
+
+On the owner's word of 2026-12-10 — "the device is online, it may go on the board" — taken as the word for the
+pass and no more (section 50, point 16): run 0 alone, stored, committed, read; then the chain. The four has not
+had its word.
+
+### What was done
+
+- The precheck (05:20:17Z): the prompt, the U-Boot of 2026-08-01, `s2a.bit` on the card with its size, one reset,
+  the status `a802000a` after it. `evidence/s4_4a_17A6/precheck_console.log`.
+- Run 0 through the chain, alone (`host/s4_4_chain.py --dir evidence/s4_4a_17A6 --go --max-new 1`), 05:20:32Z to
+  05:28:22Z. **The chain returned 1: halted.** Nothing was run again; nothing more was sent to the board.
+- The run stored as it came, `a985e14`. What had been read of it before that commit is in the commit's message.
+
+### What the run says
+
+- **The run went through**: return code 0, 255,502 words pulled, their crc32 the board's; no restart in the
+  console's log; the status afterwards `50033004`.
+- **What the pass asks, as far as this run goes, came out as said**: four writes; the 1,464 frames of the share —
+  488 in each of the three states — held to S2.2's stored frames, and not a bit of them differs; bit 5 after the
+  six records it was said for (173, 178, 344, 345, 349, 350) and after no other.
+- **The judge's verdict is FAIL, for one thing, three times**: between the reading of the design's counter before
+  a state's frames and the reading after them the counter went on by 23,373,866, by 23,372,230 and by 23,373,472 —
+  once in each state. The judge's bound is 16,777,216 (`COUNTER_STEP_MAX`, 2^24, `host/s4_judge.py`; section 17,
+  point 1). Of the twenty readings' nineteen steps the other sixteen are within the bound — 3,044,197
+  together — and the counter stood at no reading.
+
+### Why: the bound was taken from runs that read 72 frames, and the pass reads 488
+
+- The bound was set in section 17 as fourteen times the largest step of S2.3's stored runs, and that section said
+  of it: "a run on the board whose own steps are above the bound fails with the step named; the bound is then the
+  thing to look at, not the design."
+- The step across a state's frames goes with the number of frames read, in every stored run that has one:
+
+  | stored run | frames between the two readings | the step | a frame |
+  |---|---|---|---|
+  | S4.3, part 2, run 0 | 72 | 3,476,187 | 48,280 |
+  | S4.3, part 2, run 6 | 108 | 5,186,907 | 48,027 |
+  | S4.4a, run 0 | 488 | 23,373,866 | 47,897 |
+
+  The largest step in any run stored before this one is 5,196,126 (S4.3, part 2, run 7). At 47,897 a frame the
+  bound of 2^24 is passed at 351 frames. The eight shares of the pass have 472 to 492.
+- **So every run of the pass would have failed at this bound, and that was to be known before the board**: the
+  frames a state were in section 51's table, the step a frame in the stored verdicts of S4.3. I did not put the
+  two together. The rehearsal could not show it: the twin's counter does not go with time. **A fault of the build
+  (section 51), found by the board at the cost of one run.**
+- Not a sign of the design having begun again: a counter from zero would read about `0x0164…` after a state's
+  frames, where the run read `0x9248b1be`; and the design's readings in every state — the count of writes, the
+  RAM, the shift registers — are held by the prober to what is planned, and none of them stopped the run.
+- **The four, S4.4b, is not touched by this**: 72 frames a state.
+
+### Where things stand
+
+- **The board**: the run wrote four times, the last two turning the first two back. By the chain's rule (section
+  13, point 7) it is switched off and on by hand before anything else is done with it. **Asked of the owner.**
+- **The chain** is halted at `run00`, which stays where it is until the owner says what becomes of it.
+- **The suite** as one run on `a985e14` — which has the correction of section 53 too — 05:32:12Z to 06:00:38Z:
+  1,998 tests, OK (2 skipped).
+
+### For the owner
+
+1. **The bound for the pass.** *Recommended:* the judge of S4.4 holds a run of the pass to 2^26 (67,108,864) —
+   2.8 times the largest step a share is reckoned to make (23.6 million for 492 frames) — and everything else,
+   the four included, stays at 2^24. What the bound cannot tell grows with it: a design that began again while the
+   counter stood within the bound below 2^32 — one part in 64 of the counter's range, where it was one in 256.
+   *The other way:* a bound reckoned for each run from its own frames a state and the step a frame of the stored
+   runs — closer, and more to get wrong.
+2. **Run 0 as stored.** *Recommended:* it is set aside in its directory under another name, as the halted run it
+   is, and run 0 is made again on the board with the judge changed. *The other way:* the stored run judged again
+   with the changed judge and relied on — its raw words would pass, but its own record says FAIL, and the chain
+   does not rely on such a run.
+3. **Before the board again**: the change to the judge with its tests; the whole suite; the mutants of
+   `host/s4_4_judge.py` judged again by the tool (every mutant of a file that is changed: section 50, point 12) —
+   where it runs and what it costs is put to the owner when the change is made; then the owner's word for the
+   pass anew, since this one ended at a halt.
+
+### The owner's decisions (2026-12-10)
+
+The board has been switched off and on. All three points as recommended: the pass is held to 2^26 and everything
+else stays at 2^24; the stored run 0 is set aside as the halted run it is, and run 0 is made again with the judge
+changed; before the board the change with its tests, the suite, and the mutants of the judge by the tool — and
+then a word for the pass anew. Sections 53 and 54 and the stored run may be pushed.

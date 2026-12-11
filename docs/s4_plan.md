@@ -4895,6 +4895,7 @@ Nothing of S4.4c or S4.4d has been run on a board.
     python3 host/s4_4c_chain.py --part c --dir DIR --go                 run 1 of S4.4c, and no other
     python3 host/s4_4c_chain.py --part c --dir DIR --go --runs 4,2,3    then the runs named, in the order named
     python3 host/s4_4c_chain.py --part d --dir DIR --c DIR_OF_C --go --runs 1,4
+    python3 host/s4_4c_chain.py --part d --dir DIR --c DIR_OF_C --c-past run02 --go --runs 4
 
 - **Which runs are made, and in what order, is given with `--runs`.** That is where the owner's decision on runs
   2 and 3 goes: the chain decides nothing about them. Without `--runs` it makes run 1 of S4.4c and nothing else,
@@ -4907,7 +4908,9 @@ Nothing of S4.4c or S4.4d has been run on a board.
   committed as it stands. **No run is made twice.**
 - **S4.4d is made only for a place whose run of S4.4c is stored as one that went through**: the runs under
   `DIR_OF_C` are read, each by itself, and judged again; a run of S4.4d for any other place is not started, and
-  one found stored halts the chain.
+  one found stored halts the chain. *(Changed after the second review, below: a run of S4.4c that its own chain
+  leaves to the owner names its place only with the owner's word, `--c-past`; and a run of S4.4d that is not
+  stored is one of three — it may be made, it is never made, or its place is waited for.)*
 - Before every run: a U-Boot `reset`, the image of the build held to the one kept with the runs, and the run
   script's own dry run — as the chain of the pass.
 
@@ -4934,7 +4937,8 @@ checksum the board gave, a verdict that is not the judge's, a failing run that i
 stored twice, a first run of S4.4c that is not run 1. No `--past` goes by such a run; the directory stays until
 someone has looked and moved it.
 
-**Complete**: all four runs stored and none left to the owner without the owner's word.
+**Complete**: every run that is to be made is stored, and none is left to the owner without the owner's word —
+in S4.4c all four; in S4.4d those whose run of S4.4c went through, once no place is waited for (below).
 
 ### Where this differs from the chain of the pass
 
@@ -4980,7 +4984,37 @@ against the rules of section 1; five things, each checked here against the sourc
 5. **The README's count of write streams stopped at S4.3.** **Changed**: 1,075, counted again from the stored
    verdicts — 3, 4 and 1,024; 36 in S4.4a (32 in the pass, 4 in the run set aside); 8 in S4.4b.
 
+### A second review, of `d6f472e`: the chain
+
+The owner brought a review of the chain the same evening. It found no way past a commit, a dry run or the image;
+two things in what the chain of S4.4d does, and smaller ones. Each checked against the source; all were so.
+
+1. **A chain of S4.4d could not come to "complete" where S4.4c had not gone through for every place, and it
+   offered runs it would refuse.** The runs not stored were counted over all four, whatever S4.4c had shown:
+   with runs 2 and 3 of S4.4c stopped at reading C — what section 59 expects if the partner follows — and runs 1
+   and 4 of S4.4d stored, it stood at "go on" and said "of runs [2, 3], which is made next is the owner's to
+   say". **Changed**: a run of S4.4d that is not stored is one of three —
+   - *it may be made*: its run of S4.4c went through. Only these are offered (`runs_not_stored`);
+   - *it is never made*: its run of S4.4c stopped at reading C (section 49). The chain does not wait for it;
+   - *its place is waited for*: its run of S4.4c is not stored, or is left to the owner there
+     (`runs_waited_for`).
+
+   The chain is complete when nothing may be made and nothing is waited for; `runs_not_made` and, in the closing,
+   `no_run` say for each place why it has no run.
+2. **A run of S4.4c that went through but that its chain leaves to the owner** — bit 5 not as said, or a bit of
+   the status — **counted for S4.4d as any other.** The chain of S4.4c stood halted at it, and the chain of S4.4d
+   went by. **Changed**: such a run names its place only with the owner's word for it, given to the chain of
+   S4.4d as `--c-past` with the run's directory under `DIR_OF_C`. Of a run of S4.4d that is already stored the
+   word is not asked again: without it such a run would be found wanting, and halt its chain for good, each time
+   the chain was looked at without the argument.
+3. A `--past` given twice stood twice in the chain's file: once now. The closing said of S4.4d what S4.4c shows:
+   each part has its own sentence. And a note the review made of section 60's first change — the place in
+   reading C against reading B says "as sent" rightly only where the write is the plan's — needs nothing: a write
+   that is not the plan's is a problem said before it, and such a run is no named outcome.
+
 ### Tests and mutants
+
+*(The numbers of this list were those of `d6f472e`; what the second review changed is in the list after it.)*
 
 - **`tests/test_s4_4c_host.py` has 69 tests now**: the 49 of section 59; 19 of the chain (`TheChain`) — run 1
   alone and then the runs named, in the order named; that nothing is made without a run named; the first run of
@@ -5005,13 +5039,28 @@ against the rules of section 1; five things, each checked here against the sourc
     295**, none not run, none timed out; the unmutated tree passed with its 69 tests in each of the four copies.
 - **The 239 older mutants of the run script were not screened by me.** The tool judges all 534.
 
+After the second review:
+
+- **70 tests in the file** (one more: a run of S4.4c left to the owner, and S4.4d); the test of S4.4d written
+  again for the three kinds of run that is not stored.
+- **112 mutants of the chain** where there were 94, 313 of the round, **3,550 in the list**: 14 whose lines
+  changed are written again and 18 are new.
+- **My own screening of the chain's 112 against the whole file, on the programs as they are committed**
+  (02:54Z to 03:22Z on 2026-12-11): **112 died of 112**, none not run, none timed out; the unmutated tree passed
+  with its 70 tests in each of the four copies. Not the tool's verdict.
+- **The whole suite** on this tree, 03:21:56Z to 03:52:50Z: 2,072 tests, OK (2 skipped).
+- **The changes were written in a second clone and not in the working tree**: the mutant tool takes its copies
+  from the working tree, and was running there.
+
 ### For the owner
 
 1. **The first run of S4.4d is made alone too**, whichever it is, and committed before the next. Section 50,
    point 16, asked that of S4.4c only. *The other way:* S4.4d's runs one after another from the start.
 2. **S4.4d is refused for a place whose run of S4.4c was not made at all**, not only for one that stopped
    (section 49 names only the stop). If runs 2 and 3 of S4.4c are left out, runs 2 and 3 of S4.4d are too, unless
-   the owner says otherwise — and then the program has to be changed.
+   the owner says otherwise — and then the program has to be changed. *(After the second review: such a place
+   is "waited for", and the chain of S4.4d does not come to "complete" while one is. A chain of S4.4d that is to
+   end without those places ends at "go on" with nothing to make, and says so.)*
 3. **`--past` covers three things**: the stop at reading C, bit 5 not as said, a status bit. *The other way:* the
    stop only, the other two staying halts with no way on, as in the pass.
 
@@ -5023,6 +5072,13 @@ against the rules of section 1; five things, each checked here against the sourc
    bundle. By what the batches before took (423 of S4.3: six hours and eighteen minutes here with four jobs,
    thirteen hours and eight minutes there), some five to six hours here and sixteen to eighteen there — an
    estimate. The two records are compared line for line and stored under `evidence/host_checks/`.
+   - *Here, on `d6f472e`*: 2026-12-10T20:21:25Z to 2026-12-11T02:52:40Z, six hours and thirty-one minutes —
+     **534 judged, 534 killed**, every one by its nearest tests; none survived, none broken, none stale
+     (`evidence/host_checks/mutants_2026-12-10_s4_4c.txt`).
+   - *On the server*: begun 20:23:04Z, still running when this is written.
+   - **The chain was changed after both were begun** (the second review). Its mutants — 94 then, 112 now — are
+     to be judged again by the tool in the form they have now; the 440 others are of files the change does not
+     touch.
 2. **The review of this commit is the owner's.**
 3. On the owner's word for each, and only then: the board — **c**: `--part c --go` makes run 1 alone; it is
    stored, committed and read; the owner then names the runs to follow (`--runs`), and says so again past any run

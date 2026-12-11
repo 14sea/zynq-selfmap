@@ -1441,6 +1441,13 @@ def stored_run(kind: str, k: int, srlw: str = "") -> Path:
 
 OWNERS = "going on past it is the owner's to say (--past {name}); if the run wrote, the board is switched off and on by hand first, and the run is committed as it stands"
 NOT_FOR = "no run of S4.4d is made for a place whose run of S4.4c is not stored as one that went through (docs/s4_plan.md, section 49)"
+C_STOPPED, C_NONE = "its run of S4.4c stopped at reading C", "no run of S4.4c for its place is stored as one that stands"
+C_LEFT = "its run of S4.4c went through and is left to the owner in the chain of S4.4c (--c-past {dir})"
+WENT, STOPPED = "went through", "stopped at reading C"
+
+
+def of_c(name: str, outcome: str = WENT, left: bool = False) -> dict:
+    return {"dir": name, "outcome": outcome, "left_to_the_owner": left}
 
 
 class TheChain(unittest.TestCase):
@@ -1492,7 +1499,8 @@ class TheChain(unittest.TestCase):
                          [("run00", 1, "s4_4c1", "went through"), ("run01", 4, "s4_4c4", "went through"), ("run02", 2, "s4_4c2", "went through"),
                           ("run03", 3, "s4_4c3", "went through")])
         c = a["closing"]
-        self.assertEqual((c["went_through"], c["stopped_at_reading_c"], a["runs_not_stored"], a["past"]), ([1, 2, 3, 4], [], [], []))
+        self.assertEqual((c["went_through"], c["stopped_at_reading_c"], c["no_run"], a["runs_not_stored"], a["past"]), ([1, 2, 3, 4], [], {}, [], []))
+        self.assertNotIn("one shift", c["what_it_shows"])
         self.assertIn("for each of the four places", c["what_it_shows"])
         stored = json.loads((self.root / "chain.json").read_text())
         self.assertEqual((stored["state"], stored["step"], stored["runs_planned"], stored["closing"]), ("complete", "s4_4c", 4, c))
@@ -1562,6 +1570,7 @@ class TheChain(unittest.TestCase):
         self.assertEqual((a["state"], [r["decision"] for r in a["runs"]]),
                          ("complete", ["go on", "gone past, on the owner's word", "go on", "gone past, on the owner's word"]))
         self.assertEqual((a["closing"]["went_through"], a["closing"]["stopped_at_reading_c"], a["past"]), ([1, 4], [2, 3], ["run01", "run03"]))
+        self.assertEqual(self.assess(past=("run03", "run01", "run03"))["past"], ["run01", "run03"], "a word given twice is one word")
         # without the word, the chain stands where it stood, and what comes after is not looked at
         a = self.assess(past=("run03",))
         self.assertEqual((a["state"], len(a["runs"])), ("halted", 2))
@@ -1734,7 +1743,7 @@ class TheChain(unittest.TestCase):
                                       "nothing_said_of_records": [], "still_set_after_clearing": []})
         self.assertEqual((r["status_bits_other_than_bit_5"], len(r["result_sha256"]), r["stopped_at_reading_c"], r["owners"]), ([], 64, None, []))
         self.assertEqual((a["made_with"]["image_from"], a["step"], a["runs_planned"], a["set_aside"], a["past"]), ("kept with the runs", "s4_4c", 4, [], []))
-        self.assertNotIn("runs_of_s4_4c_that_went_through", a)
+        self.assertEqual([k for k in a if "s4_4c" in k or k in ("runs_not_made", "runs_waited_for")], [], "nothing of S4.4c is said in its own chain")
 
     def test_what_is_under_the_chain_s_directory_and_what_it_is_made_with(self):
         sets, knowns = self.the_part()
@@ -1802,35 +1811,85 @@ class TheChain(unittest.TestCase):
         self.drive((1, 2))
         self.drive((4, 3), past=("run01",))
         sets_c, knowns_c = self.the_part()
-        allowed = s4_4c_chain.went_through(c_root, sets_c, knowns_c)
-        self.assertEqual(allowed, {1: "run00", 4: "run02"}, "runs 2 and 3 stopped at reading C; each run is read by itself, whatever stands before it")
+        c_runs = s4_4c_chain.runs_of_c(c_root, sets_c, knowns_c)
+        self.assertEqual(c_runs, {1: of_c("run00"), 2: of_c("run01", STOPPED, True), 4: of_c("run02"), 3: of_c("run03", STOPPED, True)},
+                         "runs 2 and 3 stopped at reading C; each run is read by itself, whatever stands before it")
+        self.assertEqual(s4_4c_chain.runs_of_c(c_root, sets_c, knowns_c, ("run01",)),
+                         {1: of_c("run00"), 2: of_c("run01", STOPPED, False), 4: of_c("run02"), 3: of_c("run03", STOPPED, True)})
         self.root, self.calls = c_root.parent / "chain_d", []
         said: list[str] = []
-        a = self.drive((4, 2, 1), SHIFT, allowed=allowed, say=said.append)
+        a = self.drive((4, 2, 1), SHIFT, c_runs=c_runs, say=said.append)
         self.assertEqual((a["state"], self.calls, a["blocked"]), ("go on", [4], True), "the first run of S4.4d is the first named")
-        self.assertEqual(a["held"], "nothing was sent: run 2: " + NOT_FOR)
-        self.assertEqual((a["step"], a["runs_of_s4_4c_that_went_through"], a["runs_not_stored"]), ("s4_4d", {"1": "run00", "4": "run02"}, [1, 2, 3]))
+        self.assertEqual(a["held"], f"nothing was sent: run 2: {NOT_FOR}: {C_STOPPED}")
+        self.assertEqual((a["step"], a["runs_of_s4_4c"], a["runs_not_stored"], a["runs_not_made"], a["runs_waited_for"]),
+                         ("s4_4d", {str(k): c_runs[k] for k in (1, 2, 3, 4)}, [1], {"2": C_STOPPED, "3": C_STOPPED}, []))
         self.assertTrue(said[0].startswith("run00: s4_4d4, the place 0x00000b03/10/31 (the only place), went through; turned_over: the design read one at 1 output(s), "
                                            "1 bit(s) of the frames other than the base; one_shift: "), said)
         self.assertEqual(sorted(a["runs"][0]["set_down"]), ["one_shift", "shifted_through", "turned_over"])
-        a = self.drive((1,), SHIFT, allowed=allowed, committed=lambda path: "run00 is not committed")
+        a = self.drive((4,), SHIFT, c_runs=c_runs)
+        self.assertEqual((a["state"], self.calls, a.get("blocked")), ("go on", [4], None))
+        self.assertEqual(a["held"], "every run named is stored; of runs [1], which is made next is the owner's to say (--runs)", "only what may be made is offered")
+        a = self.drive((1,), SHIFT, c_runs=c_runs, committed=lambda path: "run00 is not committed")
         self.assertEqual((a["state"], self.calls, a["held"]), ("go on", [4], "no further run before run00 is committed as it stands: run00 is not committed"))
-        a = self.drive((1,), SHIFT, allowed=allowed)
-        self.assertEqual((a["state"], self.calls, [r["run"] for r in a["runs"]], a["runs_not_stored"]), ("go on", [4, 1], [4, 1], [2, 3]))
+        # complete with the runs that may be made: the places whose run of S4.4c stopped are not waited for
+        a = self.drive((1,), SHIFT, c_runs=c_runs)
+        self.assertEqual((a["state"], self.calls, [(r["run"], r["decision"]) for r in a["runs"]], a["runs_not_stored"]), ("complete", [4, 1], [(4, "go on"), (1, "complete")], []))
+        c = a["closing"]
+        self.assertEqual((c["went_through"], c["stopped_at_reading_c"], c["no_run"]), ([1, 4], [], {"2": C_STOPPED, "3": C_STOPPED}))
+        self.assertIn("then one shift of zero, and then 32", c["what_it_shows"])
+        a = self.drive((2, 3), SHIFT, c_runs=c_runs)
+        self.assertEqual((a["state"], self.calls), ("complete", [4, 1]), "a complete chain makes no run")
+        # a place whose run of S4.4c is not stored is waited for: not complete, and nothing is offered
+        fewer = {k: v for k, v in c_runs.items() if k != 3}
+        a = self.drive((), SHIFT, c_runs=fewer)
+        self.assertEqual((a["state"], a["runs_not_stored"], a["runs_not_made"], a["runs_waited_for"], a.get("blocked")), ("go on", [], {"2": C_STOPPED, "3": C_NONE}, [3], None))
+        self.assertEqual(a["held"], f"every run that may be made is stored; no run is made for the others: {{'2': '{C_STOPPED}', '3': '{C_NONE}'}}")
+        self.assertNotIn("closing", a)
+        a = self.drive((3,), SHIFT, c_runs=fewer)
+        self.assertEqual((a["state"], self.calls, a["blocked"], a["held"]), ("go on", [4, 1], True, f"nothing was sent: run 3: {NOT_FOR}: {C_NONE}"))
         # a run of S4.4d that is stored, for a place whose run of S4.4c did not go through
-        a = self.assess(SHIFT, allowed={4: "run02"})
-        self.assertEqual((a["state"], a["why"]), ("halted", ["run01: run 1 is stored: " + NOT_FOR]))
-        self.assertEqual(self.assess(SHIFT, allowed={})["why"], ["run00: run 4 is stored: " + NOT_FOR, "run00: the run directories after it were not looked at: ['run01']"])
-        # which runs of S4.4c went through is read from what is stored, and from nothing that does not stand
+        a = self.assess(SHIFT, c_runs={4: of_c("run02")})
+        self.assertEqual((a["state"], a["why"]), ("halted", [f"run01: run 1 is stored: {NOT_FOR}: {C_NONE}"]))
+        self.assertEqual(self.assess(SHIFT, c_runs={})["why"], [f"run00: run 4 is stored: {NOT_FOR}: {C_NONE}", "run00: the run directories after it were not looked at: ['run01']"])
+        self.assertEqual(self.assess(SHIFT, c_runs=c_runs | {1: of_c("run00", STOPPED, True)})["why"], [f"run01: run 1 is stored: {NOT_FOR}: {C_STOPPED}"])
+        # a run of S4.4c that went through and is left to the owner there: no run of S4.4d for its place without the owner's word,
+        # and its place is waited for; of a run of S4.4d that is stored the word is not asked again
+        left = c_runs | {1: of_c("run00", WENT, True)}
+        self.assertEqual(self.assess(SHIFT, c_runs=left)["state"], "complete")
+        self.root, self.calls = c_root.parent / "chain_d2", []
+        a = self.drive((4, 1), SHIFT, c_runs=left)
+        self.assertEqual((a["state"], self.calls, a["blocked"], a["held"]), ("go on", [4], True, f"nothing was sent: run 1: {NOT_FOR}: {C_LEFT.format(dir='run00')}"))
+        self.assertEqual((a["runs_not_stored"], a["runs_waited_for"], a["runs_not_made"]["1"]), ([], [1], C_LEFT.format(dir="run00")))
+        a = self.drive((4, 1), SHIFT, c_runs=c_runs)
+        self.assertEqual((a["state"], self.calls), ("complete", [4, 1]), "with the owner's word for it")
+        # no place has a run: complete, with nothing made
+        self.root = c_root.parent / "chain_d3"
+        a = self.assess(SHIFT, c_runs={k: of_c(f"run0{k}", STOPPED, True) for k in (1, 2, 3, 4)})
+        self.assertEqual((a["state"], a["runs"], a["closing"]["went_through"], sorted(a["closing"]["no_run"])), ("complete", [], [], ["1", "2", "3", "4"]))
+        self.assertEqual(self.assess(SHIFT, c_runs={})["runs_waited_for"], [1, 2, 3, 4])
+        # which runs of S4.4c stand is read from what is stored, and from nothing that does not stand
         (c_root / "run02" / "verdict.json").write_text("{}\n")
-        self.assertEqual(s4_4c_chain.went_through(c_root, sets_c, knowns_c), {1: "run00"})
+        self.assertEqual(sorted(s4_4c_chain.runs_of_c(c_root, sets_c, knowns_c)), [1, 2, 3])
         (c_root / "run05").mkdir()
-        self.assertEqual(s4_4c_chain.went_through(c_root, sets_c, knowns_c), {}, "a gap in the directories")
+        self.assertEqual(s4_4c_chain.runs_of_c(c_root, sets_c, knowns_c), {}, "a gap in the directories")
         (c_root / "run05").rmdir()
-        self.assertEqual(s4_4c_chain.went_through(c_root, {k: v for k, v in sets_c.items() if k != 2}, knowns_c), {})
+        self.assertEqual(s4_4c_chain.runs_of_c(c_root, {k: v for k, v in sets_c.items() if k != 2}, knowns_c), {})
         (c_root / "prober.bin").write_bytes(b"another image")
-        self.assertEqual(s4_4c_chain.went_through(c_root, sets_c, knowns_c), {})
-        self.assertEqual(s4_4c_chain.went_through(c_root.parent / "nowhere", sets_c, knowns_c), {})
+        self.assertEqual(s4_4c_chain.runs_of_c(c_root, sets_c, knowns_c), {})
+        self.assertEqual(s4_4c_chain.runs_of_c(c_root.parent / "nowhere", sets_c, knowns_c), {})
+
+    def test_a_run_of_s4_4c_that_is_left_to_the_owner_is_not_taken_for_s4_4d_without_the_owner_s_word(self):
+        """A run of S4.4c that went through, and bit 5 was not as said in it: its chain halts there for the owner
+        (review of d6f472e). What the chain of S4.4d is told of it says so, until the owner's word is given."""
+        a = self.drive((1,), runner=self.runner(bit5=False))
+        self.assertEqual((a["state"], a["runs"][0]["outcome"]), ("halted", WENT))
+        sets_c, knowns_c = self.the_part()
+        self.assertEqual(s4_4c_chain.runs_of_c(self.root, sets_c, knowns_c), {1: of_c("run00", WENT, True)})
+        self.assertEqual(s4_4c_chain.runs_of_c(self.root, sets_c, knowns_c, ("run01",)), {1: of_c("run00", WENT, True)}, "a word for another run")
+        self.assertEqual(s4_4c_chain.runs_of_c(self.root, sets_c, knowns_c, ("run00",)), {1: of_c("run00", WENT, False)})
+        self.assertEqual([s4_4c_chain.not_for(1, {1: of_c("run00", WENT, True)}, stored) for stored in (False, True)], [C_LEFT.format(dir="run00"), ""])
+        self.assertEqual([s4_4c_chain.not_for(k, {1: of_c("run00"), 2: of_c("run01", STOPPED)}, stored) for k in (1, 2, 3) for stored in (False, True)],
+                         ["", "", C_STOPPED, C_STOPPED, C_NONE, C_NONE])
 
     def test_the_command_says_where_a_chain_stands_and_touches_nothing(self):
         import subprocess
@@ -1844,13 +1903,14 @@ class TheChain(unittest.TestCase):
         r = subprocess.run(chain + ["--part", "d", "--dir", str(self.root), "--c", str(self.root.parent / "c")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         said = json.loads(r.stdout[:r.stdout.rindex("}") + 1])
-        self.assertEqual((said["step"], said["runs_of_s4_4c_that_went_through"], said["state"]), ("s4_4d", {}, "go on"))
+        self.assertEqual((said["step"], said["runs_of_s4_4c"], said["runs_waited_for"], said["state"]), ("s4_4d", {}, [1, 2, 3, 4], "go on"))
         r = subprocess.run(chain + ["--part", "c", "--dir", str(self.root), "--past", "run00"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("--past names ['run00']: the chain holds no run there that is left to the owner", r.stdout)
         self.assertIn("HALTED — ", r.stdout)
         for args, said in ((["--part", "d", "--dir", str(self.root)], "REFUSED: --c names where the chain of S4.4c is stored, and is given with --part d and only with it"),
                            (["--part", "c", "--dir", str(self.root), "--c", str(self.root)], "REFUSED: --c names where the chain of S4.4c is stored"),
+                           (["--part", "c", "--dir", str(self.root), "--c-past", "run00"], "and only with it; so is --c-past"),
                            (["--part", "c", "--dir", str(self.root), "--runs", "1,5"], "'1,5': the runs of a part are [1, 2, 3, 4], and each is made once"),
                            (["--part", "c", "--dir", str(self.root), "--runs", "0"], "'0': the runs of a part are [1, 2, 3, 4], and each is made once"),
                            (["--part", "c", "--dir", str(self.root), "--runs", "2,2"], "'2,2': the runs of a part are [1, 2, 3, 4], and each is made once"),
@@ -1866,14 +1926,19 @@ class TheChain(unittest.TestCase):
         """The command's own wiring, with the board's runner and the run script's dry run put aside: which runs it
         asks for, what it hands on, what it ends with."""
         seen: list = []
-        real_drive, real_runner, real_part, real_went = s4_4c_chain.drive, s4_4c_chain.board_runner, s4_4c_chain.the_part, s4_4c_chain.went_through
+        real_drive, real_runner, real_part, real_of_c = s4_4c_chain.drive, s4_4c_chain.board_runner, s4_4c_chain.the_part, s4_4c_chain.runs_of_c
+        words: list = []
 
-        def drive(root, kind, sets, knowns, runner, order, past, allowed, **kw):
-            seen.append((root, kind, order, past, allowed, kw["max_new"], runner, kw["refuses"](3, root / "run00")))
-            return real_drive(root, kind, sets, knowns, self.runner(kind=kind), order, past, allowed, max_new=kw["max_new"], say=kw["say"], committed=lambda path: "")
+        def drive(root, kind, sets, knowns, runner, order, past, c_runs, **kw):
+            seen.append((root, kind, order, past, c_runs, kw["max_new"], runner, kw["refuses"](3, root / "run00")))
+            return real_drive(root, kind, sets, knowns, self.runner(kind=kind), order, past, c_runs, max_new=kw["max_new"], say=kw["say"], committed=lambda path: "")
+
+        def of_c_(c_root, sets, knowns, past=()):
+            words.append(past)
+            return {1: of_c("run00")} if c_root.name == "c" else real_of_c(c_root, sets, knowns, past)
         s4_4c_chain.drive, s4_4c_chain.board_runner = drive, lambda root, kind: ("the board's runner", root, kind)
         s4_4c_chain.the_part = lambda kind: self.the_part(kind)
-        s4_4c_chain.went_through = lambda c_root, sets, knowns: {1: "run00"} if c_root.name == "c" else real_went(c_root, sets, knowns)
+        s4_4c_chain.runs_of_c = of_c_
         try:
             with contextlib.redirect_stdout(io.StringIO()) as said:
                 rc = s4_4c_chain.main(["--part", "c", "--dir", str(self.root), "--go"])
@@ -1898,20 +1963,25 @@ class TheChain(unittest.TestCase):
             d_root, self.calls = self.root.parent / "d", []
             with contextlib.redirect_stdout(io.StringIO()) as said:
                 rc = s4_4c_chain.main(["--part", "d", "--dir", str(d_root), "--c", str(self.root.parent / "c"), "--go"])
-            self.assertEqual((rc, self.calls, seen[-1][:6]), (0, [], (d_root, SHIFT, (), (), {1: "run00"}, None)))
+            self.assertEqual((rc, self.calls, seen[-1][:6], words), (0, [], (d_root, SHIFT, (), (), {1: of_c("run00")}, None), [()]))
             with contextlib.redirect_stdout(io.StringIO()) as said:
                 rc = s4_4c_chain.main(["--part", "d", "--dir", str(d_root), "--c", str(self.root.parent / "c"), "--go", "--runs", "4"])
             self.assertEqual((rc, self.calls), (1, []), "held and blocked: the command ends with a code")
-            self.assertIn("HELD: nothing was sent: run 4: " + NOT_FOR, said.getvalue())
+            self.assertIn(f"HELD: nothing was sent: run 4: {NOT_FOR}: {C_NONE}", said.getvalue())
             with contextlib.redirect_stdout(io.StringIO()) as said:
-                rc = s4_4c_chain.main(["--part", "d", "--dir", str(d_root), "--c", str(self.root), "--go", "--runs", "4"])
-            self.assertEqual((rc, self.calls, seen[-1][4]), (0, [4], {1: "run00", 4: "run02"}), "the chain of S4.4c as it is stored")
+                rc = s4_4c_chain.main(["--part", "d", "--dir", str(d_root), "--c", str(self.root), "--c-past", "run01", "--go", "--runs", "4"])
+            self.assertEqual((rc, self.calls, seen[-1][4], words[-1]), (0, [4], {1: of_c("run00"), 2: of_c("run01", STOPPED, False), 4: of_c("run02")}, ("run01",)),
+                             "the chain of S4.4c as it is stored, and the owner's word for a run of it handed on")
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                rc = s4_4c_chain.main(["--part", "d", "--dir", str(d_root), "--c", str(self.root), "--c-past", "run01"])
+            self.assertEqual((rc, words[-1], len(seen)), (0, ("run01",), 6), "and when the chain is only looked at")
+            self.assertIn("1 run(s) stored of 4; the chain: go on", said.getvalue())
             s4_4c_chain.the_part = lambda kind: (_ for _ in ()).throw(ValueError("no set"))
             with contextlib.redirect_stdout(io.StringIO()) as said:
                 rc = s4_4c_chain.main(["--part", "c", "--dir", str(self.root)])
             self.assertEqual((rc, said.getvalue().strip()), (2, "REFUSED: the sets of the part cannot be had: no set"))
         finally:
-            s4_4c_chain.drive, s4_4c_chain.board_runner, s4_4c_chain.the_part, s4_4c_chain.went_through = real_drive, real_runner, real_part, real_went
+            s4_4c_chain.drive, s4_4c_chain.board_runner, s4_4c_chain.the_part, s4_4c_chain.runs_of_c = real_drive, real_runner, real_part, real_of_c
 
     def test_the_run_script_s_own_refusal_is_asked_for(self):
         self.assertEqual(s4_4c_chain.refusal(PLACE, 1, self.root / "run00"), "")

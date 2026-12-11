@@ -3,7 +3,7 @@
 
     s4_4c_chain.py --part c --dir DIR [--past runNN ..]                       say where the chain stored in DIR stands; touches no serial port, writes nothing
     s4_4c_chain.py --part c --dir DIR --go [--runs 4,2,3] [--past runNN ..]   go on with it on the board, until every run named is stored, or it is held or halted
-    s4_4c_chain.py --part d --dir DIR --c DIR_OF_C ..                         the same for S4.4d: DIR_OF_C is where the chain of S4.4c is stored
+    s4_4c_chain.py --part d --dir DIR --c DIR_OF_C [--c-past runNN ..] ..     the same for S4.4d: DIR_OF_C is where the chain of S4.4c is stored
 
 **Which runs are made, and in what order, is the owner's to say** (`--runs`): a part has four runs, one for each
 place (host/s4_4c_states.py), and what one run shows may change what is asked of the next (section 59: where another
@@ -20,7 +20,11 @@ was given for COR1, is what the chain of S4.3 asks (host/s4_3_chain.py, `bound`,
 to git as it stands. Until then the chain is "held", which is not a halt. **No run is made twice.**
 
 **In S4.4d no run is made for a place whose run of S4.4c is not stored as one that went through** (section 49): the
-runs stored under DIR_OF_C are read as above, each by itself, and those that went through name the places.
+runs stored under DIR_OF_C are read as above, each by itself, and those that went through name the places. A run of
+S4.4c that went through and that its own chain leaves to the owner (below) names its place only with the owner's
+word for it, given here as `--c-past` with its directory under DIR_OF_C. A place whose run of S4.4c stopped at
+reading C has no run of S4.4d, and the chain of S4.4d is not kept waiting for one; a place whose run of S4.4c is
+not stored, or is left to the owner, is waited for.
 
 Then run after run of those named, as long as each went through and passes. **The chain halts, and going on is the
 owner's to say, at a run that**
@@ -38,7 +42,8 @@ nor one that stopped at reading C stays where it is until someone has looked and
 that wrote, the board is switched off and on by hand before anything else is done with it (section 13, point 7):
 the chain says so and does nothing about it.
 
-It is complete when all four runs are stored and none is left to the owner. What each run set down — what the
+It is complete when every run that is to be made is stored and none is left to the owner: in S4.4c all four; in
+S4.4d those whose run of S4.4c went through, once no place is waited for. What each run set down — what the
 design read, which bits of the frames were other than the base — is in DIR/chain.json, run by run; the chain adds
 nothing to it and takes no outcome for better than another.
 
@@ -69,6 +74,14 @@ FIRST_OF_C = ALL[0]                                       # section 49: run 1 is
 WENT, STOPPED = "went through", "stopped at reading C"
 OWNERS = "going on past it is the owner's to say (--past {name}); if the run wrote, the board is switched off and on by hand first, and the run is committed as it stands"
 NOT_FOR = "no run of S4.4d is made for a place whose run of S4.4c is not stored as one that went through (docs/s4_plan.md, section 49)"
+C_STOPPED, C_NONE = "its run of S4.4c stopped at reading C", "no run of S4.4c for its place is stored as one that stands"
+C_LEFT = "its run of S4.4c went through and is left to the owner in the chain of S4.4c (--c-past {dir})"
+SHOWS = {stc.PLACE: "for each of the four places, what one write of it by PCAP did as far as the run read: what the design read at its 32 outputs and which bits "
+                    "of the frames of two columns were other than with the registers all zero, and the same after a second write turned it back — or that "
+                    "reading C was not what was sent",
+         stc.SHIFT: "for each place a run was made for, what one write of it by PCAP did as far as the run read, and then one shift of zero, and then 32: what "
+                    "the design read at its 32 outputs and which bits of the frames of two columns were other than with the registers all zero — or that "
+                    "reading C was not what was sent"}
 
 
 def refusal(kind: str, k: int, out: Path) -> str:
@@ -187,34 +200,47 @@ def whole(sets: dict[int, dict], knowns: dict[int, dict]) -> str:
     return ""
 
 
-def went_through(c_root: Path, sets: dict[int, dict], knowns: dict[int, dict]) -> dict[int, str]:
-    """The runs of S4.4c stored under `c_root` that went through — (the run) -> its directory — each read by itself
-    and judged again. Nothing is said of the others here: the chain of S4.4c says it."""
+def runs_of_c(c_root: Path, sets: dict[int, dict], knowns: dict[int, dict], past: tuple[str, ...] = ()) -> dict[int, dict]:
+    """The runs of S4.4c stored under `c_root` that stand — (the run) -> its directory, whether it went through or
+    stopped at reading C, and whether its own chain leaves it to the owner without the owner's word (`past`: the
+    directories the owner has said to go past). Each is read by itself and judged again. Nothing is said here of a
+    run found wanting: the chain of S4.4c says it."""
     names, why = run_dirs(c_root)
     if why or whole(sets, knowns):
         return {}
     held = declared(c_root, sets[ALL[0]])
     if held["problems"]:
         return {}
-    out: dict[int, str] = {}
+    out: dict[int, dict] = {}
     for name in names:
         r = read_run(c_root / name, stc.PLACE, sets, knowns, held)
-        if not r["problems"] and r["outcome"] == WENT:
-            out.setdefault(r["run"], name)
+        if not r["problems"]:
+            out.setdefault(r["run"], {"dir": name, "outcome": r["outcome"], "left_to_the_owner": bool(r["owners"]) and name not in past})
     return out
 
 
-def assess(root: Path, kind: str, sets: dict[int, dict], knowns: dict[int, dict], past: tuple[str, ...] = (), allowed: dict[int, str] | None = None) -> dict:
+def not_for(k: int, c_runs: dict[int, dict], stored: bool = False) -> str:
+    """Why no run of S4.4d is made for the place of run k — "" if one may be. `stored`: asked of a run of S4.4d that is
+    there already: whether the owner's word was given for its run of S4.4c is then not asked again."""
+    c = c_runs.get(k)
+    if c is None:
+        return C_NONE
+    if c["outcome"] != WENT:
+        return C_STOPPED
+    return C_LEFT.format(dir=c["dir"]) if c["left_to_the_owner"] and not stored else ""
+
+
+def assess(root: Path, kind: str, sets: dict[int, dict], knowns: dict[int, dict], past: tuple[str, ...] = (), c_runs: dict[int, dict] | None = None) -> dict:
     """Where the chain stored under `root` stands: every run in the order made, each with the decision taken after
     it, and then one of — "go on", "complete", "halted" (with the reasons). `sets`: (the run) -> its set as a run is
     given it; `knowns`: what the judge of each is given; `past`: the directories of runs left to the owner, past which
-    the owner has said to go on; `allowed`, in S4.4d: the runs of S4.4c that went through."""
+    the owner has said to go on; `c_runs`, in S4.4d: the runs of S4.4c that stand (`runs_of_c`)."""
     names, why = run_dirs(root)
     there = sorted(root.iterdir()) if root.is_dir() else []
-    out: dict = {"step": STEP[kind], "runs_planned": len(ALL), "runs": [], "past": sorted(past),
+    out: dict = {"step": STEP[kind], "runs_planned": len(ALL), "runs": [], "past": sorted(set(past)),
                  "set_aside": sorted(p.name for p in there if p.is_dir() and not RUN_DIR.match(p.name))}
-    if allowed is not None:
-        out["runs_of_s4_4c_that_went_through"] = {str(k): allowed[k] for k in sorted(allowed)}
+    if c_runs is not None:
+        out["runs_of_s4_4c"] = {str(k): c_runs[k] for k in sorted(c_runs)}
 
     def halted(*why_: str) -> dict:
         out.update(state="halted", why=list(why_), after_a_halt=AFTER_A_HALT); return out
@@ -241,8 +267,8 @@ def assess(root: Path, kind: str, sets: dict[int, dict], knowns: dict[int, dict]
                 r["problems"].append(f"run {k} is stored twice, in {seen[k]} and here: a run is not made again")
             elif kind == stc.PLACE and not seen and k != FIRST_OF_C:
                 r["problems"].append(f"the first run of S4.4c is run {FIRST_OF_C} (docs/s4_plan.md, section 49); this is run {k}")
-            elif allowed is not None and k not in allowed:
-                r["problems"].append(f"run {k} is stored: {NOT_FOR}")
+            elif c_runs is not None and not_for(k, c_runs, stored=True):
+                r["problems"].append(f"run {k} is stored: {NOT_FOR}: {not_for(k, c_runs, stored=True)}")
             seen.setdefault(k, name)
         if r["problems"]:
             r["decision"] = "halt"
@@ -262,15 +288,22 @@ def assess(root: Path, kind: str, sets: dict[int, dict], knowns: dict[int, dict]
     stray = sorted(set(past) - set(left))
     if stray:
         return halted(f"--past names {stray}: the chain holds no run there that is left to the owner")
-    out["runs_not_stored"] = [k for k in ALL if k not in seen]
-    if out["runs_not_stored"]:
+    # In S4.4d a run that is not stored is one of three: it may be made; it is never made (its run of S4.4c stopped at
+    # reading C); or its place is waited for (its run of S4.4c is not stored, or is left to the owner there).
+    no_run = {k: not_for(k, c_runs) for k in ALL if k not in seen} if c_runs is not None else {}
+    out["runs_not_stored"] = [k for k in ALL if k not in seen and not no_run.get(k)]
+    if c_runs is not None:
+        out["runs_not_made"] = {str(k): why_ for k, why_ in no_run.items() if why_}
+        out["runs_waited_for"] = [k for k, why_ in no_run.items() if why_ and why_ != C_STOPPED]
+    if out["runs_not_stored"] or out.get("runs_waited_for"):
         out["state"] = "go on"
         return out
-    out["runs"][-1]["decision"] = "complete" if not out["runs"][-1]["owners"] else out["runs"][-1]["decision"]
+    if out["runs"] and not out["runs"][-1]["owners"]:
+        out["runs"][-1]["decision"] = "complete"
     out["closing"] = {"went_through": sorted(r["run"] for r in out["runs"] if r["outcome"] == WENT),
                       "stopped_at_reading_c": sorted(r["run"] for r in out["runs"] if r["outcome"] == STOPPED),
-                      "what_it_shows": "for each of the four places, what one write of it by PCAP did as far as the run read: what the design read at its 32 outputs "
-                                       "and which bits of the frames of two columns were other than with the registers all zero — or that reading C was not what was sent",
+                      "no_run": {str(k): why_ for k, why_ in no_run.items()},
+                      "what_it_shows": SHOWS[kind],
                       "what_it_cannot_show": "why a place does what it does; whether the second frame of a stream is written; anything of a frame the run does not "
                                              "read; any place but these four (docs/s4_plan.md, section 49)"}
     out["state"] = "complete"
@@ -290,7 +323,7 @@ def said_of(r: dict) -> str:
 
 
 def drive(root: Path, kind: str, sets: dict[int, dict], knowns: dict[int, dict], runner, order: tuple[int, ...] = (), past: tuple[str, ...] = (),
-          allowed: dict[int, str] | None = None, max_new: int | None = None, say=lambda *_: None, committed=committed, refuses=lambda k, out: "") -> dict:
+          c_runs: dict[int, dict] | None = None, max_new: int | None = None, say=lambda *_: None, committed=committed, refuses=lambda k, out: "") -> dict:
     """Go on with the chain: the runs of `order` that are not stored, in that order, until one halts it (or `max_new`
     runs have been added). `runner(k, out)` makes run k and leaves its files in the directory `out`. After every run
     the whole chain is assessed again from what is stored. The first run is made alone — in S4.4c it is run 1 — and a
@@ -302,15 +335,17 @@ def drive(root: Path, kind: str, sets: dict[int, dict], knowns: dict[int, dict],
     root.mkdir(parents=True, exist_ok=True)
     added = 0
     while True:
-        a = assess(root, kind, sets, knowns, past, allowed)
+        a = assess(root, kind, sets, knowns, past, c_runs)
         (root / "chain.json").write_text(json.dumps(a, indent=1) + "\n")
         if a["runs"]:
             say(said_of(a["runs"][-1]))
         if a["state"] != "go on" or (max_new is not None and added >= max_new):
             return a
-        todo = [k for k in order if k in a["runs_not_stored"]]
+        stored = {r["run"] for r in a["runs"]}
+        todo = [k for k in order if k not in stored]
         if not todo:
-            a["held"] = f"every run named is stored; of runs {a['runs_not_stored']}, which is made next is the owner's to say (--runs)"
+            a["held"] = (f"every run named is stored; of runs {a['runs_not_stored']}, which is made next is the owner's to say (--runs)" if a["runs_not_stored"] else
+                         f"every run that may be made is stored; no run is made for the others: {a['runs_not_made']}")
             (root / "chain.json").write_text(json.dumps(a, indent=1) + "\n")
             return a
         k = todo[0]
@@ -318,8 +353,8 @@ def drive(root: Path, kind: str, sets: dict[int, dict], knowns: dict[int, dict],
         blocked = True
         if kind == stc.PLACE and not a["runs"] and k != FIRST_OF_C:
             why = f"the first run of S4.4c is run {FIRST_OF_C} (docs/s4_plan.md, section 49), and run {k} was named"
-        elif allowed is not None and k not in allowed:
-            why = f"run {k}: {NOT_FOR}"
+        elif c_runs is not None and not_for(k, c_runs):
+            why = f"run {k}: {NOT_FOR}: {not_for(k, c_runs)}"
         else:
             why = ready(root, sets[k]) or refuses(k, out)
         if why:
@@ -382,24 +417,25 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--part", choices=sorted(PARTS), required=True)
     ap.add_argument("--dir", type=Path, required=True)
     ap.add_argument("--c", type=Path, help="with --part d: where the chain of S4.4c is stored")
+    ap.add_argument("--c-past", action="append", default=[], metavar="runNN", help="with --part d: a run of S4.4c that its chain leaves to the owner, taken on the owner's word")
     ap.add_argument("--go", action="store_true")
     ap.add_argument("--runs", type=runs_named, help="the runs to make, in this order, as 4,2,3; without it, run 1 of S4.4c and none of S4.4d")
     ap.add_argument("--past", action="append", default=[], metavar="runNN", help="go on past this stored run, which the chain leaves to the owner")
     ap.add_argument("--max-new", type=int, help="add at most this many runs, then stop where the chain stands")
     a = ap.parse_args(argv)
     kind = PARTS[a.part]
-    if (kind == stc.SHIFT) != (a.c is not None):
-        print("REFUSED: --c names where the chain of S4.4c is stored, and is given with --part d and only with it"); return 2
+    if (kind == stc.SHIFT) != (a.c is not None) or (a.c_past and kind != stc.SHIFT):
+        print("REFUSED: --c names where the chain of S4.4c is stored, and is given with --part d and only with it; so is --c-past"); return 2
     try:
         sets, knowns = the_part(kind)
-        allowed = went_through(a.c, *the_part(stc.PLACE)) if kind == stc.SHIFT else None
+        c_runs = runs_of_c(a.c, *the_part(stc.PLACE), tuple(a.c_past)) if kind == stc.SHIFT else None
     except (OSError, ValueError) as e:
         print(f"REFUSED: the sets of the part cannot be had: {e}"); return 2
     order = a.runs if a.runs is not None else (FIRST_OF_C,) if kind == stc.PLACE else ()
     if not a.go:
-        state = assess(a.dir, kind, sets, knowns, tuple(a.past), allowed)
+        state = assess(a.dir, kind, sets, knowns, tuple(a.past), c_runs)
     else:
-        state = drive(a.dir, kind, sets, knowns, board_runner(a.dir, kind), order, tuple(a.past), allowed, max_new=a.max_new,
+        state = drive(a.dir, kind, sets, knowns, board_runner(a.dir, kind), order, tuple(a.past), c_runs, max_new=a.max_new,
                       say=lambda line: print(line, flush=True),
                       refuses=lambda k, out: (lambda why: f"the run script refuses the run ({why})" if why else "")(refusal(kind, k, out)))
     print(json.dumps({k: v for k, v in state.items() if k != "runs"}, indent=1))

@@ -1,0 +1,27 @@
+run02: s4_4c2, the place 0x00001820/40/14 (the partner), stopped at reading C, bit 5 as said — gone past, on the owner's word
+run03: s4_4c3, the place 0x00001822/40/15 (otherwise before any shift), stopped at reading C, bit 5 as said — halt: the owner's to say
+{
+ "step": "s4_4c",
+ "runs_planned": 4,
+ "past": [
+  "run02"
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_bytes": 23392,
+  "image_crc32": "23e6e958",
+  "image_sha256": "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "6a1efe06",
+  "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+ },
+ "state": "halted",
+ "why": [
+  "run03: the run stopped at reading C of write 0: 1 bit(s) of the two frames are not what was sent, the place itself among them \u2014 an outcome section 49 names, and a stop: nothing was written after it, and the board is to be switched off and on",
+  "run03: going on past it is the owner's to say (--past run03); if the run wrote, the board is switched off and on by hand first, and the run is committed as it stands"
+ ],
+ "after_a_halt": "if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)"
+}
+HALTED — if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)
+4 run(s) stored of 4; the chain: halted

@@ -154,7 +154,7 @@ class TheStatusReadAfterARecord(unittest.TestCase):
                 self.assertEqual(b["after_records"], v["bit_5"]["shown_after_records"], f)
             if not a["bits"]:
                 self.assertEqual((v.get("bit_5") or {}).get("shown_after_records", []), [], f)
-        self.assertEqual((have, with_bit_5), (130, 85))
+        self.assertEqual((have, with_bit_5), (131, 86))
 
 
 class OverTheStoredRuns(unittest.TestCase):
@@ -175,7 +175,7 @@ class OverTheStoredRuns(unittest.TestCase):
     S4_4A = ["s4_4a_17A6/halted_at_run00/run00"] + [f"s4_4a_17A6/run{k:02d}" for k in range(8)]   # and the pass of S4.4 (2026-12-10): the run 0 at which its chain halted — the judge failed it for the counter's step, and it was set aside — and the eight runs of the pass, run 0 made again
     S4_4B = ["s4_4b_17A6/run"]                                                  # and the run of the four of S4.4 (2026-12-10): four bits of one frame turned over by writes
     S4_4C = ["s4_4c_17A6/run00", "s4_4c_17A6/run01"]                            # and runs 1 and 4 of S4.4c, in the order made (2026-12-11): one place of the shift registers turned over by a write, and turned back
-    S4_4D = ["s4_4d_17A6/run00"]                                                # and run 1 of S4.4d (2026-12-11): the place written, then one shift, then 32
+    S4_4D = ["s4_4d_17A6/run00", "s4_4d_17A6/run01"]                            # and runs 1 and 4 of S4.4d (2026-12-11): the place written, then one shift, then 32
     S4_B5 = ["s4_b5_17A6/run"]                                                  # and the run of the fours (2026-12-08): the run that asks where it shows
 
     def test_no_other_stored_run_has_such_a_bit(self) -> None:

@@ -116,6 +116,81 @@
    },
    "status_bits_other_than_bit_5": [],
    "decision": "go on"
+  },
+  {
+   "dir": "run01",
+   "run": 4,
+   "set": "s4_4d4",
+   "outcome": "went through",
+   "problems": [],
+   "owners": [],
+   "result_sha256": "33aadc1fdf6a1157e88d8f0ad6cd3bacdf6da605bcb4fce0a3294f6765f115f8",
+   "judge": "PASS",
+   "place": "0x00001821/40/0",
+   "rule": "the only place",
+   "cell": 31,
+   "other_places_of_the_cell": [],
+   "writes": 1,
+   "stopped_at_reading_c": null,
+   "set_down": {
+    "turned_over": {
+     "the_design_read_one_at": [
+      {
+       "register": 0,
+       "output": 31,
+       "seen_from_the_place": "the output itself",
+       "cell": 31
+      }
+     ],
+     "outputs_that_read_one": 1,
+     "sets_of_readings": 2,
+     "bits_of_the_frames_other_than_the_base": [
+      {
+       "frame": "0x00001821",
+       "word": 40,
+       "bit": 0,
+       "cell": 31,
+       "what": "the place written"
+      }
+     ],
+     "how_many_bits_other_than_the_base": 1,
+     "as_the_base": false
+    },
+    "one_shift": {
+     "the_design_read_one_at": [],
+     "outputs_that_read_one": 0,
+     "sets_of_readings": 2,
+     "bits_of_the_frames_other_than_the_base": [],
+     "how_many_bits_other_than_the_base": 0,
+     "as_the_base": true
+    },
+    "shifted_through": {
+     "the_design_read_one_at": [],
+     "outputs_that_read_one": 0,
+     "sets_of_readings": 2,
+     "bits_of_the_frames_other_than_the_base": [],
+     "how_many_bits_other_than_the_base": 0,
+     "as_the_base": true
+    }
+   },
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "bit_5": {
+    "as_said": true,
+    "said_after": 2,
+    "shown_after": 2,
+    "shown_where_it_was_said_quiet": [],
+    "not_shown_where_it_was_said": [],
+    "nothing_said_of_records": [],
+    "still_set_after_clearing": []
+   },
+   "status_bits_other_than_bit_5": [],
+   "decision": "complete"
   }
  ],
  "past": [],
@@ -151,14 +226,24 @@
   "design_crc32": "6a1efe06",
   "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
  },
- "runs_not_stored": [
-  4
- ],
+ "runs_not_stored": [],
  "runs_not_made": {
   "2": "its run of S4.4c stopped at reading C",
   "3": "its run of S4.4c stopped at reading C"
  },
  "runs_waited_for": [],
- "state": "go on",
- "held": "every run named is stored; of runs [4], which is made next is the owner's to say (--runs)"
+ "closing": {
+  "went_through": [
+   1,
+   4
+  ],
+  "stopped_at_reading_c": [],
+  "no_run": {
+   "2": "its run of S4.4c stopped at reading C",
+   "3": "its run of S4.4c stopped at reading C"
+  },
+  "what_it_shows": "for each place a run was made for, what one write of it by PCAP did as far as the run read, and then one shift of zero, and then 32: what the design read at its 32 outputs and which bits of the frames of two columns were other than with the registers all zero \u2014 or that reading C was not what was sent",
+  "what_it_cannot_show": "why a place does what it does; whether the second frame of a stream is written; anything of a frame the run does not read; any place but these four (docs/s4_plan.md, section 49)"
+ },
+ "state": "complete"
 }

@@ -1,0 +1,60 @@
+run00: s4_4d1, the place 0x00001821/40/15 (as it is), went through; turned_over: the design read one at 1 output(s), 2 bit(s) of the frames other than the base; one_shift: the design read one at 1 output(s), 2 bit(s) of the frames other than the base; shifted_through: the design read one at 0 output(s), 0 bit(s) of the frames other than the base, bit 5 as said — go on
+run01: s4_4d4, the place 0x00001821/40/0 (the only place), went through; turned_over: the design read one at 1 output(s), 1 bit(s) of the frames other than the base; one_shift: the design read one at 0 output(s), 0 bit(s) of the frames other than the base; shifted_through: the design read one at 0 output(s), 0 bit(s) of the frames other than the base, bit 5 as said — complete
+{
+ "step": "s4_4d",
+ "runs_planned": 4,
+ "past": [],
+ "set_aside": [],
+ "runs_of_s4_4c": {
+  "1": {
+   "dir": "run00",
+   "outcome": "went through",
+   "left_to_the_owner": false
+  },
+  "2": {
+   "dir": "run02",
+   "outcome": "stopped at reading C",
+   "left_to_the_owner": false
+  },
+  "3": {
+   "dir": "run03",
+   "outcome": "stopped at reading C",
+   "left_to_the_owner": false
+  },
+  "4": {
+   "dir": "run01",
+   "outcome": "went through",
+   "left_to_the_owner": false
+  }
+ },
+ "made_with": {
+  "image_bytes": 23392,
+  "image_crc32": "23e6e958",
+  "image_sha256": "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "6a1efe06",
+  "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+ },
+ "runs_not_stored": [],
+ "runs_not_made": {
+  "2": "its run of S4.4c stopped at reading C",
+  "3": "its run of S4.4c stopped at reading C"
+ },
+ "runs_waited_for": [],
+ "closing": {
+  "went_through": [
+   1,
+   4
+  ],
+  "stopped_at_reading_c": [],
+  "no_run": {
+   "2": "its run of S4.4c stopped at reading C",
+   "3": "its run of S4.4c stopped at reading C"
+  },
+  "what_it_shows": "for each place a run was made for, what one write of it by PCAP did as far as the run read, and then one shift of zero, and then 32: what the design read at its 32 outputs and which bits of the frames of two columns were other than with the registers all zero \u2014 or that reading C was not what was sent",
+  "what_it_cannot_show": "why a place does what it does; whether the second frame of a stream is written; anything of a frame the run does not read; any place but these four (docs/s4_plan.md, section 49)"
+ },
+ "state": "complete"
+}
+2 run(s) stored of 4; the chain: complete

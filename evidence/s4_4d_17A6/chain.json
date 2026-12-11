@@ -1,0 +1,164 @@
+{
+ "step": "s4_4d",
+ "runs_planned": 4,
+ "runs": [
+  {
+   "dir": "run00",
+   "run": 1,
+   "set": "s4_4d1",
+   "outcome": "went through",
+   "problems": [],
+   "owners": [],
+   "result_sha256": "109a1c3305b47497854c6600c065885c561a457fa6d21c5af6cfd67c6961a159",
+   "judge": "PASS",
+   "place": "0x00001821/40/15",
+   "rule": "as it is",
+   "cell": 4,
+   "other_places_of_the_cell": [
+    "0x00001820/40/14 inverted"
+   ],
+   "writes": 1,
+   "stopped_at_reading_c": null,
+   "set_down": {
+    "turned_over": {
+     "the_design_read_one_at": [
+      {
+       "register": 0,
+       "output": 4,
+       "seen_from_the_place": "the output itself",
+       "cell": 4
+      }
+     ],
+     "outputs_that_read_one": 1,
+     "sets_of_readings": 2,
+     "bits_of_the_frames_other_than_the_base": [
+      {
+       "frame": "0x00001820",
+       "word": 40,
+       "bit": 14,
+       "cell": 4,
+       "register": 0,
+       "output": 4,
+       "inverted": true,
+       "what": "another place of the output itself"
+      },
+      {
+       "frame": "0x00001821",
+       "word": 40,
+       "bit": 15,
+       "cell": 4,
+       "what": "the place written"
+      }
+     ],
+     "how_many_bits_other_than_the_base": 2,
+     "as_the_base": false
+    },
+    "one_shift": {
+     "the_design_read_one_at": [
+      {
+       "register": 0,
+       "output": 5,
+       "seen_from_the_place": "the next output of the register",
+       "cell": 5
+      }
+     ],
+     "outputs_that_read_one": 1,
+     "sets_of_readings": 2,
+     "bits_of_the_frames_other_than_the_base": [
+      {
+       "frame": "0x00001820",
+       "word": 40,
+       "bit": 13,
+       "cell": 5,
+       "register": 0,
+       "output": 5,
+       "inverted": true,
+       "what": "a place of the next output of the register"
+      },
+      {
+       "frame": "0x00001821",
+       "word": 40,
+       "bit": 14,
+       "cell": 5,
+       "register": 0,
+       "output": 5,
+       "inverted": false,
+       "what": "a place of the next output of the register"
+      }
+     ],
+     "how_many_bits_other_than_the_base": 2,
+     "as_the_base": false
+    },
+    "shifted_through": {
+     "the_design_read_one_at": [],
+     "outputs_that_read_one": 0,
+     "sets_of_readings": 2,
+     "bits_of_the_frames_other_than_the_base": [],
+     "how_many_bits_other_than_the_base": 0,
+     "as_the_base": true
+    }
+   },
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "bit_5": {
+    "as_said": true,
+    "said_after": 5,
+    "shown_after": 5,
+    "shown_where_it_was_said_quiet": [],
+    "not_shown_where_it_was_said": [],
+    "nothing_said_of_records": [],
+    "still_set_after_clearing": []
+   },
+   "status_bits_other_than_bit_5": [],
+   "decision": "go on"
+  }
+ ],
+ "past": [],
+ "set_aside": [],
+ "runs_of_s4_4c": {
+  "1": {
+   "dir": "run00",
+   "outcome": "went through",
+   "left_to_the_owner": false
+  },
+  "2": {
+   "dir": "run02",
+   "outcome": "stopped at reading C",
+   "left_to_the_owner": false
+  },
+  "3": {
+   "dir": "run03",
+   "outcome": "stopped at reading C",
+   "left_to_the_owner": false
+  },
+  "4": {
+   "dir": "run01",
+   "outcome": "went through",
+   "left_to_the_owner": false
+  }
+ },
+ "made_with": {
+  "image_bytes": 23392,
+  "image_crc32": "23e6e958",
+  "image_sha256": "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "6a1efe06",
+  "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+ },
+ "runs_not_stored": [
+  4
+ ],
+ "runs_not_made": {
+  "2": "its run of S4.4c stopped at reading C",
+  "3": "its run of S4.4c stopped at reading C"
+ },
+ "runs_waited_for": [],
+ "state": "go on",
+ "held": "every run named is stored; of runs [4], which is made next is the owner's to say (--runs)"
+}

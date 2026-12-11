@@ -253,11 +253,12 @@
     "still_set_after_clearing": []
    },
    "status_bits_other_than_bit_5": [],
-   "decision": "halt: the owner's to say"
+   "decision": "gone past, on the owner's word"
   }
  ],
  "past": [
-  "run02"
+  "run02",
+  "run03"
  ],
  "set_aside": [],
  "made_with": {
@@ -269,10 +270,19 @@
   "design_crc32": "6a1efe06",
   "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
  },
- "state": "halted",
- "why": [
-  "run03: the run stopped at reading C of write 0: 1 bit(s) of the two frames are not what was sent, the place itself among them \u2014 an outcome section 49 names, and a stop: nothing was written after it, and the board is to be switched off and on",
-  "run03: going on past it is the owner's to say (--past run03); if the run wrote, the board is switched off and on by hand first, and the run is committed as it stands"
- ],
- "after_a_halt": "if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)"
+ "runs_not_stored": [],
+ "closing": {
+  "went_through": [
+   1,
+   4
+  ],
+  "stopped_at_reading_c": [
+   2,
+   3
+  ],
+  "no_run": {},
+  "what_it_shows": "for each of the four places, what one write of it by PCAP did as far as the run read: what the design read at its 32 outputs and which bits of the frames of two columns were other than with the registers all zero, and the same after a second write turned it back \u2014 or that reading C was not what was sent",
+  "what_it_cannot_show": "why a place does what it does; whether the second frame of a stream is written; anything of a frame the run does not read; any place but these four (docs/s4_plan.md, section 49)"
+ },
+ "state": "complete"
 }

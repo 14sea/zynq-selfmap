@@ -147,6 +147,59 @@
    },
    "status_bits_other_than_bit_5": [],
    "decision": "go on"
+  },
+  {
+   "dir": "run02",
+   "run": 2,
+   "set": "s4_4c2",
+   "outcome": "stopped at reading C",
+   "problems": [],
+   "owners": [
+    "the run stopped at reading C of write 0: 1 bit(s) of the two frames are not what was sent, the place itself among them \u2014 an outcome section 49 names, and a stop: nothing was written after it, and the board is to be switched off and on"
+   ],
+   "result_sha256": "68e51eac52b10fc88232ca03bc65e906f1582d886a7dd6a1a8088cf11971ede3",
+   "judge": "FAIL",
+   "place": "0x00001820/40/14",
+   "rule": "the partner",
+   "cell": 4,
+   "other_places_of_the_cell": [
+    "0x00001821/40/15"
+   ],
+   "writes": 1,
+   "stopped_at_reading_c": {
+    "write": 0,
+    "record": 33,
+    "bits_not_as_sent": 1,
+    "listed": [
+     {
+      "frame": "0x00001820",
+      "word": 40,
+      "bit": 14,
+      "cell": 4,
+      "what": "the place written"
+     }
+    ],
+    "the_place_is_as_sent": false
+   },
+   "set_down": null,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "bit_5": {
+    "as_said": true,
+    "said_after": 0,
+    "shown_after": 0,
+    "shown_where_it_was_said_quiet": [],
+    "not_shown_where_it_was_said": [],
+    "nothing_said_of_records": [],
+    "still_set_after_clearing": []
+   },
+   "status_bits_other_than_bit_5": [],
+   "decision": "halt: the owner's to say"
   }
  ],
  "past": [],
@@ -160,10 +213,10 @@
   "design_crc32": "6a1efe06",
   "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
  },
- "runs_not_stored": [
-  2,
-  3
+ "state": "halted",
+ "why": [
+  "run02: the run stopped at reading C of write 0: 1 bit(s) of the two frames are not what was sent, the place itself among them \u2014 an outcome section 49 names, and a stop: nothing was written after it, and the board is to be switched off and on",
+  "run02: going on past it is the owner's to say (--past run02); if the run wrote, the board is switched off and on by hand first, and the run is committed as it stands"
  ],
- "state": "go on",
- "held": "every run named is stored; of runs [2, 3], which is made next is the owner's to say (--runs)"
+ "after_a_halt": "if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)"
 }

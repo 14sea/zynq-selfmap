@@ -141,12 +141,12 @@ class TheParametersARunWasGiven(unittest.TestCase):
 class EveryStoredRun(unittest.TestCase):
     def test_how_many_there_are_and_which_have_no_result(self) -> None:
         a = audit()
-        self.assertEqual(len(a), 316)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a; the two runs of S3.1, under s3a; the nineteen runs of S3.2; the run of S3.3; the nineteen runs of S3.4, part 1, and the two of part 2
+        self.assertEqual(len(a), 317)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a; the two runs of S3.1, under s3a; the nineteen runs of S3.2; the run of S3.3; the nineteen runs of S3.4, part 1, and the two of part 2
         self.assertEqual({k for k, v in a.items() if v["result"] is None}, NEVER_PULLED)
         self.assertEqual({k for k, v in a.items() if v["result"] is not None and not v["own_result"]}, RECOVERED)
         for k in RECOVERED | NEVER_PULLED:
             self.assertTrue(a[k]["stop"], f"{k}: a run without a result of its own says in its record why")
-        self.assertEqual(sum(1 for v in a.values() if v["own_result"]), 310)
+        self.assertEqual(sum(1 for v in a.values() if v["own_result"]), 311)
 
     def test_no_result_or_verdict_is_stored_that_the_audit_does_not_reach(self) -> None:
         a = audit()
@@ -172,8 +172,8 @@ class EveryStoredRun(unittest.TestCase):
             self.assertIn(v["verdict_now"], ("PASS", "FAIL"), k)
             if v["own_result"] and v["judge_in_the_record"] is not None:
                 self.assertEqual(v["judge_in_the_record"], v["verdict_now"], f"{k}: what the run script recorded of the judge")
-        self.assertEqual(collections.Counter(v["verdict_stored"] for v in a.values() if v["result"] is not None), {"PASS": 269, "FAIL": 45})
-        self.assertEqual(collections.Counter(v["verdict_now"] for v in a.values() if v["result"] is not None), {"PASS": 270, "FAIL": 44}, "the one exception")
+        self.assertEqual(collections.Counter(v["verdict_stored"] for v in a.values() if v["result"] is not None), {"PASS": 270, "FAIL": 45})
+        self.assertEqual(collections.Counter(v["verdict_now"] for v in a.values() if v["result"] is not None), {"PASS": 271, "FAIL": 44}, "the one exception")
 
     def test_the_stored_verdict_is_the_judges_word_as_it_is_now_or_an_older_form_of_it(self) -> None:
         """An older form lacks fields and has nothing else: whatever a stored verdict says, the judge says now."""
@@ -197,7 +197,7 @@ class EveryStoredRun(unittest.TestCase):
                 older[top] += 1
                 self.assertIn(top, OLDER_FORM, f"{k}: its stored verdict is not what the judge writes now")
         self.assertEqual(dict(older), OLDER_FORM)
-        self.assertEqual(sum(1 for v in a.values() if v["result"] is not None and not v["changed"] and not v["added"]), 314 - sum(OLDER_FORM.values()) - len(FAILED_BY_A_BOUND_SINCE_CHANGED))
+        self.assertEqual(sum(1 for v in a.values() if v["result"] is not None and not v["changed"] and not v["added"]), 315 - sum(OLDER_FORM.values()) - len(FAILED_BY_A_BOUND_SINCE_CHANGED))
         self.assertEqual({x for v in a.values() if v["result"] is not None for x in v["added"]}, ADDED_SINCE, "each of the additions listed is one that is met")
 
     def test_a_change_is_not_taken_for_an_addition(self) -> None:

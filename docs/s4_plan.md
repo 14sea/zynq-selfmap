@@ -5064,6 +5064,10 @@ After the second review:
 3. **`--past` covers three things**: the stop at reading C, bit 5 not as said, a status bit. *The other way:* the
    stop only, the other two staying halts with no way on, as in the pass.
 
+**The owner, 2026-12-11**, with `abb6782` and the tool's two records to hand: `--c-past` stands as it is built.
+Run 1 of S4.4c goes to the board in the session after this one. Of the three points above nothing was said;
+they stand as built until something is.
+
 ### What is next
 
 1. **The mutant tool**, on what it has not judged and on every mutant of each file changed (section 50, point
@@ -5075,7 +5079,11 @@ After the second review:
    - *Here, on `d6f472e`*: 2026-12-10T20:21:25Z to 2026-12-11T02:52:40Z, six hours and thirty-one minutes —
      **534 judged, 534 killed**, every one by its nearest tests; none survived, none broken, none stale
      (`evidence/host_checks/mutants_2026-12-10_s4_4c.txt`).
-   - *On the server*: begun 20:23:04Z, still running when this is written.
+   - *On the server*: begun 20:23:04Z, still running when this is written. **Stopped at 06:29Z on 2026-12-11,
+     on the owner's word**, the run here being over: 154 of the 534 judged, each killed, and each line the same
+     as the line of the record made here. It is no verdict of the tool — it wrote no closing lines — and is
+     stored as what it is (`evidence/host_checks/mutants_2026-12-10_s4_4c_server_stopped.txt`). The chain's 112
+     were not judged there.
    - **The chain was changed after both were begun** (the second review). Its mutants — 94 then, 112 now — are
      to be judged again by the tool in the form they have now; the 440 others are of files the change does not
      touch.

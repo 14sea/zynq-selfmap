@@ -5079,6 +5079,12 @@ After the second review:
    - **The chain was changed after both were begun** (the second review). Its mutants — 94 then, 112 now — are
      to be judged again by the tool in the form they have now; the 440 others are of files the change does not
      touch.
+   - *The chain's 112, here, on `abb6782`* (added 2026-12-11): 03:53:19Z to 06:08:20Z, two hours and fifteen
+     minutes with eight jobs — **112 judged, 112 killed**, every one by its nearest tests; none survived, none
+     broken, none stale (`evidence/host_checks/mutants_2026-12-11_s4_4c_chain.txt`). **With that the tool has
+     judged, on this machine, every mutant of the round in the form it has now, and every other mutant of the
+     run script**: 201 of the lists, the judge and the run script and the other 239 of the run script on
+     `d6f472e`, whose files `abb6782` does not change, and the chain's 112 on `abb6782`.
 2. **The review of this commit is the owner's.**
 3. On the owner's word for each, and only then: the board — **c**: `--part c --go` makes run 1 alone; it is
    stored, committed and read; the owner then names the runs to follow (`--runs`), and says so again past any run

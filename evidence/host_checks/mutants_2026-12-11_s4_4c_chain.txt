@@ -1,0 +1,144 @@
+# Every mutant of host/s4_4c_chain.py, by the tool, after the chain was changed for a second review (docs/s4_plan.md, section 60; section 50, point 12):
+#   112 of the 3,550 in the list - the chain's 94 that the tool judged on d6f472e (evidence/host_checks/mutants_2026-12-10_s4_4c.txt), 14 of them written
+#   again with the lines they mutate, and the 18 that are new.
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=8 TMPDIR=<a scratch directory on disk> python3 -B s60b_chosen.py     (run from the tree's root; the script is below)
+#   on the machine the work is done on, with eight jobs: x86_64, 20 cores, Ubuntu 24.04.5 under WSL2, Python 3.12.3, Icarus Verilog 12.0. No board.
+# started 2026-12-11T03:53:19Z on abb6782800d22f833756e0700f18c38eacbc4dcc with a working tree of nothing changed or new; eight jobs.
+# ended 2026-12-11T06:08:20Z, exit 0 (2 h 15 min; I had said an hour and a half): the unmutated tree 2,072 OK (5 skipped) and the one set of nearest tests,
+#   tests/test_s4_4c_host.py, passes (70); 112 judged, 112 killed, every one of them by its nearest tests; none survived, none broken, none stale; the eight
+#   copies restored and passing with the 2,072 tests of the unmutated tree. The tree was looked at after the run as well: at abb6782, nothing changed or new.
+# The script, s60b_chosen.py (sha256 47924b0dafe1d271c9305183e3f5f04cac106aefec3bce91344bf9083852b6d8): the tool's own main(), its choice of mutants replaced.
+#   | """The mutants of host/s4_4c_chain.py, every one, by the tool (docs/s4_plan.md, section 60): the chain was changed for
+#   | a second review after the tool had judged it. Run from the root of the tree."""
+#   | import importlib.util
+#   | import sys
+#   | from pathlib import Path
+#   |
+#   | spec = importlib.util.spec_from_file_location("mutants", Path("tests/mutants.py").resolve())
+#   | m = importlib.util.module_from_spec(spec)
+#   | spec.loader.exec_module(m)
+#   | chosen = [mu for mu in m.MUTANTS if mu[0] == "host/s4_4c_chain.py"]
+#   | assert len(chosen) == 112 and len({mu[1] for mu in chosen}) == 112 and len(m.MUTANTS) == 3550, (len(chosen), len(m.MUTANTS))
+#   | print(f"chosen: {len(chosen)} of the {len(m.MUTANTS)} in the list — every mutant of host/s4_4c_chain.py", flush=True)
+#   | m.taken = lambda only, start, end=None: chosen
+#   | sys.argv = sys.argv[:1]
+#   | sys.exit(m.main())
+# What follows is the run's output as it was written (sha256 2c170468ecba7e6fdfa45bb44cee9204f299cc1c634f565c4de4ddb5565792c1), nothing changed.
+chosen: 112 of the 3550 in the list — every mutant of host/s4_4c_chain.py
+unmutated: Ran 2072 OK (skipped=5); 0 test(s): 
+unmutated, test_s4_4c_host.py: Ran 70 OK; 0 test(s): 
+KILLED   chain s4.4c: what S4.3's chain asks of a stored run is not asked Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run record that is none is read on              Ran 70 FAILED (failures=1); 1 test(s): a_run_that_left_nothing_behind_is_a_halt [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run record that is no record is read on         Ran 70 FAILED (errors=1); 1 test(s): a_run_that_left_nothing_behind_is_a_halt [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run of the other part is taken                  Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a stage that is no string is looked up            Ran 70 FAILED (errors=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run with a restart is taken                     Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run whose prober was not started is taken       Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run the run script stopped is taken             Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run in which the run script found something is taken Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run whose card copy was not verified is taken   Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run with no stored result is read on            Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a result that is not the board's is judged        Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a result that is no whole number of words is judged Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a stored result the judge cannot read through ends the chain with a traceback Ran 70 FAILED (errors=1); 1 test(s): a_stored_result_the_judge_cannot_read_throu [test_s4_4c_host.py]
+KILLED   chain s4.4c: the run script's verdict is not held to the judge's Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: the stored verdict is not held to the judge's     Ran 70 FAILED (failures=3); 3 test(s): run_1_alone_then_the_runs_named_in_the_orde, s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: every stored run is judged as run 1               Ran 70 FAILED (failures=9, errors=1); 10 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run that fails otherwise is taken for a stop at reading C Ran 70 FAILED (failures=1); 1 test(s): a_run_that_does_not_pass_and_did_not_stop_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: a stop at reading C is taken for a run found wanting Ran 70 FAILED (failures=6); 6 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: what a run that stopped set down is given as of one that went through Ran 70 FAILED (failures=2); 2 test(s): a_passing_run_in_which_bit_5_is_not_as_said, a_stop_at_reading_c_halts_it_and_is_left_to [test_s4_4c_host.py]
+KILLED   chain s4.4c: bit 5 is counted among the bits of the status that are not bit 5 Ran 70 FAILED (failures=10, errors=4); 14 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: the status of the transfers is not looked at      Ran 70 FAILED (failures=1); 1 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le [test_s4_4c_host.py]
+KILLED   chain s4.4c: the status after a record is not looked at        Ran 70 FAILED (failures=1); 1 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run found wanting is left to the owner as well  Ran 70 FAILED (failures=1); 1 test(s): what_a_stored_run_must_show [test_s4_4c_host.py]
+KILLED   chain s4.4c: a stop at reading C is not left to the owner      Ran 70 FAILED (failures=5); 5 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: a bit of the status that is not bit 5 is not left to the owner Ran 70 FAILED (failures=1); 1 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le [test_s4_4c_host.py]
+KILLED   chain s4.4c: bit 5 not as said is not left to the owner        Ran 70 FAILED (failures=2); 2 test(s): a_passing_run_in_which_bit_5_is_not_as_said, a_run_of_s4_4c_that_is_left_to_the_owner_is [test_s4_4c_host.py]
+KILLED   chain s4.4c: what has the name of a run and is no directory is passed by Ran 70 FAILED (errors=1); 1 test(s): what_is_under_the_chain_s_directory_and_wha [test_s4_4c_host.py]
+KILLED   chain s4.4c: a gap in the run directories is passed by         Ran 70 FAILED (failures=2); 2 test(s): s4_4d_is_made_for_the_places_whose_run_of_s, what_is_under_the_chain_s_directory_and_wha [test_s4_4c_host.py]
+KILLED   chain s4.4c: a part without a set for each run is taken        Ran 70 FAILED (failures=1, errors=1); 2 test(s): s4_4d_is_made_for_the_places_whose_run_of_s, what_is_under_the_chain_s_directory_and_wha [test_s4_4c_host.py]
+KILLED   chain s4.4c: a part without what is known for each run is taken Ran 70 FAILED (errors=1); 1 test(s): what_is_under_the_chain_s_directory_and_wha [test_s4_4c_host.py]
+KILLED   chain s4.4c: sets that declare another image are taken         Ran 70 FAILED (errors=1); 1 test(s): what_is_under_the_chain_s_directory_and_wha [test_s4_4c_host.py]
+KILLED   chain s4.4c: sets that declare another design are taken        Ran 70 FAILED (errors=1); 1 test(s): what_is_under_the_chain_s_directory_and_wha [test_s4_4c_host.py]
+KILLED   chain s4.4c: runs of S4.4c: a gap in the directories of S4.4c is passed by Ran 70 FAILED (failures=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: runs of S4.4c: sets that are not a part's are taken Ran 70 FAILED (failures=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: runs of S4.4c: an image that is not the declared one is passed by Ran 70 FAILED (errors=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: more run directories than runs are read on        Ran 70 FAILED (failures=1); 1 test(s): what_is_under_the_chain_s_directory_and_wha [test_s4_4c_host.py]
+KILLED   chain s4.4c: the sets are not asked whether they are a part's  Ran 70 FAILED (errors=1); 1 test(s): what_is_under_the_chain_s_directory_and_wha [test_s4_4c_host.py]
+KILLED   chain s4.4c: an image or design that is not the declared one is passed by Ran 70 FAILED (errors=2); 2 test(s): what_is_under_the_chain_s_directory_and_wha, what_keeps_a_run_from_being_started [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run stored twice is taken                       Ran 70 FAILED (errors=1); 1 test(s): no_run_is_stored_twice [test_s4_4c_host.py]
+KILLED   chain s4.4c: the first run of S4.4c may be any                 Ran 70 FAILED (errors=1); 1 test(s): the_first_run_of_s4_4c_is_run_1 [test_s4_4c_host.py]
+KILLED   chain s4.4c: the first run of S4.4d must be run 1 too          Ran 70 FAILED (failures=1, errors=1); 2 test(s): s4_4d_is_made_for_the_places_whose_run_of_s, the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: every run of S4.4c must be run 1                  Ran 70 FAILED (failures=9, errors=1); 10 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run found wanting does not halt it              Ran 70 FAILED (failures=5, errors=3); 8 test(s): a_run_that_does_not_pass_and_did_not_stop_s, a_run_that_left_nothing_behind_is_a_halt [test_s4_4c_host.py]
+KILLED   chain s4.4c: it is not said that the directories after a halt were not looked at Ran 70 FAILED (failures=1, errors=1); 2 test(s): run_1_alone_then_the_runs_named_in_the_orde, s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: it is not said that the directories after a run left to the owner were not looked at Ran 70 FAILED (failures=1); 1 test(s): a_stop_at_reading_c_halts_it_and_is_left_to [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run left to the owner does not halt it          Ran 70 FAILED (failures=6); 6 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: it goes on past a run left to the owner without the owner's word Ran 70 FAILED (failures=5); 5 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: the owner's word for one run is taken for every run Ran 70 FAILED (failures=1, errors=1); 2 test(s): a_passing_run_in_which_bit_5_is_not_as_said, a_stop_at_reading_c_halts_it_and_is_left_to [test_s4_4c_host.py]
+KILLED   chain s4.4c: a word of the owner's for a run that is not left to the owner is passed by Ran 70 FAILED (failures=1, errors=1); 2 test(s): a_stop_at_reading_c_halts_it_and_is_left_to, the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: the closing counts the runs that stopped among those that went through Ran 70 FAILED (failures=1); 1 test(s): a_stop_at_reading_c_halts_it_and_is_left_to [test_s4_4c_host.py]
+KILLED   chain s4.4c: the closing counts the runs that went through among those that stopped Ran 70 FAILED (failures=3); 3 test(s): a_stop_at_reading_c_halts_it_and_is_left_to, run_1_alone_then_the_runs_named_in_the_orde [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run without an outcome is said to have one      Ran 70 FAILED (failures=2); 2 test(s): a_run_that_does_not_pass_and_did_not_stop_s, a_run_that_left_nothing_behind_is_a_halt [test_s4_4c_host.py]
+KILLED   chain s4.4c: bit 5 is said to be as said whatever it was       Ran 70 FAILED (failures=1); 1 test(s): a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: --max-new is not kept to                   Ran 70 FAILED (failures=1); 1 test(s): run_1_alone_then_the_runs_named_in_the_orde [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: a run made is not counted                  Ran 70 FAILED (failures=1); 1 test(s): run_1_alone_then_the_runs_named_in_the_orde [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: the runs are not made in the order named   Ran 70 FAILED (failures=3, errors=1); 4 test(s): a_stop_at_reading_c_halts_it_and_is_left_to, run_1_alone_then_the_runs_named_in_the_orde [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: the first run of S4.4c may be any          Ran 70 FAILED (errors=1); 1 test(s): the_first_run_of_s4_4c_is_run_1 [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: every run of S4.4c must be run 1           Ran 70 FAILED (failures=10, errors=2); 12 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: the first run of S4.4d must be run 1 too   Ran 70 FAILED (failures=2); 2 test(s): s4_4d_is_made_for_the_places_whose_run_of_s, the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: the image the run script would load is not asked about Ran 70 FAILED (errors=1); 1 test(s): what_keeps_a_run_from_being_started [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: the run script's own refusal is not asked for Ran 70 FAILED (errors=1); 1 test(s): what_keeps_a_run_from_being_started [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: a further run is made before the first is committed Ran 70 FAILED (failures=2, errors=1); 3 test(s): a_stop_at_reading_c_halts_it_and_is_left_to, run_1_alone_then_the_runs_named_in_the_orde [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: the first run waits for a commit of itself Ran 70 FAILED (failures=1); 1 test(s): run_1_alone_then_the_runs_named_in_the_orde [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: a run is made after one gone past that is not committed Ran 70 FAILED (failures=1); 1 test(s): a_stop_at_reading_c_halts_it_and_is_left_to [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: only the last directory asked about must be committed Ran 70 FAILED (failures=1); 1 test(s): a_stop_at_reading_c_halts_it_and_is_left_to [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: waiting for a commit is said to be a run that could not be started Ran 70 FAILED (failures=2); 2 test(s): a_stop_at_reading_c_halts_it_and_is_left_to, run_1_alone_then_the_runs_named_in_the_orde [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: the image the runs are made with is not kept with them Ran 70 FAILED (failures=1, errors=1); 2 test(s): run_1_alone_then_the_runs_named_in_the_orde, what_the_chain_says_of_a_run [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: a runner that could not begin is not said to be blocked Ran 70 FAILED (errors=1); 1 test(s): what_keeps_a_run_from_being_started [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: what holds it is not written to the chain's file Ran 70 FAILED (errors=2); 2 test(s): run_1_alone_then_the_runs_named_in_the_orde, what_keeps_a_run_from_being_started [test_s4_4c_host.py]
+KILLED   chain s4.4c: runs named: a run the part has not is taken       Ran 70 FAILED (failures=1); 1 test(s): the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: runs named: a run named twice is taken            Ran 70 FAILED (failures=1); 1 test(s): the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: without --runs S4.4d makes run 1            Ran 70 FAILED (failures=1); 1 test(s): the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: without --runs S4.4c makes no run           Ran 70 FAILED (failures=1); 1 test(s): the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: looking at a chain drives it                Ran 70 FAILED (failures=2); 2 test(s): the_command_goes_on_with_the_runs_named_and, the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: sets that cannot be had end it with a traceback Ran 70 FAILED (errors=1); 1 test(s): the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: it is not said that the chain is held       Ran 70 FAILED (failures=1); 1 test(s): the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: it is not said that the chain halted        Ran 70 FAILED (failures=2); 2 test(s): the_command_goes_on_with_the_runs_named_and, the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: a halted chain ends with no code            Ran 70 FAILED (failures=2); 2 test(s): the_command_goes_on_with_the_runs_named_and, the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: a run that could not be started ends with no code Ran 70 FAILED (failures=1); 1 test(s): the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: runs of S4.4c: a run found wanting counts         Ran 70 FAILED (failures=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: runs of S4.4c: a run left to the owner is not said to be Ran 70 FAILED (failures=2); 2 test(s): a_run_of_s4_4c_that_is_left_to_the_owner_is, s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: runs of S4.4c: the owner's word for one run is taken for every run Ran 70 FAILED (failures=2); 2 test(s): a_run_of_s4_4c_that_is_left_to_the_owner_is, s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: runs of S4.4c: a run is left to the owner whatever the owner said Ran 70 FAILED (failures=3); 3 test(s): a_run_of_s4_4c_that_is_left_to_the_owner_is, s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: not for: a place with no run of S4.4c that stands may have a run Ran 70 FAILED (failures=4); 4 test(s): a_run_of_s4_4c_that_is_left_to_the_owner_is, s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: not for: a place whose run of S4.4c stopped at reading C may have a run Ran 70 FAILED (failures=2); 2 test(s): a_run_of_s4_4c_that_is_left_to_the_owner_is, s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: not for: a place whose run of S4.4c is left to the owner may have a run without the owner's word Ran 70 FAILED (failures=1, errors=1); 2 test(s): a_run_of_s4_4c_that_is_left_to_the_owner_is, s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: not for: the owner's word is asked again of a run of S4.4d that is stored Ran 70 FAILED (failures=2); 2 test(s): a_run_of_s4_4c_that_is_left_to_the_owner_is, s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: a stored run of S4.4d for a place whose run of S4.4c did not go through is taken Ran 70 FAILED (errors=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: a word given twice is two words                   Ran 70 FAILED (failures=1); 1 test(s): a_stop_at_reading_c_halts_it_and_is_left_to [test_s4_4c_host.py]
+KILLED   chain s4.4c: a run for which none is made is offered as one to make Ran 70 FAILED (failures=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: a stored run is counted as not stored             Ran 70 FAILED (failures=3); 3 test(s): a_stop_at_reading_c_halts_it_and_is_left_to, run_1_alone_then_the_runs_named_in_the_orde [test_s4_4c_host.py]
+KILLED   chain s4.4c: a place whose run of S4.4c stopped is waited for  Ran 70 FAILED (failures=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: no place is waited for                            Ran 70 FAILED (failures=2); 2 test(s): s4_4d_is_made_for_the_places_whose_run_of_s, the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: it is not said why no run is made for a place     Ran 70 FAILED (failures=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: complete with runs not stored                     Ran 70 FAILED (failures=11, errors=8); 19 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: complete with a place waited for                  Ran 70 FAILED (failures=2); 2 test(s): s4_4d_is_made_for_the_places_whose_run_of_s, the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: the last run of a complete chain that was gone past is said to be complete Ran 70 FAILED (failures=1); 1 test(s): a_stop_at_reading_c_halts_it_and_is_left_to [test_s4_4c_host.py]
+KILLED   chain s4.4c: a chain complete with no run is asked for its last run Ran 70 FAILED (errors=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: the closing does not say for which places no run was made Ran 70 FAILED (failures=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: the closing of S4.4d says what S4.4c shows        Ran 70 FAILED (failures=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: a run that is stored is made again         Ran 70 FAILED (failures=12, errors=2); 14 test(s): a_bit_of_the_status_that_is_not_bit_5_is_le, a_passing_run_in_which_bit_5_is_not_as_said [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: runs for which none is made are offered when every run named is stored Ran 70 FAILED (failures=1); 1 test(s): s4_4d_is_made_for_the_places_whose_run_of_s [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: with no run named it is not said that it is held Ran 70 FAILED (errors=1); 1 test(s): which_runs_are_made_is_the_owner_s_to_say [test_s4_4c_host.py]
+KILLED   chain s4.4c: drive: a run of S4.4d is made for a place whose run of S4.4c did not go through Ran 70 FAILED (failures=1, errors=1); 2 test(s): s4_4d_is_made_for_the_places_whose_run_of_s, the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: S4.4d without the chain of S4.4c, or S4.4c with one, is taken Ran 70 FAILED (failures=1); 1 test(s): the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: S4.4c with a word for a run of S4.4c's chain is taken Ran 70 FAILED (failures=1); 1 test(s): the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: the owner's word is not handed on when the chain is looked at Ran 70 FAILED (failures=2); 2 test(s): the_command_goes_on_with_the_runs_named_and, the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: the owner's word is not handed on when the chain goes on Ran 70 FAILED (failures=1); 1 test(s): the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: --max-new is not handed on                  Ran 70 FAILED (failures=1); 1 test(s): the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: the runs of S4.4c are not asked for         Ran 70 FAILED (failures=1, errors=1); 2 test(s): the_command_goes_on_with_the_runs_named_and, the_command_says_where_a_chain_stands_and_t [test_s4_4c_host.py]
+KILLED   chain s4.4c: main: the owner's word for a run of S4.4c is not handed on Ran 70 FAILED (failures=1); 1 test(s): the_command_goes_on_with_the_runs_named_and [test_s4_4c_host.py]
+restored: Ran 2072 OK (skipped=5); 0 test(s):  (8 copies)
+judged by their nearest tests alone: 112; by the whole suite: 0
+112 mutants, 0 survived

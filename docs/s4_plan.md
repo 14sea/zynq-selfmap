@@ -5097,3 +5097,186 @@ they stand as built until something is.
 3. On the owner's word for each, and only then: the board — **c**: `--part c --go` makes run 1 alone; it is
    stored, committed and read; the owner then names the runs to follow (`--runs`), and says so again past any run
    the chain leaves to the owner (`--past`). **d** as a word of its own.
+
+## 61. S4.4c on the board: the places that read as they are take the write and set the output; the inverted places do not keep it (2026-12-11)
+
+The owner, 2026-12-11: "S4.4c run 1 goes on the board in the next session" — a date, not the word; and in that
+session, after the devices were looked at and what would be sent was said, "the board can be started": run 1 and no
+other (section 50, point 16). After run 1 was read and reported with section 59's recommendation: "as you
+recommend, run 4 first, then 2 and 3". After run 2 stopped and the board was to be switched off and on by hand:
+"unplugged and plugged in again, go on" — the word past run 2. After run 3 stopped, was read and reported with
+what was the owner's to say: the same words again — taken as the board switched off and on and as the word past
+run 3, and as no word for S4.4d, which was put as a question of its own.
+
+### What was done
+
+- **The check before** (18:00:19Z, `evidence/s4_4c_17A6/precheck_console.log`): the prompt, the U-Boot of
+  2026-08-01, `s2a.bit` on the card with its size, one reset, the model line, the status `a802000a` after it.
+  The adapter of the console follows any board; that it is this board's console is the prompt and the model
+  line.
+- **Run 1** (`--part c --go`, no `--runs`), 18:00:32Z to 18:02:50Z: return 0, PASS. Stored as it came and
+  committed (`4391959`) before anything of its verdict was read.
+- **Run 4** (`--runs 4`), 18:07:50Z to 18:10:05Z: return 0, PASS; committed (`c178728`), then read.
+- **Run 2** (`--runs 2`), 18:12:42Z to 18:14:10Z: return 1 — **stopped at reading C, and the chain halted**.
+  Nothing was sent after it. Committed as it stood (`fa8f311`), then read, then reported.
+- **The board switched off and on by hand** by the owner. The check after
+  (19:33:19Z, `precheck_after_run02_console.log`): the status `a802000b` before any reset — a board just
+  switched on, not the `50033004` a run leaves — and the rest as before run 1.
+- **Run 3** (`--runs 3 --past run02`), 19:33:28Z to 19:35:00Z: return 1 — **stopped at reading C, and the chain
+  halted**. Nothing was sent after it. Committed as it stood (`2de8461`), then read.
+- Before each commit only the chain's lines, the run script's three lines and the counts of fault words in the
+  console logs were read. No reply showed an exception or a restart; nothing was run again.
+- **The board switched off and on by hand a second time** by the owner; the status read after it, before any
+  reset and with no reset made (19:43:17Z, `precheck_after_run03_console.log`): `a802000b`.
+- **The chain given the owner's word past run 3** (`--go --runs 1,4,2,3 --past run02 --past run03`,
+  `past_run03.out`): every run named is stored, so none was made and nothing was sent; **the chain is
+  complete**, and `chain.json` is that.
+
+### What the runs say
+
+`evidence/s4_4c_17A6/RESULT.md` has it in full.
+
+| run | the place | what came out | section 49's outcome |
+|---|---|---|---|
+| 1 | `0x00001821`/40/15, cell 4, as it is | taken and kept; the design read register 0, output 4 turned and no other; the cell's other place `0x00001820`/40/14 turned with it; all as the base after the write back | 1 and 4; 6 |
+| 4 | `0x00001821`/40/0, cell 31, the only place | taken and kept; the design read register 0, output 31 turned and no other; no other bit of the 72 frames; all as the base after the write back | 1; 6 |
+| 2 | `0x00001820`/40/14, cell 4, inverted | the stream was sent and the transfer ended clean; reading C is reading B in every bit | 5 |
+| 3 | `0x00001822`/40/15, cell 0, inverted | the same | 5 |
+
+- **A place that reads as it is sets the output**: both that were asked took one write, the design read that
+  output and no other turned for as long as it stood, and a second write turned it back with nothing left over.
+- **The inverted place of cell 4 follows the place that reads as it is** — it showed turned in the frames read
+  after the write to the other — **and does not keep a write of its own.** So does not the inverted place of
+  cell 0 that read otherwise before any shift.
+- **Bit 5 as said (section 50, point 4)** in all four runs: after the nine records, of runs 1 and 4, in which a
+  frame of the registers was read with one place other than the stored all-zero frame, and after no other; in
+  runs 2 and 3, where no frame was ever other, after none.
+- The counter's largest step 3,468,406 to 3,480,839: under 2^24, as section 59 reckoned from the four.
+
+### Where section 59 was wrong beforehand
+
+Section 59 said: "if in run 1 the partner in `0x00001820` turns with the write, runs 2 and 3 are likely to stop
+at their first write" — because a place that follows would lie in the frames reading C reads, and reading C
+would not be what was sent. The partner did turn in run 1, and runs 2 and 3 did stop at their first write. **But
+not by that way**: in each, the other places of the cell in the two frames of reading C are as they were, and
+the one bit not as sent is the place written. What that reasoning did not weigh is the outcome section 49 lists
+as 5 and its note of general knowledge names — a place that does not keep a write. I reported the expectation to
+the owner in section 59's form before runs 2 and 3; the runs were made on it, and what they show is another
+thing than expected. Nothing in the programs rested on the expectation.
+
+### What it does not show
+
+As `RESULT.md` lists: why; whether the write to an inverted place was taken and lost, or never taken; what the
+design read after it; when the other place of cell 4 turned; the second frame of a stream; any place but these
+four — in particular the place of cell 0 that reads as it is (`0x00001823`/40/15) was not written.
+
+### Tests and what was run on the host
+
+- `tests/test_board_evidence.py`, one test more: the chain assessed again from the raw words against the sets
+  and the image kept with the runs — complete with the owner's word for both stops, as `chain.json` has it;
+  halted at run 2 without a word; halted at run 3 with the word for run 2 alone — and what each run set down, the writes, the
+  design's log, the counter under the bound, bit 5 record by record, the status.
+- `tests/test_evidence_audit.py` and `tests/test_status_seen.py`: the counts moved with each run stored, in the
+  commit that stored it — now 320 runs, 314 with a result of their own; 271 PASS and 47 FAIL as stored, 272 and
+  46 as judged now; runs 1 and 4 in the list of runs in which bit 5 shows.
+- No program was changed, so the mutant tool was not run.
+- A whole suite begun on `4391959` at 18:06:06Z was stopped by hand a minute and a half later, when the owner
+  named the next runs: nothing heavy runs here while the board is used. A second, begun at 19:41:41Z on the tree
+  with this section, was stopped the same way a minute later, when the owner's word past run 3 came and the
+  tree had to change. **The whole suite** was run once, after S4.4d, on the tree with both parts: section 62.
+
+### For the owner
+
+1. **S4.4d** is a word of its own (section 50, point 16). By section 49 it is made for the places whose run of
+   S4.4c went through: **runs 1 and 4**, the first alone. Runs 2 and 3 of S4.4d are never made; the chain of
+   S4.4d holds that itself. *(Asked and answered the same day: section 62.)*
+2. **The place of cell 0 that reads as it is** was not among the four. Whether it is asked before S4.4e — a
+   fifth place needs the lists' rule widened, tests and mutants — or left to S4.4e, which writes every place, is
+   the owner's to say. My recommendation: leave it to S4.4e.
+3. **For S4.4e** (outlined only, section 49): what the prober holds after a write to an inverted place cannot be
+   "reading C is what was sent" if these two speak for the others. That is to be settled in its proposal;
+   section 60's open point on the second frame of a stream belongs there too.
+4. The commits of the runs and this one are not pushed.
+
+## 62. S4.4d on the board: what was written moves on with a shift as a bit shifted in does (2026-12-11)
+
+The owner, 2026-12-11, asked after S4.4c was read whether S4.4d goes on the board now, with what would be sent
+said — run 1 alone, stored, committed and read; then run 4 if run 1 neither stops nor halts the chain; no run
+for the places of runs 2 and 3: "runs 1 and 4 now". That is the word for part d (section 50, point 16).
+
+### What was done
+
+- **The check before** (19:44:56Z, `evidence/s4_4d_17A6/precheck_console.log`): the prompt, the U-Boot of
+  2026-08-01, the status `a802000b` before any reset — the board switched off and on by hand after run 3 of
+  S4.4c — `s2a.bit` on the card with its size, one reset, the model line, the status `a802000a` after it.
+- **Run 1** (`--part d --dir evidence/s4_4d_17A6 --c evidence/s4_4c_17A6 --c-past run02 --c-past run03 --go
+  --runs 1`), 19:45:01Z to 19:47:32Z: return 0, PASS. Stored as it came and committed (`d3b3490`) before
+  anything of its verdict was read; then read.
+- **Run 4** (`--runs 4`), 19:50:11Z to 19:52:42Z: return 0, PASS; **the chain is complete**. Committed
+  (`f800104`), then read.
+- Before each commit only the chain's lines, the run script's three lines and the counts of fault words in the
+  console logs were read. No reply showed an exception or a restart; nothing halted; nothing was run again; no
+  piece of a result was asked for twice. Nothing else was sent to the board.
+
+### What the runs say
+
+`evidence/s4_4d_17A6/RESULT.md` has it in full.
+
+| run | the place | written | after one shift of zero | after 32 more |
+|---|---|---|---|---|
+| 1 | `0x00001821`/40/15, cell 4, as it is | the design read register 0, output 4 turned; the frames other at the place and at the cell's other place | **the design read output 5 turned and no other; the frames other at the two places of cell 5 and at no place of cell 4** | all as the base |
+| 4 | `0x00001821`/40/0, cell 31, the only place | the design read register 0, output 31 turned; the frames other at the place alone | **no output read one; no frame other than the base** | all as the base |
+
+- **The state after the write is S4.4c's**, in both runs: the same output, the same bits of the frames. Two
+  runs of each place now say the same of the write.
+- **One shift moves what was written to the next stage of the register** — where the map has two places for
+  that output, both show it — and takes it from the stage written. From output 31, the register's last, it goes
+  nowhere the run reads.
+- **32 more shifts of zero bring everything to the base**: the judge holds that, and it held.
+- **Bit 5 as said (section 50, point 4)**: after the seven records in which a frame of the registers was read
+  with one place other than the stored all-zero frame — in run 1 the state after the shift among them, at other
+  places than the state before — and after no other.
+- The counter's largest step 3,475,428 and 3,482,176, under 2^24. The shifts counted by the design: 32, 32, 33
+  and 65 at the four states' frames, as planned.
+
+**With S4.4c, for the places asked**: a place that reads as it is holds what the design reads at that output
+and what the next stage takes at a shift; a write to it is taken and behaves from then on as a bit of the
+register's own. An inverted place follows — the place that reads as it is, and after a shift the output's new
+content — and did not keep a write of its own. Section 49's note of general knowledge had named both as things
+that might be so; the runs are as that note would have them, for four places of one register, and establish no
+mechanism.
+
+### What it does not show
+
+As `RESULT.md` lists: why; where the bit written to cell 31 went; anything of an inverted place under a shift;
+the second frame of a stream; any place but these two; any shift count but one and then 32.
+
+### Tests and what was run on the host
+
+- `tests/test_board_evidence.py`, one test more (two with section 61's): the chain of S4.4d assessed again from
+  the raw words against the sets and the image kept with the runs and against the stored chain of S4.4c —
+  complete with two runs, none made for the places of runs 2 and 3, with the owner's word past S4.4c's stops
+  and without — and what each state set down, the one write, the design's log and its count of shifts, the
+  counter under the bound, bit 5 record by record, the status.
+- `tests/test_evidence_audit.py` and `tests/test_status_seen.py`: the counts moved with each run stored, in the
+  commit that stored it — now 322 runs, 316 with a result of their own; 273 PASS and 47 FAIL as stored, 274 and
+  46 as judged now; both runs in the list of runs in which bit 5 shows.
+- No program was changed, so the mutant tool was not run.
+- **The whole suite**, once, on `f800104` with both results, both listings of the status, both tests and
+  section 61: 19:57:18Z to 20:26:57Z, 2,074 tests, OK (2 skipped). **This section and the README's lines for S4.4d were written
+  after it**: no test reads the plan, the README or a `RESULT.md` of these two directories (looked for, not
+  assumed), and no test file or program changed after the suite. No board after 19:52:42Z.
+
+### Where S4.4 stands, and what is the owner's to say
+
+- **Done on the board**: a, the pass (section 57); b, the four (section 58); c, four places of the shift
+  registers written (section 61); d, the two of them that took the write, shifted (this section).
+- **S4.4e is outlined only** (section 49: every place of the shift registers, from the write side). Its
+  proposal has these to settle before anything is built: what the prober holds after a write to an inverted
+  place, where "reading C is what was sent" stops the run — the stored all-zero frames have 128 inverted places
+  (section 59), and in the image as it is each would end a run and want the board switched off and on, if the
+  two asked speak for the rest; whether the second frame of a stream is written (section 60); the place of
+  cell 0 that reads as it is, which no run has written; and a register other than register 0. A change to the
+  image is the owner's to hear first (section 50, point 11).
+- **S4.4f** (`s2b`) waits for e, as the owner said on 2026-12-09.
+- Seven commits of runs and this one are not pushed.

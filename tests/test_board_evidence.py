@@ -1940,6 +1940,232 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual((listed["bits"], listed["bits_after_records"], listed["by_run"][0]["status_words"]), ([5], [5], 590))
         self.assertFalse((d / "grade.json").exists(), "nothing was graded")
 
+    def test_the_four_runs_that_wrote_one_place_of_the_shift_registers(self) -> None:
+        """S4.4c, 2026-12-11 (docs/s4_plan.md, sections 49, 50 and 59 to 61): the four runs, in the order made — runs 1,
+        4, 2, 3 — assessed again here from the raw words of their results, against the sets and the image kept with
+        them. Runs 1 and 4 went through: the place took the write, the design read its own output turned and no other,
+        the frames were other than the base at the place — and in run 1 at the other place of its cell too — and all
+        was as the base after the write back. Runs 2 and 3 stopped at reading C of their one write: the frame was read
+        back as it was before the write, the place not turned. The chain halts at each stop and goes past it only on
+        the owner's word; with the word for both, as it was left, it is complete. Nothing was graded."""
+        import s1a_run, s4_4c_chain, s4_4c_judge, s4_4c_states, stage_designs, status_seen
+        stage_designs.stage()
+        d = ROOT / "evidence" / "s4_4c_17A6"
+        kind = s4_4c_states.PLACE
+        names = {k: s4_4c_states.set_name(kind, k) for k in range(1, 5)}
+        knowns = {k: s1a_run.known_for(n) for k, n in names.items()}
+        sets = {k: s1a_run.with_cor1(n, json.loads((d / f"expected_{n}.json").read_text()), knowns[k]) for k, n in names.items()}
+        self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest()} | {s["image_sha256"] for s in sets.values()},
+                         {"413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"})
+        self.assertEqual([hashlib.sha256((d / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest() for k in range(4)],
+                         ['4b3211dfc7a96f86232efed9b80f0229d98e5ddb3caa9856749548a5b5da6080', '1232bcb27aaa7c7fae76fa7493ccd4c6d8b1d3748ec03c8516d2127fd5b6a4f5',
+                          '68e51eac52b10fc88232ca03bc65e906f1582d886a7dd6a1a8088cf11971ede3', '5b6b965af396419a761bfc48f7ffab451b90e28f371e9138561d25801479fba4'])
+        # ---- the chain, with the owner's word past both stops (given on 2026-12-11, each after its stop): complete, as it was left
+        a = s4_4c_chain.assess(d, kind, sets, knowns, ("run02", "run03"))
+        self.assertEqual((a["state"], len(a["runs"]), a["runs_planned"], a["set_aside"], a["past"], a["runs_not_stored"]), ("complete", 4, 4, [], ["run02", "run03"], []))
+        self.assertEqual([(r["dir"], r["run"], r["set"], r["outcome"], r["judge"], r["problems"], r["decision"]) for r in a["runs"]],
+                         [("run00", 1, "s4_4c1", "went through", "PASS", [], "go on"), ("run01", 4, "s4_4c4", "went through", "PASS", [], "go on"),
+                          ("run02", 2, "s4_4c2", "stopped at reading C", "FAIL", [], "gone past, on the owner's word"),
+                          ("run03", 3, "s4_4c3", "stopped at reading C", "FAIL", [], "gone past, on the owner's word")])
+        self.assertEqual((a["closing"]["went_through"], a["closing"]["stopped_at_reading_c"], a["closing"]["no_run"]), ([1, 4], [2, 3], {}))
+        self.assertEqual(json.loads(json.dumps(a)), json.loads((d / "chain.json").read_text()), "what was written beside the runs is what the program gives now")
+        self.assertEqual(hashlib.sha256((d / "chain.json").read_bytes()).hexdigest(), "050feb761548893bfca5a710ba10d0c1be069ae92d2a19d5500dc5c8650db40c")
+        # ---- without a word it halts at run 2 and looks no further; with the word for run 2 alone it halts at run 3, as it stood before the second word
+        none = s4_4c_chain.assess(d, kind, sets, knowns)
+        self.assertEqual((none["state"], [r["dir"] for r in none["runs"]], none["runs"][-1]["decision"]), ("halted", ["run00", "run01", "run02"], "halt: the owner's to say"))
+        one = s4_4c_chain.assess(d, kind, sets, knowns, ("run02",))
+        self.assertEqual((one["state"], [r["decision"] for r in one["runs"]], len(one["why"])),
+                         ("halted", ["go on", "go on", "gone past, on the owner's word", "halt: the owner's to say"], 2))
+        self.assertTrue(one["why"][0].startswith("run03: the run stopped at reading C of write 0: 1 bit(s) of the two frames are not what was sent, the place itself among them"))
+        self.assertIn("--past run03", one["why"][1])
+        self.assertEqual([{k: v for k, v in r.items() if k not in ("decision", "owners")} for r in one["runs"]],
+                         [{k: v for k, v in r.items() if k not in ("decision", "owners")} for r in a["runs"]], "the owner's word changes nothing in what a run is found to be")
+        # ---- for S4.4d: the runs of S4.4c that stand, and for which places a run of S4.4d may be made — those of runs 1 and 4, whatever the word
+        for past, left in ((("run02", "run03"), False), (("run02",), True)):
+            c_runs = s4_4c_chain.runs_of_c(d, sets, knowns, past)
+            self.assertEqual({k: (c["dir"], c["outcome"], c["left_to_the_owner"]) for k, c in c_runs.items()},
+                             {1: ("run00", "went through", False), 4: ("run01", "went through", False),
+                              2: ("run02", "stopped at reading C", False), 3: ("run03", "stopped at reading C", left)})
+            self.assertEqual([s4_4c_chain.not_for(k, c_runs) for k in (1, 2, 3, 4)], ["", s4_4c_chain.C_STOPPED, s4_4c_chain.C_STOPPED, ""])
+        # ---- the places, by the rule from the stored map; what the registers read; bit 5 as said; no other bit of the status
+        self.assertEqual([(r["run"], r["place"], r["rule"], r["cell"], r["other_places_of_the_cell"], r["writes"]) for r in a["runs"]],
+                         [(1, "0x00001821/40/15", "as it is", 4, ["0x00001820/40/14 inverted"], 2), (4, "0x00001821/40/0", "the only place", 31, [], 2),
+                          (2, "0x00001820/40/14", "the partner", 4, ["0x00001821/40/15"], 1),
+                          (3, "0x00001822/40/15", "otherwise before any shift", 0, ["0x00001822/40/14 inverted", "0x00001823/40/15"], 1)])
+        self.assertEqual([(r["registers"], r["status_bits_other_than_bit_5"]) for r in a["runs"]],
+                         [({"IDCODE": "0x13722093", "CTL0": "0x00000501", "STAT": "0x46107ffc", "COR0": "0x02003fe5", "COR1": "0x00000000"}, [])] * 4)
+        self.assertEqual([(r["bit_5"]["as_said"], r["bit_5"]["said_after"], r["bit_5"]["shown_after"], r["bit_5"]["shown_where_it_was_said_quiet"],
+                           r["bit_5"]["not_shown_where_it_was_said"], r["bit_5"]["nothing_said_of_records"], r["bit_5"]["still_set_after_clearing"]) for r in a["runs"]],
+                         [(True, n, n, [], [], [], []) for n in (5, 4, 0, 0)])
+        # ---- the two runs that went through: the design read the place's own output turned and no other; the frames other than the base at
+        #      the place, and in run 1 at the other place of the cell; all as the base after the write back
+        went = [r["set_down"] for r in a["runs"][:2]]
+        self.assertEqual([(t["turned_over"]["the_design_read_one_at"], t["turned_over"]["sets_of_readings"], t["turned_over"]["as_the_base"]) for t in went],
+                         [([{"register": 0, "output": out, "seen_from_the_place": "the output itself", "cell": out}], 2, False) for out in (4, 31)])
+        self.assertEqual([[(b["frame"], b["word"], b["bit"], b["cell"], b["what"]) for b in t["turned_over"]["bits_of_the_frames_other_than_the_base"]] for t in went],
+                         [[("0x00001820", 40, 14, 4, "another place of the output itself"), ("0x00001821", 40, 15, 4, "the place written")],
+                          [("0x00001821", 40, 0, 31, "the place written")]])
+        self.assertEqual([(t["turned_back"]["the_design_read_one_at"], t["turned_back"]["bits_of_the_frames_other_than_the_base"], t["turned_back"]["as_the_base"]) for t in went],
+                         [([], [], True)] * 2)
+        self.assertEqual([r["set_down"] for r in a["runs"][2:]], [None, None])
+        # ---- the two that stopped: one bit of the two frames of reading C not as sent — the place itself, which read as before the write
+        self.assertEqual([r["stopped_at_reading_c"] for r in a["runs"][2:]],
+                         [{"write": 0, "record": 33, "bits_not_as_sent": 1, "the_place_is_as_sent": False,
+                           "listed": [{"frame": frame, "word": 40, "bit": bit, "cell": cell, "what": "the place written"}]}
+                          for frame, bit, cell in (("0x00001820", 14, 4), ("0x00001822", 15, 0))])
+        # ---- the stored verdicts
+        files = status_seen.verdicts(d)
+        self.assertEqual([f.parent.name for f in files], [f"run{k:02d}" for k in range(4)])
+        verdicts = [json.loads(f.read_text()) for f in files]
+        self.assertEqual([(v["verdict"], len(v["problems"]), v["run"]["run"], v["run"]["went_through"], v["run"]["a_named_outcome"], v["header"]["status"], v["header"]["records"],
+                           v["header"]["total_words"], v["header"]["int_sts_final"]) for v in verdicts],
+                         [("PASS", 0, 1, True, False, "0x1", 94, 47606, "50033004"), ("PASS", 0, 4, True, False, "0x1", 94, 47606, "50033004"),
+                          ("FAIL", 1, 2, False, True, "0xb42", 34, 18806, "50033004"), ("FAIL", 1, 3, False, True, "0xb42", 34, 18806, "50033004")])
+        # every write: readings A and B the same, the stream the plan's and sent; where the run went through, reading C is what was sent —
+        # reading B but for the one bit — and STAT after it; where it stopped, reading C is reading B in every bit, the bit at the place inverted over a zero: 1
+        self.assertEqual([[(w["entry"], w["state"], w["address"], (w["flip"]["word"], w["flip"]["bit"]), w["sent"], w["b_is_a"], w["stream_is_the_plan_s"], w["c_is_what_was_sent"],
+                            w["bit_at_the_place_before"], w["bit_at_the_place_after"], w["bits_in_which_c_is_not_b"]) for w in v["writes"]] for v in verdicts],
+                         [[(0, 1, "0x00001821", (40, 15), True, True, True, True, 0, 1, 1), (1, 2, "0x00001821", (40, 15), True, True, True, True, 1, 0, 1)],
+                          [(0, 1, "0x00001821", (40, 0), True, True, True, True, 0, 1, 1), (1, 2, "0x00001821", (40, 0), True, True, True, True, 1, 0, 1)],
+                          [(0, 1, "0x00001820", (40, 14), True, True, True, False, 1, 1, 0)],
+                          [(0, 1, "0x00001822", (40, 15), True, True, True, False, 1, 1, 0)]])
+        self.assertEqual([[(w.get("whole"), w.get("stat_after")) for w in v["writes"]] for v in verdicts],
+                         [[(True, "0x46107ffc")] * 2] * 2 + [[(None, None)]] * 2, "a write whose reading C stopped the run has no STAT read after it, and is not said to be whole")
+        self.assertEqual([[w["whole"] for w in v["table"]["writes"]] for v in verdicts], [[True, True], [True, True], [False], [False]])
+        for v in verdicts[2:]:
+            (w,) = v["writes"]
+            self.assertEqual(w["c_differs"], [{"frame": "the one written", "word": w["flip"]["word"], "bit": w["flip"]["bit"]}])
+            self.assertEqual([(r["op"], r["code"], set(r["int_sts"]), r["int_sts_after"]) for r in v["records"][30:34] if r["kind"] == "target"],
+                             [("reading A", "0x0", {"50033004"}, "50033004"), ("reading B", "0x0", {"50033004"}, "50033004"), ("reading C", "0x42", {"50033004"}, "50033004")])
+            self.assertEqual([(r["kind"], r["code"], r["sent"], r["int_sts"], r["int_sts_after"]) for r in v["records"][32:33]], [("write", "0x0", True, "50033004", "50033004")])
+        # the design, from its log: the registers shifted to all zero before the base, no shift after; the frames of each state; the counter under the part's bound
+        self.assertEqual([(v["pl"]["code"], v["pl"]["accesses"], v["pl"]["states_gone_through"], v["pl"]["shifts"], v["pl"]["shifts_when_the_frames_of_each_state_are_read"],
+                           v["pl"]["sets_of_readings_of_the_registers"], v["pl"]["counter_readings"], v["pl"]["counter_stood"], v["pl"]["counter_not_a_step_at"],
+                           v["frames"]["states_read"], v["frames"]["frames_a_state"], v["frames"]["against_the_base"], v["init_edges"]) for v in verdicts],
+                         [("0x0", 1203, 3, 32, [32, 32, 32], 6, 12, 0, [], 3, 72, 216, [])] * 2 + [("0x0", 423, 1, 32, [32], 2, 4, 0, [], 1, 72, 72, [])] * 2)
+        self.assertEqual([[(x["state"], x["writes_before"], x["how_many_read_one"]) for x in v["the_design_read"]] for v in verdicts],
+                         [[(0, 0, 0), (0, 0, 0), (1, 1, 1), (1, 1, 1), (2, 2, 0), (2, 2, 0)]] * 2 + [[(0, 0, 0), (0, 0, 0)]] * 2)
+        steps = [v["pl"]["counter_largest_step"] for v in verdicts]
+        self.assertEqual(steps, [3468406, 3480839, 3474571, 3475122])
+        self.assertLess(max(steps), s4_4c_judge.COUNTER_STEP_MAX)
+        # bit 5: in run 1 after reading C of the first write, after the two reads of the registers' frames in the state turned over — the one that
+        # holds the other place of the cell, and the one that holds the place — and after readings A and B of the write back; in run 4, whose
+        # cell has no other place, after the same but for the first of the two reads; in the runs that stopped, after no record
+        self.assertEqual([v["bit_5"]["shown_after_records"] for v in verdicts], [[33, 57, 58, 59, 60], [33, 58, 59, 60], [], []])
+        self.assertEqual([[(x["record"], x["places_other_than_stored"], x["said"]) for x in v["bit_5"]["records_with_a_frame_other_than_stored"]] for v in verdicts],
+                         [[(33, [1, 0], "raised"), (57, [0, 0, 1], "raised"), (58, [1, 0, 0], "raised"), (59, [1, 0], "raised"), (60, [1, 0], "raised")],
+                          [(33, [1, 0], "raised"), (58, [1, 0, 0], "raised"), (59, [1, 0], "raised"), (60, [1, 0], "raised")], [], []])
+        self.assertEqual([(v["records"][57]["far"], v["records"][57]["frames"], v["records"][58]["far"], v["records"][58]["frames"]) for v in verdicts[:2]],
+                         [("0x0000181e", 3, "0x00001821", 3)] * 2)
+        self.assertEqual([v["bit_5"]["said_quiet_after"] for v in verdicts], [73, 74, 27, 27])
+        # ---- the status: bit 5 and no other, in the two runs that went through; no such bit in the two that stopped
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual([{k: r[k] for k in ("status_words", "bits", "after_records")} for r in listed["by_run"]],
+                         [dict(status_seen.seen(v), after_records=status_seen.seen_after(v)) for v in verdicts])
+        self.assertEqual((listed["bits"], listed["bits_after_records"], [r["status_words"] for r in listed["by_run"]], [[b["bit"] for b in r["bits"]] for r in listed["by_run"]]),
+                         ([5], [5], [464, 464, 168, 168], [[5], [5], [], []]))
+        self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+
+    def test_the_two_runs_that_wrote_a_place_of_the_shift_registers_and_then_shifted(self) -> None:
+        """S4.4d, 2026-12-11 (docs/s4_plan.md, sections 49, 50 and 59 to 62): the two runs — runs 1 and 4, the places
+        whose run of S4.4c went through — assessed again here from the raw words of their results, against the sets
+        and the image kept with them and against the stored chain of S4.4c. The place took the write and the design
+        read its output turned; after one shift of zero the design read the next output of the register turned and
+        the frames were other than the base at that output's places — in run 4, whose output is the register's last,
+        nothing read one and no frame was other; after 32 more shifts all was as the base. For the places of runs 2
+        and 3 no run is made. Nothing was graded."""
+        import s1a_run, s4_4c_chain, s4_4c_judge, s4_4c_states, stage_designs, status_seen
+        stage_designs.stage()
+        d, c_dir = ROOT / "evidence" / "s4_4d_17A6", ROOT / "evidence" / "s4_4c_17A6"
+        kind = s4_4c_states.SHIFT
+        names = {k: s4_4c_states.set_name(kind, k) for k in range(1, 5)}
+        knowns = {k: s1a_run.known_for(n) for k, n in names.items()}
+        self.assertEqual(sorted(p.name for p in d.glob("expected_*.json")), ["expected_s4_4d1.json", "expected_s4_4d4.json"], "the sets of the runs that were made")
+        sets = {k: s1a_run.with_cor1(n, json.loads((d / f"expected_{n}.json").read_text()), knowns[k]) if (d / f"expected_{n}.json").exists() else s1a_run.set_of(n)
+                for k, n in names.items()}
+        self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest(), hashlib.sha256((c_dir / "prober.bin").read_bytes()).hexdigest()}
+                         | {s["image_sha256"] for s in sets.values()}, {"413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"})
+        self.assertEqual([hashlib.sha256((d / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest() for k in range(2)],
+                         ['109a1c3305b47497854c6600c065885c561a457fa6d21c5af6cfd67c6961a159', '33aadc1fdf6a1157e88d8f0ad6cd3bacdf6da605bcb4fce0a3294f6765f115f8'])
+        # ---- the chain of S4.4c as it is stored, with the owner's word past its two stops: runs 1 and 4 name the places
+        c_kind = s4_4c_states.PLACE
+        c_names = {k: s4_4c_states.set_name(c_kind, k) for k in range(1, 5)}
+        c_knowns = {k: s1a_run.known_for(n) for k, n in c_names.items()}
+        c_sets = {k: s1a_run.with_cor1(n, json.loads((c_dir / f"expected_{n}.json").read_text()), c_knowns[k]) for k, n in c_names.items()}
+        c_runs = s4_4c_chain.runs_of_c(c_dir, c_sets, c_knowns, ("run02", "run03"))
+        self.assertEqual({k: (c["outcome"], c["left_to_the_owner"]) for k, c in c_runs.items()},
+                         {1: ("went through", False), 4: ("went through", False), 2: ("stopped at reading C", False), 3: ("stopped at reading C", False)})
+        # ---- the chain: complete with two runs; no run is made for the places of runs 2 and 3, and none is waited for
+        a = s4_4c_chain.assess(d, kind, sets, knowns, (), c_runs)
+        self.assertEqual((a["state"], len(a["runs"]), a["runs_planned"], a["set_aside"], a["past"], a["runs_not_stored"], a["runs_waited_for"]), ("complete", 2, 4, [], [], [], []))
+        self.assertEqual(a["runs_not_made"], {"2": s4_4c_chain.C_STOPPED, "3": s4_4c_chain.C_STOPPED})
+        self.assertEqual((a["closing"]["went_through"], a["closing"]["stopped_at_reading_c"], a["closing"]["no_run"]), ([1, 4], [], {"2": s4_4c_chain.C_STOPPED, "3": s4_4c_chain.C_STOPPED}))
+        self.assertEqual([(r["dir"], r["run"], r["set"], r["outcome"], r["judge"], r["problems"], r["owners"], r["decision"]) for r in a["runs"]],
+                         [("run00", 1, "s4_4d1", "went through", "PASS", [], [], "go on"), ("run01", 4, "s4_4d4", "went through", "PASS", [], [], "complete")])
+        self.assertEqual(json.loads(json.dumps(a)), json.loads((d / "chain.json").read_text()), "what was written beside the runs is what the program gives now")
+        self.assertEqual(hashlib.sha256((d / "chain.json").read_bytes()).hexdigest(), "0f5b15eaf83566617751ae2c1567c9e6fd050f095b96d345c2ed5dca5b685fb0")
+        # without the owner's word past the stops of S4.4c the same two runs stand, and the chain is complete as well: a place whose run stopped is never waited for
+        b = s4_4c_chain.assess(d, kind, sets, knowns, (), s4_4c_chain.runs_of_c(c_dir, c_sets, c_knowns))
+        self.assertEqual((b["state"], b["runs_waited_for"], b["runs_not_made"], [r["outcome"] for r in b["runs"]]),
+                         ("complete", [], {"2": s4_4c_chain.C_STOPPED, "3": s4_4c_chain.C_STOPPED}, ["went through", "went through"]))
+        # ---- the places; the registers; bit 5 as said; no other bit of the status
+        self.assertEqual([(r["run"], r["place"], r["rule"], r["cell"], r["other_places_of_the_cell"], r["writes"], r["stopped_at_reading_c"]) for r in a["runs"]],
+                         [(1, "0x00001821/40/15", "as it is", 4, ["0x00001820/40/14 inverted"], 1, None), (4, "0x00001821/40/0", "the only place", 31, [], 1, None)])
+        self.assertEqual([(r["registers"], r["status_bits_other_than_bit_5"]) for r in a["runs"]],
+                         [({"IDCODE": "0x13722093", "CTL0": "0x00000501", "STAT": "0x46107ffc", "COR0": "0x02003fe5", "COR1": "0x00000000"}, [])] * 2)
+        self.assertEqual([(r["bit_5"]["as_said"], r["bit_5"]["said_after"], r["bit_5"]["shown_after"], r["bit_5"]["shown_where_it_was_said_quiet"],
+                           r["bit_5"]["not_shown_where_it_was_said"], r["bit_5"]["nothing_said_of_records"], r["bit_5"]["still_set_after_clearing"]) for r in a["runs"]],
+                         [(True, n, n, [], [], [], []) for n in (5, 2)])
+        # ---- what each state set down: the output itself; after one shift the next output of the register and its places — or, from the last output, nothing; then the base
+        down = [r["set_down"] for r in a["runs"]]
+        self.assertEqual([list(t) for t in down], [["turned_over", "one_shift", "shifted_through"]] * 2)
+        said = lambda t, state: ([(o["register"], o["output"], o["seen_from_the_place"]) for o in t[state]["the_design_read_one_at"]],
+                                 [(x["frame"], x["word"], x["bit"], x["cell"], x["what"]) for x in t[state]["bits_of_the_frames_other_than_the_base"]],
+                                 t[state]["sets_of_readings"], t[state]["as_the_base"])
+        self.assertEqual([said(t, "turned_over") for t in down],
+                         [([(0, 4, "the output itself")], [("0x00001820", 40, 14, 4, "another place of the output itself"), ("0x00001821", 40, 15, 4, "the place written")], 2, False),
+                          ([(0, 31, "the output itself")], [("0x00001821", 40, 0, 31, "the place written")], 2, False)])
+        self.assertEqual([said(t, "one_shift") for t in down],
+                         [([(0, 5, "the next output of the register")], [("0x00001820", 40, 13, 5, "a place of the next output of the register"),
+                                                                           ("0x00001821", 40, 14, 5, "a place of the next output of the register")], 2, False),
+                          ([], [], 2, True)])
+        self.assertEqual([said(t, "shifted_through") for t in down], [([], [], 2, True)] * 2)
+        # ---- the stored verdicts
+        files = status_seen.verdicts(d)
+        self.assertEqual([f.parent.name for f in files], ["run00", "run01"])
+        verdicts = [json.loads(f.read_text()) for f in files]
+        self.assertEqual([(v["verdict"], v["problems"], v["run"]["kind"], v["run"]["run"], v["run"]["states"], v["run"]["went_through"], v["run"]["a_named_outcome"],
+                           v["header"]["status"], v["header"]["records"], v["header"]["total_words"], v["header"]["int_sts_final"]) for v in verdicts],
+                         [("PASS", [], "shift", k, ["the base", "turned over", "one shift", "shifted through"], True, False, "0x1", 113, 57572, "50033004") for k in (1, 4)])
+        self.assertEqual([[(w["entry"], w["state"], w["address"], (w["flip"]["word"], w["flip"]["bit"]), w["sent"], w["b_is_a"], w["stream_is_the_plan_s"], w["c_is_what_was_sent"],
+                            w["whole"], w["stat_after"], w["bit_at_the_place_before"], w["bit_at_the_place_after"], w["bits_in_which_c_is_not_b"]) for w in v["writes"]] for v in verdicts],
+                         [[(0, 1, "0x00001821", (40, bit), True, True, True, True, True, "0x46107ffc", 0, 1, 1)] for bit in (15, 0)], "one write a run, whole, and none back")
+        # the design, from its log: 32 shifts before the base, one after the write, 32 more; what it read in the two sets of readings of each state
+        self.assertEqual([(v["pl"]["code"], v["pl"]["accesses"], v["pl"]["states_gone_through"], v["pl"]["shifts"], v["pl"]["shifts_when_the_frames_of_each_state_are_read"],
+                           v["pl"]["sets_of_readings_of_the_registers"], v["pl"]["counter_readings"], v["pl"]["counter_stood"], v["pl"]["counter_not_a_step_at"],
+                           v["frames"]["states_read"], v["frames"]["frames_a_state"], v["frames"]["against_the_base"], v["init_edges"]) for v in verdicts],
+                         [("0x0", 1626, 4, 65, [32, 32, 33, 65], 8, 16, 0, [], 4, 72, 288, [])] * 2)
+        self.assertEqual([[(x["state"], x["writes_before"], x["shifts_before"], x["how_many_read_one"]) for x in v["the_design_read"]] for v in verdicts],
+                         [[(0, 0, 32, 0), (0, 0, 32, 0), (1, 1, 32, 1), (1, 1, 32, 1), (2, 1, 33, one), (2, 1, 33, one), (3, 1, 65, 0), (3, 1, 65, 0)] for one in (1, 0)])
+        steps = [v["pl"]["counter_largest_step"] for v in verdicts]
+        self.assertEqual(steps, [3475428, 3482176])
+        self.assertLess(max(steps), s4_4c_judge.COUNTER_STEP_MAX)
+        # bit 5: after reading C of the write, and after each read of the registers' frames that had a place other than the base — in run 1 the two
+        # reads of the state turned over and the same two after the one shift; in run 4 the one read of the state turned over, and none after the shift
+        self.assertEqual([v["bit_5"]["shown_after_records"] for v in verdicts], [[33, 57, 58, 81, 82], [33, 58]])
+        self.assertEqual([[(x["record"], x["places_other_than_stored"], x["said"]) for x in v["bit_5"]["records_with_a_frame_other_than_stored"]] for v in verdicts],
+                         [[(33, [1, 0], "raised"), (57, [0, 0, 1], "raised"), (58, [1, 0, 0], "raised"), (81, [0, 0, 1], "raised"), (82, [1, 0, 0], "raised")],
+                          [(33, [1, 0], "raised"), (58, [1, 0, 0], "raised")]])
+        self.assertEqual([[(v["records"][i]["far"], v["records"][i]["frames"], v["records"][i]["state"]) for i in (57, 58, 81, 82)] for v in verdicts],
+                         [[("0x0000181e", 3, 1), ("0x00001821", 3, 1), ("0x0000181e", 3, 2), ("0x00001821", 3, 2)]] * 2)
+        self.assertEqual([v["bit_5"]["said_quiet_after"] for v in verdicts], [94, 97])
+        # ---- the status: bit 5 and no other
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual([{k: r[k] for k in ("status_words", "bits", "after_records")} for r in listed["by_run"]],
+                         [dict(status_seen.seen(v), after_records=status_seen.seen_after(v)) for v in verdicts])
+        self.assertEqual((listed["bits"], listed["bits_after_records"], [r["status_words"] for r in listed["by_run"]]), ([5], [5], [563, 563]))
+        self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

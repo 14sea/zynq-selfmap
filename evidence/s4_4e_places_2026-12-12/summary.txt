@@ -1,0 +1,30 @@
+256 places of 128 cells: 128 read as they are, 128 inverted
+by frame: 0x00001820 inverted: 64; 0x00001821 as it is: 64; 0x00001822 inverted: 64; 0x00001823 as it is: 64
+
+0x00001820 word 40: 32 places, inverted, registers [0, 1], 32 cells; after it 0x00001821; with another place of the cell in the two frames: 24 — {'0x00001821 as it is': 24}
+0x00001820 word 41: 32 places, inverted, registers [2, 3], 32 cells; after it 0x00001821; with another place of the cell in the two frames: 24 — {'0x00001821 as it is': 24}
+0x00001821 word 40: 32 places, as they are, registers [0, 1], 32 cells; after it 0x00001822; with another place of the cell in the two frames: 6 — {'0x00001822 inverted': 6}; cells [7, 15, 23, 39, 47, 55]
+0x00001821 word 41: 32 places, as they are, registers [2, 3], 32 cells; after it 0x00001822; with another place of the cell in the two frames: 6 — {'0x00001822 inverted': 6}; cells [71, 79, 87, 103, 111, 119]
+0x00001822 word 40: 32 places, inverted, registers [0, 1], 30 cells (cells [0, 32] twice); after it 0x00001823; with another place of the cell in the two frames: 26 — {'0x00001823 as it is': 26, '0x00001822 inverted': 4}
+0x00001822 word 41: 32 places, inverted, registers [2, 3], 30 cells (cells [64, 96] twice); after it 0x00001823; with another place of the cell in the two frames: 26 — {'0x00001823 as it is': 26, '0x00001822 inverted': 4}
+0x00001823 word 40: 32 places, as they are, registers [0, 1], 32 cells; after it 0x00001880 (not the next number); with another place of the cell in the two frames: 0
+0x00001823 word 41: 32 places, as they are, registers [2, 3], 32 cells; after it 0x00001880 (not the next number); with another place of the cell in the two frames: 0
+
+cells with 1 as it is, 0 inverted: 4 — [31, 63, 95, 127]
+cells with 1 as it is, 1 inverted: 120
+cells with 1 as it is, 2 inverted: 4 — [0, 32, 64, 96]
+
+from a place that reads as it is, -3 frame(s): 16
+from a place that reads as it is, -1 frame(s): 100
+from a place that reads as it is, +1 frame(s): 12
+from a place that reads inverted, -1 frame(s): 12
+from a place that reads inverted, +0 frame(s): 8
+from a place that reads inverted, +1 frame(s): 100
+from a place that reads inverted, +3 frame(s): 16
+
+as_it_is_with_no_other_place_of_the_cell_in_the_two_frames: 116 — {'0x00001823/40': 32, '0x00001821/40': 26, '0x00001823/41': 32, '0x00001821/41': 26}
+as_it_is_with_another_place_of_the_cell_in_the_frame_after: 12 — {'0x00001821/40': 6, '0x00001821/41': 6}; cells [7, 15, 23, 39, 47, 55, 71, 79, 87, 103, 111, 119]
+inverted: 128 — {'0x00001822/40': 32, '0x00001820/40': 32, '0x00001822/41': 32, '0x00001820/41': 32}
+
+the runs host/s4_4e_states.py makes: run 0: 0x00001821 word 40, 26 places, left out [7, 15, 23, 39, 47, 55]; run 1: 0x00001821 word 41, 26 places, left out [71, 79, 87, 103, 111, 119]; run 2: 0x00001823 word 40, 32 places, left out []; run 3: 0x00001823 word 41, 32 places, left out []
+its places are the first kind and what it leaves out is the second: True

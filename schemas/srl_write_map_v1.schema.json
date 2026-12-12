@@ -1,0 +1,439 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "srl_write_map 1 \u2014 which bit of configuration memory, written, sets which output of a probe design's shift registers",
+ "description": "zynq-selfmap, S4.4e (docs/s4_plan.md, sections 63 and 64). Written by host/s4_4e_table.py from the verdicts of the stored runs of one part and from S2.4's map. A schema of its own, as S4.3's write_map has: what is related here is a place in configuration memory and an output of a shift register as user logic addresses it, shown from the write side \u2014 the bit turned over by a write through the configuration port, the design read, the bit turned over again, the design read again. Every place of S2.4's map has an entry; a place that was not written says why not. Nothing says what a place is to the register. Closed-book: nothing in a document of this form comes from a database or from a bitstream.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "schema_version",
+  "label",
+  "what",
+  "design",
+  "round",
+  "part",
+  "the_registers_before",
+  "numbering",
+  "said_beforehand",
+  "not_said",
+  "places",
+  "held_to",
+  "counts",
+  "runs",
+  "entries"
+ ],
+ "properties": {
+  "schema": {
+   "const": "srl_write_map"
+  },
+  "schema_version": {
+   "const": 1
+  },
+  "label": {
+   "const": "closed-book"
+  },
+  "what": {
+   "type": "string"
+  },
+  "design": {
+   "type": "string",
+   "description": "the probe design whose shift registers these are (its name in its own record, pl/<name>/design.json)"
+  },
+  "round": {
+   "const": 1,
+   "description": "round 1: the places the image as it is can go through (section 63)"
+  },
+  "part": {
+   "enum": [
+    "zero",
+    "one"
+   ],
+   "description": "zero: 32 zeros shifted in first, every place from the stored content and back; one: 32 ones"
+  },
+  "the_registers_before": {
+   "type": "string"
+  },
+  "numbering": {
+   "type": "string",
+   "description": "how a cell's number is made from the design's side"
+  },
+  "said_beforehand": {
+   "type": "string",
+   "description": "what section 63 says of a place before any run, to which the state as_said refers"
+  },
+  "not_said": {
+   "type": "string",
+   "description": "what a document of this form does not claim"
+  },
+  "places": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "held_to": {
+   "type": "string",
+   "description": "where the map of S2.4 is stored whose places these are"
+  },
+  "counts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "as_said",
+    "not_as_said",
+    "not_asked",
+    "not_written"
+   ],
+   "properties": {
+    "as_said": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "not_as_said": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "not_asked": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "not_written": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "runs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "dir",
+     "run",
+     "address",
+     "word",
+     "places",
+     "result_sha256"
+    ],
+    "properties": {
+     "dir": {
+      "type": "string",
+      "pattern": "^run[0-9][0-9]$"
+     },
+     "run": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{8}$"
+     },
+     "word": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "places": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "result_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   },
+   "minItems": 1
+  },
+  "entries": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "address",
+     "cell",
+     "register",
+     "output",
+     "inverted",
+     "state"
+    ],
+    "properties": {
+     "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{8}/[0-9]+/[0-9]+$",
+      "description": "frame address / word of the frame / bit of the word"
+     },
+     "cell": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 127
+     },
+     "register": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+     },
+     "output": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 31
+     },
+     "inverted": {
+      "type": "boolean"
+     },
+     "state": {
+      "enum": [
+       "as_said",
+       "not_as_said",
+       "not_asked",
+       "not_written"
+      ],
+      "description": "as_said: written, and all that section 63 says beforehand was so. not_as_said: written, and something was otherwise (not_as_said lists what). not_asked: in a run's table, and the run did not come to both its writes. not_written: in no run of this round (why_not_written)"
+     },
+     "why_not_written": {
+      "type": "string"
+     },
+     "bit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "before_the_first_write",
+       "after_the_first_write",
+       "before_the_second_write",
+       "after_the_second_write"
+      ],
+      "properties": {
+       "before_the_first_write": {
+        "enum": [
+         0,
+         1,
+         null
+        ]
+       },
+       "after_the_first_write": {
+        "enum": [
+         0,
+         1,
+         null
+        ]
+       },
+       "before_the_second_write": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "enum": [
+          0,
+          1,
+          null
+         ]
+        }
+       },
+       "after_the_second_write": {
+        "enum": [
+         0,
+         1,
+         null
+        ]
+       }
+      }
+     },
+     "the_design_read_otherwise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "turned_over",
+       "after_the_second_write",
+       "sets_turned_over",
+       "sets_after_the_second_write"
+      ],
+      "properties": {
+       "turned_over": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "register",
+           "output",
+           "cell"
+          ],
+          "properties": {
+           "register": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+           },
+           "output": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+           },
+           "cell": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+           },
+           "seen_from_the_place": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        }
+       },
+       "after_the_second_write": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "register",
+           "output",
+           "cell"
+          ],
+          "properties": {
+           "register": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+           },
+           "output": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+           },
+           "cell": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+           },
+           "seen_from_the_place": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        }
+       },
+       "sets_turned_over": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "sets_after_the_second_write": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "description": "for each set of readings of the 32 addresses, the outputs that read otherwise than the part's value"
+     },
+     "not_as_said": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "run",
+       "writes",
+       "records"
+      ],
+      "properties": {
+       "run": {
+        "type": "string",
+        "pattern": "^run[0-9][0-9]$"
+       },
+       "writes": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        }
+       },
+       "records": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "first_write",
+         "second_write"
+        ],
+        "properties": {
+         "first_write": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "second_write": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "state": {
+         "const": "not_written"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "why_not_written"
+       ],
+       "not": {
+        "required": [
+         "evidence"
+        ]
+       }
+      },
+      "else": {
+       "required": [
+        "bit",
+        "the_design_read_otherwise",
+        "not_as_said",
+        "evidence"
+       ],
+       "not": {
+        "required": [
+         "why_not_written"
+        ]
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "state": {
+         "const": "as_said"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "not_as_said": {
+         "maxItems": 0
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

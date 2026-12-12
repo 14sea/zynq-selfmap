@@ -189,9 +189,11 @@
  *                                    it: at the next output of the register
  * Whatever is said, a shift ends it: every place then reads what its output holds, as S2.4 found them.
  * With SM_BIT5=rule, once the registers have been shifted, a frame with places of the shift registers raises bit 5
- * where one of those places reads other than it does with every output zero, and not otherwise: with nothing shifted
- * it raises it at every read, as before. That is a model of the rule proposed in section 49 and of nothing more: the
- * board read such frames quiet with every output one as well, and in the code states, which this does not give.
+ * where some of those places, and not all, read other than they do with every output zero, and not otherwise: with
+ * nothing shifted it raises it at every read, as before. So it is quiet with every output zero and with every output
+ * one (S4.4e, docs/s4_plan.md, section 63: the board read such frames quiet in both). That is a model of the rule
+ * proposed in section 49 and of nothing more: the board read such frames quiet in the code states as well, which
+ * this does not give.
  *
  * SM_DIRTY=1 (review of 5936a8e): memory holds something when the prober starts, as on a board, where the result of
  * the run before lies where this run's will. Every word then holds a word of its own, and a result that takes in a
@@ -462,13 +464,15 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
 /* SM_BIT5=rule: whether a read that takes in this frame is followed by bit 5 */
 static int raises_bit5(uint32_t far)
 {
-    unsigned i, k;
+    unsigned i, k, there = 0, other = 0;
     for (i = 0; i < n_srl_places; i++)
         if (srl_place[i].far == far) {
             if (!pl_srl_shifts) return 1;                /* nothing shifted: as loaded, every read of such a frame raised it */
+            there++;                                     /* shifted: the places that read other than with every output zero */
             if (((srl_place[i].mem < 4u ? pl_srl[srl_place[i].addr] >> srl_place[i].mem : pl_srl[0] >> (srl_place[i].mem - 4u)) & 1u) ^ srl_px[i])
-                return 1;                                /* shifted: a place that reads other than with every output zero */
+                other++;
         }
+    if (other && other < there) return 1;                /* some, and not all: neither as with every output zero nor as with every output one */
     for (i = 0; i < n_frames; i++)
         if (f_far[i] == far) {
             uint32_t left[FRAME_WORDS]; unsigned q, j;

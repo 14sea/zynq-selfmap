@@ -5627,3 +5627,65 @@ it asks nothing of what a write did.
     S4.4e writes no bit that S2 did not locate. **S4.4f** is decided when e is in.
 
 If this is agreed, round 1 is built in the order above and its "as built" section is what the owner sees next.
+
+## 64. Decisions on S4.4e (owner, 2026-12-12)
+
+The owner read section 63 the same day: **all eighteen points as recommended**, and `389ea59` pushed on his word
+(`origin/main` is that commit). So:
+
+1. **Two rounds**: the 116 with the image as it is; then the image changed in one thing, for the 12 and the 128.
+2. **Round 2 is made: the image changes** (section 50, point 11, heard first and agreed).
+3. **Round 1's runs**: four, S4.3's shape with S4.4c's base; 26, 26, 32 and 32 places; a place left out by the
+   rule of section 63.
+4. **Two parts**: the registers all zero, and all one.
+5. **The registers' outputs after a write are recorded and compared by the judge with what is said beforehand**;
+   a place not as said passes, is listed, and halts the chain for the owner.
+6. **What is said beforehand** for round 1: the four statements of section 63.
+7. **Bit 5** by section 50's rule, the base being the part's stored frames; the address of the second frame from
+   the census.
+8. **The chain** with `--past`; **the document** with a schema of its own, naming for each place not written why
+   not.
+9. **The change to the image**: at reading C, bits the block names for that write are set down and not held;
+   everything else of a write as it is; a block of the old form taken as today.
+10. **What is named**: by entry, the places of the written cell in the two frames — the place itself only where
+    it is inverted.
+11. **The new image shown to be the old**: `s4_4c1` made again and held to the stored run; the old-form stop on
+    the twin only.
+12. **Round 2's runs**: two for the twelve, four for the inverted places; an inverted place flipped twice. A part
+    with the registers all one is decided when part 1 is read.
+13. **Round 2 is built after round 1 is read**; its "as built" section and its review come before any board.
+14. **Whether the second frame of a stream is written is not asked in S4.4e.**
+15. **The place of cell 0 that reads as it is** is written in run 2 of round 1.
+16. **Mutants**: the new ones and every mutant of each file changed, by the tool before the board; where it runs
+    is put to the owner when each round's list is known. An external review of each "as built" commit is the
+    owner's to ask for.
+17. **The scratch counts of section 63 go on file as a script and its record** with round 1's build.
+18. **A word for the board for each**: round 1, part 1 (run 0 alone, committed and read, then runs 1 to 3); round
+    1, part 2; the set made again with the new image; round 2. No grading. S4.4f is decided when e is in.
+
+**No word for the board has been given.** The host side of round 1 is built next.
+
+### The owner's question: where could the second frame still be told?
+
+With point 14 agreed the owner asked where, after this, it could be told at all whether the second frame of a
+stream is written. What was answered:
+
+- **Not by any run that sends the second frame as read with the design at rest.** Such a run reads the same
+  whether the frame is written or not. That is every run of S4 so far and every run of S4.4e in both rounds —
+  the twelve too: a place that follows its output reads so either way.
+- **By a part of its own with one flip in the second frame** (section 3 relaxed for that part, and the image
+  allowing such a flip): a cell of the RAM in `0x00401221`, sent as the second frame of a stream at
+  `0x00401220` whose first frame is as read. Cells of the RAM keep a write and the design reads them (S4.3: 256
+  of 256), so either answer is clean — the design reads that cell turned, or reading C has the second frame as
+  reading B had it and the design reads nothing. The second answer leaves a bit of reading C not as sent, which
+  round 2's change lets a block name. **So the cheap moment is the image of round 2**: one build, the prober's
+  mutants judged once. After that it is a change to the image of its own.
+- **In S5, if S5 wants more than one changed frame in a stream**; it would have to be answered there first. If
+  S5 keeps to one changed frame a stream, nothing needs it.
+- **Indirectly**, with nothing sent otherwise than read: the address register read between the transfer and
+  reading C says how far the device's address went on. That is a change to the image as well, and it tells of
+  the address and not of the data. Not advised.
+- **What is to be expected**: section 2 has it as general knowledge of the family that the last frame sent
+  stays in a buffer and is not written. No program leans on it, and no run here has asked.
+
+Nothing is decided by the question. If the owner wants the part, the time to say so is before round 2 is built.

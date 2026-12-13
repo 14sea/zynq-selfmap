@@ -5974,3 +5974,27 @@ against what `host/s4_4e_states.py` gives, which is what the runs rest on.
 4. **Pushes**: `c70f15a` (section 64) and this commit are local.
 
 Round 2 is not begun (point 13).
+
+## 66. The mutant tool on round 1 of S4.4e: 575 judged, 575 killed (2026-12-13)
+
+**The owner, 2026-12-12**, on the three things section 65 left: the two commits are pushed (`c70f15a`,
+`b5bf374`; origin is at `b5bf374`); the tool runs on this machine with eight jobs, and a copy of the run on a
+Colab machine beside it — whichever ends first, the other is shut. Of a further review nothing was said, and no
+word for the board is given.
+
+- **What was judged** (section 63, point 16): the 331 mutants of this step, which the tool had not judged, and
+  the other 244 of `host/s1a_run.py`, the one file with mutants that the step changed — 575 of the 3,881 in the
+  list, on `b5bf374` with nothing changed or new in the tree.
+- **On this machine**, eight jobs, 2026-12-12T16:28:12Z to 2026-12-13T00:40:50Z (8 h 13 min; I had told the
+  owner three to four hours, then, from the run of section 60, six to seven): the unmutated tree 2,140 OK and
+  the 26 sets of nearest tests pass; **575 killed, each by its nearest tests**; none survived, none broken, none
+  stale; the eight copies restored and passing. `evidence/host_checks/mutants_2026-12-12_s4_4e.txt`.
+- **On the Colab machine**, twelve jobs, begun 16:39:23Z and stopped at 00:43Z, the run here being over, as the
+  owner had said: by then it had judged all 575, each killed, each line the same as the line of the record made
+  here, and was restoring its copies. It wrote no closing lines, so it is no verdict of the tool, and it is
+  stored as what it is (`evidence/host_checks/mutants_2026-12-12_s4_4e_colab_stopped.txt`). The machine is shut.
+- The 311 mutants my own screening had not gone over again after the test file changed (section 65) are among
+  those the tool killed.
+
+What is left before the board is the owner's: a further review, if one is wanted, and the word for round 1,
+part 1 — run 0 alone, committed and read, then runs 1 to 3 (point 18).

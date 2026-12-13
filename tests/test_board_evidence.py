@@ -2166,6 +2166,151 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual((listed["bits"], listed["bits_after_records"], [r["status_words"] for r in listed["by_run"]]), ([5], [5], [563, 563]))
         self.assertFalse((d / "grade.json").exists(), "nothing was graded")
 
+    def test_the_eight_runs_that_wrote_the_places_of_the_shift_registers_that_read_as_they_are(self) -> None:
+        """S4.4e, round 1, 2026-12-13 (docs/s4_plan.md, sections 63 to 67): both parts — the registers all zero, and all
+        one — four runs each, assessed again here from the raw words of their results, against the sets and the image
+        kept with them. Every run went through. Each of the 116 places the round takes was turned over by a write and
+        turned back by a second, and each is as section 63 says beforehand: while it was turned over the design read
+        that output otherwise and no other, after the second write every output read the part's value. The frames
+        read with a run's last place turned over are other than the stored ones at that place and, where its cell has
+        another place, at that one too. Bit 5 after exactly the records said. Each chain is complete and its
+        description says 116 as said and 140 not written. Nothing was graded."""
+        import s1a_run, s4_1_states, s4_4e_chain, s4_4e_judge, s4_4e_states, stage_designs, status_seen
+        stage_designs.stage()
+        image = "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"
+        stored = {"zero": ("s4_4e_round1_part1_17A6", 0,
+                           ["5fce6c2cfad05cf32661f92b6a6c30d0ea1723090ccb3ed644777006b5c11726", "f7f32da17bc1614c44edfa3e7bf98c012bdf3facedc8a1de6dde32e9ffb266ee",
+                            "60c390ad8a85424f3765487b3c43a343e816c564cb8d18e9a5f0391487916eac", "7d42e777e1aae156f007f1b39761059caa89b950aaea064073ff9bdc527c6362"],
+                           "2b95bc9498be5a824f96718e5b1ce26cf13de14a85f54a85638e061df18b6b5b", "eeda942716eb8b4ea3528307e0e0c7c021328a63256b077319f1e26f429db2c5",
+                           [3475111, 3482118, 4871694, 4880828]),
+                  "one": ("s4_4e_round1_part2_17A6", 1,
+                          ["7b45c3d1364163f2af222e7aa22476f670e5109e61d57e445881c395d2fd0103", "5bc666f5ca2a575c1eeba74aec7a64629b9c9ed5f9c8f28a0f4a16605b093c82",
+                           "7e7545802b20e5a5d73b531d94f1d6981093ff9d939ac0a89f6a869929f9753f", "026ee9898d21578c1b01bc647b1c177afbab2fe094f10b7dce16246de41592e3"],
+                          "ad8c06c03c1d2d0509b09692b6b7e6f06831f310e2628d70cad59a0f92f7a747", "314f964e865d2a576b3a05c41e90ffa9a0d6caa5d8bc1c943cf41a6d85274930",
+                          [3481931, 3475258, 4880556, 4871647])}
+        self.assertEqual(tuple(stored), s4_4e_states.PARTS)
+        left_out = [[7, 15, 23, 39, 47, 55], [71, 79, 87, 103, 111, 119], [], []]
+        # of each run: the frame and the word, how many places, the last place — its cell, its bit, and the other place of its cell that the run's reads take in
+        shape = [("0x00001821", 40, 26, 63, 16, None), ("0x00001821", 41, 26, 127, 16, None),
+                 ("0x00001823", 40, 32, 59, 16, ("0x00001820", 40, 19, 1, 27)), ("0x00001823", 41, 32, 123, 16, ("0x00001820", 41, 19, 3, 27))]
+        for part, (name, value, shas, chain_sha, map_sha, steps) in stored.items():
+            with self.subTest(part=part):
+                d = ROOT / "evidence" / name
+                names = [s4_4e_states.set_name(part, k) for k in range(4)]
+                knowns = [s1a_run.known_for(n) for n in names]
+                self.assertEqual(sorted(p.name for p in d.glob("expected_*.json")), [f"expected_{n}.json" for n in names], "the sets of the runs that were made")
+                sets = [s1a_run.with_cor1(n, json.loads((d / f"expected_{n}.json").read_text()), kn) for n, kn in zip(names, knowns)]
+                self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest()} | {s["image_sha256"] for s in sets}, {image})
+                self.assertEqual([hashlib.sha256((d / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest() for k in range(4)], shas)
+                # ---- the chain: complete, with no word of the owner's needed past any run, as it was left
+                a = s4_4e_chain.assess(d, part, sets, knowns)
+                self.assertEqual((a["state"], len(a["runs"]), a["runs_planned"], a["set_aside"], a["past"]), ("complete", 4, 4, [], []))
+                self.assertEqual([(r["dir"], r["run"], r["set"], r["outcome"], r["judge"], r["problems"], r["owners"], r["decision"], r["result_sha256"]) for r in a["runs"]],
+                                 [(f"run{k:02d}", k, names[k], "went through", "PASS", [], [], "go on" if k < 3 else "complete", shas[k]) for k in range(4)])
+                self.assertEqual([(r["address"], r["word"], r["places"], r["left_out"], r["places_asked"], r["places_as_said"], r["places_not_as_said"],
+                                   r["the_frames_with_the_last_place_turned_over_are_as_said"], r["every_place_as_said"], r["writes"], r["stopped_at_reading_c"]) for r in a["runs"]],
+                                 [(far, word, n, left_out[k], n, n, [], True, True, 2 * n, None) for k, (far, word, n, *_) in enumerate(shape)])
+                self.assertEqual(json.loads(json.dumps(s4_4e_chain.written(a))), json.loads((d / "chain.json").read_text()), "what was written beside the runs is what the program gives now")
+                self.assertEqual(hashlib.sha256((d / "chain.json").read_bytes()).hexdigest(), chain_sha)
+                closing = a["closing"]
+                self.assertEqual((closing["problems"], closing["places"], closing["in_a_table"], closing["counts"], closing["went_through"], closing["stopped_at_reading_c"]),
+                                 ([], 256, 116, {"as_said": 116, "not_as_said": 0, "not_asked": 0, "not_written": 140}, [0, 1, 2, 3], []))
+                # ---- the description written beside the runs: what the program writes now; 116 as said, and of the 140 not written 128 inverted and 12 with
+                #      another place of their cell in the two frames a write reads back
+                described = json.loads((d / "srl_write_map.json").read_text())
+                self.assertEqual(described, json.loads(json.dumps(s4_4e_chain.write_map_file(a, part, knowns, s4_4e_judge.named(s4_1_states.SRL_MAP)))))
+                self.assertEqual(hashlib.sha256((d / "srl_write_map.json").read_bytes()).hexdigest(), map_sha)
+                self.assertEqual((described["part"], described["round"], described["places"], described["counts"], [(r["dir"], r["result_sha256"]) for r in described["runs"]]),
+                                 (part, 1, 256, closing["counts"], [(f"run{k:02d}", shas[k]) for k in range(4)]))
+                entries = described["entries"]
+                self.assertEqual((len(entries), sum(e["state"] == "as_said" for e in entries), sum(e["state"] == "not_written" and e["inverted"] for e in entries),
+                                  sorted(e["cell"] for e in entries if e["state"] == "not_written" and not e["inverted"])),
+                                 (256, 116, 128, sorted(left_out[0] + left_out[1])))
+                self.assertEqual({e["inverted"] for e in entries if e["state"] == "as_said"}, {False})
+                # ---- the registers, the status, bit 5 and the counter, as the chain has them of each run
+                self.assertEqual([(r["registers"], r["status_bits_other_than_bit_5"]) for r in a["runs"]],
+                                 [({"IDCODE": "0x13722093", "CTL0": "0x00000501", "STAT": "0x46107ffc", "COR0": "0x02003fe5", "COR1": "0x00000000"}, [])] * 4)
+                self.assertEqual([(r["bit_5"]["as_said"], r["bit_5"]["said_after"], r["bit_5"]["shown_after"], r["bit_5"]["shown_where_it_was_said_quiet"],
+                                   r["bit_5"]["not_shown_where_it_was_said"], r["bit_5"]["nothing_said_of_records"], r["bit_5"]["still_set_after_clearing"]) for r in a["runs"]],
+                                 [(True, n, n, [], [], [], []) for n in (79, 79, 98, 98)])
+                self.assertEqual([r["counter_largest_step"] for r in a["runs"]], steps)
+                self.assertLess(max(steps), s4_4e_judge.COUNTER_STEP_MAX)
+                # ---- the stored verdicts
+                files = status_seen.verdicts(d)
+                self.assertEqual([f.parent.name for f in files], [f"run{k:02d}" for k in range(4)])
+                verdicts = [json.loads(f.read_text()) for f in files]
+                self.assertEqual([(v["verdict"], v["problems"], v["run"]["part"], v["run"]["value"], v["run"]["run"], v["run"]["went_through"], v["run"]["a_named_outcome"],
+                                   v["header"]["status"], v["header"]["records"], v["header"]["total_words"], v["header"]["anomalies"], v["header"]["int_sts_final"]) for v in verdicts],
+                                 [("PASS", [], part, value, k, True, False, "0x1", records, words, 0, "50033004")
+                                  for k, (records, words) in enumerate([(344, 187886), (344, 187886), (434, 235766), (434, 235766)])])
+                self.assertEqual([(v["run"]["address_after"], v["run"]["the_address_after_is_in_another_column"]) for v in verdicts],
+                                 [("0x00001822", False)] * 2 + [("0x00001880", True)] * 2, "the second frame of a write, from the census")
+                # every write whole: readings A and B the same, the stream the plan's and sent, reading C what was sent — reading B but for the one bit — and STAT after it
+                for v, (far, word, n, *_) in zip(verdicts, shape):
+                    self.assertEqual(len(v["writes"]), 2 * n)
+                    self.assertEqual({(w["address"], w["flip"]["word"], w["sent"], w["b_is_a"], w["stream_is_the_plan_s"], w["c_is_what_was_sent"], w["stat_after"], w["whole"],
+                                       w["bits_in_which_c_is_not_b"]) for w in v["writes"]}, {(far, word, True, True, True, True, "0x46107ffc", True, 1)})
+                    self.assertEqual([(w["entry"], w["bit_at_the_place_before"], w["bit_at_the_place_after"]) for w in v["writes"]],
+                                     [(i, value ^ (i & 1), value ^ (i & 1) ^ 1) for i in range(2 * n)], "each place turned over by its first write and back by its second")
+                    self.assertEqual([w["flip"]["bit"] for w in v["writes"][0::2]], [w["flip"]["bit"] for w in v["writes"][1::2]])
+                    self.assertEqual(len({w["flip"]["bit"] for w in v["writes"]}), n)
+                # the table of each run: every place asked and as said; the bit at the place the part's value, turned, turned, the part's value; while it was
+                # turned over the design read the place's own output otherwise and no other, in every set of readings; after the second write, none
+                for k, (v, (far, word, n, last, last_bit, other)) in enumerate(zip(verdicts, shape)):
+                    rows = v["table"]
+                    self.assertEqual((len(rows), v["run"]["places"], v["run"]["left_out"]), (n, [r["cell"] for r in rows], left_out[k]))
+                    self.assertFalse(set(left_out[k]) & {r["cell"] for r in rows})
+                    self.assertEqual({(r["address"].rsplit("/", 1)[0], r["inverted"], r["asked"], r["as_said"], tuple(r["not_as_said"])) for r in rows}, {(f"{far}/{word}", False, True, True, ())})
+                    self.assertEqual({json.dumps(r["bit"], sort_keys=True) for r in rows},
+                                     {json.dumps({"before_the_first_write": value, "after_the_first_write": value ^ 1, "before_the_second_write": [value ^ 1] * 2,
+                                                  "after_the_second_write": value}, sort_keys=True)})
+                    for r in rows:
+                        turned = r["the_design_read_otherwise"]
+                        self.assertEqual(turned["turned_over"], [[{"register": r["register"], "output": r["output"], "cell": r["cell"], "seen_from_the_place": "the output itself"}]]
+                                         * turned["sets_turned_over"], r["cell"])
+                        self.assertEqual(turned["after_the_second_write"], [[]] * turned["sets_after_the_second_write"], r["cell"])
+                        self.assertEqual((turned["sets_turned_over"], turned["sets_after_the_second_write"]), (3, 2) if r["cell"] == last else (1, 1), r["cell"])
+                    self.assertEqual((rows[-1]["cell"], rows[-1]["address"]), (last, f"{far}/{word}/{last_bit}"))
+                    # the frames: as the stored ones of the part's value in the first state and in the last; with the run's last place turned over, other at
+                    # that place — and in runs 2 and 3 at the inverted place of its cell, in a frame no reading C takes in — and nowhere else
+                    f = v["frames"]
+                    self.assertEqual((f["states_read"], f["frames_a_state"], f["against_the_base"], [(x["name"], x["bits_other_than_the_base"]) for x in f["states"]]),
+                                     (3, 72 if k < 2 else 100, 216 if k < 2 else 300, [("the base", 0), ("the places", 1 if other is None else 2), ("after", 0)]))
+                    listed = [(b["frame"], b["word"], b["bit"], b["cell"], b["what"]) for b in f["states"][1]["listed"]]
+                    self.assertEqual(listed, ([] if other is None else [(other[0], other[1], other[2], last, "another place of the output itself")])
+                                     + [(far, word, last_bit, last, "the place written")])
+                    if other is not None:
+                        (b,) = [b for b in f["states"][1]["listed"] if b["what"] != "the place written"]
+                        self.assertEqual((b["register"], b["output"], b["inverted"]), (other[3], other[4], True))
+                    self.assertEqual(f["with_the_last_place_turned_over"], {"cell": last, "said_other_than_the_base": len(listed), "other_than_the_base": len(listed), "as_said": True})
+                # the design, from its log: 32 shifts of the part's value before the base and none after; no write of the RAM; the counter never stood
+                self.assertEqual([(v["pl"]["code"], v["pl"]["accesses"], v["pl"]["states_gone_through"], v["pl"]["shifts"], v["pl"]["shifts_when_the_frames_of_each_state_are_read"],
+                                   v["pl"]["sets_of_readings_of_the_registers"], v["pl"]["counter_readings"], v["pl"]["counter_stood"], v["pl"]["counter_not_a_step_at"], v["init_edges"])
+                                  for v in verdicts],
+                                 [("0x0", 11343, 3, 32, [32, 32, 32], 58, 116, 0, [], [])] * 2 + [("0x0", 13683, 3, 32, [32, 32, 32], 70, 140, 0, [], [])] * 2)
+                # bit 5: after reading C of each first write and readings A and B of each second (three a place), and after each read of the list that holds
+                # a frame with a place turned over — one in runs 0 and 1, two in runs 2 and 3 — and after no other record; cleared each time
+                for v, (far, word, n, last, last_bit, other) in zip(verdicts, shape):
+                    b = v["bit_5"]
+                    by_write = [rec for w in v["writes"] for rec in ((w["records"][3],) if w["entry"] % 2 == 0 else tuple(w["records"][:2]))]
+                    reads = sorted(set(b["shown_after_records"]) - set(by_write))
+                    self.assertEqual((b["shown_after_records"], b["cleared_after_records"], b["still_set_after_clearing"]), (b["said_to_show_after_records"], b["shown_after_records"], []))
+                    self.assertEqual((len(by_write), set(by_write) <= set(b["shown_after_records"]), len(reads)), (3 * n, True, 1 if other is None else 2))
+                    self.assertEqual([(v["records"][i]["far"], v["records"][i]["frames"], v["records"][i]["state"]) for i in reads],
+                                     ([] if other is None else [("0x0000181e", 3, 1)]) + [("0x00001821", 3, 1)])
+                    self.assertEqual((b["said_quiet_after"], b["nothing_said_of_records"], b["shown_where_it_was_said_quiet"], b["not_shown_where_it_was_said"], b["shown_where_nothing_was_said"]),
+                                     (149 if other is None else 196, [], [], [], []))
+                # ---- the status: bit 5 and no other
+                seen = json.loads((d / "status_seen.json").read_text())
+                self.assertEqual([{k: r[k] for k in ("status_words", "bits", "after_records")} for r in seen["by_run"]],
+                                 [dict(status_seen.seen(v), after_records=status_seen.seen_after(v)) for v in verdicts])
+                self.assertEqual((seen["bits"], seen["bits_after_records"], [r["status_words"] for r in seen["by_run"]], [[x["bit"] for x in r["bits"]] for r in seen["by_run"]]),
+                                 ([5], [5], [1514, 1514, 1916, 1916], [[5]] * 4))
+                self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+        # ---- the two parts: the same places, in the same runs; the stored frames they were held to differ in the 256 places of the map and in nothing else
+        both = [json.loads((ROOT / "evidence" / name / "srl_write_map.json").read_text())["entries"] for name, *_ in stored.values()]
+        self.assertEqual(*[[(e["address"], e["cell"], e["state"], e.get("run")) for e in entries] for entries in both])
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

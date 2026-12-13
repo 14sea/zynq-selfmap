@@ -5998,3 +5998,118 @@ word for the board is given.
 
 What is left before the board is the owner's: a further review, if one is wanted, and the word for round 1,
 part 1 — run 0 alone, committed and read, then runs 1 to 3 (point 18).
+
+## 67. S4.4e, round 1, on the board: the 116 places take the write and set their own output, from both values (2026-12-13)
+
+The owner, 2026-12-13, to the three things section 66 left: "it may be pushed" — `d4616de` is pushed
+(`origin/main` is that commit); "is a further review needed?"; and "the device is on line; check it, it may go on
+the board". That last was taken as the word for round 1, part 1 (section 64, point 18), and is set down as
+taken: the sentence can also be read as a request to check whether the board may be used. After part 1 was
+reported complete, with that reading said: "part 2 may go on the board".
+
+### The question of a further review, and what was answered
+
+Not needed before the board; kept for round 2. What changed after the review of section 65 is one check of the
+judge (reading C held to a stored frame only where the frame is whole), the closing words of the table, the
+schema, the README, and the tests: six added, eleven made to look, one mutant. Nothing that decides what the
+board is sent was changed after it — the lists and the block (`host/s4_4e_states.py`), the eight sets of the run
+script, and the image, which is the one that ran S4.0 to S4.4d with its guards. A fault of the judge can be
+mended afterwards: a run is stored as it came before it is read, and is judged again from its raw words whenever
+asked; and the judge as it is went through the tool's 575 mutants (section 66). A review is worth more at round
+2, which changes the image and whose "as built" and review come before any board (point 13). The owner did not
+ask for one.
+
+### What was done
+
+- **The check before part 1** (08:01:58Z, `evidence/s4_4e_round1_part1_17A6/precheck_console.log`): the prompt,
+  the U-Boot of 2026-08-01, the status `a802000b`, `s2a.bit` on the card with its size, one reset, the model
+  line, one SPL banner, the status `a802000a` after it. The adapter of the console follows any board; that it is
+  this board's console is the prompt and the model line.
+- **Part 1, run 0 alone** (`host/s4_4e_chain.py --part zero --dir evidence/s4_4e_round1_part1_17A6 --go
+  --max-new 1`), 08:02:08Z to 08:08:13Z: return 0, PASS. Stored as it came and committed (`5e62c2f`) before
+  anything of its verdict was read; then read.
+- **Part 1, runs 1 to 3** (`--go`), 08:11:36Z to 08:32:38Z: return 0, each PASS, the chain complete. Committed
+  as they came (`dd46a91`), then read, then reported.
+- **The check before part 2** (08:36:43Z): as before, the status `50033004` before the reset — the board as
+  part 1's last run left it.
+- **Part 2, run 0 alone** (`--part one --dir evidence/s4_4e_round1_part2_17A6 --go --max-new 1`), 08:36:54Z to
+  08:43:04Z: return 0, PASS; committed (`7d295f0`), then read.
+- **Part 2, runs 1 to 3**, 08:45:58Z to 09:07:03Z: return 0, each PASS, the chain complete; committed
+  (`733d80c`), then read.
+- Before each of the four commits only the chain's lines, the run script's three lines of each run and the
+  counts of fault words in the console logs were read; the two test files that count the stored runs were run
+  (27 tests, OK each time). No run stopped, none was made twice, the board was not switched off, and nothing
+  was left to the owner by either chain.
+
+### What came out
+
+| part | run | frame, word | places | as said | bit 5 after | the counter's largest step |
+|---|---|---|---|---|---|---|
+| 1 (all zero) | 0 | `0x00001821`, 40 | 26 | 26 | 79, the 79 said | 3,475,111 |
+| | 1 | `0x00001821`, 41 | 26 | 26 | 79 | 3,482,118 |
+| | 2 | `0x00001823`, 40 | 32 | 32 | 98, the 98 said | 4,871,694 |
+| | 3 | `0x00001823`, 41 | 32 | 32 | 98 | 4,880,828 |
+| 2 (all one) | 0 | `0x00001821`, 40 | 26 | 26 | 79 | 3,481,931 |
+| | 1 | `0x00001821`, 41 | 26 | 26 | 79 | 3,475,258 |
+| | 2 | `0x00001823`, 40 | 32 | 32 | 98 | 4,880,556 |
+| | 3 | `0x00001823`, 41 | 32 | 32 | 98 | 4,871,647 |
+
+- **Every one of the 116 places is as section 63 says beforehand, in both parts.** The write is taken and kept:
+  reading C is what was sent, one bit other than reading B. While the place is turned over the design reads
+  that place's own output otherwise than the part's value, and no other of the 128. The second write turns it
+  back, and every output reads the part's value again. 464 writes, each whole.
+- **The frames with a run's last place turned over are as said.** In runs 0 and 1 the last places are of cells
+  63 and 127, which have one place: one bit other than the stored frames. **In runs 2 and 3 they are of cells 59
+  and 123, and two bits are other: the place written, and the inverted place of the same output in
+  `0x00001820` (word 40 or 41, bit 19).** The other place of a cell turns with the place written — in both
+  parts, as for cell 4 in S4.4c. After the write back no frame of any run is other than the stored ones.
+- **Of the rehearsal's five rows (section 65) the board is the first**: the output turns, every place of it with
+  it. The row "the place turns alone" would have left runs 2 and 3 with the frames not as said and bit 5 after
+  97 records; the board gave 98.
+- **Bit 5 after exactly the records said**, in all eight runs: three a place, and the one or two reads of the
+  list that hold a frame with a place turned. In part 2 the frames of the registers with every output one were
+  quiet, and one place other than that raised the bit — the rule of section 50, point 4, from the other value.
+- **The counter's step** is what section 65 expected: between S4.3's 72 frames and its 108, under 2^24.
+- Each chain wrote its description (`srl_write_map.json`): 116 `as_said`, 140 `not_written` — 128 that read
+  their output inverted and the 12 with another place of their cell in the frame after the one written. The two
+  descriptions have the same places in the same states.
+
+`evidence/s4_4e_round1_part1_17A6/RESULT.md` and `evidence/s4_4e_round1_part2_17A6/RESULT.md` have each part
+in full.
+
+### What it does not show
+
+- Whether the other place of a cell turns with the place written, but for cells 59 and 123 (and 4, from S4.4c):
+  the other 110 cells of this round that have another place were not read with their place turned over.
+- Anything of the 140 places not written: round 2.
+- A place written while its register holds zeros and ones mixed: both parts have every output at one value.
+- Whether the second frame of a stream is written (point 14); why a place does what it does; what the device
+  computes for bit 5.
+
+### The record, the tests, the suite
+
+- The places that count the stored runs moved with each of the four commits: now 330 runs, 324 with a result of
+  their own; 281 PASS and 47 FAIL as stored, 282 and 46 as judged now; the eight runs in the list of runs in
+  which bit 5 shows (the two counts of `tests/test_status_seen.py` are now 139 and 94).
+- `status_seen.json` of both parts: bit 5 and no other, in 6,860 status words each.
+- **`tests/test_board_evidence.py`, one test more**: both chains assessed again from the raw words against the
+  sets and the image kept with the runs — complete, and what each wrote beside its runs is what the programs
+  give now; every write whole; each line of each table; the frames with the last place turned over; bit 5 by
+  its records; the descriptions. Shown to fail with one expected number changed.
+- No program was changed, so the mutant tool was not run.
+- **The whole suite**, once, on `733d80c` with both results, both listings of the status and the test:
+  09:14:18Z to 09:49:21Z, 2,141 tests, OK (2 skipped). **This section and the README's lines were written while it ran**: no test reads the plan, the README
+  or a `RESULT.md` of these two directories (looked for, not assumed), and no test file or program changed after
+  it began. No board after 09:07:03Z.
+
+### Where S4.4e stands, and what is the owner's to say
+
+- **Round 1 is done and read**: 116 places, from both values.
+- **Round 2 is built next** (point 13) — the image changed in one thing, for the 12 and the 128; its "as built"
+  section and its review come before any board. One thing is the owner's before it is built:
+  **whether the part that asks if the second frame of a stream is written is wanted** (section 64: the cheap
+  moment is round 2's image; not asked unless the owner says so). Whether round 2 has a part with the registers
+  all one is decided when its first part is read (point 12); round 1 gave nothing that differs between the two
+  values.
+- `proposal.md` has not been brought forward since 2026-12-10; the owner's to say.
+- Four commits of runs and this one are not pushed.

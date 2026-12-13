@@ -6113,3 +6113,157 @@ in full.
   values.
 - `proposal.md` has not been brought forward since 2026-12-10; the owner's to say.
 - Four commits of runs and this one are not pushed.
+
+## 68. Round 2 of S4.4e is to ask as well whether the second frame of a stream is written (owner, 2026-12-13) — and the proposal for that part
+
+The owner, 2026-12-13, on what section 67 left: "it may be pushed" — the five commits are pushed (`e4b9062` is
+`origin/main`); **"round 2 is to have the part on the second frame"**; and "`proposal.md` is to be brought
+forward" — done with this commit (its notes of 2026-12-13, at the head and in the table of stages).
+
+So point 14 of section 64 is changed: **whether the second frame of a write's stream is written is asked in
+S4.4e, in round 2.** Section 64 said what that takes — a part of its own with one flip in the second frame, and
+an image that lets such a flip be sent — and that the cheap moment is round 2's image. This section proposes
+that part. **It is a second change to what the image may send, so it is put to the owner before anything of
+round 2 is built (section 50, point 11). Nothing of round 2 is built, and the image is not touched.**
+
+Of section 63's order, step 2 ("round 1 is read; if it shows something that changes round 2, a section says
+so"): **round 1 shows nothing that changes round 2.** What it adds to round 2's expectation is one thing: at the
+two cells where it could be seen (59 and 123), the inverted place of an output was turned with the place
+written. That is what section 63 expects of the twelve.
+
+Every statement about the prober below is checked against the source at `e4b9062` (`prober/sm.h`, stage 10;
+`prober/sm_core.c`, `w_flip_ok`, `wblock_bad`, `write_bounds`, `write_op`), every one about a cell against what
+S2.3 stored (`evidence/s2_3_17A6_2026-11-23/ram_map.json`), every one about the twin against
+`prober/twin_hal.c` (`engine_write`).
+
+### What is asked, and why no run so far can tell
+
+A stream carries two frames: the frame at the address written and the frame the device has after it. The image
+sends the second **as it was read a moment before, every bit** (`write_bounds` holds it so, reason `0x25`), and
+1,547 streams have been sent that way. Such a stream reads the same afterwards whether its second frame was
+written or not. Section 2 has it as general knowledge of the family that the last frame sent stays in a buffer
+and is not written; no program leans on it and no run has asked.
+
+To ask, a stream must carry a second frame that is **not** the frame read: one bit of it turned over, at a place
+where a write is known to be kept and to show. The cells of the design's RAM are such places — S4.3 wrote each
+of the 256 as the *first* frame of a stream, from both values, and all followed, in the frames and at the
+design's own reading.
+
+### The run
+
+One run, under `s2a` loaded anew, the RAM as loaded (every cell zero), nothing shifted, nothing written through
+the design. S4.2's shape (`s4_2a`), with four writes instead of two:
+
+| write | the stream's address | first frame | second frame | what it is |
+|---|---|---|---|---|
+| 0 | `0x00401220` | as read | `0x00401221` as read **but for one cell turned over** | the question |
+| 1 | `0x00401220` | as read | the same cell turned over again | if write 0 was kept, the write back; if not, the question a second time |
+| 2 | `0x00401221` | the same cell turned over | `0x00401222` as read | the check: the same cell, as a first frame — what S4.3 did |
+| 3 | `0x00401221` | the cell turned back | as read | the write back |
+
+- **The cell** by S4.2's rule, applied to the frame after the one written: of the cells the stored map has in
+  that frame, the one with the lowest number. By the stored map that is cell 9 (memory 0, address 9) at
+  `0x00401221`, word 62, bit 31 — worked out in a scratch pass over the map; the lists' program prints it from
+  the same map when made, and no address, word or bit stands in a program.
+- **After every write**: the design's reading of the RAM at all 64 addresses, **recorded and not held** (as round
+  1 recorded the registers' outputs); the registers' outputs and the count of writes, held as loaded. **The
+  frames of the two columns are read after write 0, after write 1, after write 2 and after write 3.**
+- Readings A and B, the gates, the guard, the transfer and STAT as every write has them. **Reading C is held in
+  every bit but the one sent turned over in writes 0 and 1**, which the block names for those two writes —
+  round 2's own mechanism (section 63, point 9), one name a write. Writes 2 and 3 name nothing and are held in
+  every bit, as today.
+
+### The second change to the image
+
+Section 63's change is: at reading C, bits the block names for a write are set down and not held. This part
+needs one more thing, in the same block of the second form:
+
+- **A flip may lie in the second frame.** Today a flip is a word of the first frame and a bit, and a place of
+  the block is an address, a word and a mask. In a block of the second form a flip and a place are counted over
+  the two frames of the stream — the words 0 to 100 are the first frame, 101 to 201 the second — and a flip in
+  the second frame is allowed **only where a place of the block lists that word of the second frame for that
+  address, with the bit in its mask**. The host lists such a place in the set of this run and in no other.
+- **Still one bit a write, never more.** `write_bounds` holds what stands in the buffer to reading B in every
+  word of both frames but for the one flip, wherever the block allowed it; the reasons `0x24` and `0x25` stay.
+- **A block of the old form is taken exactly as today**: its flip is in the first frame or the block is refused.
+  Every set of every stage so far stays word for word what it is.
+- Nothing else: the stream's form, its 231 words, the address, the gates, STAT.
+
+**What of section 3 this relaxes, and what it does not.** "Only located bits are changed" stands: the bit is a
+cell S2.3 located. "Only frames in which S2 found cells are sent" stands: both frames hold cells of the RAM. What
+changes is the sentence of section 6 that the second frame is sent as read: in this one run it is sent as read
+but for one located bit. The prober still sends no frame data from anywhere but its own reading of that address
+a moment before.
+
+### What is said beforehand, and what the judge does with it
+
+**Said: the second frame is not written.** At writes 0 and 1 reading C has `0x00401221` as reading B had it — the
+cell not turned, other than sent in that one bit and in no other; the design reads every cell of the RAM zero;
+the frames read after each are the stored ones; bit 5 is quiet. At writes 2 and 3 everything is as S4.3 had it:
+the write kept, the design reading that cell as one and no other, the frames other than the stored ones in that
+one bit, bit 5 after the records that delivered the frame so, and all as before after write 3.
+
+This is section 2's general knowledge, set down as what is expected and leaned on by no program. **The judge
+holds neither answer.** It names what the run shows at writes 0 and 1, from the raw words:
+
+- `not_written` — as said above;
+- `written` — reading C is what was sent, the design reads that cell as one and no other after write 0, the
+  frames read after write 0 differ from the stored ones in that one bit, and after write 1 all is as before;
+- anything else — a bit of reading C that is neither; the frames and the design not agreeing; something left
+  after write 1 — is listed as it is, and the run says it is neither.
+
+A run of either named answer passes. Held by the judge, whatever the answer: the lists and the block the step's
+own; the base; writes 2 and 3 as S4.3 holds a write of a cell; the run ending with every frame the stored one
+and the RAM all zero; the count of writes by user logic zero throughout; the five registers; the counter. Bit 5
+is said from what each record delivered, as S4.3's rule has it (section 31, outcome 10): raised after a record
+that delivered a frame of the RAM with the cell turned by a write, quiet after the others. So what is said of it
+follows the answer, and the judge says whether it showed so.
+
+**If write 0 is not kept, what is left of it in the device is not known**, and the next streams are what would
+show it: reading C of write 1 holds every bit of `0x00401220`, and of write 2 every bit of `0x00401221` and
+`0x00401222`, to what was sent. A frame that turned up where it was not sent ends the run there (`0xb42`), and
+that is a finding, not a fault of the run.
+
+### What it would and would not show
+
+- It would show, for one pair of frames in the middle of the RAM's column and one cell, whether a changed second
+  frame is written — the first reading on this board that tells the two apart.
+- Not: a second frame in another column (at a column's edge the frame after has no located cell, so by section 3
+  it cannot be asked); a stream of more than two frames; the frames of the shift registers; why.
+- **What it would settle for later steps**: if the frame is not written, every stream so far is known to have
+  changed one frame and no more, and S5 must send a frame after each one it changes. If it is written, S5 may
+  change two frames in a stream — a question for S5's plan, not answered here.
+
+### What has to be built, on top of section 63's round 2
+
+- The image: the flip counted over both frames in a block of the second form (`w_flip_ok`, `wblock_bad`,
+  `write_bounds`, and where `write_op` builds the stream).
+- The twin has both answers already: `engine_write` stores every frame of a write but the last, and `wpad@K`
+  stores the last as well. The rehearsal runs both; and a third with a stray frame, which must stop.
+- The lists (one set), a judge of its own on S4.2's, the stage's judge taught that a flip may lie in the second
+  frame of a second-form block, the run script's entry, tests, mutants.
+- No chain: one run. Stored in a directory of its own, committed as it comes before its verdict is read.
+
+**Cost.** The image is being changed and every mutant of the prober judged again in any case (section 63); this
+adds a few lines of the prober, their mutants, one small judge and one set. On the board: one run of some three
+minutes.
+
+### For the owner
+
+1. **The part is one run of four writes** — the cell as the second frame of a stream, twice; then as a first
+   frame, there and back. *The other way:* writes 0 and 1 only, the check being S4.3's stored runs.
+2. **The second change to the image**: in a block of the second form a flip may lie in the second frame, where a
+   place of the block lists it; one bit a write; the old form as today. *The other way, if this is too much:*
+   none — without it the question cannot be asked.
+3. **Where**: a stream at `0x00401220`, the cell of `0x00401221` that S4.2's rule gives (cell 9 by the stored
+   map).
+4. **The design's reading of the RAM is recorded and compared, not held**; reading C is held in every bit but
+   the one sent turned over.
+5. **What is said beforehand: not written.** Either answer passes and is named; anything else is listed and the
+   run says so.
+6. **On the board**: after `s4_4c1` is made again with the new image and before the twelve — it is the shortest
+   run and the one whose every part but the question is known from S4.3. A word of its own.
+7. **Built with round 2**, in one "as built" section, one review, one batch of mutants.
+
+If this is agreed, round 2 is built — section 63's change, this one, the seven sets — and its "as built"
+section is what the owner sees next.

@@ -91,6 +91,8 @@ import s4_4c_judge  # noqa: E402
 import s4_4c_states  # noqa: E402
 import s4_4e_judge  # noqa: E402
 import s4_4e_states  # noqa: E402
+import s4_4es_judge  # noqa: E402
+import s4_4es_states  # noqa: E402
 import s4_b5_judge  # noqa: E402
 import s4_b5_states  # noqa: E402
 import s4_judge  # noqa: E402
@@ -310,6 +312,20 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": ROOT / "pl" / "s2a" / "design.json",
                     "census": s2_2_shares.CENSUS, "s4": layout.KIND, "s4_4e": layout.RUN, "s4_0": S4_0_VERDICT}
              for name, layout in s4_4e_judge.SETS.items()},
+          # S4.4e, round 2 (sections 63 and 69): the places round 1 left, the registers shifted to all zero first. s4_4ez4
+          # and s4_4ez5, the places that read as they are and have another place of their cell in the two frames a write
+          # reads back; s4_4ez6 to s4_4ez9, the inverted places. The shape and the judge are round 1's; the write block is
+          # of the second form — each write names the bits of the two frames that reading C is not held in.
+          **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": ROOT / "pl" / "s2a" / "design.json",
+                    "census": s2_2_shares.CENSUS, "s4": layout.KIND, "s4_4e2": layout.RUN, "s4_0": S4_0_VERDICT}
+             for name, layout in s4_4e_judge.SETS_2.items()},
+          # S4.4e, round 2, the part on the second frame (sections 68 and 69): one run of four writes under s2a with the
+          # RAM as loaded. Two streams whose second frame has one cell of the RAM turned over; then the same cell turned
+          # over and back as the first frame of its stream. Its write block is of the second form. Its judge holds the
+          # first state to the frames S2.3 stored for the RAM all zero, and names what the two streams show.
+          s4_4es_states.SET: {"judge": s4_4es_judge, "expected": ROOT / "build" / "prober" / f"expected_{s4_4es_states.SET}.json",
+                              "known": ROOT / "pl" / "s2a" / "design.json", "census": s2_2_shares.CENSUS, "s4": s4_4es_judge.KIND,
+                              "second_frame": True, "s4_0": S4_0_VERDICT},
           # The run of the fours (sections 45 and 46): where bit 5 of the status shows — stage 9, a run that only reads,
           # of the kind of S2.3's singles: forty states of the RAM, set through the design, over the reads that deliver
           # the frames with its cells. Both lists are made at run time (with_plan below; s4_b5_states.plan) from the
@@ -406,7 +422,7 @@ def known_for(stage: str) -> dict:
     if "s4" in STAGES[stage]:                        # S4: what S2.3, S2.4 and S3.0 stored; for a run that writes, what S4.0 stored
         known = dict(known, ram_map=json.loads(s4_1_states.RAM_MAP.read_text()), srl_map=json.loads(s4_1_states.SRL_MAP.read_text()),
                      registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A))
-        if STAGES[stage]["s4"] in (s4_1_states.NONE, s4_1_states.ONES) + s4_1_states.FLIPS:   # the frames S2.3 stored for the RAM all zero
+        if STAGES[stage]["s4"] in (s4_1_states.NONE, s4_1_states.ONES) + s4_1_states.FLIPS or "second_frame" in STAGES[stage]:   # the frames S2.3 stored for the RAM all zero
             known = dict(known, frames_of_s2_3_state_0=s4_judge.frames_of_state_0(s4_judge.load(S2_3_CODE_RUN)))
         if STAGES[stage]["s4"] != s4_1_states.NONE:
             if not STAGES[stage]["s4_0"].is_file():
@@ -423,7 +439,7 @@ def known_for(stage: str) -> dict:
             known = dict(known, frames_in_s2_2=s4_4_judge.stored_by_s2_2(s4_4_states.S2_2))
         if "s4_4c" in STAGES[stage]:                 # S4.4c and S4.4d: every frame of block type 0 as the stored runs of S2.4, part 1, have it with the registers all zero
             known = dict(known, frames_all_zero=s4_4c_judge.stored_all_zero(s4_4c_states.ALL_ZERO))
-        if "s4_4e" in STAGES[stage]:                 # S4.4e: every frame of block type 0 as the stored runs of S2.4, part 1, have it with the registers all zero, and all one
+        if "s4_4e" in STAGES[stage] or "s4_4e2" in STAGES[stage]:   # S4.4e, both rounds: every frame of block type 0 as the stored runs of S2.4, part 1, have it with the registers all zero, and all one
             known = dict(known, frames_uniform=s4_4e_judge.stored_uniform(s4_4e_states.STORED))
     return known
 
@@ -665,7 +681,8 @@ def before_go(exp: dict, pl_bytes: int, pl_crc: str) -> list[dict]:
         # where the prober looks for it, sent and held the same way. A run with no write has none, and none is sent.
         raw = wblk_bytes(exp)
         wblk_crc = f"{zlib.crc32(raw) & 0xFFFFFFFF:08x}"
-        add(f"send the write block ({(len(exp['wblk']) - 32) // 2} write(s), {len(raw)} bytes) by YMODEM", f"loady {WBLK_ADDR:08x}", "U-Boot reports the same size",
+        # how many writes: the block's own count (prober/sm.h, WB_N_ENTRIES) — an entry has two words in the block's first form and five in its second
+        add(f"send the write block ({int(exp['wblk'][31], 16)} write(s), {len(raw)} bytes) by YMODEM", f"loady {WBLK_ADDR:08x}", "U-Boot reports the same size",
             ymodem=exp.get("wblk_file", "<the block, written beside the run's record>"), size=len(raw))
         add("the write block in RAM is the block", f"crc32 {WBLK_ADDR:08x} {len(raw):x}", f"crc32 {wblk_crc}", crc=wblk_crc)
     add("clear the result header", f"mw.l {RES_ADDR:08x} 0 40", "prompt")

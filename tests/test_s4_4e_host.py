@@ -431,8 +431,10 @@ class TheSets(unittest.TestCase):
                 self.assertGreaterEqual(layout.MAX_RECORDS, p["records"])
                 self.assertLessEqual(p["result_words"], layout.HDR + layout.MAX_RECORDS * layout.REC)
                 same = sorted(other for other, x in s1a_run.STAGES.items() if (x["judge"].HDR, x["judge"].REC) == (layout.HDR, layout.REC))
-                self.assertEqual(same, sorted(ste.set_name(part, k) for part in ste.PARTS for k in ((0, 1) if layout.RUN < 2 else (2, 3))),
-                                 "two runs of each part have one layout, and no set of another step has it: the run script takes a result for the run it made")
+                self.assertEqual(same, sorted([ste.set_name(part, k) for part in ste.PARTS for k in ((0, 1) if layout.RUN < 2 else (2, 3))]
+                                              + ([] if layout.RUN < 2 else [ste.set_name(ZERO, k) for k in (6, 7, 8, 9)])),
+                                 "two runs of each part have one layout — and with runs 2 and 3 the four runs of round 2 that write 32 places each, which "
+                                 "have as many accesses — and no set of another step has it: the run script takes a result for the run it made")
         self.assertEqual(json.loads(s1a_run.STAGES["s4_4ez0"]["expected"].read_text())["stage"],
                          "S4.4e, round 1, run 0 with the registers all zero: 32 shifts, then the 26 places of word 40 of 0x00001821 that the rule takes, each turned "
                          "over by a write and turned back by a second")
@@ -808,9 +810,10 @@ class NotTheStepsOwn(unittest.TestCase):
                      "the run makes 52 write(s); the step makes 64"):
             self.assertTrue(has(v, line), line)
         self.assertFalse(v["run"]["went_through"])
-        for k in (4, -1, True):
+        for k in (-1, True, 14):                         # 4 to 13 are the runs of round 2 on this made-up device (tests/test_s4_4e2_host.py)
             v = judged(ONE, k, p, r)
-            self.assertTrue(has(v, "the plan of the step cannot be made from what was given: ValueError: a part has 4 runs, 0 to 3;"), k)
+            self.assertTrue(has(v, "the plan of the step cannot be made from what was given: ValueError: "
+                                   + ("round 2 has the runs 4 to 13; 14 is none of them" if k == 14 else "a part has 4 runs, 0 to 3;")), k)
             self.assertEqual((v["verdict"], v["run"]["address"], v["run"]["places"], v["table"]), ("FAIL", None, [], []))
         v = judged("two", 0, p, r)
         self.assertTrue(has(v, "the plan of the step cannot be made from what was given: ValueError: S4.4e has no part 'two'"))

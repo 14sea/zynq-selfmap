@@ -141,9 +141,11 @@
  * A write is modelled, in stage 10 and in no other (in any other it is a VIOLATION and nothing is written): after RCRC,
  * an IDCODE word that is the device's but for its four highest bits, and WCFG, the frames of an FDRI write but the
  * last are written from the address in the register on — the last one stays in the frame buffer, which is general
- * knowledge of the family and an assumption here. A written bit that is a place of the RAM (SM_RAMMAP) or of a shift
- * register's output (SM_SRLMAP, registers 0 to 3) sets that cell; every other bit is kept and read back. An IDCODE
- * word that is not the device's sets ID_ERROR in STAT and the frames are not written. Faults, K the number of the
+ * knowledge of the family and an assumption here. (S4.4e, round 2, asks the board, with a stream whose second frame
+ * has one bit turned over: docs/s4_plan.md, section 68. The twin gives either answer — this one, and with `wpad` the
+ * other.) A written bit that is a place of the RAM (SM_RAMMAP) or of a shift register's output (SM_SRLMAP, registers
+ * 0 to 3) sets that cell; every other bit is kept and read back. An IDCODE word that is not the device's sets
+ * ID_ERROR in STAT and the frames are not written. Faults, K the number of the
  * write, from 1:
  *   wignored@K                       nothing is written
  *   wdeaf@K                          the frames are written and read back as written, and no cell of the RAM follows: from
@@ -164,6 +166,9 @@
  *                                    another flip (word 3, bit 5): the block changed after the prober held it to its form
  *   blkbit blkn                      the same, and the first entry's flip names word 3 and a bit that is none (40) / the
  *                                    block says it has 4096 entries
+ *   blkname                          the same, and the first entry's first name (a block of the second form: S4.4e, round 2,
+ *                                    docs/s4_plan.md, section 69) reads word 3, bit 16 of the frame after — the bit `wnext`
+ *                                    changes — which no place of a test's block lets be named
  *   accmark@I accoff@I               once a transfer has been made, entry I of the list of accesses reads as a write mark
  *   accentry@I accbeyond@I           of the block's entry 0 / such a mark with an offset / one that names entry 7 / entry 200:
  *                                    the list changed after the prober held it to its form
@@ -182,6 +187,8 @@
  *   (nothing said)                   the output the place is of turns over, every place of that output with it, and at
  *                                    the next shift what was written moves on with the register — the twin as it was
  *   unkept                           nothing: the place reads as before (reading C is not what was sent)
+ *   inverted:unkept                  the same, of a place that reads its output inverted and of no other — what the board
+ *                                    showed of the two such places S4.4c wrote (docs/s4_plan.md, section 61), as a model
  *   alone                            the place turns over and no other place of its output does
  *   out:none|next|before|other       which output the design then reads turned: none; the next of the register; the one
  *                                    before it; the same output of the register after it. Without it: the place's own
@@ -252,7 +259,7 @@ static uint32_t slcr_word[N_SLCR] = { 0x0000000Fu, 0x00000000u, 0x00400800u, 0x0
 static uint32_t pl_scratch, pl_count = 0x00010000u, pl_ram_addr, pl_srl_addr, pl_ram[RAM_DEPTH], pl_srl[SRL_DEPTH];
 static uint32_t pl_ram_writes, pl_srl_shifts; static unsigned n_srl_reads; static int shifts_allowed;
 /* S4.4c, SM_SRLW: what a write to a place of a shift register's output does, until the next shift */
-static int srlw_unkept, srlw_alone, srlw_out, srlw_shift;   /* out: 0 the place's own, 1 none, 2 the next, 3 the one before, 4 another register's; shift: 0 next, 1 same, 2 nowhere */
+static int srlw_unkept, srlw_inv_unkept, srlw_alone, srlw_out, srlw_shift;   /* out: 0 the place's own, 1 none, 2 the next, 3 the one before, 4 another register's; shift: 0 next, 1 same, 2 nowhere */
 static uint32_t srl_w[SRL_DEPTH], srl_o[SRL_DEPTH];         /* per output, bit k register k: whose place a write turned over; which the design reads turned by a write */
 /* where cells of the RAM show in configuration memory (SM_RAMMAP) */
 #define MAX_PLACES 1024
@@ -418,7 +425,7 @@ static void srl_turn(unsigned i)
 {
     uint32_t k = srl_place[i].mem < 4u ? srl_place[i].mem : srl_place[i].mem - 4u, a = srl_place[i].mem < 4u ? srl_place[i].addr : 0u;
     uint32_t tk = k, ta = a; unsigned j; int none = srlw_out == 1;
-    if (srlw_unkept) return;
+    if (srlw_unkept || (srlw_inv_unkept && srl_place[i].inv)) return;
     if (srlw_out == 2) ta = a + 1u;
     if (srlw_out == 3) { if (a) ta = a - 1u; else none = 1; }
     if (srlw_out == 4) tk = (k + 1u) & 3u;
@@ -855,12 +862,13 @@ uint32_t hal_mem_rd(uint32_t a)
     wait_over();
     if (!(in(a, RESULT_ADDR, RESULT_MAX_WORDS) || in(a, PARAM_ADDR, PARAM_WORDS) || in(a, DST_BUF, DATA2_WORDS)
           || in(a, LIST_ADDR, LIST_MAX) || in(a, ACC_ADDR, 2u * ACC_MAX)
-          || (stage10 && (in(a, WBLK_ADDR, WBLK_WORDS) || in(a, WR_BUF, WSTREAM_WORDS)))))
+          || (stage10 && (in(a, WBLK_ADDR, ddr[(WBLK_ADDR - DDR_BASE) / 4u] == WBLK2_MAGIC_VALUE ? WBLK2_WORDS : WBLK_WORDS) || in(a, WR_BUF, WSTREAM_WORDS)))))
         { printf("VIOLATION memory read %08x\n", a); wild(); return 0; }
     if (stage10 && n_dma && a == WBLK_ADDR + 4u * WB_ENTRIES && fault_on("blkfar")) return ddr[(a - DDR_BASE) / 4u] + 1u;
     if (stage10 && n_dma && a == WBLK_ADDR + 4u * (WB_ENTRIES + 1u) && fault_on("blkflip")) return 3u << 8 | 5u;
     if (stage10 && n_dma && a == WBLK_ADDR + 4u * (WB_ENTRIES + 1u) && fault_on("blkbit")) return 3u << 8 | 40u;
     if (stage10 && n_dma && a == WBLK_ADDR + 4u * WB_N_ENTRIES && fault_on("blkn")) return 4096u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (WB_ENTRIES + 2u) && fault_on("blkname")) return (FRAME_WORDS + 3u) << 8 | 16u;
     if (stage10 && n_dma && in(a, ACC_ADDR, 2u * ACC_MAX)) {                  /* S4: the list of accesses changed after it was held to its form */
         unsigned e = (a - ACC_ADDR) / 8u; int second = (a - ACC_ADDR) / 4u & 1u;
         if (fault_at("accmark", e))   return second ? MARK_WRITE : A_MARK;
@@ -985,17 +993,19 @@ int main(int argc, char **argv)
         if (load_words(argv[3], &ddr[(PARAM_ADDR - DDR_BASE) / 4u], PARAM_WORDS) < 0) return 2;
         if (getenv("SM_LIST") && load_words(getenv("SM_LIST"), &ddr[(LIST_ADDR - DDR_BASE) / 4u], LIST_MAX + 8u) < 0) return 2;
         if (getenv("SM_ACC") && load_words(getenv("SM_ACC"), &ddr[(ACC_ADDR - DDR_BASE) / 4u], 2u * ACC_MAX + 8u) < 0) return 2;
-        if (getenv("SM_WBLK") && load_words(getenv("SM_WBLK"), &ddr[(WBLK_ADDR - DDR_BASE) / 4u], WBLK_WORDS + 8u) < 0) return 2;
+        if (getenv("SM_WBLK") && load_words(getenv("SM_WBLK"), &ddr[(WBLK_ADDR - DDR_BASE) / 4u], WBLK2_WORDS + 8u) < 0) return 2;
         stage10 = ddr[(PARAM_ADDR - DDR_BASE) / 4u + P_MAGIC] == PARAM_MAGIC && ddr[(PARAM_ADDR - DDR_BASE) / 4u + P_STAGE] == 10u;
         shifts_allowed = getenv("SM_SHIFTS") && !strcmp(getenv("SM_SHIFTS"), "allowed");
         if (getenv("SM_SRLW")) {                        /* S4.4c: what a write to a place of a shift register does; a word that is none of these is refused */
-            char said[128], *w; static const char *const words[] = { "unkept", "alone", "out:none", "out:next", "out:before", "out:other", "shift:same", "shift:nowhere" };
+            char said[128], *w; static const char *const words[] = { "unkept", "alone", "out:none", "out:next", "out:before", "out:other", "shift:same", "shift:nowhere",
+                                                                   "inverted:unkept" };
             if (strlen(getenv("SM_SRLW")) >= sizeof said) return 2;
             strcpy(said, getenv("SM_SRLW"));
             for (w = strtok(said, ","); w; w = strtok(NULL, ",")) {
                 unsigned q;
                 for (q = 0; q < sizeof words / sizeof words[0]; q++) if (!strcmp(w, words[q])) break;
                 if (q == 0) srlw_unkept = 1; else if (q == 1) srlw_alone = 1; else if (q <= 5) srlw_out = (int)q - 1; else if (q <= 7) srlw_shift = (int)q - 5;
+                else if (q == 8) srlw_inv_unkept = 1;
                 else return 2;
             }
         }

@@ -233,6 +233,28 @@ enum { PLC_OK, PLC_REFUSED, PLC_ID, PLC_SCRATCH, PLC_COUNT, PLC_RAM, PLC_SRL, PL
 enum { WB_MAGIC, WB_N_FARS, WB_FARS, WB_N_PLACES = WB_FARS + MAX_WRITE_FARS, WB_PLACES,
        WB_N_ENTRIES = WB_PLACES + 3u * MAX_PLACES_W, WB_ENTRIES };                        /* 0, 1, 2..5, 6, 7..30, 31, 32.. */
 #define WBLK_WORDS         (WB_ENTRIES + 2u * MAX_WRITES)                                 /* 288; an entry: the address, the flip */
+/* The block's second form (S4.4e, round 2: docs/s4_plan.md, sections 63, 68 and 69), which begins with its own
+ * mark. A block of the first form is taken as it always was; of the second, three things are other:
+ *   - A word of a place, of a flip and of a name is counted over the two frames of the stream: 0 to 100 are the
+ *     frame at the address, 101 to 201 the frame after it. So a flip may lie in the second frame — where a place of
+ *     the block lists that word for that address, with the bit in its mask, and nowhere else. Still one bit a write.
+ *   - A place is of one of two kinds, said in its second word beside the word's number: a place whose bits may be
+ *     flipped, as in the first form; or (WP_NAMED) a place whose bits may be named. Neither allows what the other
+ *     does.
+ *   - An entry of the write list has five words: the address, the flip, and three names. A name is one bit of the
+ *     two frames, written as a flip is, or NAME_NONE. **At reading C a bit the entry names is set down and not held;
+ *     every other bit of both frames is held to what was sent, as in the first form.** A name is taken only where a
+ *     place of the kind WP_NAMED lists it.
+ * Nothing else of a write is other: readings A and B, the gates, the stream but for where its one flip may lie, the
+ * guard, the bounds, the transfer, STAT, the five records. The prober sets down nothing about the names: reading C
+ * is in its record whole. */
+#define WBLK2_MAGIC_VALUE  0x32574D53u   /* "SMW2" */
+#define WP_NAMED           0x100u        /* in a place's second word, second form: its bits may be named, and not flipped */
+#define WP_WORD(w)         ((w) & 0xFFu) /*   and the word, of the two frames */
+#define MAX_NAMES          3u            /* bits an entry may name */
+#define NAME_NONE          0xFFFFFFFFu   /* a name that names no bit; any other is (word << 8) | bit, the word of the two frames */
+#define WB2_ENTRY_WORDS    (2u + MAX_NAMES)                                               /* 5: the address, the flip, the names */
+#define WBLK2_WORDS        (WB_ENTRIES + WB2_ENTRY_WORDS * MAX_WRITES)                    /* 672 */
 #define P_WRITES           20u           /* how many MARK_WRITE the list of accesses has: exactly this many */
 #define P_IDCODE           21u           /* what the IDCODE register must read, without its four highest bits */
 #define P_CTL0             22u           /* what CTL0 must read before the first write */

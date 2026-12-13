@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Judge a result of a run of S4.4e, round 1, on the host — docs/s4_plan.md, sections 63 and 64.
+"""Judge a result of a run of S4.4e, round 1 or round 2, on the host — docs/s4_plan.md, sections 63, 64 and 69.
 
-    s4_4e_judge.py <result.bin> zero <run>      judge the result of that run (0 to 3) of part 1; prints the verdict as JSON
-    s4_4e_judge.py <result.bin> one <run>       the same for a run of part 2
+    s4_4e_judge.py <result.bin> zero <run>      judge the result of that run of part 1 — 0 to 3 of round 1, 4 to 9 of round 2; prints the verdict as JSON
+    s4_4e_judge.py <result.bin> one <run>       the same for a run of part 2, which has the runs of round 1 only
 
 The run is one of stage 10, and everything the stage's judge holds of a result it holds of this one (host/s4_judge.py,
 `judge`, used here and not changed): the sizes, the parameters echoed, the gates, every record from its raw words, the
@@ -50,6 +50,21 @@ raised. Otherwise nothing is said, and the verdict lists the record. **The secon
 the address the census has after the one written**, which the plan gives — not at the address one above it. A run in
 which bit 5 is not as said is not failed for that; the verdict says so (`bit_5_as_said`).
 
+**Round 2** (host/s4_4e2_states.py; sections 63 and 69) writes the places round 1 left, with a write block of the
+second form: a write names bits of its two frames, and at reading C the prober sets a named bit down and does not
+hold it. A run of round 2 has the shape of a run of round 1 and is held to everything above. What is said beforehand
+of a place, and compared here, depends on its kind:
+
+  * *a place round 1 left out* — one that reads as it is, with another place of its cell in the two frames: as the
+    places of round 1, and **after the first write the two frames of reading C are the stored ones but for the place
+    and the other places of its cell there**; at both writes reading C is other than what was sent in the bits the
+    write names and in no other;
+  * *an inverted place*: **at both writes reading C is reading B in every bit** — other than what was sent in the
+    place and nowhere else; the design reads every output at the part's value throughout; and the frames read with
+    the run's last place written are the stored ones.
+
+A stop at reading C is then a bit that no write named and that is not what was sent.
+
 No database is read and nothing is graded. Nothing here is general knowledge of the device family."""
 from __future__ import annotations
 
@@ -66,6 +81,7 @@ import s2_4_states as st24  # noqa: E402
 import s4_1_states as st  # noqa: E402
 import s4_4c_states as stc  # noqa: E402
 import s4_4e_states as ste  # noqa: E402
+import s4_4e2_states as st2  # noqa: E402
 import s4_judge as J  # noqa: E402
 from s4_3_judge import bits_between, named  # noqa: E402  what S4.3's judge says of a path and of two frames
 from s4_4c_judge import said_of, seen_from  # noqa: E402  the rule for bit 5 by what a record delivered; an output seen from a place
@@ -79,6 +95,10 @@ from s2_judge import PL_BASE  # noqa: E402
 # a stage. A test holds both to what the plan gives for the stored map (tests/test_s4_4e_host.py).
 RUNS = 4
 LOG_ACCESSES = (11343, 11343, 13683, 13683)
+# Round 2 (sections 63 and 69): its runs are numbered on from round 1's — the two of the places round 1 left out, then
+# the four of the inverted places. Held to the plan by a test, as the numbers above are.
+RUNS_2 = 6
+LOG_ACCESSES_2 = (3543, 3543, 13683, 13683, 13683, 13683)
 BITS_LISTED = J.BITS_LISTED
 NEVER = "a run of S4.4e"
 # The counter's step between two readings (docs/s4_plan.md, section 63). Between the two readings around a state a
@@ -94,7 +114,7 @@ class Layout:
     def __init__(self, part: str, run: int) -> None:
         self.KIND, self.RUN = part, run
         self.STAGE, self.REC, self.PCFG_DONE, self.ERR_MASK = STAGE, REC, PCFG_DONE, ERR_MASK
-        self.LOG_ACCESSES = LOG_ACCESSES[run]
+        self.LOG_ACCESSES = (LOG_ACCESSES + LOG_ACCESSES_2)[run]
         self.HDR = 64 + 16 + 2 * self.LOG_ACCESSES
         self.MAX_RECORDS = (J.RESULT_MAX_WORDS - self.HDR) // REC
 
@@ -103,6 +123,13 @@ class Layout:
 
 
 SETS = {ste.set_name(part, run): Layout(part, run) for part in ste.PARTS for run in range(RUNS)}
+SETS_2 = {ste.set_name(part, run): Layout(part, run) for part in st2.PARTS for run in range(RUNS, RUNS + RUNS_2)}     # round 2: the parts it is built for
+
+
+def the_plan(part: str, index: int, known: dict) -> dict:
+    """The plan of a run: round 1's for one of its four, round 2's for a run numbered on from them."""
+    make = st2.plan if isinstance(index, int) and not isinstance(index, bool) and index >= RUNS else ste.plan
+    return make(part, index, known, known["census"], known["ram_map"], known["srl_map"])
 
 
 def stored_uniform(directory: Path) -> dict:
@@ -149,12 +176,13 @@ def step(c: dict, part: str, index: int) -> dict:
     out, known, par, log, recs, todo = c["out"], c["known"], c["par"], c["log"], c["recs"], c["todo"]
     status, anomalies, plb, reads, entries, writes = c["status"], c["anomalies"], c["plb"], c["reads"], c["entries"], c["writes"]
     bad = out["problems"].append
+    rnd = st2.ROUND if isinstance(index, int) and not isinstance(index, bool) and index >= RUNS else 1   # which round the run is of, by its number
 
     # ---- 1. the lists and the block: the step's own for this run, from the design's record, the census and what S2 stored
     plan = None
     try:
         if known and all(k in known for k in ("registers", "census", "ram_map", "srl_map")):
-            plan = ste.plan(part, index, known, known["census"], known["ram_map"], known["srl_map"])
+            plan = the_plan(part, index, known)
     except (ValueError, KeyError, TypeError, IndexError, AttributeError, StopIteration) as e:
         bad(f"the plan of the step cannot be made from what was given: {type(e).__name__}: {e}")
     whole = False
@@ -167,7 +195,8 @@ def step(c: dict, part: str, index: int) -> dict:
         if entries != [(k_, a - PL_BASE if k_ != st.A_MARK else 0, v) for k_, a, v in plan["entries"]]:
             bad("the list of accesses is not the one the step has for this run of this part")
         if c["planned"][32 + len(reads) + 2 * len(entries):] != plan["wblk"]:
-            bad("the write block is not the one the step has for this run: one address, one place with the mask of the bits written, each place's flip twice")
+            bad("the write block is not the one the step has for this run: one address, one place with the mask of the bits written, each place's flip twice"
+                + (", each with the bits it names, and the places whose bits may be named" if rnd == st2.ROUND else ""))
         if par[19] != plan["may_write"]:
             bad(f"the run's word of what it may write is {par[19]:#010x}; the step writes {plan['may_write']:#010x}")
         if par[J.P_WRITES] != plan["writes"]:
@@ -178,6 +207,7 @@ def step(c: dict, part: str, index: int) -> dict:
     value = plan["value"] if plan is not None else None
     far_w = plan["write"]["address"] if plan is not None else None
     far_after = plan["write"]["next"] if plan is not None else None
+    kind = plan.get("kind") if plan is not None else None  # round 2: which kind of place the run writes; None in round 1
 
     # ---- S2.4's map by place: (address, word, bit) -> what the map has there
     where: dict[tuple[int, int, int], dict] = {}
@@ -397,6 +427,8 @@ def step(c: dict, part: str, index: int) -> dict:
     if plan is not None and base and 1 in other_than_base:
         last = places[-1]
         want = {(last["address"], last["word"], last["bit"])} | {(q["address"], q["word"], q["bit"]) for q in last["others"]}
+        if kind == st2.INVERTED:                          # said of an inverted place: it does not keep the write, and nothing is other than the base
+            want = set()
         turned_as_said = set(other_than_base[1]) == want
         frames["with_the_last_place_turned_over"] = {"cell": last["cell"], "said_other_than_the_base": len(want), "other_than_the_base": len(other_than_base[1]),
                                                      "as_said": turned_as_said}
@@ -421,15 +453,18 @@ def step(c: dict, part: str, index: int) -> dict:
         said["a"] = recs[w["records"][0]]["frames"][0][word] >> bit & 1
         said["b"] = out["writes"][k]["bit_at_the_place_before"] = b_frames[0][word] >> bit & 1
         if places and w["entry"] < 2 * len(places) and not w["entry"] & 1 and said["b"] != places[w["entry"] // 2]["bit_before"]:   # 2. the base, at the place
-            bad(f"write {w['entry']}: the bit at the place reads {said['b']} before it; over an output that holds {value} a place that reads as it is holds "
-                f"{places[w['entry'] // 2]['bit_before']}")
+            bad(f"write {w['entry']}: the bit at the place reads {said['b']} before it; over an output that holds {value} a place that reads "
+                + ("it inverted" if places[w["entry"] // 2]["inverted"] else "as it is") + f" holds {places[w['entry'] // 2]['bit_before']}")
         if len(w["records"]) >= 4 and "c_is_what_was_sent" in w:
             c_frames = recs[w["records"][3]]["frames"]
             said["c"] = out["writes"][k]["bit_at_the_place_after"] = c_frames[0][word] >> bit & 1
             differ_c = [(j, wd, b_) for j in range(J.WS_FRAMES) for wd, b_ in bits_between(c_frames[j], b_frames[j])]
             out["writes"][k]["bits_in_which_c_is_not_b"] = len(differ_c)
             said["c_is_b_but_for_the_bit"] = differ_c == [(0, word, bit)]
+            said["c_is_b"] = not differ_c
             said["c_is_what_was_sent"] = w["c_is_what_was_sent"]
+            # the bits in which reading C is not what was sent, as the block counts them: over the two frames (round 2 compares them with the names)
+            said["c_not_as_sent"] = sorted((J.FRAME * (x["frame"] != "the one written") + x["word"]) << 8 | x["bit"] for x in w.get("c_differs", []))
             if base and len(c_frames) == J.WS_FRAMES and all(isinstance(base.get(f), list) and len(base[f]) == FRAME for f in (far_w, far_after)):
                 said["c_other_than_the_base"] = sorted((f, wd, b_) for j, f in enumerate((far_w, far_after)) for wd, b_ in bits_between(c_frames[j], base[f]))
 
@@ -437,7 +472,7 @@ def step(c: dict, part: str, index: int) -> dict:
     #      the place that write turns over. Whether the place itself is as sent is read off the frames: what was sent
     #      there is what reading B had, turned over.
     stop_at_c = None
-    stopped = [w for w in writes if w.get("c_is_what_was_sent") is False]
+    stopped = [w for w in writes if w.get("c_is_what_was_sent") is False and not w.get("c_is_what_was_sent_but_for_bits_named")]   # round 2: a bit that is named does not end a run
     if stopped and places and stopped[0]["entry"] < 2 * len(places):
         w = stopped[0]
         place = places[w["entry"] // 2]
@@ -446,6 +481,8 @@ def step(c: dict, part: str, index: int) -> dict:
         b_c = [recs[w["records"][j]]["frames"][0][place["word"]] >> place["bit"] & 1 for j in (1, 3)]
         stop_at_c = {"write": w["entry"], "cell": place["cell"], "record": w["records"][3], "bits_not_as_sent": w["c_differs_in_bits"], "listed": bits,
                      "the_place_is_as_sent": b_c[0] != b_c[1]}
+        if kind:                                          # round 2: how many of them no name of the write has — what ended the run
+            stop_at_c["bits_not_named"] = w.get("c_differs_in_bits_not_named")
 
     # ---- the run's table: a line a place, and whether it is as was said beforehand
     table: list[dict] = []
@@ -457,7 +494,20 @@ def step(c: dict, part: str, index: int) -> dict:
         not_as_said: list[str] = []
         asked = bool(first.get("whole") and second.get("whole") and over and back_ and not {2 * k, 2 * k + 1} & not_the_steps
                      and all(n == st9.SRL_DEPTH for n in counts.get(2 * k + 1, []) + counts.get(2 * k + 2, [])))
-        if asked:
+        if asked and kind == st2.INVERTED:                # round 2, an inverted place: said not to keep a write, and to move nothing
+            for n_, w_ in (("first", first), ("second", second)):
+                if not w_.get("c_is_b"):
+                    not_as_said.append(f"after the {n_} write reading C is not reading B in every bit: the place, or another bit of the two frames, changed")
+                if w_.get("c_other_than_the_base") != []:
+                    not_as_said.append(f"after the {n_} write the two frames of reading C are not the stored ones")
+            if second.get("b") != place["bit_before"]:
+                not_as_said.append("before the second write the place does not read as it did before the first: it kept the write")
+            if any(over):
+                not_as_said.append(f"after the first write the design read {max(len(f) for f in over)} output(s) otherwise than the part's value")
+            if any(back_):
+                not_as_said.append(f"after the second write the design read {max(len(f) for f in back_)} output(s) otherwise than the part's value")
+            not_as_said = sorted(set(not_as_said))
+        elif asked:
             if second.get("b") != 1 - place["bit_before"]:
                 not_as_said.append("before the second write the place reads as it did before the first: it did not keep the write")
             for found in over:
@@ -468,15 +518,24 @@ def step(c: dict, part: str, index: int) -> dict:
                     not_as_said.append(f"turned over, the design read {len(got - {own})} other output(s) otherwise than the part's value")
             if any(back_):
                 not_as_said.append(f"after the second write the design read {max(len(f) for f in back_)} output(s) otherwise than the part's value")
-            if first.get("c_other_than_the_base") != [at]:
-                not_as_said.append("after the first write the two frames of reading C are not the stored ones but for the place")
+            # round 2, a place round 1 left out: the other places of its cell in the two frames are said to turn with it
+            with_it = sorted([at] + [(q["address"], q["word"], q["bit"]) for q in place.get("names", [])])
+            if first.get("c_other_than_the_base") != with_it:
+                not_as_said.append("after the first write the two frames of reading C are not the stored ones but for the place"
+                                   + (" and the other places of its cell there" if kind else ""))
             if second.get("c_other_than_the_base") != []:
                 not_as_said.append("after the second write the two frames of reading C are not the stored ones")
+            if kind and (first.get("c_not_as_sent") != list(place["named"]) or second.get("c_not_as_sent") != list(place["named"])):
+                not_as_said.append("reading C is not other than what was sent in just the bits the write names, at both writes")
             not_as_said = sorted(set(not_as_said))
         table.append({"cell": place["cell"], "register": place["register"], "output": place["output"],
                       "address": f"{place['address']:#010x}/{place['word']}/{place['bit']}", "inverted": place["inverted"],
                       "other_places_of_the_cell": [f"{q['address']:#010x}/{q['word']}/{q['bit']}" + (" inverted" if q["inverted"] else "") for q in place["others"]],
                       "writes": [2 * k, 2 * k + 1],
+                      **({"names": [f"{q['address']:#010x}/{q['word']}/{q['bit']}" + (" inverted" if q["inverted"] else "") for q in place["names"]],
+                          "reading_c": {"is_reading_b": [first.get("c_is_b"), second.get("c_is_b")],
+                                        "bits_not_as_sent": [len(first["c_not_as_sent"]) if "c_not_as_sent" in first else None,
+                                                             len(second["c_not_as_sent"]) if "c_not_as_sent" in second else None]}} if kind else {}),
                       "bit": {"before_the_first_write": first.get("b"), "after_the_first_write": first.get("c"),
                               "before_the_second_write": [second.get("a"), second.get("b")], "after_the_second_write": second.get("c")},
                       "the_design_read_otherwise": {"turned_over": [f[:BITS_LISTED] for f in over], "after_the_second_write": [f[:BITS_LISTED] for f in back_],
@@ -535,7 +594,7 @@ def step(c: dict, part: str, index: int) -> dict:
     # A reading C that is not what was sent, and nothing else wrong: the header then says the stop the records imply
     # (the stage's judge has held it to them), and the run is the finding section 63 names for this round.
     named_stop = stop_at_c is not None and not out["problems"]
-    out["run"] = {"step": "S4.4e", "round": 1, "part": part, "value": value, "run": index, "runs": plan["runs"] if plan else None,
+    out["run"] = {"step": "S4.4e", "round": rnd, **({"kind": kind} if kind else {}), "part": part, "value": value, "run": index, "runs": plan["runs"] if plan else None,
                   "states": [s["name"] for s in plan["states"]] if plan else None, "went_through": whole,
                   "address": f"{far_w:#010x}" if plan else None, "word": plan["write"]["word"] if plan else None,
                   "address_after": f"{far_after:#010x}" if plan else None,
@@ -553,6 +612,7 @@ def step(c: dict, part: str, index: int) -> dict:
         if named_stop:
             bad(f"the run stopped at reading C of write {stop_at_c['write']} (cell {stop_at_c['cell']}): {stop_at_c['bits_not_as_sent']} bit(s) of the two frames "
                 "are not what was sent, " + ("the place itself among them" if not stop_at_c["the_place_is_as_sent"] else "and the place itself is as sent")
+                + (f"; {stop_at_c['bits_not_named']} of them the write did not name" if kind else "")
                 + " — a finding section 63 names for this round, and a stop: nothing was written after it, and the board is to be switched off and on")
         else:
             bad(f"the run did not complete: status {status:#x}"
@@ -572,7 +632,7 @@ def judge_run(words: list[int], known: dict | None, planned: list[int], part: st
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 4 or argv[2] not in ste.PARTS or not (argv[3].isascii() and argv[3].isdigit()) or not 0 <= int(argv[3]) < RUNS:
+    if len(argv) != 4 or argv[2] not in ste.PARTS or not (argv[3].isascii() and argv[3].isdigit()) or ste.set_name(argv[2], int(argv[3])) not in {**SETS, **SETS_2}:
         print(__doc__); return 2
     import s1a_run
     name = ste.set_name(argv[2], int(argv[3]))

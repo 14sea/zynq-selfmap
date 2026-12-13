@@ -1129,8 +1129,13 @@ static uint32_t run_s8(void)
 static uint32_t acc_word(uint32_t entry, uint32_t which) { return hal_mem_rd(ACC_ADDR + 8u * entry + 4u * which); }
 
 /* ------------------------------------------------------------------ stage 10: the write block and one write
- * docs/s4_plan.md, sections 3 to 7 and 14. */
+ * docs/s4_plan.md, sections 3 to 7 and 14; the block's second form, sections 63, 68 and 69. */
 static uint32_t wb(uint32_t i) { return hal_mem_rd(WBLK_ADDR + 4u * i); }
+
+/* The block's form (sm.h): the second has its own mark, and everything that is not of it is taken as the first. Word
+ * `which` of entry k of the write list: an entry has two words in the first form and five in the second. */
+static uint32_t wb_two(void) { return wb(WB_MAGIC) == WBLK2_MAGIC_VALUE; }
+static uint32_t wb_entry(uint32_t k, uint32_t which) { return wb(WB_ENTRIES + (wb_two() ? WB2_ENTRY_WORDS : 2u) * k + which); }
 
 /* is the address one the run may write: on the block's list, which has at most MAX_WRITE_FARS */
 static uint32_t w_listed(uint32_t far)
@@ -1143,13 +1148,15 @@ static uint32_t w_listed(uint32_t far)
 }
 
 /* may this flip be made at this address: no flip always; one bit only where a place of the block names the address,
- * the word, and the bit in its mask. A flip is (word << 8) | bit, so it is one bit by its form. */
+ * the word, and the bit in its mask. A flip is (word << 8) | bit, so it is one bit by its form. The word is one of
+ * the frame written; in a block of the second form it is one of the two frames of the stream, and a place whose bits
+ * may be named allows no flip: its second word is not the number of a word. */
 static uint32_t w_flip_ok(uint32_t far, uint32_t flip)
 {
     uint32_t k, n = wb(WB_N_PLACES), word = flip >> 8, bit = flip & 0xFFu;
     if (flip == FLIP_NONE)
         return 1u;
-    if (word >= FRAME_WORDS || bit >= 32u)
+    if (word >= (wb_two() ? WS_DATA_WORDS : FRAME_WORDS) || bit >= 32u)
         return 0u;
     for (k = 0; k < n && k < MAX_PLACES_W; k++)
         if (wb(WB_PLACES + 3u * k) == far && wb(WB_PLACES + 3u * k + 1u) == word && ((wb(WB_PLACES + 3u * k + 2u) >> bit) & 1u))
@@ -1157,14 +1164,51 @@ static uint32_t w_flip_ok(uint32_t far, uint32_t flip)
     return 0u;
 }
 
+/* may this bit of the two frames be named at this address — set down at reading C and not held: never in a block of
+ * the first form; in the second only where a place of the kind WP_NAMED names the address, the word, and the bit in
+ * its mask. NAME_NONE is no bit, and is not allowed here: who asks takes it out first. */
+static uint32_t w_name_ok(uint32_t far, uint32_t name)
+{
+    uint32_t k, n = wb(WB_N_PLACES), word = name >> 8, bit = name & 0xFFu;
+    if (!wb_two() || word >= WS_DATA_WORDS || bit >= 32u)
+        return 0u;
+    for (k = 0; k < n && k < MAX_PLACES_W; k++)
+        if (wb(WB_PLACES + 3u * k) == far && wb(WB_PLACES + 3u * k + 1u) == (word | WP_NAMED) && ((wb(WB_PLACES + 3u * k + 2u) >> bit) & 1u))
+            return 1u;
+    return 0u;
+}
+
+/* The bits of word i of the two frames that entry `entry` of the write list names. None in a block of the first form.
+ * Each name is held to the block's places again as it is used: the block lies in memory, and the check at the start
+ * is not this moment. */
+static uint32_t w_named(uint32_t far, uint32_t entry, uint32_t i)
+{
+    uint32_t j, name, mask = 0u;
+    for (j = 0; j < MAX_NAMES && wb_two(); j++) {
+        name = wb_entry(entry, 2u + j);
+        if (name >> 8 == i && w_name_ok(far, name))
+            mask |= 1u << (name & 0xFFu);
+    }
+    return mask;
+}
+
+/* is the second word of a place none: in the first form it is a word of the frame written; in the second a word of
+ * the two frames, with the place's kind beside it and nothing else */
+static uint32_t w_place_word_bad(uint32_t w)
+{
+    if (!wb_two())
+        return w >= FRAME_WORDS;
+    return (w & ~(WP_NAMED | 0xFFu)) || WP_WORD(w) >= WS_DATA_WORDS;
+}
+
 /* The block, held to its form before anything of the device is looked at. A run with no write has no use for a
  * block and none is looked at. Returns 1 if the block cannot be. */
 static uint32_t wblock_bad(uint32_t lo, uint32_t hi)
 {
-    uint32_t k, n;
+    uint32_t k, j, n;
     if (par(P_WRITES) == 0u)
         return 0u;
-    if (wb(WB_MAGIC) != WBLK_MAGIC_VALUE)
+    if (wb(WB_MAGIC) != WBLK_MAGIC_VALUE && !wb_two())
         return 1u;
     n = wb(WB_N_FARS);
     if (n == 0u || n > MAX_WRITE_FARS)
@@ -1176,21 +1220,26 @@ static uint32_t wblock_bad(uint32_t lo, uint32_t hi)
     if (n > MAX_PLACES_W)
         return 1u;
     for (k = 0; k < n; k++)
-        if (!w_listed(wb(WB_PLACES + 3u * k)) || wb(WB_PLACES + 3u * k + 1u) >= FRAME_WORDS)
+        if (!w_listed(wb(WB_PLACES + 3u * k)) || w_place_word_bad(wb(WB_PLACES + 3u * k + 1u)))
             return 1u;
     n = wb(WB_N_ENTRIES);
     if (n == 0u || n > MAX_WRITES)
         return 1u;
-    for (k = 0; k < n; k++)
-        if (!w_listed(wb(WB_ENTRIES + 2u * k)) || !w_flip_ok(wb(WB_ENTRIES + 2u * k), wb(WB_ENTRIES + 2u * k + 1u)))
+    for (k = 0; k < n; k++) {
+        if (!w_listed(wb_entry(k, 0u)) || !w_flip_ok(wb_entry(k, 0u), wb_entry(k, 1u)))
             return 1u;
+        for (j = 0; j < MAX_NAMES && wb_two(); j++)     /* second form: a name is none, or a bit a place of the block lets be named */
+            if (wb_entry(k, 2u + j) != NAME_NONE && !w_name_ok(wb_entry(k, 0u), wb_entry(k, 2u + j)))
+                return 1u;
+    }
     return 0u;
 }
 
 /* What stands in WR_BUF as the two frames, held to the run's bounds and to reading B (record `b`): the address is on
  * the list and it and the next lie in the envelope; the first frame is B's first but for the one flip, and the flip
- * is one the block allows; the second frame is B's second, every bit. Returns 0, or (1 << 8) | reason — the reasons
- * go on from the write guard's. */
+ * is one the block allows; the second frame is B's second, every bit — but that in a block of the second form the
+ * one flip may be the second frame's, where the block allows it there. One flip, of one bit, in either form. Returns
+ * 0, or (1 << 8) | reason — the reasons go on from the write guard's. */
 static uint32_t write_bounds(uint32_t far, uint32_t flip, uint32_t b, uint32_t lo, uint32_t hi)
 {
     uint32_t i, was, now;
@@ -1204,7 +1253,7 @@ static uint32_t write_bounds(uint32_t far, uint32_t flip, uint32_t b, uint32_t l
     for (i = 0; i < WS_DATA_WORDS; i++) {
         was = r2_rd(b, REC2_DATA + FRAME_WORDS + i);
         now = wbuf(WS_DATA + i);
-        if (i < FRAME_WORDS && flip != FLIP_NONE && i == flip >> 8)
+        if ((i < FRAME_WORDS || wb_two()) && flip != FLIP_NONE && i == flip >> 8)
             was ^= 1u << (flip & 0xFFu);
         if (now != was)
             return REFUSE(0u, i < FRAME_WORDS ? 0x24u : 0x25u);
@@ -1232,7 +1281,7 @@ static uint32_t write_gate(void)
 static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t ref, uint32_t lo, uint32_t hi, uint32_t limit,
                          uint32_t *used)
 {
-    uint32_t far = wb(WB_ENTRIES + 2u * entry), flip = wb(WB_ENTRIES + 2u * entry + 1u);
+    uint32_t far = wb_entry(entry, 0u), flip = wb_entry(entry, 1u);
     uint32_t head[WS_DATA], tail[WSTREAM_WORDS - WS_TAIL], i, v, g, code, a, b, w, c, sts = 0u, polls = 0u;
     uint32_t id = r2_rd(REG10_REC(REG_IDCODE), REC2_FARBLK + F_VALUE) & ID_MASK;
 
@@ -1269,9 +1318,9 @@ static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t 
     sm_write_tail(tail);
     for (i = 0; i < WS_DATA; i++)
         hal_mem_wr(WR_BUF + 4u * i, head[i]);
-    for (i = 0; i < WS_DATA_WORDS; i++) {               /* the two frames of reading B, the first with the flip */
+    for (i = 0; i < WS_DATA_WORDS; i++) {               /* the two frames of reading B, the first with the flip — in a block of the second form the flip may be the second's */
         v = r2_rd(b, REC2_DATA + FRAME_WORDS + i);
-        if (i < FRAME_WORDS && flip != FLIP_NONE && i == flip >> 8 && (flip & 0xFFu) < 32u)   /* a bit that is none: nothing is flipped, and the bounds refuse it below */
+        if ((i < FRAME_WORDS || wb_two()) && flip != FLIP_NONE && i == flip >> 8 && (flip & 0xFFu) < 32u)   /* a bit that is none: nothing is flipped, and the bounds refuse it below */
             v ^= 1u << (flip & 0xFFu);
         hal_mem_wr(WR_BUF + 4u * (WS_DATA + i), v);
     }
@@ -1307,8 +1356,8 @@ static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t 
     code = s8_read(c, far, WS_FRAMES, KIND_TARGET, state, OP10_WREAD + 2u, lo, hi, limit, 1u);
     if (code != C_OK)
         return code;
-    for (i = 0; i < WS_DATA_WORDS; i++)
-        if (r2_rd(c, REC2_DATA + FRAME_WORDS + i) != wbuf(WS_DATA + i)) {
+    for (i = 0; i < WS_DATA_WORDS; i++)                 /* every bit of both frames, but those the entry names (second form; none in the first) */
+        if ((r2_rd(c, REC2_DATA + FRAME_WORDS + i) ^ wbuf(WS_DATA + i)) & ~w_named(far, entry, i)) {
             r2_wr(c, R_CODE, C_W_NOT_AS_SENT);
             return C_W_NOT_AS_SENT;
         }

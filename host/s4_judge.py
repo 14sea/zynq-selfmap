@@ -19,6 +19,11 @@ judged; every read is held as the judge of S2.3 holds it. And of a write:
   * Reading A against reading B; reading C against what was sent; STAT against STAT before the first state; the
     three words the block of parameters names against what the registers read. Where the prober ended a run for one
     of these, the raw words must say the same; where it did not, they must not.
+  * **A block of the second form** (host/s4_block2.py; docs/s4_plan.md, sections 63, 68 and 69): the one flip of a
+    write may lie in the second frame where a place of the block lists it, and an entry may name up to three bits of
+    the two frames. A bit of reading C that is not what was sent ends the run unless the entry names it — and where
+    every such bit is named the run must have gone on. Each bit not as sent is set down with whether it was named.
+    Of a block of the first form nothing is taken otherwise than before, and nothing more is set down.
   * Nothing after a stop: no record, and no access to the design.
 
 Then the step (S4.0, S4.1): the lists are the step's own for this design; the design from its own side, by the log;
@@ -53,6 +58,7 @@ import packets  # noqa: E402
 import s2_2_shares  # noqa: E402
 import s2_3_states as st9  # noqa: E402
 import s4_1_states as st  # noqa: E402
+import s4_block2  # noqa: E402
 from s1a_judge import CLEANUP, CTRL_MASK, ERR_MASK, KIND, MCTRL_LPBK, PCFG_DONE, SCTLR_C, SENTINEL, _command_outcome, return_code  # noqa: E402
 from s1b0_judge import DATA, DATA_WORDS, FARBLK, FRAME, MAX_READ_FRAMES, NO_OP, NONE, NOOP, POLLING, REC, describe, frames_stream, read_words  # noqa: E402
 from s2_judge import COR0_FIELDS, CTL0_BITS, GATE_STATUS, PL_BASE, PL_SPAN, PLB_MAGIC, SEU_EN, SLCR_NAMES  # noqa: E402
@@ -139,6 +145,13 @@ def block_of(words: list[int], par: list[int]) -> tuple[dict | None, str | None]
     cannot be). A run with no write has no block, and none is looked at: its words must be none."""
     if par[P_WRITES] == 0:
         return ({"fars": [], "places": [], "entries": []}, None) if not words else (None, "a run with no write was planned with a write block")
+    if len(words) >= st.WB_ENTRIES and words[0] == s4_block2.WBLK2_MAGIC:     # the second form: read where it is made
+        block, why = s4_block2.read(words)
+        if block is not None:
+            for far in block["fars"]:
+                if not par[3] <= far < par[4]:
+                    return None, f"the write block names {far:#010x}: it or the address after it lies outside the envelope"
+        return block, why
     if len(words) < st.WB_ENTRIES or words[0] != st.WBLK_MAGIC:
         return None, "the write block does not begin with its magic, or is cut short"
     n_fars, n_places, n_entries = words[1], words[st.WB_N_PLACES], words[st.WB_N_ENTRIES]
@@ -235,13 +248,15 @@ def schedule(entries: list[tuple[int, int, int]], reads: list[tuple[int, int]], 
 
 def stream_of(idw: int, far: int, frames: list[list[int]], flip: int) -> list[int]:
     """The one stream a write may be (docs/s4_plan.md, section 6), made here from what the judge has: the IDCODE word,
-    the address, the two frames of a reading, and the flip of the first."""
-    first = list(frames[0])
+    the address, the two frames of a reading, and the one flip — a word of the first frame; in a block of the second
+    form a word of the two, so that it may be the second's (which word a flip may name is held where the block is
+    read)."""
+    data = list(frames[0]) + list(frames[1])
     if flip != st.FLIP_NONE:
-        first[flip >> 8] ^= 1 << (flip & 0xFF)
+        data[flip >> 8] ^= 1 << (flip & 0xFF)
     return ([0xFFFFFFFF] * 8 + [0xAA995566, NOOP, 0x30008001, 0x00000007, NOOP, NOOP, 0x30018001, idw, 0x30008001, 0x00000001, NOOP,
                                 0x30002001, far, 0x30004000, 0x50000000 | WS_FRAMES * FRAME]
-            + first + list(frames[1]) + [0x30008001, 0x0000000D, NOOP, NOOP, NOOP, NOOP])
+            + data + [0x30008001, 0x0000000D, NOOP, NOOP, NOOP, NOOP])
 
 
 def fields(value: int, table: tuple) -> dict:
@@ -337,6 +352,12 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
     out["write_block"] = {"addresses": [f"{f:#010x}" for f in block["fars"]], "places": len(block["places"]),
                           "writes": [{"address": f"{f:#010x}", "flip": None if flip == st.FLIP_NONE else {"word": flip >> 8, "bit": flip & 0xFF}}
                                      for f, flip in block["entries"]]}
+    second_form = block.get("form") == 2                  # a block of the first form is none of this, and nothing more is set down of it
+    if second_form:
+        out["write_block"].update(form=2, places_that_may_be_named=len(block["named"]),
+                                  words="counted over the two frames of a stream: 0 to 100 the frame written, 101 to 201 the frame after it")
+        for entry, names in zip(out["write_block"]["writes"], block["names"]):
+            entry["names"] = [{"word": name >> 8, "bit": name & 0xFF} for name in names]
 
     # ---- the gates
     ctrl, mctrl, sts0, sctlr, sts1 = words[8], words[9], words[10], words[12], words[16]
@@ -635,7 +656,7 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
                 far, flip = block["entries"][item[1]]
                 state = item[2]
                 w: dict = {"entry": item[1], "state": state, "address": f"{far:#010x}", "records": [], "sent": False,
-                           "flip": None if flip == st.FLIP_NONE else {"word": flip >> 8, "bit": flip & 0xFF}}
+                           "flip": None if flip == st.FLIP_NONE else {"word": flip >> 8, "bit": flip & 0xFF}}   # the word as the block counts it
                 writes.append(w)
                 a = expect(i, 0, far, WS_FRAMES, state, OP_WREAD)
                 if a is None:
@@ -703,9 +724,19 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
                 sent_frames = wr["stream"][WS_DATA:WS_DATA + WS_FRAMES * FRAME]
                 differ = [(k // FRAME, k % FRAME, b_) for k in range(len(got)) for b_ in range(32) if (got[k] ^ sent_frames[k]) >> b_ & 1]
                 w["c_is_what_was_sent"] = not differ
+                names = set(block["names"][item[1]]) if second_form else set()     # the bits this entry names: counted over the two frames
+                unnamed = [(f, wd, b_) for f, wd, b_ in differ if (f * FRAME + wd) << 8 | b_ not in names]
+                if second_form:
+                    w["names"] = [{"frame": "the one written" if name >> 8 < FRAME else "the one after it", "word": (name >> 8) % FRAME, "bit": name & 0xFF}
+                                  for name in sorted(names)]
+                    w["c_is_what_was_sent_but_for_bits_named"] = not unnamed
                 if differ:
-                    w["c_differs"] = [{"frame": "the one written" if f == 0 else "the one after it", "word": wd, "bit": b_} for f, wd, b_ in differ[:BITS_LISTED]]
+                    w["c_differs"] = [{"frame": "the one written" if f == 0 else "the one after it", "word": wd, "bit": b_,
+                                       **({"named": (f * FRAME + wd) << 8 | b_ in names} if second_form else {})} for f, wd, b_ in differ[:BITS_LISTED]]
                     w["c_differs_in_bits"] = len(differ)
+                    if second_form:
+                        w["c_differs_in_bits_not_named"] = len(unnamed)
+                if unnamed:
                     said(c, C_W_NOT_AS_SENT); implied = (0xB00 | C_W_NOT_AS_SENT, 1, i - 1); break
                 said(c, 0)
                 s_ = expect(i, 0, ref, NONE, state, OP_REG | REG_STAT)

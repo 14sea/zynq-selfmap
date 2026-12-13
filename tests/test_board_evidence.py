@@ -2081,8 +2081,11 @@ class StoredBoardResults(unittest.TestCase):
         names = {k: s4_4c_states.set_name(kind, k) for k in range(1, 5)}
         knowns = {k: s1a_run.known_for(n) for k, n in names.items()}
         self.assertEqual(sorted(p.name for p in d.glob("expected_*.json")), ["expected_s4_4d1.json", "expected_s4_4d4.json"], "the sets of the runs that were made")
-        sets = {k: s1a_run.with_cor1(n, json.loads((d / f"expected_{n}.json").read_text()), knowns[k]) if (d / f"expected_{n}.json").exists() else s1a_run.set_of(n)
-                for k, n in names.items()}
+        # The sets of the two runs that were not made are the build's, with the image the stored sets declare: the chain asks
+        # all four to declare one image, and the build's is another since round 2 of S4.4e (docs/s4_plan.md, section 69).
+        of_the_image = {key: json.loads((d / "expected_s4_4d1.json").read_text())[key] for key in ("image_sha256", "image_bytes", "image_crc32")}
+        sets = {k: s1a_run.with_cor1(n, json.loads((d / f"expected_{n}.json").read_text()), knowns[k]) if (d / f"expected_{n}.json").exists()
+                else dict(s1a_run.set_of(n), **of_the_image) for k, n in names.items()}
         self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest(), hashlib.sha256((c_dir / "prober.bin").read_bytes()).hexdigest()}
                          | {s["image_sha256"] for s in sets.values()}, {"413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"})
         self.assertEqual([hashlib.sha256((d / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest() for k in range(2)],

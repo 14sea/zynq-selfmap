@@ -28,9 +28,12 @@ from test_prober_s1b0 import FRAMES, TWIN  # noqa: E402
 from test_prober_s2_2 import HI, ID_WORD, LO, PL, REF, SLCR_WORDS, successors  # noqa: E402
 from test_prober_s2_3 import COLUMN, COLUMN_READS, DESIGN, once, ram_map  # noqa: E402
 
-# The image of S4: the first that can send a frame. Pinned here, and nowhere else by its hash.
-IMAGE_SHA256 = "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"
-IMAGE_BYTES = 23392
+# The image, pinned here and nowhere else by its hash. Since round 2 of S4.4e (docs/s4_plan.md, section 69) it is
+# the second image of S4: the write block may be of a second form. The first, which ran S4.0 to round 1 of S4.4e, is
+# kept with every stored run of those steps, and what it was is held where they are (tests/test_board_evidence.py).
+IMAGE_SHA256 = "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3"
+IMAGE_BYTES = 23940
+IMAGE_OF_S4_0 = ("413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189", 23392)
 BUILD = ROOT / "build" / "prober"
 REC, FARBLK, DATA, FRAME, FIXED = 480, 68, 76, 101, 16
 NONE = 15                                              # a read that reads no frame

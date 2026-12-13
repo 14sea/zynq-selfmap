@@ -6267,3 +6267,402 @@ minutes.
 
 If this is agreed, round 2 is built — section 63's change, this one, the seven sets — and its "as built"
 section is what the owner sees next.
+
+## 69. S4.4e, round 2, as built (2026-12-13; host side, nothing of it on a board yet)
+
+The owner, 2026-12-13, on section 68: **"as you advise"** — its seven points are agreed as they stand; "it may
+be pushed" — `39f5b0d` is `origin/main`; and **"build round 2"**. This section says what was built: the image's
+second change (section 63's names and section 68's flip in the second frame, as one second form of the write
+block), the six runs of round 2, the run on the second frame, `s4_4c1` made again, the chain of round 2 and the
+description of the two rounds — what a rehearsal on the twin showed, where the programs differ from sections 63
+and 68, and what they do not hold. **Nothing of round 2 has been run on a board. The image is another** — the
+first change to it since S4.0. What is said of a run below is of the twin, a program written here: what a write
+does on the twin is whatever the twin was told to do, and is no claim about the device. **No one but its author
+has read what is built here, and the mutant tool has not judged it**; both are the owner's to say (the last part).
+
+### The image
+
+`build/prober/prober.bin` is **23,940 bytes, sha256 `0276edae…86d3`, crc32 `2f3c6224`** (it was 23,392 bytes,
+`413c28e3…6189`: every run from S4.0 to round 1 of S4.4e was made with that one). `tests/test_prober_s4.py` holds
+the new hash and keeps the old one by name (`IMAGE_OF_S4_0`).
+
+**The write block has a second form** (`prober/sm.h`; `prober/sm_core.c`, stage 10). It begins with a mark of its
+own, `0x32574D53` ("SMW2"). **A block that begins with the old mark is taken exactly as before**; of the second
+form three things are other:
+
+- **A word is counted over the two frames of a write's stream**: 0 to 100 are the frame at the address written,
+  101 to 201 the frame the device has after it. That goes for a place, for a flip and for a name.
+- **A place is of one of two kinds**, said in its second word beside the word's number: a place whose bits may be
+  flipped, as every place of the first form is, or (`WP_NAMED`, `0x100`) a place whose bits may be **named**.
+  Neither allows what the other does. So a flip may lie in the second frame — where a place of the first kind
+  lists that word of the second frame for that address, with the bit in its mask — and nowhere else. Still one
+  flip a write, of one bit.
+- **An entry of the write list has five words**: the address, the flip, and three names, each one bit of the two
+  frames written as a flip is, or `0xFFFFFFFF` for none. **At reading C a bit the entry names is set down and not
+  held; every other bit of both frames is held to what was sent**, and a bit that is not ends the run with
+  `0xb42` as it always did. A name is taken only where a place of the second kind lists it for the address.
+
+Nothing else of a write is other: readings A and B and their comparison, the gates, the guard, the bounds (a
+stream that is not reading B with the one flip is refused with reason `0x24` for the first frame and `0x25` for
+the second, as before), the transfer, STAT, the five records. **The prober sets down nothing about the names**:
+reading C is in its record whole, and the judge works out from the block the run was given which bits were
+named. The block is held to its form before anything of the device is looked at — a place at a word the two
+frames do not have, a second word with anything beside the kind, a flip where only a named place lists it, a
+name where only a flip's place lists it, a name outside its place's mask: each refuses the run. **A name is held
+to the block's places again at the moment it is used** (`w_named` asks `w_name_ok`): the block lies in memory,
+and the check at the start is not that moment.
+
+What was touched: `wb_two`, `wb_entry`, `w_flip_ok`, `w_name_ok`, `w_named`, `w_place_word_bad`, `wblock_bad`,
+`write_bounds`, and in `write_op` the two places where the stream is built and where reading C is compared.
+The literal pool has one new constant, the mark; `tests/test_prober_image.py` accounts for it.
+
+**That the new image does what the old did where nothing new is asked** is held three ways: every test of stage
+10 written for the old image passes with the new one, unchanged; `tests/test_prober_s4_block2.py` makes the same
+run with a block of each form that says the same and holds the two results to be the same word for word (but
+for the one word of a record that says where on the twin's stack a status word lay); and `s4_4c1` is to be made
+again on the board (below).
+
+**A consequence, as after every change of the image:** the chains' own commands, asked of a stored directory of
+an earlier step (`host/s4_4e_chain.py --part zero --dir evidence/s4_4e_round1_part1_17A6`), now say "halted" —
+they take the sets from the build, and the build's sets declare the new image. The tests of the stored evidence
+judge every stored run against the set kept with it, and pass. Round 2 does not use that command for round 1:
+it takes round 1's chain again from the files kept with it (`round_1_of`, below).
+
+### The runs
+
+From the stored map and the census (`python3 host/s4_4e2_states.py`, `python3 host/s4_4es_states.py`); the
+numbers are the programs':
+
+| set | what | frame written | word | places | bits a write names | the address after | writes | entries (accesses) | reads a state (frames) | records | words of result | words of the block |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `s4_4ez4` | left out by round 1 | `0x00001821` | 40 | 6 (cells 7, 15, 23, 39, 47, 55) | 1 | `0x00001822` | 12 | 3,560 (3,543) | 24 (72) | 144 | 76,286 | 92 |
+| `s4_4ez5` | left out by round 1 | `0x00001821` | 41 | 6 (cells 71, 79, 87, 103, 111, 119) | 1 | `0x00001822` | 12 | 3,560 (3,543) | 24 (72) | 144 | 76,286 | 92 |
+| `s4_4ez6` | inverted | `0x00001820` | 40 | 32 (of 32 cells, 3 to 62) | 1 or 2 | `0x00001821` | 64 | 13,752 (13,683) | 24 (72) | 404 | 221,366 | 352 |
+| `s4_4ez7` | inverted | `0x00001820` | 41 | 32 (of 32 cells, 67 to 126) | 1 or 2 | `0x00001821` | 64 | 13,752 (13,683) | 24 (72) | 404 | 221,366 | 352 |
+| `s4_4ez8` | inverted | `0x00001822` | 40 | 32 (of 30 cells, 0 to 58) | 1, 2 or 3 | `0x00001823` | 64 | 13,752 (13,683) | 24 (72) | 404 | 221,366 | 352 |
+| `s4_4ez9` | inverted | `0x00001822` | 41 | 32 (of 30 cells, 64 to 122) | 1, 2 or 3 | `0x00001823` | 64 | 13,752 (13,683) | 24 (72) | 404 | 221,366 | 352 |
+| `s4_4es` | the second frame | `0x00401220`, then `0x00401221` | 62 (bit 31, cell 9 of the RAM) | — | 1 at writes 0 and 1, none at 2 and 3 | `0x00401221`, then `0x00401222` | 4 | 2,744 (2,731) | 24 (72) | 152 | 78,502 | 52 |
+
+- **The six runs of the places are numbered on from round 1's** — runs 4 to 9 of the part with the registers all
+  zero — and so are their sets. The shape of a run is round 1's: three states; for each place a write, the
+  readings, a second write, the readings. 280 writes. Every result fits (262,144 words is the area).
+- **The two rounds write every place of the stored map once: 116 and 140, 256.** `every_place` holds that for
+  whatever map it is given, and refuses a map of which it is not so.
+- **What a write names** is section 63's rule, by entry: of a place that reads as it is, every other place of
+  its cell in the frame written or the frame after it (one bit for each of the twelve — the cell's inverted place
+  in `0x00001822`); of an inverted place, the place itself and every other place of its cell in those two frames
+  (the place alone; with the place that reads as it is in the frame after; and for cells 0, 32, 64 and 96, which
+  have two inverted places in the same word, all three). A write that would name more than three is refused when
+  the lists are made. The block lists, as places whose bits may be named, the words of the two frames that hold
+  a name of the run, each with the mask of the bits named there — one word for the twelve, two for a run of
+  inverted places.
+- **Only the part with the registers all zero is built** (section 64, point 12): `PARTS` of
+  `host/s4_4e2_states.py` has that one, the run script has no set `s4_4eo4` to `s4_4eo9`, and the chain's
+  command refuses round 2 of the other part. The programs take either value.
+- **Seven sets more**, 105 in the run script; `tests/test_prober_image.py` writes them with the others. The
+  layouts of the results: `s4_4ez6` to `s4_4ez9` have the header of round 1's runs 2 and 3 (27,446 words — the
+  same number of accesses), and `s4_4es` has S4.4b's (5,542); `s4_4ez4` and `s4_4ez5` (7,166) share theirs with
+  no other set. The judge of a set is told what it is by the set's name, not by the layout.
+
+### The run on the second frame (`s4_4es`)
+
+Section 68's run, as proposed: under `s2a` with the RAM as loaded and nothing shifted, five states and four
+writes. Writes 0 and 1 send the frame at `0x00401220` as read and, as the second frame of the stream,
+`0x00401221` with the bit of cell 9 turned over (word 163 of the two frames, bit 31); each names that bit, so
+that a reading C that has it as it was does not end the run. Writes 2 and 3 are at `0x00401221` with the same
+bit turned over as the first frame of the stream — there and back — and name nothing. The block: the two
+addresses; the bit as a place that may be flipped in the second frame of the first and in the first frame of
+the second; the bit as a place that may be named at the first.
+
+The design's readings of the RAM are **held** to what the design loads up to the first write, and from then on
+**recorded and held to nothing**: what the design reads is part of the answer. The judge (`host/s4_4es_judge.py`,
+on S4.3's) holds the lists and the block, the first state against the frames S2.3 stored, the registers, the
+counter, writes 2 and 3 as S4.3 holds a write of a cell (the design reads that cell otherwise and no other; one
+bit of the frames is other than in the first state; after write 3 everything is as it began) — and **names the
+answer from the raw words**:
+
+- `not_written`: at writes 0 and 1 reading C is reading B in every bit, the design reads every cell as loaded
+  after each, the frames read after each are the first state's. **This is what was said beforehand.**
+- `written`: at write 0 reading C is what was sent, the design reads cell 9 otherwise and no other, one bit of
+  the frames is other; at write 1 reading C is what was sent again and all is as in the first state.
+- anything else is `neither`.
+
+**Either of the two answers passes, and the verdict says which and whether it is what was said. `neither` does
+not pass** (`FAIL`): what was seen at each of the two writes is set down, and the run is one to be read. Section
+68 said "anything else is listed and the run says so" and did not say whether such a run passes; built, it does
+not — a run that is neither answer has answered nothing, and a chain or a reader that looks at the verdict's one
+word should not take it for an answer. A bit of reading C that no write names still ends the run (`0xb42`).
+Bit 5 is said by S4.3's rule from what each record delivered, and a run in which it did not show so is not
+failed for that.
+
+### The six runs of the places: what is held, compared and set down
+
+`host/s4_4e_judge.py` judges both rounds; of a run of round 1 it gives what it gave (the tests of the stored
+evidence judge the eight stored runs of round 1 again and compare every verdict with the stored one). Of a run
+of round 2 it holds what it holds of round 1 — the lists and the block for this run, the base, the design from
+the log, that the run ends at the base, the registers — and **compares with what was said beforehand, held by
+nothing**:
+
+- **of a place round 1 left out** — what is said of a place of round 1, and: reading C of the first write is
+  the stored frames but for the place *and the other place of its cell there*; at both writes reading C is other
+  than what was sent in just the bits the write names, and in no other;
+- **of an inverted place** — the write does not stay: at both writes reading C is reading B in every bit (so
+  other than what was sent in the place, and nowhere else) and the stored frames; before the second write the
+  place reads as before the first; the design reads every output at the part's value in every set of readings;
+  the frames read with the last place "turned over" are the stored ones.
+
+A line of the table has the places its writes named and, of reading C at each write, whether it was reading B
+and in how many bits it was not what was sent. **A run in which a place is not as said passes**, as in round 1;
+the chain halts on it for the owner. **A stop at reading C** is the one named outcome of round 1, and its line
+says in how many of the bits that differ the write had no name.
+
+The stage's judge (`host/s4_judge.py`) reads a block of the second form where it is made
+(`host/s4_block2.py`, `read`), makes the stream again with the flip in whichever frame the block has it, and at
+reading C sets down of every bit that is not as sent whether the entry named it; it says the run must have
+stopped where a bit that is not named differs, and must have gone on where every bit that differs is named. Of
+a block of the first form it takes and sets down nothing otherwise than before.
+
+### The chain of round 2, and the description of the two rounds
+
+`host/s4_4e_chain.py --round 2 --round1 DIR1 --part zero --dir DIR [--go]`. It is round 1's chain with the
+round as a word: six runs, the first alone and committed before the next, a halt where a place is not as said
+or a run did not pass.
+
+- **Round 2 stands on round 1 of the part, taken again**: `round_1_of(DIR1, part)` reads the sets kept with
+  round 1's chain, judges its four runs again from their raw words, and holds what is written beside them
+  (`chain.json`, `srl_write_map.json`) to what the program gives of them now. Then `host/s4_4e2_table.py` asks
+  that the description is of this part, this design and this stored map, has every place of the map with the
+  cell and the kind the map has, and has written exactly the places round 1's rule takes. Anything wanting is a
+  halt before any run of round 2 is made. With `evidence/s4_4e_round1_part1_17A6` it finds nothing wanting
+  (the description's sha256 is `eeda9427…b2c5`); with the directory of part 2 it halts.
+- **Refused by the command**: round 2 without `--round1` and round 1 with it; round 2 of the part with the
+  registers all one; round 2 into round 1's directory.
+- **The description** (`srl_write_map.json` beside round 2's runs; `schemas/srl_write_map_v2.schema.json`) is of
+  all 256 places: for each its cell, register and output, whether it reads inverted, its **kind** — `alone` (no
+  other place of its cell in the two frames: round 1), `beside` (another place there: the twelve) or `inverted`
+  — the round that wrote it, its state, the bit and the design's readings as its run had them, and **two things
+  worked out from those readings and held to nothing said beforehand**: `kept_the_first_write` (the bit, read
+  before the second write, other than before the first) and `the_design_read_its_output_otherwise` (in every set
+  of readings between the two writes). The entries of round 1's places are round 1's, with those two added;
+  round 1's description is named by where it is stored and by its checksum.
+- It says nothing of what a place is to the register, nor why a place of one kind keeps a write and one of
+  another does not.
+
+`host/s4_4e_table.py` and `host/s4_1_states.py` are not changed; the first form of the block is still made where
+it was.
+
+### `s4_4c1` made again (`host/s4_4c_again.py`)
+
+Section 63: one stored run made again with the new image, its block of the old form. `--dir DIR [--go]`: the
+stored run of the set (`evidence/s4_4c_17A6/run00`, 2026-12-11) is taken again from its files and judged again
+— if it is not a run that passed, nothing is made; the run is made into `DIR/run00` with the build's set, which
+must be the stored run's set but for the three words of the image, and the image must be another; then the two
+verdicts are compared. **Held the same**: what the design read, the frames against the base, bit 5 and the
+records it showed after, the table, the writes, the registers, the run's own words, the block, the lists, the
+edges of INIT, the console's two lines, the verdict; of every record its address, kind, operation, code, state,
+value and the checksum of its frames; every word of the header and of the design's side but those of the
+moment. **Of the moment, set down and not held**: the stack pointer and the three other words of the processor
+in the header, the counter's readings, and of a record the polls and the two status words. Its states: "not
+made", "the same", "halted". Anything but "the same" is a halt, and nothing is run again.
+
+It is a tool of its own and not S4.4c's chain: that chain takes its sets from the build and would refuse the
+stored run for its image. It shows nothing of a block of the second form, and nothing of a stop: that a block
+of the first form still stops at a bit that is not what was sent is held on the twin.
+
+### The twin
+
+- **`blkname`** (a fault): after the first transfer of a write the first entry's first name reads as another
+  bit — the one the fault `wnext` changes. With the prober as built the run ends at reading C; a prober that
+  held a name only at the start would go on.
+- **`SM_SRLW=inverted:unkept`**: a place that reads its output inverted does not keep a write, and a place that
+  reads as it is does. It is what S4.4c's runs 2 and 3 showed of one place on the board, made the model of all;
+  the tests' "as said" for round 2 is this model. It stays a model.
+- The twin takes a block of the second form at its length (672 words at most). The last frame of a stream is
+  not written by default and written with `wpad@K`, as it was. No mutant in the list is of the twin.
+
+### Where it differs from sections 63 and 68
+
+1. **`neither` is not a pass** (above).
+2. **The second form is made and read in a module of its own** (`host/s4_block2.py`), not in
+   `host/s4_1_states.py`: the first form's code is untouched, and with it the 75 mutants of that file.
+3. **The run on the second frame has its own lists, judge and set**, and no chain (section 68). Its set is
+   `s4_4es`, outside the numbering of the places.
+4. **The description is a second version of the schema**, not a second document of the first: it holds both
+   rounds, and the kind of a place and the two things worked out of its readings are new words.
+5. **An inverted place is named at its own writes in every run of round 2.** Section 63 has it so; what it means
+   for a run is said here: if the place does *not* keep the write, the named bit is what lets the run go on; if
+   it does keep it, reading C is what was sent, nothing needs a name, and the table says "not as said".
+6. **How many writes a block has** is read by the run script from the block's own count, not from its length:
+   an entry has two words in one form and five in the other.
+
+### What round 2 cannot show
+
+- Why a place keeps a write or does not; what a place is to the register.
+- Of the second frame: anything of a second frame in another column or at a column's edge, of a stream of more
+  than two frames, of the frames of the shift registers (section 68).
+- Whether the other part — the registers all one — gives the same for the 140: not built.
+- The counter's step: the twin's counter does not go with time.
+
+### The rehearsal: the board's own lists on the twin
+
+`build/scratch_s4_4e/rehearsal2.py` (scratch, not in the tree): the seven sets as the run script has them, on
+the twin behind the pretend console, with the census, both stored maps and the frames S2.2 stored; its
+registers read what the board's read in S4.0. Each run stored and judged as a board's would be.
+
+| what a write does on the twin | `s4_4ez4`, `s4_4ez5` | `s4_4ez6` to `s4_4ez9` |
+|---|---|---|
+| an inverted place does not keep a write (`inverted:unkept`) | PASS, 6 of 6 as said | PASS, 32 of 32 as said |
+| the output turns, every place of it with it (the twin as it was) | PASS, 6 of 6 as said | PASS, **none of 32 as said**: the place kept the write, the design read its output turned |
+
+| the twin told | `s4_4es` |
+|---|---|
+| nothing (the last frame of a stream is not written) | PASS, `not_written`, as said |
+| the last frame written at writes 0 and 1 (`wpad@1,wpad@2`) | PASS, `written`, not as said |
+| the last frame written at write 0 only | FAIL, `neither` |
+| a frame that was not sent changed at write 0 (`wstray@1`) | FAIL, `neither` |
+| a bit no write names changed at write 0 (`wother@1`) | FAIL, stop `0xb42` at the first write |
+
+- Every result that went through has the planned length and the planned number of records.
+- **The chain of round 2 over the twin's runs, on the board's own round 1** (`evidence/s4_4e_round1_part1_17A6`
+  taken again): six runs, complete; the description is valid against its schema and has 256 entries — 116
+  `alone` from round 1 (kept the write, the design read the output), 12 `beside` and 128 `inverted` from the
+  twin's runs (the first kept and read, the second neither). The 140 are the twin's and say nothing of the
+  device; the scratch file is not kept.
+- **`s4_4c1` made again on the twin, against the board's stored run**: "halted" — and for the right reasons.
+  Everything held the same is the same (the design's readings, the frames against the base, bit 5 after the
+  same records, the table, the writes) but three words of the header, which are the twin's status registers and
+  not the board's (`status_initial`, `status_final`, `int_sts_final`), and the checksum of the reference frame
+  in its two records, which the twin holds otherwise. All 47 stored runs of S4 on the board have those three
+  words the same (`40000f30`, `50000f30`, `50033004`), so on the board they are held.
+- Bit 5 as said in every run, by the twin's model.
+
+It shows that the lists, the judges, the chain and the run script's entries fit together at the board's sizes,
+and that the comparison of `s4_4c1` finds what differs. It shows nothing of the device.
+
+### The tests, the mutants, and my own screening of them
+
+**Tests.** 108 in three new files, and the files of the steps before changed where the image or a count changed:
+
+| file | tests | what |
+|---|---|---|
+| `tests/test_prober_s4_block2.py` | 21 | the prober and the twin with a block of the second form: the same result as with the first form where nothing new is asked (3), what is refused (5), the one flip in either frame (5), the names (7), the same under the sanitizers (1) |
+| `tests/test_s4_4es_host.py` | 33 | the run on the second frame: its lists (4), on the twin under each thing the last frame of a stream may do (6), what is not the step's own (7), results with something changed (12), through the run script (4) |
+| `tests/test_s4_4e2_host.py` | 54 | round 2: the block made and read (3), the runs over the stored map and a made-up one (11), on the twin (6), what is not the step's own (2), results with something changed (5), through the run script (4), the chain and round 1 taken again (9), the closing and the description (4), `s4_4c1` made again (10) |
+
+Five files of the steps before changed, in these lines and no others: `tests/test_prober_s4.py` names the new
+image and keeps the old one's hash; `tests/test_prober_image.py` accounts for the new constant and builds the
+seven new sets; `tests/test_s4_4_host.py` and `tests/test_s4_4e_host.py` say which sets now share a layout with
+one of theirs (`s4_4es` with `s4_4b`; the four runs of 32 inverted places with runs 2 and 3 of round 1), and the
+second no longer takes 4 for a number that is no run; `tests/test_board_evidence.py` gives the stored chain of
+S4.4d the sets of its two runs that were never made with the image the stored sets declare, the build's being
+another now. No test of an earlier step was taken out or made weaker. **The whole suite,
+2026-12-13 15:56:50Z to 16:36:50Z: 2,249 tests (2,141 and the 108), OK, 2 skipped as before, 2,397 s.** Each of
+the three new files alone, in a clone of the repository with this step's changes laid over it and an empty
+`build/` each time: 21, 33 and 54, OK. (The clone did not lie beside the project that keeps the ARM compiler, so
+`XGCC` named it; without that the two files that go through the run script do not load, the image not being
+there to build.)
+
+**Mutants.** `tests/mutants.py` has 4,402 (it had 3,881): **521 new**, and 29 of the earlier ones anchored again
+where their line changed — none of the earlier ones was taken out.
+
+| file | new | anchored again | all of the file |
+|---|---|---|---|
+| `prober/sm_core.c` | 21 | 13 | 493 |
+| `prober/sm.h` | 5 | 0 | 21 |
+| `host/s4_judge.py` | 17 | 0 | 162 |
+| `host/s1a_run.py` | 9 | 4 | 258 |
+| `host/s4_4e_judge.py` | 37 | 7 | 195 |
+| `host/s4_4e_chain.py` | 35 | 5 | 108 |
+| `host/s4_block2.py` | 53 | 0 | 53 |
+| `host/s4_4e2_states.py` | 53 | 0 | 53 |
+| `host/s4_4e2_table.py` | 74 | 0 | 74 |
+| `host/s4_4es_states.py` | 37 | 0 | 37 |
+| `host/s4_4es_judge.py` | 133 | 0 | 133 |
+| `host/s4_4c_again.py` | 47 | 0 | 47 |
+| | 521 | 29 | 1,634 |
+
+**My own screening — not the tool's run.** Each of the new and the re-anchored mutants was given its nearest
+tests only, on this machine with eight jobs; nothing was given the whole suite, and none of it is a verdict of
+the tool. It is set down because of what it found.
+
+- **First pass**, 555 mutants (526 new as first written, and the 29): 385 killed, **164 lived**, 6 did not build
+  or load (6,983 s). The tests as first written were too thin by far: of the run on the second frame the judge's
+  step was held by 22 tests, most of which looked at the verdict and at the answer and at little else.
+- **What was done.** Every one that lived was read. The tests grew — the run on the second frame from 22 to 33,
+  round 2 from 36 to 54 — each new one written to what the judge, the chain or the description says in the case
+  the mutant stands for: a result changed in one place (a set of readings with an address missing, a state that
+  read other frames, the bit before each write with readings A, B and C and the stream changed together, the
+  answer `written` with one thing of it taken away, bit 5 where it stayed, was not cleared, showed where it was
+  said quiet, or where nothing can be said), a run made with a block that is not the step's (the writes in
+  another order, at another address, of another bit; three writes; a run that may write more), round 1 with a
+  run the owner went on past (and its places not as said kept so in the description of the two rounds), the
+  comparison of `s4_4c1` part by part, each command's own wiring with the board put aside. Four mutants of the
+  prober that did not compile were written again so that they do, and one of `host/s4_4c_again.py` that kept the
+  tests from loading.
+- **One line of a program was changed by it**: `host/s4_4e2_states.py` refused `True` as a run's number in a
+  test of its own; the runs of round 2 are numbered from 4, `True` is 1, and the line could not be reached. It
+  is taken out, with its mutant (`states s4.4e2: plan: True is taken for run 1`), and one mutant was added for
+  the line as it is now.
+- **Five more mutants were taken out, each because no result or map can tell it from the program.** They are
+  named, since a mutant taken out is a thing a review should be able to ask about:
+  `judge s4.4es: writes: the whole writes are not counted` (a result in which a write is not whole is one in
+  which the records end there, and the judge does not call such a run one that went through; the same line
+  stands in `host/s4_3_judge.py` and `host/s4_judge.py` with no mutant either);
+  `judge s4.4es: bit 5: reading C of a write is taken for a read of the list` (the same wherever the address
+  after an address is the next number, which holds of the three frames of this run in the stored census and in
+  the made-up one);
+  `again s4.4c: a stored run that did not pass is relied on` (S4.4c's chain gives a run that did not pass either
+  a problem or a line for the owner, and each is asked before);
+  `states s4.4e2: the command prints the runs of part 1 only` (round 2 has one part);
+  and, after the second pass, `judge s4.4es: a write of a bit is taken to stand after the access it stands
+  before` (every stretch of this run's list after a write, after a state's frames and after a state's end begins
+  with a write of an address register, which no reading depends on).
+- **One was written again, not taken out**: `run s4.4es: the set is judged by the judge of S4.3` kept the tests
+  from loading — the run script works out the longest result of any set from each set's judge as it is loaded,
+  and that judge has not the words for it. The same with the judges of S4.4, S4.4c and round 1 of S4.4e did not
+  load either. It is now `… by the judge of S4.2a`, which loads.
+- **Second pass**, 166 — the 159 that had lived and were left in the list, the 5 written again so that they
+  build or load, the one added and one anchored again at the changed line: 162 killed, **4 lived** (2,314 s).
+  Three of the four got assertions of their own (a block whose writes are all at the second address; a shift
+  where a reading of the shift registers is due; that of the 57 records of the run, bit 5 is said of the 37 that
+  deliver a frame and of no other); the fourth is the one about the access a write stands before, above.
+  **Third pass**, those 3: killed (20 s). **Fourth**, the one written again: killed (16 s).
+- So every one of the 550 mutants that are new or anchored again was killed by its nearest tests in one of the
+  passes. **What that does not say:** the 384 that the first pass killed and the second did not run again were
+  not run after the tests and the one line changed (a test added does not bring a mutant back to life, a test
+  changed could; none of the tests they were killed by was made weaker); nothing was given the whole suite; and
+  the other 1,084 mutants of the six files of earlier steps that this step changed — which the tool judged on
+  those files as they were — have not been judged on them as they are. The tool's run is the owner's to say
+  (below).
+
+### What is the owner's
+
+Nothing of this section has been on a board, and nothing is pushed: the tree is one commit ahead of
+`origin/main` (`39f5b0d`).
+
+1. **The push** of this commit. The repository is public.
+2. **The mutant tool**, and where it runs. By point 16 of section 63 and as for round 1 (section 66): every
+   mutant of each file this step changed or added — **1,634 of the 4,402** (the table above; 550 of them the
+   tool has never judged, 1,084 it judged on the files as they were). Round 1's 575 took 8 h 13 min on this
+   machine with eight jobs; these are nearly three times as many: **about 23 hours on this machine by that
+   proportion, and the proportion is all the estimate rests on** (my estimates for the two runs before were both
+   too low; 493 of these are of the prober and 258 of the run script, and how long each of those takes was not
+   measured apart). A run of the 550 alone would be about eight hours by the same proportion and would leave the
+   1,084 for before the board. No heavy job runs on this machine while the board is in use.
+3. **A review by someone else.** I advise it before the board, as section 63 did: the image is changed for the
+   first time since S4.0, the new form of the block decides what a write may leave unheld at reading C, and my
+   own tests were shown above to have been too thin once already. What a review should be given first: the
+   prober's `w_flip_ok`, `w_name_ok`, `w_named`, `wblock_bad` and the two places in `write_op`; `host/s4_block2.py`;
+   and the judge's rule for a named bit in `host/s4_judge.py`.
+4. **The board, in this order, each on a word of its own** (sections 63 and 68; nothing below is asked for now):
+   - `s4_4c1` made again with the new image: `host/s4_4c_again.py --dir evidence/<a new directory> --go`. Two
+     writes of the one place that the stored run of 2026-12-11 turned over and back. It must come to "the same";
+     anything else is a halt, and nothing of round 2 is run with an image that did not do what the old one did.
+   - `s4_4es`, the run on the second frame: four writes of one cell of the RAM, under `s2a`. Either answer is a
+     result; `neither` is a halt.
+   - Round 2, `host/s4_4e_chain.py --round 2 --round1 evidence/s4_4e_round1_part1_17A6 --part zero --dir
+     evidence/<a new directory> --go`: the first run (`s4_4ez4`, 12 writes) alone, committed and read; then
+     `s4_4ez5`; then the four runs of the inverted places (64 writes each), of which what was said beforehand is
+     that no write stays — 280 writes in all.
+   What a halt is and what follows it is as in every chain so far: nothing is run again by the program, the
+   board is switched off and on by hand if the run wrote, and the run is committed as it stands.

@@ -379,9 +379,10 @@ class TheSets(unittest.TestCase):
                                  (10, 480, 80 + 2 * J4.LOG_ACCESSES[layout.KIND], (st.RESULT_MAX_WORDS - 80 - 2 * J4.LOG_ACCESSES[layout.KIND]) // 480))
                 self.assertGreaterEqual(layout.MAX_RECORDS, p["records"])
                 same = sorted(other for other, m in s1a_run.STAGES.items() if (m["judge"].HDR, m["judge"].REC) == (layout.HDR, layout.REC))
-                self.assertEqual(same, ["s4_2a"] + [st4.set_name(PASS, k) for k in range(8)] if layout.KIND == PASS else ["s4_4b"],
-                                 "the eight runs of the pass have one layout, and `s4_2a` has it too (as many accesses); the four's is its own: "
-                                 "the run script takes a result for the run it made where several have its layout")
+                self.assertEqual(same, ["s4_2a"] + [st4.set_name(PASS, k) for k in range(8)] if layout.KIND == PASS else ["s4_4b", "s4_4es"],
+                                 "the eight runs of the pass have one layout, and `s4_2a` has it too (as many accesses); the four's is also that of the "
+                                 "run on the second frame of S4.4e's round 2 (as many accesses): the run script takes a result for the run it made where "
+                                 "several have its layout")
         self.assertIn("S4.4a, the pass, run 3 of 8: cell 8 at 0x00401220/62/31, cell 1 at 0x00401223/62/31 turned over by writes",
                       json.loads(s1a_run.STAGES["s4_4a3"]["expected"].read_text())["stage"])
         self.assertIn("the reads 0x00001500 to 0x00001ba9 of block type 0", json.loads(s1a_run.STAGES["s4_4a3"]["expected"].read_text())["stage"])

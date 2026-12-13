@@ -39,6 +39,8 @@ CONSTANTS_S3_0 = {0x28012001}
 # header that writes the IDCODE register, the FDRI header of count 0, the type-2 header with the words of two frames;
 # the words of the parameter block stage 10 has a use for (P10_USED); the magic of the write block
 CONSTANTS_S4 = {0x2801C001, 0x30018001, 0x30004000, 0x500000CA, 0xF7FD82BF, 0x31574D53}
+# S4.4e, round 2 (docs/s4_plan.md, section 69): the magic of the write block's second form
+CONSTANTS_S4_4E = {0x32574D53}
 # and the buffer a write is built in, checked in and sent from: 231 words above the prober's four areas. The write guard
 # reads it word by word at fixed places, so the compiler holds addresses inside it; the one past its end is a loop's
 # bound; the buffer's address with the low bit set is the source of the write's one transfer
@@ -145,10 +147,10 @@ class Image(unittest.TestCase):
         for value in self.literals:
             ok = (0x02000000 <= value < 0x02008000 or 0x10000000 <= value < 0x10400000
                   or value in DEVICE_ADDRESSES or value in SLCR_READ or value in CONSTANTS or value in CONSTANTS_S2 or value in CONSTANTS_S2_2
-                  or value in CONSTANTS_S2_3 or value in CONSTANTS_S3_0 or value in CONSTANTS_S4 or value in WRITE_BUFFER)
+                  or value in CONSTANTS_S2_3 or value in CONSTANTS_S3_0 or value in CONSTANTS_S4 or value in CONSTANTS_S4_4E or value in WRITE_BUFFER)
             self.assertTrue(ok, f"{value:#010x} is not accounted for")
         pl = [f"{v:#010x}" for v in self.literals if 0x40000000 <= v < 0xC0000000
-              and v not in CONSTANTS | CONSTANTS_S2 | CONSTANTS_S2_2 | CONSTANTS_S2_3 | CONSTANTS_S3_0 | CONSTANTS_S4]
+              and v not in CONSTANTS | CONSTANTS_S2 | CONSTANTS_S2_2 | CONSTANTS_S2_3 | CONSTANTS_S3_0 | CONSTANTS_S4 | CONSTANTS_S4_4E]
         self.assertFalse(pl, "no word of a literal pool is an address in the PL: the few that lie in that range are the data constants above")
 
     def function_of(self, address: int) -> str:
@@ -655,6 +657,50 @@ class Image(unittest.TestCase):
                     wblk=[f"{w:08x}" for w in plan_4e["wblk"]], records=plan_4e["records"], result_words=plan_4e["result_words"],
                     console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_4e["records"], plan_4e["result_words"])]),
                     indent=1) + "\n")
+        # S4.4e, round 2 (docs/s4_plan.md, sections 63 and 69): six sets, the registers all zero, written whole — the
+        # three lists from host/s4_4e2_states.py for that run; the write block of each is of the second form.
+        import s4_4e2_states
+        for part in s4_4e2_states.PARTS:
+            for run in s4_4e2_states.runs(census, maps[1]):
+                plan_e2 = s4_4e2_states.plan(part, run["run"], design, census, *maps)
+                pe2 = [0] * 32
+                pe2[0:10] = [0x31504D53, 1, 10, min(block0), max(block0), 0xB99, 0, len(plan_e2["states"]), 0, 0x00200000]
+                pe2[15] = 2 << 8
+                pe2[16], pe2[18], pe2[19] = len(plan_e2["reads"]), len(plan_e2["entries"]), plan_e2["may_write"]
+                pe2[20], pe2[21], pe2[22] = plan_e2["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+                pe2[24], pe2[25], pe2[26] = PL_BASE, PL_BASE + 0x1F, int(design["id"], 16)
+                pe2[28:32] = slcr
+                what = "that read as they are and that round 1 left out" if run["kind"] == s4_4e2_states.LEFT_OUT else "that read an output inverted"
+                (BUILD / f"expected_{s4_4e_states.set_name(part, run['run'])}.json").write_text(json.dumps(dict(
+                    e22, stage=f"S4.4e, round 2, run {run['run']} with the registers all {part}: 32 shifts, then the {len(plan_e2['places'])} places of word "
+                               f"{plan_e2['write']['word']} of {plan_e2['write']['address']:#010x} {what}, each turned over by a write and by a second, "
+                               "each write naming the bits of its two frames that reading C is not held in",
+                    params=[f"{w:08x}" for w in pe2], pl_design=pl_2a,
+                    list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_e2["reads"])], acc=[f"{w:08x}" for w in plan_e2["acc"]],
+                    wblk=[f"{w:08x}" for w in plan_e2["wblk"]], records=plan_e2["records"], result_words=plan_e2["result_words"],
+                    console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_e2["records"], plan_e2["result_words"])]),
+                    indent=1) + "\n")
+        # S4.4e, round 2, the part on the second frame (docs/s4_plan.md, sections 68 and 69): one set, written whole —
+        # the three lists from host/s4_4es_states.py; its write block is of the second form.
+        import s4_4es_states
+        plan_es = s4_4es_states.plan(design, census, *maps)
+        pes = [0] * 32
+        pes[0:10] = [0x31504D53, 1, 10, min(block0), max(block0), 0xB99, 0, len(plan_es["states"]), 0, 0x00200000]
+        pes[15] = 2 << 8
+        pes[16], pes[18], pes[19] = len(plan_es["reads"]), len(plan_es["entries"]), plan_es["may_write"]
+        pes[20], pes[21], pes[22] = plan_es["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+        pes[24], pes[25], pes[26] = PL_BASE, PL_BASE + 0x1F, int(design["id"], 16)
+        pes[28:32] = slcr
+        at_es = plan_es["write"]
+        (BUILD / f"expected_{s4_4es_states.SET}.json").write_text(json.dumps(dict(
+            e22, stage=f"S4.4e, round 2, the second frame: the RAM as loaded; two streams at {at_es['first']:#010x} whose second frame, {at_es['after']:#010x}, has "
+                       f"word {at_es['cell']['word']} bit {at_es['cell']['bit']} (cell {at_es['cell']['cell']}) turned over; then the same bit turned over and back "
+                       f"by two streams at {at_es['after']:#010x}",
+            params=[f"{w:08x}" for w in pes], pl_design=pl_2a,
+            list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_es["reads"])], acc=[f"{w:08x}" for w in plan_es["acc"]],
+            wblk=[f"{w:08x}" for w in plan_es["wblk"]], records=plan_es["records"], result_words=plan_es["result_words"],
+            console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_es["records"], plan_es["result_words"])]),
+            indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

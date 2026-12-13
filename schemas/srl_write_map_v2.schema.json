@@ -1,0 +1,724 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "srl_write_map 2 \u2014 which bit of configuration memory, written, sets which output of a probe design's shift registers, and which does not keep a write: the two rounds of S4.4e",
+ "description": "zynq-selfmap, S4.4e, round 2 (docs/s4_plan.md, sections 63, 64 and 69). Written by host/s4_4e2_table.py from the verdicts of the stored runs of round 2 of one part, from round 1's description of the same part (schemas/srl_write_map_v1.schema.json) and from S2.4's map. Every place of S2.4's map has an entry, with its kind, the round that wrote it and what the readings of its two writes show. What the state as_said says depends on the kind of place (said_beforehand); so each written entry says as well, from its readings alone, whether the place kept the first write and whether the design read its output otherwise after it. Nothing says what a place is to the register, nor why places of one kind keep a write and places of another do not. Closed-book: nothing in a document of this form comes from a database or from a bitstream.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "schema_version",
+  "label",
+  "what",
+  "design",
+  "round",
+  "part",
+  "the_registers_before",
+  "numbering",
+  "kinds",
+  "said_beforehand",
+  "not_said",
+  "places",
+  "held_to",
+  "counts",
+  "counts_by_kind",
+  "round_1",
+  "runs",
+  "entries"
+ ],
+ "properties": {
+  "schema": {
+   "const": "srl_write_map"
+  },
+  "schema_version": {
+   "const": 2
+  },
+  "label": {
+   "const": "closed-book"
+  },
+  "what": {
+   "type": "string"
+  },
+  "design": {
+   "type": "string",
+   "description": "the probe design whose shift registers these are (its name in its own record, pl/<name>/design.json)"
+  },
+  "round": {
+   "const": 2,
+   "description": "round 2: the places round 1 left, with an image that lets a write name bits that are not held when the frames are read back (section 63); the entries of round 1's places are round 1's"
+  },
+  "part": {
+   "enum": [
+    "zero",
+    "one"
+   ],
+   "description": "zero: 32 zeros shifted in first, every place from the stored content and back; one: 32 ones"
+  },
+  "the_registers_before": {
+   "type": "string"
+  },
+  "numbering": {
+   "type": "string",
+   "description": "how a cell's number is made from the design's side"
+  },
+  "said_beforehand": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "alone",
+    "beside",
+    "inverted"
+   ],
+   "properties": {
+    "alone": {
+     "type": "string"
+    },
+    "beside": {
+     "type": "string"
+    },
+    "inverted": {
+     "type": "string"
+    }
+   },
+   "description": "what section 63 says of a place of each kind before any run, to which the state as_said refers"
+  },
+  "not_said": {
+   "type": "string",
+   "description": "what a document of this form does not claim"
+  },
+  "places": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "held_to": {
+   "type": "string",
+   "description": "where the map of S2.4 is stored whose places these are"
+  },
+  "counts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "as_said",
+    "not_as_said",
+    "not_asked",
+    "not_written"
+   ],
+   "properties": {
+    "as_said": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "not_as_said": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "not_asked": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "not_written": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "runs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "dir",
+     "run",
+     "address",
+     "word",
+     "places",
+     "result_sha256"
+    ],
+    "properties": {
+     "dir": {
+      "type": "string",
+      "pattern": "^run[0-9][0-9]$"
+     },
+     "run": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{8}$"
+     },
+     "word": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "places": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "result_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   },
+   "minItems": 1
+  },
+  "entries": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "address",
+     "cell",
+     "register",
+     "output",
+     "inverted",
+     "kind",
+     "round",
+     "state"
+    ],
+    "properties": {
+     "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{8}/[0-9]+/[0-9]+$",
+      "description": "frame address / word of the frame / bit of the word"
+     },
+     "cell": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 127
+     },
+     "register": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+     },
+     "output": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 31
+     },
+     "inverted": {
+      "type": "boolean"
+     },
+     "state": {
+      "enum": [
+       "as_said",
+       "not_as_said",
+       "not_asked",
+       "not_written"
+      ],
+      "description": "as_said: written, and all that section 63 says beforehand of a place of its kind was so (said_beforehand). not_as_said: written, and something was otherwise (not_as_said lists what). not_asked: in a run's table, and the run did not come to both its writes. not_written: in no run of either round (why_not_written)"
+     },
+     "why_not_written": {
+      "type": "string"
+     },
+     "bit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "before_the_first_write",
+       "after_the_first_write",
+       "before_the_second_write",
+       "after_the_second_write"
+      ],
+      "properties": {
+       "before_the_first_write": {
+        "enum": [
+         0,
+         1,
+         null
+        ]
+       },
+       "after_the_first_write": {
+        "enum": [
+         0,
+         1,
+         null
+        ]
+       },
+       "before_the_second_write": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "enum": [
+          0,
+          1,
+          null
+         ]
+        }
+       },
+       "after_the_second_write": {
+        "enum": [
+         0,
+         1,
+         null
+        ]
+       }
+      }
+     },
+     "the_design_read_otherwise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "turned_over",
+       "after_the_second_write",
+       "sets_turned_over",
+       "sets_after_the_second_write"
+      ],
+      "properties": {
+       "turned_over": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "register",
+           "output",
+           "cell"
+          ],
+          "properties": {
+           "register": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+           },
+           "output": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+           },
+           "cell": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+           },
+           "seen_from_the_place": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        }
+       },
+       "after_the_second_write": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "register",
+           "output",
+           "cell"
+          ],
+          "properties": {
+           "register": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+           },
+           "output": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+           },
+           "cell": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+           },
+           "seen_from_the_place": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        }
+       },
+       "sets_turned_over": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "sets_after_the_second_write": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "description": "for each set of readings of the 32 addresses, the outputs that read otherwise than the part's value"
+     },
+     "not_as_said": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "round",
+       "run",
+       "writes",
+       "records"
+      ],
+      "properties": {
+       "round": {
+        "enum": [
+         1,
+         2
+        ]
+       },
+       "run": {
+        "type": "string",
+        "pattern": "^run[0-9][0-9]$"
+       },
+       "writes": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        }
+       },
+       "records": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "first_write",
+         "second_write"
+        ],
+        "properties": {
+         "first_write": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "second_write": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      },
+      "description": "the round and the run directory of that round's chain, the two writes by their number in the run, and the records of each"
+     },
+     "kind": {
+      "enum": [
+       "alone",
+       "beside",
+       "inverted",
+       null
+      ],
+      "description": "null: a place neither round's rule takes"
+     },
+     "round": {
+      "enum": [
+       1,
+       2,
+       null
+      ],
+      "description": "the round whose run wrote the place; null if none did"
+     },
+     "kept_the_first_write": {
+      "enum": [
+       true,
+       false,
+       null
+      ],
+      "description": "from the readings: the bit read before the second write is other than the bit read before the first. null where the run did not come to say"
+     },
+     "the_design_read_its_output_otherwise": {
+      "enum": [
+       true,
+       false,
+       null
+      ],
+      "description": "from the readings: in every set of readings of the 32 addresses between the two writes the design read the place's own output otherwise than the part's value. null where there is no such set"
+     },
+     "names": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+       "type": "string",
+       "pattern": "^0x[0-9a-f]{8}/[0-9]+/[0-9]+( inverted)?$"
+      },
+      "description": "round 2: the bits of the two frames that the place's writes named, at which what was read back was set down and not held \u2014 frame address / word / bit, and whether that place reads its output inverted"
+     },
+     "reading_c": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "is_reading_b",
+       "bits_not_as_sent"
+      ],
+      "description": "round 2: of the two frames read back straight after each of the two writes \u2014 whether they are in every bit what was read straight before the write, and in how many bits they are other than what was sent",
+      "properties": {
+       "is_reading_b": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "enum": [
+          true,
+          false,
+          null
+         ]
+        }
+       },
+       "bits_not_as_sent": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 0
+        }
+       }
+      }
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "state": {
+         "const": "not_written"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "why_not_written"
+       ],
+       "not": {
+        "required": [
+         "evidence"
+        ]
+       }
+      },
+      "else": {
+       "required": [
+        "bit",
+        "the_design_read_otherwise",
+        "not_as_said",
+        "evidence"
+       ],
+       "not": {
+        "required": [
+         "why_not_written"
+        ]
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "state": {
+         "const": "as_said"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "not_as_said": {
+         "maxItems": 0
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "kinds": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "alone",
+    "beside",
+    "inverted"
+   ],
+   "properties": {
+    "alone": {
+     "type": "string"
+    },
+    "beside": {
+     "type": "string"
+    },
+    "inverted": {
+     "type": "string"
+    }
+   },
+   "description": "the kinds of places, by S2.4's map: whether a place reads its output inverted, and whether another place of its cell lies in the two frames a write reads back"
+  },
+  "counts_by_kind": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "alone",
+    "beside",
+    "inverted"
+   ],
+   "properties": {
+    "alone": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "as_said",
+      "not_as_said",
+      "not_asked",
+      "not_written"
+     ],
+     "properties": {
+      "as_said": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_as_said": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_asked": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_written": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "beside": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "as_said",
+      "not_as_said",
+      "not_asked",
+      "not_written"
+     ],
+     "properties": {
+      "as_said": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_as_said": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_asked": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_written": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "inverted": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "as_said",
+      "not_as_said",
+      "not_asked",
+      "not_written"
+     ],
+     "properties": {
+      "as_said": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_as_said": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_asked": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "not_written": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  },
+  "round_1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "dir",
+    "srl_write_map_sha256",
+    "runs"
+   ],
+   "description": "round 1's description of the part, from which the entries of round 1's places are taken: where it is stored, the checksum of that file, and its runs",
+   "properties": {
+    "dir": {
+     "type": "string"
+    },
+    "srl_write_map_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "runs": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "dir",
+       "run",
+       "address",
+       "word",
+       "places",
+       "result_sha256"
+      ],
+      "properties": {
+       "dir": {
+        "type": "string",
+        "pattern": "^run[0-9][0-9]$"
+       },
+       "run": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "address": {
+        "type": "string",
+        "pattern": "^0x[0-9a-f]{8}$"
+       },
+       "word": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+       },
+       "places": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "result_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       }
+      }
+     },
+     "minItems": 1
+    }
+   }
+  }
+ }
+}

@@ -50,6 +50,133 @@
    },
    "status_bits_other_than_bit_5": [],
    "decision": "go on"
+  },
+  {
+   "dir": "run01",
+   "run": 1,
+   "set": "s4_4ez1",
+   "outcome": "went through",
+   "problems": [],
+   "owners": [],
+   "result_sha256": "f7f32da17bc1614c44edfa3e7bf98c012bdf3facedc8a1de6dde32e9ffb266ee",
+   "judge": "PASS",
+   "address": "0x00001821",
+   "word": 41,
+   "places": 26,
+   "left_out": [
+    71,
+    79,
+    87,
+    103,
+    111,
+    119
+   ],
+   "places_asked": 26,
+   "places_as_said": 26,
+   "places_not_as_said": [],
+   "the_frames_with_the_last_place_turned_over_are_as_said": true,
+   "every_place_as_said": true,
+   "writes": 52,
+   "stopped_at_reading_c": null,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "counter_largest_step": 3482118,
+   "bit_5": {
+    "as_said": true,
+    "said_after": 79,
+    "shown_after": 79,
+    "shown_where_it_was_said_quiet": [],
+    "not_shown_where_it_was_said": [],
+    "nothing_said_of_records": [],
+    "still_set_after_clearing": []
+   },
+   "status_bits_other_than_bit_5": [],
+   "decision": "go on"
+  },
+  {
+   "dir": "run02",
+   "run": 2,
+   "set": "s4_4ez2",
+   "outcome": "went through",
+   "problems": [],
+   "owners": [],
+   "result_sha256": "60c390ad8a85424f3765487b3c43a343e816c564cb8d18e9a5f0391487916eac",
+   "judge": "PASS",
+   "address": "0x00001823",
+   "word": 40,
+   "places": 32,
+   "left_out": [],
+   "places_asked": 32,
+   "places_as_said": 32,
+   "places_not_as_said": [],
+   "the_frames_with_the_last_place_turned_over_are_as_said": true,
+   "every_place_as_said": true,
+   "writes": 64,
+   "stopped_at_reading_c": null,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "counter_largest_step": 4871694,
+   "bit_5": {
+    "as_said": true,
+    "said_after": 98,
+    "shown_after": 98,
+    "shown_where_it_was_said_quiet": [],
+    "not_shown_where_it_was_said": [],
+    "nothing_said_of_records": [],
+    "still_set_after_clearing": []
+   },
+   "status_bits_other_than_bit_5": [],
+   "decision": "go on"
+  },
+  {
+   "dir": "run03",
+   "run": 3,
+   "set": "s4_4ez3",
+   "outcome": "went through",
+   "problems": [],
+   "owners": [],
+   "result_sha256": "7d42e777e1aae156f007f1b39761059caa89b950aaea064073ff9bdc527c6362",
+   "judge": "PASS",
+   "address": "0x00001823",
+   "word": 41,
+   "places": 32,
+   "left_out": [],
+   "places_asked": 32,
+   "places_as_said": 32,
+   "places_not_as_said": [],
+   "the_frames_with_the_last_place_turned_over_are_as_said": true,
+   "every_place_as_said": true,
+   "writes": 64,
+   "stopped_at_reading_c": null,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "counter_largest_step": 4880828,
+   "bit_5": {
+    "as_said": true,
+    "said_after": 98,
+    "shown_after": 98,
+    "shown_where_it_was_said_quiet": [],
+    "not_shown_where_it_was_said": [],
+    "nothing_said_of_records": [],
+    "still_set_after_clearing": []
+   },
+   "status_bits_other_than_bit_5": [],
+   "decision": "complete"
   }
  ],
  "past": [],
@@ -63,5 +190,31 @@
   "design_crc32": "6a1efe06",
   "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
  },
- "state": "go on"
+ "closing": {
+  "problems": [],
+  "places": 256,
+  "in_a_table": 116,
+  "counts": {
+   "as_said": 116,
+   "not_as_said": 0,
+   "not_asked": 0,
+   "not_written": 140
+  },
+  "places_in_two_tables": [],
+  "places_the_rule_takes_in_no_table": [],
+  "places_in_a_table_the_map_does_not_have": [],
+  "places_not_the_cell_the_map_has": [],
+  "places_in_a_table_of_another_run_than_the_rule_s": [],
+  "outcome": "of the 256 places of S2.4's map 116 are in a run's table: 116 written, written back and as said beforehand \u2014 the design read that output turned and no other, and a second write turned it back \u2014 0 written, written back and not as said, 0 not asked, their run not having come to both their writes; 140 are in no run of this round",
+  "went_through": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "stopped_at_reading_c": [],
+  "what_it_cannot_show": "why a place does what it does; anything of the places not written in this round \u2014 the inverted ones, and those with another place of their cell in the two frames a write reads back; whether the second frame of a stream is written; anything of a frame no run read (docs/s4_plan.md, section 63)"
+ },
+ "state": "complete",
+ "write_map_file": "there"
 }

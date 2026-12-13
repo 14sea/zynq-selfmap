@@ -206,6 +206,14 @@ class TheBlock(unittest.TestCase):
             self.assertEqual(s4_judge.block_of(two, par), (None, f"the write block names {far:#010x}: it or the address after it lies outside the envelope"))
         for words in ([], good[:31], good[:-1], good + [0], [str(x) for x in good], [float(x) for x in good], good[:5] + [True] + good[6:]):
             self.assertIsNone(b2.read(words)[0])
+        # a word is a number of 32 bits: a count below zero would otherwise count from the block's end
+        none = b2.write_block([F], [], [], [(F, st.FLIP_NONE, ())])
+        self.assertEqual(b2.read(none), ({"form": 2, "fars": [F], "places": [], "named": [], "entries": [(F, st.FLIP_NONE)], "names": [()]}, None))
+        for at, value in ((st.WB_N_PLACES, -1), (st.WB_N_PLACES, -10), (5, -1), (5, 1 << 32), (32, F - (1 << 32)), (0, b2.WBLK2_MAGIC + (1 << 32))):
+            w = list(none); w[at] = value
+            self.assertEqual(b2.read(w), (None, "the write block is not a list of words"), (at, value))
+        w = list(none); w[5] = (1 << 32) - 1                 # the largest word is a word: refused for what it says, not for what it is
+        self.assertEqual(b2.read(w), (None, "the write block holds words where it names no address or no place"))
 
 
 class TheRuns(unittest.TestCase):
@@ -512,6 +520,17 @@ class OnTheTwin(unittest.TestCase):
         self.assertEqual((r.status, v["verdict"], v["run"]["a_named_outcome"], stop["write"], stop["bits_not_as_sent"], stop["bits_not_named"], v["run"]["places_asked"]),
                          (0xB42, "FAIL", True, 2, 2, 1, 1))
         self.assertIn("2 bit(s) of the two frames are not what was sent, the place itself among them; 1 of them the write did not name", v["problems"][0])
+        # the table counts every bit in which reading C is not what was sent; the write's own list holds 64 of them at most
+        p, r, v = clean(4, "unkept")
+        self.assertEqual((v["table"][0]["reading_c"], len(v["writes"][0]["c_differs"])), ({"is_reading_b": [True, None], "bits_not_as_sent": [1, None]}, 1))
+        at = r.hb + v["writes"][0]["records"][3] * T.REC + T.DATA + T.FRAME
+
+        def three_words_more(w, r_):
+            for word in (60, 61, 62):
+                w[at + word] ^= 0xFFFFFFFF
+        v = tampered(4, three_words_more, "unkept")
+        self.assertEqual((v["run"]["stopped_at_reading_c"]["bits_not_as_sent"], v["writes"][0]["c_differs_in_bits"], len(v["writes"][0]["c_differs"]), v["table"][0]["reading_c"]),
+                         (97, 97, 64, {"is_reading_b": [False, None], "bits_not_as_sent": [97, None]}))
 
     def test_a_run_of_round_1_says_nothing_of_names(self):
         p, r, v = E.clean(ZERO, 0)
@@ -806,6 +825,25 @@ class TheChain(unittest.TestCase):
         jsonschema.Draft202012Validator(SCHEMA_2).validate(doc)
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.Draft202012Validator(SCHEMA_1).validate(doc)
+        # what the schema asks of an entry by its round: a written place has the two things worked out of its readings; a place of round 2 has its
+        # names and what reading C was, and a place of round 1 has neither
+        of_1, of_2 = (next(i for i, e in enumerate(doc["entries"]) if e["round"] == k) for k in (1, 2))
+        self.assertEqual(("names" in doc["entries"][of_1], "reading_c" in doc["entries"][of_1], "names" in doc["entries"][of_2], "reading_c" in doc["entries"][of_2]), (False, False, True, True))
+        for i, drop, add in ((of_1, "kept_the_first_write", {}), (of_1, "the_design_read_its_output_otherwise", {}), (of_2, "kept_the_first_write", {}),
+                             (of_2, "the_design_read_its_output_otherwise", {}), (of_2, "names", {}), (of_2, "reading_c", {}),
+                             (of_1, None, {"names": doc["entries"][of_2]["names"]}), (of_1, None, {"reading_c": doc["entries"][of_2]["reading_c"]})):
+            other = json.loads(json.dumps(doc))
+            other["entries"][i].pop(drop, None)
+            other["entries"][i].update(add)
+            with self.assertRaises(jsonschema.ValidationError, msg=(i, drop, sorted(add))):
+                jsonschema.Draft202012Validator(SCHEMA_2).validate(other)
+        for state in ("not_as_said", "not_asked"):         # whatever the state of a written place
+            other = json.loads(json.dumps(doc))
+            other["entries"][of_2]["state"] = state
+            jsonschema.Draft202012Validator(SCHEMA_2).validate(other)
+            del other["entries"][of_2]["names"]
+            with self.assertRaises(jsonschema.ValidationError, msg=state):
+                jsonschema.Draft202012Validator(SCHEMA_2).validate(other)
         self.assertEqual((doc["schema_version"], doc["round"], doc["part"], doc["places"], doc["counts"], doc["counts_by_kind"], doc["held_to"], len(doc["entries"]), doc["design"]),
                          (2, 2, "zero", 256, c["counts"], c["counts_by_kind"], "the made-up map", 256, DESIGN["name"]))
         self.assertEqual(doc["round_1"], {"dir": "the made-up round 1", "srl_write_map_sha256": round_1()["srl_write_map_sha256"], "runs": round_1()["description"]["runs"]})
@@ -1075,6 +1113,13 @@ class TheTable(unittest.TestCase):
         none = [e for e in doc["entries"] if e["state"] == "not_written"]
         self.assertEqual((len(none), {(e["round"], e["why_not_written"], e["kind"], "bit" in e, "evidence" in e) for e in none}), (32, {(None, TB2.NO_RUN, "inverted", False, False)}))
         self.assertEqual((len(doc["entries"]), [e for e in doc["entries"] if "why_not_written" in e and e["state"] != "not_written"], len(doc["runs"])), (256, [], 5))
+        # a place that is not written has no names and no reading C, whatever round is put on it
+        i, j = doc["entries"].index(none[0]), next(i for i, e in enumerate(doc["entries"]) if e["round"] == 2)
+        entry = jsonschema.Draft202012Validator(SCHEMA_2["properties"]["entries"]["items"])
+        self.assertEqual(([e.message for e in entry.iter_errors(doc["entries"][i])], [e.message for e in entry.iter_errors(doc["entries"][j])]), ([], []))
+        for more in ({"names": doc["entries"][j]["names"]}, {"reading_c": doc["entries"][j]["reading_c"]}, {"round": 2, "names": doc["entries"][j]["names"]}):
+            self.assertNotEqual([e.message for e in entry.iter_errors(dict(doc["entries"][i], **more))], [], sorted(more))
+        self.assertEqual([e.message for e in entry.iter_errors(dict(doc["entries"][i], round=2))], [], "the round alone is not what the schema refuses")
 
     def test_the_two_things_said_of_a_written_place_from_its_readings(self):
         bit = {"before_the_first_write": 0, "after_the_first_write": 1, "before_the_second_write": [1, 1], "after_the_second_write": 0}
@@ -1088,6 +1133,20 @@ class TheTable(unittest.TestCase):
         self.assertEqual(facts(dict(bit, before_the_first_write=1), [[{"register": 5, "output": 1, "cell": 0}]]), (False, False))
         self.assertEqual(facts(dict(bit, before_the_first_write=None), []), (None, None))
         self.assertEqual(facts(dict(bit, before_the_second_write=[1, None]), [[own]]), (None, True))
+        # a set is listed by output and then by register, and 64 of it at most: a list that long which ends before the place's output says nothing of it
+        self.assertEqual(s4_judge.BITS_LISTED, 64)
+        every = [{"register": k, "output": a, "cell": 32 * k + a} for a in range(32) for k in range(4)]
+        def of(sets, register, output):
+            return TB2.facts(bit, {"turned_over": sets}, register, output)["the_design_read_its_output_otherwise"]
+        cut = every[:64]                                    # outputs 0 to 15, as the judge lists a set in which all 128 read otherwise
+        self.assertEqual([of([cut], 1, 5), of([cut], 3, 15), of([cut], 0, 16), of([cut], 0, 20), of([cut], 3, 31)], [True, True, None, None, None])
+        self.assertEqual([of([every[:63]], 0, 20), of([every[:63]], 3, 15), of([every[:63]], 2, 15)], [False, False, True], "a list of 63 is whole")
+        without = [o for o in every if (o["register"], o["output"]) != (1, 5)][:64]     # 64 listed, and the place's own would stand before the last of them
+        self.assertEqual([of([without], 1, 5), of([without], 0, 16), of([without], 1, 16), of([without], 0, 17)], [False, True, None, None])
+        self.assertEqual([of([cut, [own]], 0, 20), of([cut, cut], 0, 20), of([cut, every[80:]], 0, 20), of([[], cut], 0, 20), of([cut, []], 1, 5)], [False, None, None, False, False],
+                         "one set that says no is no; a set that cannot say leaves it unsaid")
+        same_output = [{"register": k, "output": 9, "cell": 0} for k in (0, 1)] * 32     # 64 listed, the last of them register 1 of output 9
+        self.assertEqual([of([same_output], 2, 9), of([same_output], 3, 8), of([same_output], 0, 10)], [None, False, None], "by output first, and then by register")
 
     def test_the_kinds(self):
         of = TB2.kinds(CENSUS, SRL_MAP)
@@ -1158,7 +1217,12 @@ class MadeAgain(unittest.TestCase):
         self.assertEqual((AG.KIND, AG.RUN, AG.SET, AG.RUN_DIR), (stc.PLACE, 1, "s4_4c1", "run00"))
         self.assertEqual(AG.SAME, ("the_design_read", "frames", "bit_5", "table", "writes", "registers", "registers_held_to", "run", "write_block", "list", "params",
                                    "init_edges", "init_edges_before_the_run", "expected_console", "problems", "verdict"))
-        self.assertEqual(AG.OF_A_RECORD, ("index", "far", "frames", "words", "kind", "op", "register", "code", "state", "value_read", "frame_sha256"))
+        self.assertEqual(AG.OF_A_RECORD, ("index", "far", "frames", "words", "kind", "op", "register", "code", "state", "value_read", "frame_sha256", "pad_all_zero", "survivors",
+                                          "entry_of_the_write_list", "guard_word", "sent", "stream_sha256"))
+        of_a_write = {k for r in v["records"] if r["kind"] == "write" for k in r}
+        self.assertEqual(sorted(of_a_write - set(AG.OF_A_RECORD) - set(AG.OF_THE_MOMENT["records"])), [], "every word of the record of a write is held or is of the moment")
+        self.assertEqual(sorted({k for r in v["records"] for k in r} - set(AG.OF_A_RECORD) - set(AG.OF_THE_MOMENT["records"])), ["int_sts_after_clearing_bit_5"],
+                         "and of every other record, but for the one status word more that a read after a write has")
         self.assertEqual(AG.OF_THE_MOMENT, {"header": ("sp", "r9", "sctlr", "cpsr"), "pl": ("counter_first", "counter_last", "counter_largest_step"),
                                             "records": ("polls", "int_sts", "int_sts_after")})
         self.assertEqual(([k for k in AG.SAME if k not in v], [f for f in AG.OF_A_RECORD + AG.OF_THE_MOMENT["records"] if all(f not in r for r in v["records"])],

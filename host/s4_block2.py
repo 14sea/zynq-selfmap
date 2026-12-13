@@ -98,7 +98,7 @@ def write_block(fars: list[int], flips: list[tuple[int, int, int]], named: list[
 def read(words: list[int]) -> tuple[dict | None, str | None]:
     """A block of the second form from its words, held to its form as the prober holds it: (the block, None) or
     (None, why it cannot be). The envelope is the caller's to hold the addresses to."""
-    if any(isinstance(w, bool) or not isinstance(w, int) for w in words):
+    if any(isinstance(w, bool) or not isinstance(w, int) or not 0 <= w < 1 << 32 for w in words):
         return None, "the write block is not a list of words"
     if len(words) < st.WB_ENTRIES or words[0] != WBLK2_MAGIC:
         return None, "the write block does not begin with the mark of its second form, or is cut short"

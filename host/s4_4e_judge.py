@@ -465,6 +465,7 @@ def step(c: dict, part: str, index: int) -> dict:
             said["c_is_what_was_sent"] = w["c_is_what_was_sent"]
             # the bits in which reading C is not what was sent, as the block counts them: over the two frames (round 2 compares them with the names)
             said["c_not_as_sent"] = sorted((J.FRAME * (x["frame"] != "the one written") + x["word"]) << 8 | x["bit"] for x in w.get("c_differs", []))
+            said["c_bits_not_as_sent"] = w.get("c_differs_in_bits", 0)     # all of them: the list above holds BITS_LISTED at most
             if base and len(c_frames) == J.WS_FRAMES and all(isinstance(base.get(f), list) and len(base[f]) == FRAME for f in (far_w, far_after)):
                 said["c_other_than_the_base"] = sorted((f, wd, b_) for j, f in enumerate((far_w, far_after)) for wd, b_ in bits_between(c_frames[j], base[f]))
 
@@ -534,8 +535,7 @@ def step(c: dict, part: str, index: int) -> dict:
                       "writes": [2 * k, 2 * k + 1],
                       **({"names": [f"{q['address']:#010x}/{q['word']}/{q['bit']}" + (" inverted" if q["inverted"] else "") for q in place["names"]],
                           "reading_c": {"is_reading_b": [first.get("c_is_b"), second.get("c_is_b")],
-                                        "bits_not_as_sent": [len(first["c_not_as_sent"]) if "c_not_as_sent" in first else None,
-                                                             len(second["c_not_as_sent"]) if "c_not_as_sent" in second else None]}} if kind else {}),
+                                        "bits_not_as_sent": [first.get("c_bits_not_as_sent"), second.get("c_bits_not_as_sent")]}} if kind else {}),
                       "bit": {"before_the_first_write": first.get("b"), "after_the_first_write": first.get("c"),
                               "before_the_second_write": [second.get("a"), second.get("b")], "after_the_second_write": second.get("c")},
                       "the_design_read_otherwise": {"turned_over": [f[:BITS_LISTED] for f in over], "after_the_second_write": [f[:BITS_LISTED] for f in back_],

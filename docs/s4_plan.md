@@ -6666,3 +6666,84 @@ Nothing of this section has been on a board, and nothing is pushed: the tree is 
      that no write stays — 280 writes in all.
    What a halt is and what follows it is as in every chain so far: nothing is run again by the program, the
    board is switched off and on by hand if the run wrote, and the run is committed as it stands.
+
+## 70. A review of round 2 as built, and what was changed (2026-12-13; host side, nothing on a board)
+
+**The owner, 2026-12-13**, on section 69: the commit is pushed (`3d4563b`; `origin/main` is that commit); the
+owner had it reviewed and asked whether the review holds; and the mutant tool is to run on this machine, on the
+owner's server and on a Colab machine, one copy each — whichever ends first, the other two are shut. No word for
+the board is given.
+
+**This section is one commit after `3d4563b`, and is not pushed.** What it changes is what the review found.
+
+### The review
+
+The review's text is the owner's. It read `3d4563b`, changed nothing, and ran 521 tests of the step and of the
+steps it rests on, the lists' commands, the run script's dry run for two of the sets, the two chains' commands,
+and held the image's hash to the sets. Of the write path — the prober's block of the second form, the judge's
+rule for a named bit, `host/s4_block2.py` — it found nothing that reaches the board, loosens the guard or the
+bounds, breaks a block of the first form or the closed-book rules. It made seven points. Each was held against
+the source, and **all seven stand.** The first was made to happen, as the review says, before anything was
+changed; that the second, third and fourth were so is shown by the mutants that put the old line back, each of
+which the new assertions kill.
+
+1. **`host/s4_4es_judge.py`: the answer `not_written` did not ask what the cell's bit read before write 1.**
+   The answer `written` asks that it read turned over; `not_written` asked that reading C was reading B at both
+   writes and that the design and the frames were as at the start after each — and of the bit before a write the
+   judge held writes 0, 2 and 3. So a result in which readings A, B and C of write 1 have the bit turned over,
+   and the states before and after it have not, was **PASS, `not_written`, no problem**: a run that contradicts
+   itself, named as the answer said beforehand. Made to happen as the review says. My own test of "the bit
+   before the writes" (section 69) changed writes 0, 2 and 3 and left out write 1, and no mutant stood for it:
+   the screening could not have found it, the review did. Now `not_written` asks that the bit before write 1 read
+   as loaded; a result that has it otherwise shows neither answer — FAIL — and the line of that problem now says
+   what the bit read before each of the two writes.
+2. **`host/s4_4e_judge.py`, round 2: the table's count of the bits in which reading C is not what was sent was
+   the length of a list that holds 64 at most.** A whole write has three such bits at most; a run that stops at
+   reading C with more than 64 said 97 where it names the stop and 64 in the table of the place. Now the table
+   takes the count the stage's judge made of all of them.
+3. **`host/s4_4e2_table.py`, `facts`: "the design read its output otherwise" was looked up in a list that holds
+   64 outputs of a set at most**, by output and then by register — so of a set in which more than 64 read
+   otherwise, a place of output 16 or above was said not to have turned, though the judge, which has the whole
+   set, held it turned. The list is kept short on purpose (round 1 has a mutant for that), so it stays; `facts`
+   now says **null** where a list that long ends before the place's own output and no other set says no, and the
+   schema says when it is null.
+4. **`host/s4_block2.py`, `read`: a word was any whole number.** A count of places below zero counted from the
+   block's end. No block read from a result or from a set is such (their words are 32 bits as stored); a word is
+   now a number of 32 bits, or the block is refused as no list of words.
+5. **`host/s4_4c_again.py`: of a record, the words of a write's record were not held the same** — which entry
+   of the list it was, the guard's word, that the stream was sent, the hash of the stream. They followed from
+   what was held (reading B and the block). Now held by name, and with them the two words of a read's record
+   that were not (that its pad is all zero, its survivors). One word of a record is in neither list and is not
+   compared: the status word more that a read after a write has, a status word as the two beside it. The test
+   says that it is the only one.
+6. **`schemas/srl_write_map_v2.schema.json`** did not ask a written place for the two things worked out of its
+   readings, nor a place of round 2 for its names and its reading C. Now it does, and a place of round 1 or one
+   not written may have neither names nor reading C.
+7. **`proposal.md`** said in two places that round 2 is not built. Brought forward.
+
+Not changed: `block_of` in `host/s4_judge.py` holds a block of the first form with the same comparison as point
+4 had; its words come from a result or a set, 32 bits each, and the first form's code is left as the tool judged
+it.
+
+### Tests and mutants
+
+No test was added; seven were made to look at more: the bit before write 1; a stop at reading C with 97 bits; the
+lists of `facts` (cut at 64, whole at 63, the place before the end of a cut list, sets that disagree, the
+order); words below zero and of more than 32 bits, and the largest word; every word of a write's record held or
+of the moment; the schema's refusals, each of which fails against the schema as it was. The mutant list has
+**4,423**: 21 new (2 of the answer, 2 of the count, 8 of `facts`, 3 of a block's words, 6 of the record) and 11
+anchored again at changed lines; none taken out. My own screen of those 32 against their nearest tests, six
+jobs, 697 s: 32 killed — not the tool's run.
+
+**The whole suite** on the tree of this section, 2026-12-13 17:18:43Z to 17:59:13Z: 2,249 tests, OK, 2 skipped as
+before, 2,378 s.
+
+### What the tool is to judge
+
+Every mutant of each file section 69 or this section changed or added: **1,655 of the 4,423** — `prober/sm_core.c`
+493, `prober/sm.h` 21, `host/s4_judge.py` 162, `host/s1a_run.py` 258, `host/s4_4e_judge.py` 197,
+`host/s4_4e_chain.py` 108, `host/s4_block2.py` 56, `host/s4_4e2_states.py` 53, `host/s4_4e2_table.py` 82,
+`host/s4_4es_states.py` 37, `host/s4_4es_judge.py` 135, `host/s4_4c_again.py` 53. 571 of them the tool has never
+judged (the 550 of section 69 and the 21); the other 1,084 it judged on the files as they were. It runs on the
+commit of this section, on the three machines the owner named; what it gave is set down in the section after
+this one.

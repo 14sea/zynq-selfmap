@@ -366,7 +366,7 @@ def step(c: dict) -> dict:
     seen = {"write_0": {"reading_c": c_said(w0), **{k: v for k, v in after_[1].items() if k != "state"}},
             "write_1": {"reading_c": c_said(w1), **{k: v for k, v in after_[2].items() if k != "state"}}}
     if plan is not None and w0.get("whole") and w1.get("whole"):
-        if c_said(w0) == "as before" and is_(after_[1], as_first) and c_said(w1) == "as before" and is_(after_[2], as_first):
+        if c_said(w0) == "as before" and is_(after_[1], as_first) and c_said(w1) == "as before" and w1.get("b") == cell["bit_before"] and is_(after_[2], as_first):
             answer = NOT_WRITTEN
         elif c_said(w0) == "as sent" and is_(after_[1], turned) and c_said(w1) == "as sent" and w1.get("b") == 1 - cell["bit_before"] and is_(after_[2], as_first):
             answer = WRITTEN
@@ -376,7 +376,7 @@ def step(c: dict) -> dict:
                 f"{seen['write_0']['reading_c']} and then {seen['write_1']['reading_c']}; the design read cell(s) "
                 f"{seen['write_0']['cells_the_design_read_otherwise']} and then {seen['write_1']['cells_the_design_read_otherwise']} otherwise than loaded; "
                 f"{seen['write_0']['how_many_bits_of_the_frames']} and then {seen['write_1']['how_many_bits_of_the_frames']} bit(s) of the frames were other than "
-                "in the first state")
+                f"in the first state; before write 1 the bit at the cell's place read {w1.get('b')}, and before write 0 {w0.get('b')}")
 
     # ---- the status words: an edge of INIT, where the header had none before the run
     edges = [(i, what, sts_) for i, what, sts_ in c["status_words"] if sts_ & J.INIT_EDGES & ~c["status_words"][0][2]]

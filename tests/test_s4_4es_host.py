@@ -565,6 +565,20 @@ class Tampered(unittest.TestCase):
                 w[r.hb + sent * T.REC + T.DATA + T.AT_DATA + T.FRAME * frame + cell["word"]] ^= 1 << cell["bit"]
             v = tampered(change)
             self.assertEqual((v["verdict"], v["problems"]), ("FAIL", [line]), k)
+        # write 1, whose stream has the cell in its second frame: with the bit before it other than loaded, neither answer is shown — reading C is
+        # reading B at both writes and the design read nothing otherwise, and that alone is not `not_written` (the review of 2026-12-13, section 70)
+        a, b, sent, c = v0["writes"][1]["records"][:4]
+
+        def before_write_1(w, r_):
+            for rec in (a, b, c):
+                w[r.hb + rec * T.REC + T.DATA + T.FRAME * 2 + cell["word"]] ^= 1 << cell["bit"]
+            w[r.hb + sent * T.REC + T.DATA + T.AT_DATA + T.FRAME + cell["word"]] ^= 1 << cell["bit"]
+        v = tampered(before_write_1)
+        self.assertEqual((v["verdict"], v["run"]["the_second_frame_of_a_stream_is"], v["run"]["seen"]["write_0"]["reading_c"], v["run"]["seen"]["write_1"]["reading_c"],
+                          v["writes"][1]["whole"], v["writes"][1]["bit_at_the_place_before"]), ("FAIL", "neither", "as before", "as before", True, 1))
+        self.assertEqual(v["problems"], ["writes 0 and 1 show neither of the two answers (docs/s4_plan.md, section 68): reading C was as before and then as before; the design read "
+                                         "cell(s) [] and then [] otherwise than loaded; 0 and then 0 bit(s) of the frames were other than in the first state; before write 1 the bit "
+                                         "at the cell's place read 1, and before write 0 0"])
 
     def test_the_design_did_not_read_the_cell_otherwise_where_the_frame_was_written(self):
         """The twin that writes the last frame of a stream too, with the design's readings after write 0 changed to

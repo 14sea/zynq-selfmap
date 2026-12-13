@@ -37,6 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 import s4_4c_states as stc  # noqa: E402
+import s4_judge  # noqa: E402
 import s4_4e2_states as st2  # noqa: E402
 import s4_4e_states as ste  # noqa: E402
 from s4_4e_table import AS_SAID, BEFORE, NO_RUN, NOT_AS_SAID, NOT_ASKED, NOT_WRITTEN, STATES, name_of  # noqa: E402,F401
@@ -155,11 +156,21 @@ def close(runs: list[dict], census: dict, srl_map: dict, before, part: str, desi
 def facts(bit: dict, otherwise: dict, register: int, output: int) -> dict:
     """Two things of a written place, from its readings: whether it kept the first write — the bit, read before the
     second write, other than before the first — and whether the design read its output otherwise than the part's
-    value in every set of readings between the two writes. None where the run did not come to say."""
+    value in every set of readings between the two writes. None where the run did not come to say.
+
+    A set is listed in a run's table by output and then by register, and no more than the judge's BITS_LISTED of
+    it: a list that long which ends before the place's output says nothing of it, and the answer is then None unless
+    another set says no."""
     was, then = bit["before_the_first_write"], bit["before_the_second_write"][1]
     sets = otherwise["turned_over"]
+
+    def in_the(s: list[dict]) -> bool | None:
+        if any((o["register"], o["output"]) == (register, output) for o in s):
+            return True
+        return None if len(s) >= s4_judge.BITS_LISTED and (s[-1]["output"], s[-1]["register"]) < (output, register) else False
+    each = [in_the(s) for s in sets]
     return {"kept_the_first_write": None if was is None or then is None else was != then,
-            "the_design_read_its_output_otherwise": None if not sets else all(any((o["register"], o["output"]) == (register, output) for o in s) for s in sets)}
+            "the_design_read_its_output_otherwise": None if not sets else False if False in each else None if None in each else True}
 
 
 def write_map(design: dict, part: str, runs: list[dict], srl_map: dict, closing: dict, map_name: str, before: dict, round_1: dict, census: dict) -> dict:

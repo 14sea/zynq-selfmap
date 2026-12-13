@@ -22,7 +22,8 @@ down what the stored run set down**:
   * the bits of the frames that are other than the base, in every state;
   * bit 5 of the status, after the same records;
   * and with them the table of the place, every write as the judge has it, the five registers, the write block,
-    the lists, and of every record what was read where — the hash of every frame.
+    the lists, and of every record what was read where — the hash of every frame — and of the record of a write
+    which entry of the list it was, the guard's word, that the stream was sent, and the hash of that stream.
 
 **Set down and not held**, being of the moment: the design's counter, how many polls a transfer took, the status
 words between the parts of a record, the words of the header U-Boot leaves.
@@ -60,7 +61,8 @@ OF_THE_IMAGE = ("image_sha256", "image_bytes", "image_crc32")
 # What of a verdict is to be the same in the two runs; and of each record.
 SAME = ("the_design_read", "frames", "bit_5", "table", "writes", "registers", "registers_held_to", "run", "write_block", "list", "params",
         "init_edges", "init_edges_before_the_run", "expected_console", "problems", "verdict")
-OF_A_RECORD = ("index", "far", "frames", "words", "kind", "op", "register", "code", "state", "value_read", "frame_sha256")
+OF_A_RECORD = ("index", "far", "frames", "words", "kind", "op", "register", "code", "state", "value_read", "frame_sha256", "pad_all_zero", "survivors",
+               "entry_of_the_write_list", "guard_word", "sent", "stream_sha256")
 # And what is of the moment, set down: of the header, of the design's side, of a record.
 OF_THE_MOMENT = {"header": ("sp", "r9", "sctlr", "cpsr"), "pl": ("counter_first", "counter_last", "counter_largest_step"), "records": ("polls", "int_sts", "int_sts_after")}
 

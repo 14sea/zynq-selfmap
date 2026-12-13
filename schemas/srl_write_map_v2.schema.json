@@ -443,7 +443,7 @@
        false,
        null
       ],
-      "description": "from the readings: in every set of readings of the 32 addresses between the two writes the design read the place's own output otherwise than the part's value. null where there is no such set"
+      "description": "from the readings: in every set of readings of the 32 addresses between the two writes the design read the place's own output otherwise than the part's value. null where there is no such set, or where a set that read 64 outputs or more otherwise is listed short of the place's own (the_design_read_otherwise lists 64 of a set at most, by output and then by register) and no other set says no"
      },
      "names": {
       "type": "array",
@@ -513,6 +513,8 @@
        "required": [
         "bit",
         "the_design_read_otherwise",
+        "kept_the_first_write",
+        "the_design_read_its_output_otherwise",
         "not_as_said",
         "evidence"
        ],
@@ -536,6 +538,44 @@
         "not_as_said": {
          "maxItems": 0
         }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "round": {
+         "const": 2
+        },
+        "state": {
+         "enum": [
+          "as_said",
+          "not_as_said",
+          "not_asked"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "names",
+        "reading_c"
+       ]
+      },
+      "else": {
+       "not": {
+        "anyOf": [
+         {
+          "required": [
+           "names"
+          ]
+         },
+         {
+          "required": [
+           "reading_c"
+          ]
+         }
+        ]
        }
       }
      }

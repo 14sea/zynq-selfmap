@@ -4,15 +4,16 @@
 in time sequence and is left as it was written; a later section may correct an earlier one.
 Done on the board: S4.0 and S4.1 (sections 19 to 23), S4.2 (sections 29 and 30), S4.3 (sections 35 to 40), the
 question of bit 5 of the status as far as it was taken (sections 41 to 48), S4.4a and S4.4b (sections 57 and
-58), S4.4c and S4.4d (sections 61 and 62), round 1 of S4.4e (section 67), and two of the three parts of round 2:
-one stored run of S4.4c made again with the new image, which came out the same (section 73), and the run that
-asks whether the second frame of a write's stream is written — it is not, at the one place asked, as was said
-beforehand (section 74) — 1,553 write streams in all. Built on the host and not yet on a board: the six runs for
-the other 140 places of the shift registers (sections 69 and 70). The mutant tool judged the 1,655 mutants of
-round 2, all killed; 80 of them were judged a second time, on a second machine, and killed again (sections 71
-and 72). Round 2 is the last step of S4: S4.4f is not made here, and its question goes to S5 as a sample of
-SLICEM sites (the owner, 2026-12-14; section 71). What is wanting is the owner's word for the six runs, the
-first of them alone. Not answered by S4 so far: what raises bit 5.
+58), S4.4c and S4.4d (sections 61 and 62), round 1 of S4.4e (section 67), and of round 2: one stored run of
+S4.4c made again with the new image, which came out the same (section 73); the run that asks whether the second
+frame of a write's stream is written — it is not, at the one place asked, as was said beforehand (section 74);
+and the first of the six runs for the other 140 places of the shift registers, whose six places are as said
+beforehand (section 75) — 1,565 write streams in all. Built on the host and not yet on a board: the other five
+of those six runs (sections 69 and 70). The mutant tool judged the 1,655 mutants of round 2, all killed; 80 of
+them were judged a second time, on a second machine, and killed again (sections 71 and 72). Round 2 is the last
+step of S4: S4.4f is not made here, and its question goes to S5 as a sample of SLICEM sites (the owner,
+2026-12-14; section 71). What is wanting is the owner's word for the five runs. Not answered by S4 so far: what
+raises bit 5.
 
 S2 found where the cells of LUT RAM and of shift registers lie in configuration memory, by
 letting user logic write them and reading configuration memory back. S4 goes the other way:
@@ -7026,3 +7027,58 @@ words. Run with the board idle: `tests/test_board_evidence.py` and `tests/test_s
 The six runs for the 140 places (section 69): `host/s4_4e_chain.py --round 2 … --part zero`, the first run
 (`s4_4ez4`, 12 writes) alone, committed and read; then `s4_4ez5`; then the four runs of the inverted places.
 Each waits for the owner's word. And the push of the four commits since `13117a3`.
+
+## 75. Round 2 on the board, its third part begun: the first of the six runs — its six places as said (2026-12-14)
+
+**The owner, 2026-12-14**, on section 74: the four commits may be pushed — done, `origin/main` is `586db65`; and
+"`s4_4ez4` may go". No word for the five runs after it.
+
+### The run
+
+- **Before the board**: the chain's command without `--go` — round 1 of the part taken again from its files,
+  nothing wanting; nothing stored of round 2; "go on".
+- **Precheck** 19:10:59Z: one reset, one SPL banner, `INT_STS` `a802000a`.
+- **`host/s4_4e_chain.py --round 2 --round1 evidence/s4_4e_round1_part1_17A6 --part zero --dir
+  evidence/s4_4e_round2_part1_17A6 --go --max-new 1`**, 19:11:09Z to 19:14:12Z, exit 0: the chain's reset, then
+  the one run, `s4_4ez4`. PASS, no stop, no problem; 144 records; 76,286 words in 38 pieces, none asked for
+  twice; no restart. The chain: "6 of 6 places as said beforehand, bit 5 as said — go on".
+- **Stored as it came** (`0aad600`), with the counts of the two tests brought forward (333 runs; 142 that record
+  the status after a read, 97 with bit 5); read after that commit.
+
+### What it gave
+
+The six places of `0x00001821`, word 40, that read as they are and that round 1 left out — cells 7, 15, 23, 39,
+47 and 55, each with the other place of its cell, inverted, one bit lower in `0x00001822`. Twelve writes, each
+whole. Of every place:
+
+- the bit at the place 0, then 1 after the first write, then 0 after the second;
+- **reading C other than reading B in two bits — the place and the other place of its cell — and other than
+  what was sent in one, the bit the write names**; in no bit that is not named;
+- the design read the place's own output turned and no other; after the second write every output zero.
+
+With the last place (cell 55) turned over the 72 frames were other than the base in the two bits said; after
+the write back in none. Bit 5 after the 19 records said — every reading of `0x00001821` with a place standing
+turned over. The counter never stood (largest step 3,353,118); no edge of INIT.
+
+**That is what section 63 said of the twelve, for six of them.** The other place of a cell was sent as it was
+read, in the stream's second frame, and read turned afterwards. Section 74 found a second frame not written, at
+one place of another column; neither run shows how the other place comes to turn, and nothing here says.
+
+**Twelve write streams more**: 1,565 since S4.1.
+
+### After the run
+
+- `expected_s4_4ez4.json` kept with the run — **again copied from the build after the run, not before**
+  (section 73 has the same of the run before last). The chain keeps the image and not the set; the copy is held
+  by the test, as there. For the five runs to come the sets are copied before the chain is started.
+- `RESULT.md` (brought forward as the runs are made), `status_seen.json`, and a test of the stored chain
+  (`tests/test_board_evidence.py`, `test_the_runs_of_round_2_that_wrote_the_places_round_1_left_out`).
+- Run with the board idle: `tests/test_board_evidence.py`, `tests/test_status_seen.py` and
+  `tests/test_evidence_audit.py` — passed. The whole suite was not run (section 73).
+
+### What is left
+
+`s4_4ez5` — the six places of word 41, the same kind — and then the four runs of the 128 inverted places, 64
+writes each, of which what was said beforehand is that no write stays. Each waits for the owner's word. With
+`run00` committed the chain goes on from run to run as long as each is as said; how many runs a word covers is
+the owner's to say.

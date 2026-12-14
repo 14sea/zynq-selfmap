@@ -1,0 +1,79 @@
+run00: s4_4ez4, 0x00001821 word 40, went through: 6 of 6 places as said beforehand, bit 5 as said — go on
+run01: s4_4ez5, 0x00001821 word 41, went through: 6 of 6 places as said beforehand, bit 5 as said — go on
+run02: s4_4ez6, 0x00001820 word 40, went through: 32 of 32 places as said beforehand, bit 5 as said — go on
+run03: s4_4ez7, 0x00001820 word 41, went through: 32 of 32 places as said beforehand, bit 5 as said — go on
+run04: s4_4ez8, 0x00001822 word 40, went through: 32 of 32 places as said beforehand, bit 5 as said — go on
+run05: s4_4ez9, 0x00001822 word 41, went through: 32 of 32 places as said beforehand, bit 5 as said — complete
+{
+ "step": "s4_4e",
+ "round": 2,
+ "part": "zero",
+ "runs_planned": 6,
+ "past": [],
+ "set_aside": [],
+ "round_1": {
+  "dir": "evidence/s4_4e_round1_part1_17A6",
+  "srl_write_map_sha256": "eeda942716eb8b4ea3528307e0e0c7c021328a63256b077319f1e26f429db2c5"
+ },
+ "made_with": {
+  "image_bytes": 23940,
+  "image_crc32": "2f3c6224",
+  "image_sha256": "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "6a1efe06",
+  "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+ },
+ "closing": {
+  "problems": [],
+  "places": 256,
+  "in_a_table": 140,
+  "from_round_1": 116,
+  "counts": {
+   "as_said": 256,
+   "not_as_said": 0,
+   "not_asked": 0,
+   "not_written": 0
+  },
+  "counts_by_kind": {
+   "alone": {
+    "as_said": 116,
+    "not_as_said": 0,
+    "not_asked": 0,
+    "not_written": 0
+   },
+   "beside": {
+    "as_said": 12,
+    "not_as_said": 0,
+    "not_asked": 0,
+    "not_written": 0
+   },
+   "inverted": {
+    "as_said": 128,
+    "not_as_said": 0,
+    "not_asked": 0,
+    "not_written": 0
+   }
+  },
+  "places_in_two_tables": [],
+  "places_the_rule_takes_in_no_table": [],
+  "places_in_a_table_the_map_does_not_have": [],
+  "places_not_the_cell_the_map_has": [],
+  "places_in_a_table_of_another_run_than_the_rule_s": [],
+  "round_1_wanting": [],
+  "outcome": "of the 256 places of S2.4's map 140 are in a table of round 2 and 116 were written in round 1; 0 are written in neither. As said beforehand, of their kind: 116 alone \u2014 the design read that output turned and no other, and a second write turned it back; 12 beside another place of their cell \u2014 the same, the other place turned with them; 128 inverted \u2014 the write did not stay and the design read nothing otherwise. Not as said: 0; not asked, their run not having come to both their writes: 0",
+  "went_through": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "stopped_at_reading_c": [],
+  "what_it_cannot_show": "why a place of one kind keeps a write and a place of another does not; whether an inverted place, written, was changed for a time shorter than a write and the reading after it; whether the second frame of a stream is written; anything of a frame no run read (docs/s4_plan.md, sections 63 and 69)"
+ },
+ "state": "complete",
+ "write_map_file": "there"
+}
+6 run(s) stored of 6; the chain: complete

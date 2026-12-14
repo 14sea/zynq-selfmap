@@ -154,7 +154,7 @@ class TheStatusReadAfterARecord(unittest.TestCase):
                 self.assertEqual(b["after_records"], v["bit_5"]["shown_after_records"], f)
             if not a["bits"]:
                 self.assertEqual((v.get("bit_5") or {}).get("shown_after_records", []), [], f)
-        self.assertEqual((have, with_bit_5), (142, 97))
+        self.assertEqual((have, with_bit_5), (147, 98))
 
 
 class OverTheStoredRuns(unittest.TestCase):
@@ -179,7 +179,7 @@ class OverTheStoredRuns(unittest.TestCase):
     S4_4E = [f"s4_4e_round1_part1_17A6/run{k:02d}" for k in range(4)]           # and the four runs of S4.4e, round 1, part 1 (2026-12-13): the places of one word that read as they are, each turned over by a write and turned back
     S4_4E_PART_2 = [f"s4_4e_round1_part2_17A6/run{k:02d}" for k in range(4)]    # and the four runs of part 2 (2026-12-13): the same with the registers all one
     S4_4E_AGAIN = ["s4_4e_round2_again_17A6/run00"]                             # and run 1 of S4.4c made again with the image of round 2 (2026-12-14): bit 5 after the same records as in the stored run
-    S4_4E_ROUND_2 = [f"s4_4e_round2_part1_17A6/run{k:02d}" for k in range(1)]   # and of the six runs of round 2 for the places, those made so far (2026-12-14): the places round 1 left out
+    S4_4E_ROUND_2 = [f"s4_4e_round2_part1_17A6/run{k:02d}" for k in range(2)]   # and the first two of the six runs of round 2 for the places (2026-12-14): the places round 1 left out; the four runs of the inverted places have no such bit
     S4_4E_SECOND = ["s4_4e_round2_second_frame_17A6/run"]                       # and the run on the second frame (2026-12-14): four writes of one cell of the RAM
     S4_B5 = ["s4_b5_17A6/run"]                                                  # and the run of the fours (2026-12-08): the run that asks where it shows
 

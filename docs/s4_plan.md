@@ -6,12 +6,12 @@ Done on the board: S4.0 and S4.1 (sections 19 to 23), S4.2 (sections 29 and 30),
 question of bit 5 of the status as far as it was taken (sections 41 to 48), S4.4a and S4.4b (sections 57 and
 58), S4.4c and S4.4d (sections 61 and 62), round 1 of S4.4e (section 67) — 1,547 write streams in all.
 Built on the host and not yet on a board: round 2 of S4.4e — the image's second change, the run that asks
-whether the second frame of a write's stream is written (section 68), and the six runs for the other 140
-places of the shift registers (sections 69 and 70). The mutant tool judged its 1,655 mutants, all killed; 80
-of them are being judged a second time (section 71). Round 2 is the last step of S4, and S4.4f is left to S5
-(the owner, 2026-12-14; section 71). What is wanting is the owner's word for the board, in the order section
-69 gives. Not answered by S4 so far: whether the second frame of a write's stream is written, and what raises
-bit 5.
+whether the second frame of a write's stream is written (section 68), and the six runs for the other 140 places
+of the shift registers (sections 69 and 70). The mutant tool judged its 1,655 mutants, all killed; 80 of them
+are being judged a second time (section 71). Round 2 is the last step of S4: S4.4f is not made here, and its
+question goes to S5 as a sample of SLICEM sites (the owner, 2026-12-14; section 71). What is wanting is the
+owner's word for the board, in the order section 69 gives. Not answered by S4 so far: whether the second frame
+of a write's stream is written, and what raises bit 5.
 
 S2 found where the cells of LUT RAM and of shift registers lie in configuration memory, by
 letting user logic write them and reading configuration memory back. S4 goes the other way:
@@ -6832,6 +6832,21 @@ The second judging. Then, of round 2, only the owner's word for the board is wan
 gives: the first run of S4.4c made again with the new image, the run on the second frame, then the six runs for
 the 140 places, the first of them alone, committed and read before the rest.
 
-**The owner, 2026-12-14**, on what S4 still is to hold: round 2 is its last step. S4.4f — a sample of the sites
-of `s2b`, which was to be decided when S4.4e is in (section 50, point 9) — is not made in S4; its question is
-left to S5. S4 is closed on the owner's word when round 2 has been on the board.
+### S4.4f goes to S5 (the owner, 2026-12-14)
+
+S4.4f — a sample of the 110 sites of `s2b` written from the write side — was to be decided when S4.4e is in:
+left to S5, or made as the close of S4 (section 50). I put it to the owner on 2026-12-14, before round 2 has been
+on a board, and advised S5; the owner asked what the step is, and agreed.
+
+- **What it asks**: whether the bits S2.5 located at the other sites by reading are those sites' cells from the
+  write side. S4 has written the LUT RAM at one site only — all 256 of its cells, from both states.
+- **Why not in S4**: by section 49 a sample is 440 cells in 28 runs or more, with a host side of S4.3's size for
+  a second design. S5 must build a design of many sites and the host side that writes at many sites in any case;
+  built here first it would be built twice. And the answer expected is nearly certain: the same mechanism at one
+  site, and 28,160 bits that the grading found where the database has them.
+- **What S5 is to carry, so that the question is moved and not dropped**: S5 is of SLICEL sites, and this
+  question is of SLICEM sites. S5's plan is to have, as a point of its own, **a sample of SLICEM sites written
+  from the write side — one site of each column of sites at least, and the columns X10 and X12 among them**, the
+  two where the prediction of S2.5 was six columns of frames off.
+
+So round 2 is the last step of S4. S4 is closed on the owner's word when round 2 has been on the board.

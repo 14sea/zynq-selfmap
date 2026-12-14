@@ -8,10 +8,10 @@ question of bit 5 of the status as far as it was taken (sections 41 to 48), S4.4
 Built on the host and not yet on a board: round 2 of S4.4e — the image's second change, the run that asks
 whether the second frame of a write's stream is written (section 68), and the six runs for the other 140 places
 of the shift registers (sections 69 and 70). The mutant tool judged its 1,655 mutants, all killed; 80 of them
-are being judged a second time (section 71). Round 2 is the last step of S4: S4.4f is not made here, and its
-question goes to S5 as a sample of SLICEM sites (the owner, 2026-12-14; section 71). What is wanting is the
-owner's word for the board, in the order section 69 gives. Not answered by S4 so far: whether the second frame
-of a write's stream is written, and what raises bit 5.
+were judged a second time, on a second machine, and killed again (sections 71 and 72). Round 2 is the last step
+of S4: S4.4f is not made here, and its question goes to S5 as a sample of SLICEM sites (the owner, 2026-12-14;
+section 71). What is wanting is the owner's word for the board, in the order section 69 gives. Not answered by
+S4 so far: whether the second frame of a write's stream is written, and what raises bit 5.
 
 S2 found where the cells of LUT RAM and of shift registers lie in configuration memory, by
 letting user logic write them and reading configuration memory back. S4 goes the other way:
@@ -6850,3 +6850,49 @@ on a board, and advised S5; the owner asked what the step is, and agreed.
   two where the prediction of S2.5 was six columns of frames off.
 
 So round 2 is the last step of S4. S4 is closed on the owner's word when round 2 has been on the board.
+
+## 72. The 80 judged a second time: 80 killed, each line as in the first judging (2026-12-14)
+
+**The owner, 2026-12-14**: nothing that runs long on this machine while it is carried home; and, when it had
+arrived, that the suite shared out over copies of the tree is measured (below).
+
+- **The run** (section 71): the owner's server, two jobs, on `250f314` with nothing changed or new in the tree,
+  2026-12-14T14:18:08Z to 18:22:17Z, exit 0 (4 h 4 min). The unmutated tree 2,249 OK and the two sets of nearest
+  tests pass; **80 judged, 80 killed, each by its nearest tests**; none survived, none broken, none stale; the
+  two copies restored and passing. `evidence/host_checks/mutants_2026-12-14_s4_4e_round2_again.txt`.
+- **Each of the 80 lines is, character for character, the mutant's line in the record of `172ef87`** — the same
+  tests failing, in the same numbers.
+- **The 61 round the sleep**: the sleep changed no verdict among them.
+- **The 19 of the corrected test**: the test as it is now kills each of them as the test as it was did. What it
+  no longer holds — the interpreter's words after `TypeError: ` — no mutant that the test killed rested on.
+- **The whole suite on `250f314`** has now run once, on the server's interpreter (Python 3.14.4), which is the
+  one the first copy of the run was refused under: 2,249 OK. On this machine (Python 3.12.3) the corrected test
+  file passes, and every test file passed alone in the measurement below; the whole suite as one run was not
+  made here after `250f314`. Since that commit nothing but documents and stored records has changed.
+
+So the tool's verdict on round 2 stands as section 71 has it: **1,655 judged, 1,655 killed**, 80 of them twice
+and on two machines.
+
+### A measurement: the suite shared out over eight copies of the tree
+
+Not a tool of the repository and not a verdict: a script of the moment, kept outside it. Eight copies of the tree
+made as the mutant tool makes its copies; the 72 test files taken from one list, the largest first, each run as
+the tool runs a set of nearest tests (`python3 -B -m unittest discover -s tests -p <file>`), eight at a time; on
+this machine, 2026-12-14 from 17:01:31Z, the tree at `95be4e7`.
+
+- 2,249 tests ran and every file passed. The copies took 15 s, the files 845 s: **14 minutes where the suite as
+  one run takes 40** (2,378 s, section 70).
+- The times of the files add up to 5,890 s, two and a half times the suite's own time: eight at once get in each
+  other's way on this machine. The same was seen at the end of the tool's run of section 71 (eight whole suites
+  at once: two hours).
+- Nothing more is gained from more workers than the longest file allows: `tests/test_s1a_run.py` took 627 s and
+  `tests/test_s2_5_part2.py` 546 s.
+- It is not the same check as the suite: a file run alone in a copy does not meet what the files before it left
+  in the tree, and that has mattered once (section 21). One measurement, eight workers only.
+
+Whether such a run is made a tool of the repository, with tests of its own, is the owner's to say; until then
+the suite is run as it was.
+
+### What is left
+
+Of round 2, the owner's word for the board, in the order section 69 gives. Nothing else is wanting on the host.

@@ -1,0 +1,132 @@
+# 80 of the 1,655 mutants of round 2 of S4.4e, judged a second time (docs/s4_plan.md, sections 71 and 72). The first judging is
+#   evidence/host_checks/mutants_2026-12-13_s4_4e_round2.txt. The 80 are two groups:
+#   - the 1,000th to the 1,060th of the 1,655 (61): the mutants that were in work when the machine of the first judging slept and woke;
+#   - the 19 whose line in that record names the test round_2_stands_on_round_1, which 250f314 changed after that record was made.
+# SELFMAP_NO_BOARD=1 SM_MUTANT_JOBS=2 TMPDIR=<a scratch directory on disk> python3 -B s70_again.py     (run from the tree's root; the script is below)
+#   on the owner's server, as the owner said (2026-12-14): aarch64, 2 cores (Neoverse-N1), Python 3.14.4; in a session of its own there.
+# started 2026-12-14T14:18:08Z on 250f3149e2fb50194dec21b21b84ef465d6da12f (172ef87 and the corrected test) with a working tree of nothing changed
+#   or new; two jobs.
+# ended 2026-12-14T18:22:17Z, exit 0 (4 h 4 min): the unmutated tree 2,249 OK (5 skipped) and the 2 sets of nearest tests pass; 80 judged,
+#   80 killed, every one of them by its nearest tests; none survived, none broken, none stale; the two copies restored and passing with the
+#   2,249 tests of the unmutated tree. The tree was looked at after the run as well: at 250f314, nothing changed or new.
+# Every one of the 80 lines of a mutant below is, character for character, that mutant's line in the record of the first judging.
+# The time each line was written is kept beside the output there (not stored here): the unmutated tree at 15:33:58Z, the first mutant at
+#   15:40:04Z, the last at 16:58:46Z, the closing lines at 18:22:17Z.
+# The script, s70_again.py (sha256 b0a92f5e68d36a4bf7342c1e9994d648c61ffec8af596f4a92dcb8dd2f974556): the script of the first judging, taking 80 of its 1,655.
+#   | """The mutant tool's own main(), with one thing replaced: which mutants it takes. Run from the tree's root.
+#   |
+#   | S4.4e, round 2 (docs/s4_plan.md, sections 69 and 70): every mutant of each file the step changed or added — the
+#   | prober's two files, the stage's judge, the run script, the judge and the chain of S4.4e, and the six new files.
+#   | Everything else of the tool is as it is: the copies, the unmutated tree, the nearest tests, the whole suite for
+#   | what they let live, the restoring. `--list` prints what is chosen and runs nothing."""
+#   | import importlib.util
+#   | import sys
+#   | from pathlib import Path
+#   |
+#   | FILES = {"prober/sm_core.c": 493, "prober/sm.h": 21, "host/s4_judge.py": 162, "host/s1a_run.py": 258, "host/s4_4e_judge.py": 197, "host/s4_4e_chain.py": 108,
+#   |          "host/s4_block2.py": 56, "host/s4_4e2_states.py": 53, "host/s4_4e2_table.py": 82, "host/s4_4es_states.py": 37, "host/s4_4es_judge.py": 135,
+#   |          "host/s4_4c_again.py": 53}
+#   | spec = importlib.util.spec_from_file_location("mutants", Path("tests/mutants.py").resolve())
+#   | m = importlib.util.module_from_spec(spec)
+#   | spec.loader.exec_module(m)
+#   | every = [mu for mu in m.MUTANTS if str(mu[0]) in FILES]
+#   | ROUND1 = [1265, 1266, 1267, 1268, 1269, 1270, 1339, 1340, 1341, 1342, 1343, 1344, 1345, 1346, 1347, 1348, 1349, 1350, 1351]   # the 19 whose line in the record of 172ef87 names the test that 250f314 changed (round_2_stands_on_round_1), by their place among the 1,655
+#   | chosen = every[999:1060] + [every[i] for i in ROUND1]          # the 1,000th to the 1,060th of the 1,655: what was being judged when the laptop slept (2026-12-14 07:16Z-08:51Z), and some to either side
+#   | by_file = {f: sum(1 for mu in every if str(mu[0]) == f) for f in FILES}
+#   | assert by_file == FILES and len(every) == 1655 and len(chosen) == 80 and len(m.MUTANTS) == 4423 and len({mu[1] for mu in every}) == 1655, (by_file, len(chosen), len(m.MUTANTS))
+#   | print(f"chosen: {len(chosen)} of the {len(m.MUTANTS)} in the list — the 1,000th to the 1,060th of the 1,655 of round 2 of S4.4e, and the 19 that the test changed in 250f314 had killed, judged again", flush=True)
+#   | if "--list" in sys.argv:
+#   |     for mu in chosen:
+#   |         print(mu[1], m.nearest(mu))
+#   |     sys.exit(0)
+#   | m.taken = lambda only, start, end=None: chosen
+#   | sys.argv = sys.argv[:1]
+#   | sys.exit(m.main())
+# What follows is the run's output as it was written (sha256 5963939b2a7f3538ae71b4927fa3fb729925b20d7dbc4c8938e442fc79449a49), nothing changed.
+chosen: 80 of the 4423 in the list — the 1,000th to the 1,060th of the 1,655 of round 2 of S4.4e, and the 19 that the test changed in 250f314 had killed, judged again
+unmutated: Ran 2249 OK (skipped=5); 0 test(s): 
+unmutated, test_s4_4e2_host.py: Ran 54 OK; 0 test(s): 
+unmutated, test_s4_4e_host.py: Ran 66 OK; 0 test(s): 
+KILLED   judge s4.4e: table: the outputs a set read otherwise are all listed Ran 66 FAILED (failures=1); 1 test(s): more_sets_than_the_list_holds [test_s4_4e_host.py]
+KILLED   judge s4.4e: table: the writes of a place are those of the first Ran 66 FAILED (failures=9); 2 test(s): a_clean_run_of_each_part_and_every_place_is, the_description [test_s4_4e_host.py]
+KILLED   judge s4.4e: table: the other places of a cell are not said to be inverted Ran 66 FAILED (failures=8); 1 test(s): a_clean_run_of_each_part_and_every_place_is [test_s4_4e_host.py]
+KILLED   judge s4.4e: every place is as said where one is not           Ran 66 FAILED (failures=12); 9 test(s): a_place_not_as_said_halts_it_for_the_owner, a_place_not_as_said_is_stored_as_a_run_that [test_s4_4e_host.py]
+KILLED   judge s4.4e: every place is as said where one was not asked    Ran 66 FAILED (failures=1); 1 test(s): the_log_ends_before_the_last_place [test_s4_4e_host.py]
+KILLED   judge s4.4e: every place is as said where the frames with the last place turned over are not Ran 66 FAILED (failures=1); 1 test(s): a_state_whose_reads_are_not_those_of_the_fi [test_s4_4e_host.py]
+KILLED   judge s4.4e: the places as said are counted with those not asked Ran 66 FAILED (failures=2); 2 test(s): a_place_that_does_not_take_the_write_is_a_s, another_place_of_the_cell_that_follows_into [test_s4_4e_host.py]
+KILLED   judge s4.4e: an edge of INIT before the run is passed by       Ran 66 FAILED (failures=2); 2 test(s): a_register_the_status_and_a_run_cut_short, a_stop_at_reading_c_with_anything_else_wron [test_s4_4e_host.py]
+KILLED   judge s4.4e: an edge of INIT in the run is passed by           Ran 66 FAILED (failures=1); 1 test(s): a_register_the_status_and_a_run_cut_short [test_s4_4e_host.py]
+KILLED   judge s4.4e: an edge of INIT: the writes before it are not said Ran 66 FAILED (failures=1); 1 test(s): a_register_the_status_and_a_run_cut_short [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: reading C is taken at the addresses from the record's own on Ran 66 FAILED (failures=5); 2 test(s): a_clean_run_of_each_part_and_every_place_is, the_second_frame_of_a_reading_is_at_the_add [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: readings A and B are taken at the addresses from the record's own on Ran 66 FAILED (failures=5); 2 test(s): a_clean_run_of_each_part_and_every_place_is, the_second_frame_of_a_reading_is_at_the_add [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: the second frame of a reading is counted against the frame one address on Ran 66 FAILED (failures=5); 2 test(s): a_clean_run_of_each_part_and_every_place_is, the_second_frame_of_a_reading_is_at_the_add [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: only the first frame of a reading is counted Ran 66 FAILED (failures=2); 2 test(s): the_second_frame_of_a_reading_is_at_the_add, the_second_frame_of_reading_c_is_held_to_th [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: only the first frame of a read of the list is counted Ran 66 FAILED (failures=15, errors=2); 13 test(s): a_clean_run_of_each_part_and_every_place_is, a_frame_of_a_read_of_the_list_in_each_state [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: as said although it showed where it was said quiet Ran 66 FAILED (failures=2); 2 test(s): bit_5_not_as_said_is_a_passing_run_and_said, bit_5_where_it_was_said_and_not_cleared_as_ [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: as said although it did not show where it was said Ran 66 FAILED (failures=8); 4 test(s): a_frame_of_a_read_of_the_list_in_each_state, bit_5_not_as_said_halts_it_for_the_owner [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: as said with no stored frames to say anything by Ran 66 FAILED (failures=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: as said although it stayed after clearing  Ran 66 FAILED (failures=1); 1 test(s): bit_5_where_it_was_said_and_not_cleared_as_ [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: as said although it was not cleared where it showed Ran 66 FAILED (failures=1); 1 test(s): bit_5_where_it_was_said_and_not_cleared_as_ [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: where it showed and nothing was said is taken for where it was said quiet Ran 66 FAILED (failures=1); 1 test(s): bit_5_where_it_was_said_and_not_cleared_as_ [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: the records with a frame other than stored are all listed Ran 66 FAILED (failures=8); 1 test(s): a_clean_run_of_each_part_and_every_place_is [test_s4_4e_host.py]
+KILLED   judge s4.4e: bit 5: said of every record although of some nothing is said Ran 66 FAILED (failures=1); 1 test(s): the_second_frame_of_a_reading_is_at_the_add [test_s4_4e_host.py]
+KILLED   judge s4.4e: a run that did not complete is not said to be one Ran 66 FAILED (failures=2); 2 test(s): a_header_that_says_the_run_stopped, a_stop_at_reading_c_with_anything_else_wron [test_s4_4e_host.py]
+KILLED   judge s4.4e: a stop at reading C is said as any stop           Ran 66 FAILED (failures=4); 4 test(s): a_place_that_does_not_take_the_write_is_a_s, a_run_that_stops_at_reading_c_is_stored_and [test_s4_4e_host.py]
+KILLED   judge s4.4e: anomalous reads in a run that went through are passed by Ran 66 FAILED (failures=1); 1 test(s): a_register_the_status_and_a_run_cut_short [test_s4_4e_host.py]
+KILLED   judge s4.4e: the address after is said to be in another column where it is not Ran 66 FAILED (failures=4); 1 test(s): a_clean_run_of_each_part_and_every_place_is [test_s4_4e_host.py]
+KILLED   judge s4.4e: a run with problems passes                        Ran 66 FAILED (failures=29); 24 test(s): a_frame_of_a_read_of_the_list_in_each_state, a_header_that_says_the_run_stopped [test_s4_4e_host.py]
+KILLED   judge s4.4e: what is known that is no record is read as one    Ran 66 FAILED (errors=1); 1 test(s): what_is_known_is_missing_or_damaged [test_s4_4e_host.py]
+KILLED   judge s4.4e: command: a part that is none is judged            Ran 66 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4e_host.py]
+KILLED   judge s4.4e: command: a run past the last is judged            Ran 66 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4e_host.py]
+KILLED   judge s4.4e: command: a run that is no number is asked for     Ran 66 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4e_host.py]
+KILLED   judge s4.4e: command: a result that is not whole words is judged Ran 66 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4e_host.py]
+KILLED   judge s4.4e: command: a set that cannot be had is not caught   Ran 66 FAILED (errors=1); 1 test(s): the_judge_s_own_command [test_s4_4e_host.py]
+KILLED   judge s4.4e: command: a failing verdict ends with 0            Ran 66 FAILED (failures=1); 1 test(s): the_judge_s_own_command [test_s4_4e_host.py]
+KILLED   judge s4.4e: command: every result is judged as one of part 1  Ran 66 FAILED (failures=1); 1 test(s): the_judge_s_own_command [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run of another stage in a run's directory is read Ran 66 FAILED (failures=2); 2 test(s): part_2_is_a_chain_of_its_own, what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: what a stored run must show of what it was made with is not asked Ran 66 FAILED (failures=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run with a restart in a reply is relied on      Ran 66 FAILED (failures=1, errors=1); 2 test(s): a_run_found_wanting_is_not_left_to_the_owne, what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run in which the prober was not started is relied on Ran 66 FAILED (failures=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run the run script stopped is relied on         Ran 66 FAILED (failures=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run the run script found problems in is relied on Ran 66 FAILED (failures=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run whose card copy was not verified is relied on Ran 66 FAILED (failures=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: a result that is not the board's is judged        Ran 66 FAILED (failures=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run record that is no record is read            Ran 66 FAILED (errors=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: the stored result is judged as run 0              Ran 66 FAILED (failures=8, errors=2); 10 test(s): a_place_not_as_said_halts_it_for_the_owner, a_stop_at_reading_c_halts_it_and_the_run_is [test_s4_4e_host.py]
+KILLED   chain s4.4e: a judge that cannot read the result is not caught Ran 66 FAILED (errors=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: the run script's verdict is not held to the judge's Ran 66 FAILED (failures=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: the verdict stored beside the result is not held to the judge's Ran 66 FAILED (failures=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: a stored verdict that cannot be read is passed by Ran 66 FAILED (failures=1); 1 test(s): what_is_stored_must_be_the_chain_s [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run that fails is one that went through         Ran 66 FAILED (failures=2); 2 test(s): a_stop_at_reading_c_halts_it_and_the_run_is, anything_else_halts_it_for_good [test_s4_4e_host.py]
+KILLED   chain s4.4e: a stop at reading C is a halt for good            Ran 66 FAILED (failures=1); 1 test(s): a_stop_at_reading_c_halts_it_and_the_run_is [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run that failed otherwise is taken for a stop at reading C Ran 66 FAILED (failures=1); 1 test(s): anything_else_halts_it_for_good [test_s4_4e_host.py]
+KILLED   chain s4.4e: a stop at reading C is not left to the owner      Ran 66 FAILED (failures=1); 1 test(s): a_stop_at_reading_c_halts_it_and_the_run_is [test_s4_4e_host.py]
+KILLED   chain s4.4e: a place not as said is not left to the owner      Ran 66 FAILED (failures=5); 5 test(s): a_place_not_as_said_halts_it_for_the_owner, a_run_found_wanting_is_not_left_to_the_owne [test_s4_4e_host.py]
+KILLED   chain s4.4e: a new status bit is not left to the owner         Ran 66 FAILED (failures=1); 1 test(s): a_status_bit_no_clean_run_has_shown_halts_i [test_s4_4e_host.py]
+KILLED   chain s4.4e: bit 5 is taken for a new status bit               Ran 66 FAILED (failures=9, errors=3); 12 test(s): a_place_not_as_said_halts_it_for_the_owner, a_status_bit_no_clean_run_has_shown_halts_i [test_s4_4e_host.py]
+KILLED   chain s4.4e: bit 5 not as said is not left to the owner        Ran 66 FAILED (failures=1); 1 test(s): bit_5_not_as_said_halts_it_for_the_owner [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run found wanting is left to the owner all the same Ran 66 FAILED (failures=1); 1 test(s): a_run_found_wanting_is_not_left_to_the_owne [test_s4_4e_host.py]
+KILLED   chain s4.4e: a run's table is not kept                         Ran 66 FAILED (failures=8); 8 test(s): a_place_not_as_said_halts_it_for_the_owner, a_stop_at_reading_c_halts_it_and_the_run_is [test_s4_4e_host.py]
+KILLED   chain s4.4e: whole: a part with a set too few is taken         Ran 66 FAILED (failures=1); 1 test(s): the_sets_must_be_the_part_s_and_the_tables_ [test_s4_4e_host.py]
+KILLED   chain s4.4e2: round 2 goes on without round 1's chain          Ran 54 FAILED (failures=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   chain s4.4e2: a round 1 with problems is stood on              Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   chain s4.4e2: a round 1 with no description is stood on        Ran 54 FAILED (failures=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   chain s4.4e2: a round 1 that was not given is stood on         Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   chain s4.4e2: what is wanting in round 1's description is passed by Ran 54 FAILED (failures=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   chain s4.4e2: a description that cannot be held to the map ends with a traceback Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: what is no description is stood on      Ran 54 FAILED (errors=2); 2 test(s): round_2_stands_on_round_1, what_is_not_the_two_rounds [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a description of round 2 is taken for round 1's Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a description of another schema is taken Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a description of the other part is stood on Ran 54 FAILED (failures=1, errors=1); 2 test(s): round_2_stands_on_round_1, the_stored_round_1_of_the_board_taken_again [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a description of another design is stood on Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a description held to another map is stood on Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a description with no entries ends with a traceback Ran 54 FAILED (failures=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a description with a place twice is stood on Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a description without a place of the map is stood on Ran 54 FAILED (failures=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a place at another cell than the map's is stood on Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a place of another kind than the map's is stood on Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: an entry in no state ends with a traceback or is stood on Ran 54 FAILED (failures=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+KILLED   table s4.4e2: round 1: a description that wrote other places than the rule's is stood on Ran 54 FAILED (errors=1); 1 test(s): round_2_stands_on_round_1 [test_s4_4e2_host.py]
+restored: Ran 2249 OK (skipped=5); 0 test(s):  (2 copies)
+judged by their nearest tests alone: 80; by the whole suite: 0
+80 mutants, 0 survived

@@ -4,14 +4,16 @@
 in time sequence and is left as it was written; a later section may correct an earlier one.
 Done on the board: S4.0 and S4.1 (sections 19 to 23), S4.2 (sections 29 and 30), S4.3 (sections 35 to 40), the
 question of bit 5 of the status as far as it was taken (sections 41 to 48), S4.4a and S4.4b (sections 57 and
-58), S4.4c and S4.4d (sections 61 and 62), round 1 of S4.4e (section 67) — 1,547 write streams in all.
-Built on the host and not yet on a board: round 2 of S4.4e — the image's second change, the run that asks
-whether the second frame of a write's stream is written (section 68), and the six runs for the other 140 places
-of the shift registers (sections 69 and 70). The mutant tool judged its 1,655 mutants, all killed; 80 of them
-were judged a second time, on a second machine, and killed again (sections 71 and 72). Round 2 is the last step
-of S4: S4.4f is not made here, and its question goes to S5 as a sample of SLICEM sites (the owner, 2026-12-14;
-section 71). What is wanting is the owner's word for the board, in the order section 69 gives. Not answered by
-S4 so far: whether the second frame of a write's stream is written, and what raises bit 5.
+58), S4.4c and S4.4d (sections 61 and 62), round 1 of S4.4e (section 67), and the first step of round 2: one
+stored run of S4.4c made again with the new image, which came out the same (section 73) — 1,549 write streams in
+all. Built on the host and not yet on a board, but for that first step: round 2 of S4.4e — the image's second
+change, the run that asks whether the second frame of a write's stream is written (section 68), and the six runs
+for the other 140 places of the shift registers (sections 69 and 70). The mutant tool judged its 1,655 mutants,
+all killed; 80 of them were judged a second time, on a second machine, and killed again (sections 71 and 72).
+Round 2 is the last step of S4: S4.4f is not made here, and its question goes to S5 as a sample of SLICEM sites
+(the owner, 2026-12-14; section 71). What is wanting is the owner's word for the board, in the order section 69
+gives. Not answered by S4 so far: whether the second frame of a write's stream is written, and what raises bit
+5.
 
 S2 found where the cells of LUT RAM and of shift registers lie in configuration memory, by
 letting user logic write them and reading configuration memory back. S4 goes the other way:
@@ -6896,3 +6898,78 @@ the suite is run as it was.
 ### What is left
 
 Of round 2, the owner's word for the board, in the order section 69 gives. Nothing else is wanting on the host.
+
+## 73. Round 2 on the board, its first step: `s4_4c1` made again with the new image — the same (2026-12-14)
+
+**The owner, 2026-12-14**: the eight commits are pushed (`origin/main` is `13117a3`); and "the device is on line;
+look it over, it may go on the board". I read that as the word for the first of the board's steps in the order
+of section 69, and for that step alone — as the same words were read for part 1 of round 1 (section 67). The
+word for the run on the second frame is not given.
+
+### Before the board, on the host
+
+- The image in the build is the one section 69 names: 23,940 bytes, sha256 `0276edae…86d3`, and the set
+  `s4_4c1` in the build declares it.
+- `host/s4_4c_again.py` with nothing made yet: the stored run of 2026-12-11 taken again, a run that passed;
+  "not made".
+- **A rehearsal of the storing**, in a scratch copy of the tree: the twin's run of the set put where the board's
+  would be stored, and the three test files that read every stored run. `tests/test_status_seen.py` and
+  `tests/test_evidence_audit.py` failed in their counts and in nothing else; `tests/test_board_evidence.py`
+  passed. (The twin's run against the board's stored run is "halted", for the reasons section 69 gives; it was
+  made for the counts.)
+
+### The run
+
+- **Precheck**, 18:41:09Z to 18:41:13Z: read-only commands and one reset — U-Boot as before, the card's
+  `s2a.bit` of `0x1fcc13` bytes, one SPL banner, the model line of the EBAZ4203, `INT_STS` `a802000a`.
+- **`host/s4_4c_again.py --dir evidence/s4_4e_round2_again_17A6 --go`**, 18:41:19Z to 18:43:34Z, exit 0: the
+  tool's own reset, then the run script with the set `s4_4c1` and the new image. PASS, no stop, no problem; 94
+  records; 47,606 words in 24 pieces, none asked for twice; no restart; `INT_STS` afterwards `50033004`.
+- **Stored as it came** (`26b114e`): of the run only the run script's lines, the tool's line and the consoles'
+  fault words had been looked at; the two tests that count the stored runs were brought forward by the one run
+  (331 runs; 140 that record the status after a read, 95 with bit 5) and passed. The result was read after that
+  commit.
+
+### What it gave: the same
+
+Both runs — the stored one and this — taken from their files and judged again from their raw words, each
+against its set (`evidence/s4_4e_round2_again_17A6/again.json`, `RESULT.md`). The set is the stored run's but
+for the three words of the image, and the image is another.
+
+- **Each of the nineteen things held is the same**: what the design read, the frames against the base, bit 5 and
+  the records it showed after, the table, the two writes, the registers, the write block, the lists, the
+  verdict; of each of the 94 records its address, kind, operation, code, state, value and the checksum of its
+  frames; of a write's record the entry of the list, the guard's word, that the stream was sent and the checksum
+  of the stream; every word of the header and of the design's side that is not of the moment.
+- **Of the moment**: the stack pointer, `1eacaaa8` in the stored run and `1eacaaa0` in this — eight bytes lower
+  with the new image, the three other words of the processor the same; the design's counter (largest step
+  3,328,897; the bound is 2^24); the polls of a transfer, another number in 82 of the 94 records; the two status
+  words of a record the same in all 94.
+- **Bit 5** after the five records said, and the listing of the status is the stored run's word for word.
+
+So the new image, given a set of the first form, did on the board what the image before it did. It shows
+nothing of a block of the second form — that is what the next two steps are — and not that a stop of the old
+image is still a stop, which is held on the twin.
+
+**Two write streams more**, to `0x00001821`: 1,549 since S4.1.
+
+### After the run
+
+- `expected_s4_4c1.json` kept with the run. **It was copied from the build after the run**, where the chains
+  copy their sets before: the tool takes its set from the build and keeps the image only. That the copy is the
+  set of the run is held by the test: the run's record is held to it, and the assessment made with it is
+  `again.json` as the tool wrote it. A tool that makes a run should keep the set as it keeps the image; that is
+  a change to `host/s4_4c_again.py`, which has no further run to make, and is noted for the tools of S5.
+- `status_seen.json`, `RESULT.md`, and a test of the stored directory
+  (`tests/test_board_evidence.py`, `test_run_1_of_s4_4c_made_again_with_the_image_of_round_2`).
+- **The whole suite was not run on this tree** — the owner, 2026-12-14: not once more. It was begun and stopped
+  three minutes in. Run instead, with the board idle, the three test files that read every stored run:
+  `tests/test_board_evidence.py` and `tests/test_status_seen.py`, 61 tests, and `tests/test_evidence_audit.py`,
+  8 tests — all passed. Since the last whole suite (`250f314`, section 72) nothing of a program is changed: the
+  changes are stored records, documents, the counts of two test files and the one new test.
+
+### What is left
+
+The board's next step in the order of section 69 is `s4_4es`, the run on the second frame: four writes of one
+cell of the RAM, under `s2a`, the first run with a block of the second form. It waits for the owner's word.
+Then the six runs for the 140 places, the first of them alone.

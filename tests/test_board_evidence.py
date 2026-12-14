@@ -2314,6 +2314,47 @@ class StoredBoardResults(unittest.TestCase):
         both = [json.loads((ROOT / "evidence" / name / "srl_write_map.json").read_text())["entries"] for name, *_ in stored.values()]
         self.assertEqual(*[[(e["address"], e["cell"], e["state"], e.get("run")) for e in entries] for entries in both])
 
+    def test_run_1_of_s4_4c_made_again_with_the_image_of_round_2(self) -> None:
+        """S4.4e, round 2, 2026-12-14 (docs/s4_plan.md, sections 63, 69 and 73): the first run of S4.4c made again on the
+        board with the image of round 2, held here against the stored run of 2026-12-11 — both taken from their files
+        and judged again from their raw words, each against the set it was made with. The set is the stored run's but
+        for the three words of the image, and the image is another. Everything that is held is the same; what is of the
+        moment is set down, and is what it was. The directory says what is found here. Nothing was graded."""
+        import s1a_run, s4_4c_again, stage_designs, status_seen
+        stage_designs.stage()
+        d = ROOT / "evidence" / "s4_4e_round2_again_17A6"
+        old_image = "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189"
+        image = "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3"
+        known = s1a_run.known_for(s4_4c_again.SET)
+        self.assertEqual(sorted(f.name for f in d.glob("expected_*.json")), ["expected_s4_4c1.json"], "the set of the run that was made")
+        exp = s1a_run.with_cor1(s4_4c_again.SET, json.loads((d / "expected_s4_4c1.json").read_text()), known)
+        self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest(), exp["image_sha256"]}, {image})
+        self.assertEqual(hashlib.sha256((d / "run00" / "result.bin").read_bytes()).hexdigest(), "62fcfaafacae653a709cca19ec1c9605f85067679da62ec520757a231654078e")
+        a = s4_4c_again.assess(d, exp, known)
+        self.assertEqual((a["state"], a.get("why"), a["not_the_same"], a["the_set_is_the_stored_run_s_but_for_the_image"], a["the_image_is_another"]),
+                         ("the same", None, [], True, True))
+        self.assertEqual((len(a["same"]), set(a["same"].values())), (19, {True}), "each thing that is held, and each the same")
+        self.assertEqual(a["other_words_of_the_header_and_the_design_s_side"], {"header": [], "pl": []})
+        self.assertEqual((a["stored"]["dir"], a["stored"]["judge"], a["stored"]["result_sha256"], a["stored"]["made_with"]["image_sha256"]),
+                         ("evidence/s4_4c_17A6/run00", "PASS", "4b3211dfc7a96f86232efed9b80f0229d98e5ddb3caa9856749548a5b5da6080", old_image))
+        again = a["again"]
+        self.assertEqual((again["outcome"], again["judge"], again["made_with"]["image_sha256"], again["made_with"]["image_bytes"], again["place"], again["rule"], again["writes"]),
+                         ("went through", "PASS", image, 23940, "0x00001821/40/15", "as it is", 2))
+        self.assertEqual((again["bit_5"]["as_said"], again["bit_5"]["said_after"], again["bit_5"]["shown_after"], again["status_bits_other_than_bit_5"]), (True, 5, 5, []))
+        # ---- of the moment, set down and not held: the stored run's word first, then this run's; of the records, in how many a word is another
+        self.assertEqual(a["of_the_moment"], {"header": {"sp": ["1eacaaa8", "1eacaaa0"], "r9": ["1ead0ec0", "1ead0ec0"], "sctlr": ["08c51878", "08c51878"], "cpsr": ["800001d3", "800001d3"]},
+                                              "pl": {"counter_first": ["0x8ec8330d", "0x8f24996e"], "counter_last": ["0x8f7d50ad", "0x8fd2d2a2"], "counter_largest_step": [3468406, 3328897]},
+                                              "records": {"polls": 82, "int_sts": 0, "int_sts_after": 0}})
+        self.assertEqual(json.loads((d / "again.json").read_text()), json.loads(json.dumps(a)), "what the tool wrote beside the run when it was made")
+        # ---- the status: bit 5 and no other, where the stored run had it
+        v = json.loads((d / "run00" / "verdict.json").read_text())
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual({k: listed["by_run"][0][k] for k in ("status_words", "bits", "after_records")}, dict(status_seen.seen(v), after_records=status_seen.seen_after(v)))
+        before = json.loads((ROOT / "evidence" / "s4_4c_17A6" / "status_seen.json").read_text())["by_run"][0]
+        self.assertEqual({k: w for k, w in listed["by_run"][0].items() if k != "run"}, {k: w for k, w in before.items() if k != "run"})
+        self.assertEqual((listed["bits"], listed["bits_after_records"], listed["by_run"][0]["status_words"]), ([5], [5], 464))
+        self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

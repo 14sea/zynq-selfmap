@@ -154,7 +154,7 @@ class TheStatusReadAfterARecord(unittest.TestCase):
                 self.assertEqual(b["after_records"], v["bit_5"]["shown_after_records"], f)
             if not a["bits"]:
                 self.assertEqual((v.get("bit_5") or {}).get("shown_after_records", []), [], f)
-        self.assertEqual((have, with_bit_5), (139, 94))
+        self.assertEqual((have, with_bit_5), (140, 95))
 
 
 class OverTheStoredRuns(unittest.TestCase):
@@ -178,13 +178,14 @@ class OverTheStoredRuns(unittest.TestCase):
     S4_4D = ["s4_4d_17A6/run00", "s4_4d_17A6/run01"]                            # and runs 1 and 4 of S4.4d (2026-12-11): the place written, then one shift, then 32
     S4_4E = [f"s4_4e_round1_part1_17A6/run{k:02d}" for k in range(4)]           # and the four runs of S4.4e, round 1, part 1 (2026-12-13): the places of one word that read as they are, each turned over by a write and turned back
     S4_4E_PART_2 = [f"s4_4e_round1_part2_17A6/run{k:02d}" for k in range(4)]    # and the four runs of part 2 (2026-12-13): the same with the registers all one
+    S4_4E_AGAIN = ["s4_4e_round2_again_17A6/run00"]                             # and run 1 of S4.4c made again with the image of round 2 (2026-12-14): bit 5 after the same records as in the stored run
     S4_B5 = ["s4_b5_17A6/run"]                                                  # and the run of the fours (2026-12-08): the run that asks where it shows
 
     def test_no_other_stored_run_has_such_a_bit(self) -> None:
         files = sorted(p for p in (ROOT / "evidence").rglob("verdict.json") if not set(self.READ_COLUMNS_2_TO_4) & set(p.parts))
         self.assertGreaterEqual(len(files), 158, "the 158 verdicts stored before S1b.4, and whatever was stored since elsewhere")
         self.assertEqual([str(f.relative_to(ROOT / "evidence")) for f in files if status_seen.seen(json.loads(f.read_text()))["bits"]],
-                         [d + "/verdict.json" for d in [self.S2_2_RUN] + self.S2_3_SINGLES + self.S2_4_PART_2 + self.S2_5_PART_1 + self.S2_5_SINGLES + self.S3_2 + self.S3_3 + self.S3_4 + self.S3_4_PART_2 + self.S4_1 + self.S4_2 + self.S4_3 + self.S4_3_PART_2 + self.S4_4A + self.S4_4B + self.S4_4C + self.S4_4D + self.S4_4E + self.S4_4E_PART_2 + self.S4_B5])
+                         [d + "/verdict.json" for d in [self.S2_2_RUN] + self.S2_3_SINGLES + self.S2_4_PART_2 + self.S2_5_PART_1 + self.S2_5_SINGLES + self.S3_2 + self.S3_3 + self.S3_4 + self.S3_4_PART_2 + self.S4_1 + self.S4_2 + self.S4_3 + self.S4_3_PART_2 + self.S4_4A + self.S4_4B + self.S4_4C + self.S4_4D + self.S4_4E + self.S4_4E_PART_2 + self.S4_4E_AGAIN + self.S4_B5])
 
     def test_the_one_run_of_block_type_0_that_has_it(self) -> None:
         """S2.2 on 2026-11-22, the run of share 3: bit 5 after two reads next to each other, the same two in each of the

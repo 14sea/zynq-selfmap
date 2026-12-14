@@ -1,0 +1,129 @@
+{
+ "step": "s4_4e",
+ "round": 2,
+ "what": "s4_4c1 made again with the image of round 2",
+ "set": "s4_4c1",
+ "stored": {
+  "dir": "evidence/s4_4c_17A6/run00",
+  "set": "s4_4c1",
+  "outcome": "went through",
+  "judge": "PASS",
+  "result_sha256": "4b3211dfc7a96f86232efed9b80f0229d98e5ddb3caa9856749548a5b5da6080",
+  "made_with": {
+   "image_bytes": 23392,
+   "image_crc32": "23e6e958",
+   "image_sha256": "413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189",
+   "image_from": "kept with the runs",
+   "design_bytes": 2083859,
+   "design_crc32": "6a1efe06",
+   "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+  }
+ },
+ "again": {
+  "dir": "run00",
+  "set": "s4_4c1",
+  "outcome": "went through",
+  "judge": "PASS",
+  "result_sha256": "62fcfaafacae653a709cca19ec1c9605f85067679da62ec520757a231654078e",
+  "made_with": {
+   "image_bytes": 23940,
+   "image_crc32": "2f3c6224",
+   "image_sha256": "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3",
+   "image_from": "kept with the runs",
+   "design_bytes": 2083859,
+   "design_crc32": "6a1efe06",
+   "design_sha256": "09782815b7420fb3c4aecd7397946295ed735fea2ae8b8060d8d912aecf9df64"
+  },
+  "place": "0x00001821/40/15",
+  "rule": "as it is",
+  "cell": 4,
+  "writes": 2,
+  "registers": {
+   "IDCODE": "0x13722093",
+   "CTL0": "0x00000501",
+   "STAT": "0x46107ffc",
+   "COR0": "0x02003fe5",
+   "COR1": "0x00000000"
+  },
+  "bit_5": {
+   "as_said": true,
+   "said_after": 5,
+   "shown_after": 5,
+   "shown_where_it_was_said_quiet": [],
+   "not_shown_where_it_was_said": [],
+   "nothing_said_of_records": [],
+   "still_set_after_clearing": []
+  },
+  "status_bits_other_than_bit_5": []
+ },
+ "the_set_is_the_stored_run_s_but_for_the_image": true,
+ "the_image_is_another": true,
+ "same": {
+  "the_design_read": true,
+  "frames": true,
+  "bit_5": true,
+  "table": true,
+  "writes": true,
+  "registers": true,
+  "registers_held_to": true,
+  "run": true,
+  "write_block": true,
+  "list": true,
+  "params": true,
+  "init_edges": true,
+  "init_edges_before_the_run": true,
+  "expected_console": true,
+  "problems": true,
+  "verdict": true,
+  "records": true,
+  "header": true,
+  "pl": true
+ },
+ "not_the_same": [],
+ "other_words_of_the_header_and_the_design_s_side": {
+  "header": [],
+  "pl": []
+ },
+ "of_the_moment": {
+  "header": {
+   "sp": [
+    "1eacaaa8",
+    "1eacaaa0"
+   ],
+   "r9": [
+    "1ead0ec0",
+    "1ead0ec0"
+   ],
+   "sctlr": [
+    "08c51878",
+    "08c51878"
+   ],
+   "cpsr": [
+    "800001d3",
+    "800001d3"
+   ]
+  },
+  "pl": {
+   "counter_first": [
+    "0x8ec8330d",
+    "0x8f24996e"
+   ],
+   "counter_last": [
+    "0x8f7d50ad",
+    "0x8fd2d2a2"
+   ],
+   "counter_largest_step": [
+    3468406,
+    3328897
+   ]
+  },
+  "records": {
+   "polls": 82,
+   "int_sts": 0,
+   "int_sts_after": 0
+  }
+ },
+ "state": "the same",
+ "what_it_shows": "the image of round 2, given a set of the first form, did on the board what the image before it did: the same reads, the same two writes, every frame read the same, the design reading the same, bit 5 after the same records",
+ "what_it_cannot_show": "anything of a block of the second form; anything of a set other than this one; that a stop of the old image is still a stop (held on the twin)"
+}

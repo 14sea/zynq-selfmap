@@ -4,16 +4,15 @@
 in time sequence and is left as it was written; a later section may correct an earlier one.
 Done on the board: S4.0 and S4.1 (sections 19 to 23), S4.2 (sections 29 and 30), S4.3 (sections 35 to 40), the
 question of bit 5 of the status as far as it was taken (sections 41 to 48), S4.4a and S4.4b (sections 57 and
-58), S4.4c and S4.4d (sections 61 and 62), round 1 of S4.4e (section 67), and the first step of round 2: one
-stored run of S4.4c made again with the new image, which came out the same (section 73) — 1,549 write streams in
-all. Built on the host and not yet on a board, but for that first step: round 2 of S4.4e — the image's second
-change, the run that asks whether the second frame of a write's stream is written (section 68), and the six runs
-for the other 140 places of the shift registers (sections 69 and 70). The mutant tool judged its 1,655 mutants,
-all killed; 80 of them were judged a second time, on a second machine, and killed again (sections 71 and 72).
-Round 2 is the last step of S4: S4.4f is not made here, and its question goes to S5 as a sample of SLICEM sites
-(the owner, 2026-12-14; section 71). What is wanting is the owner's word for the board, in the order section 69
-gives. Not answered by S4 so far: whether the second frame of a write's stream is written, and what raises bit
-5.
+58), S4.4c and S4.4d (sections 61 and 62), round 1 of S4.4e (section 67), and two of the three parts of round 2:
+one stored run of S4.4c made again with the new image, which came out the same (section 73), and the run that
+asks whether the second frame of a write's stream is written — it is not, at the one place asked, as was said
+beforehand (section 74) — 1,553 write streams in all. Built on the host and not yet on a board: the six runs for
+the other 140 places of the shift registers (sections 69 and 70). The mutant tool judged the 1,655 mutants of
+round 2, all killed; 80 of them were judged a second time, on a second machine, and killed again (sections 71
+and 72). Round 2 is the last step of S4: S4.4f is not made here, and its question goes to S5 as a sample of
+SLICEM sites (the owner, 2026-12-14; section 71). What is wanting is the owner's word for the six runs, the
+first of them alone. Not answered by S4 so far: what raises bit 5.
 
 S2 found where the cells of LUT RAM and of shift registers lie in configuration memory, by
 letting user logic write them and reading configuration memory back. S4 goes the other way:
@@ -6973,3 +6972,57 @@ image is still a stop, which is held on the twin.
 The board's next step in the order of section 69 is `s4_4es`, the run on the second frame: four writes of one
 cell of the RAM, under `s2a`, the first run with a block of the second form. It waits for the owner's word.
 Then the six runs for the 140 places, the first of them alone.
+
+## 74. Round 2 on the board, its second step: the run on the second frame — not written, as said (2026-12-14)
+
+**The owner, 2026-12-14**, on section 73: "`s4_4es` may go"; and the whole suite is not to be run once more
+(section 73 says what was run instead). No word on the push of the two commits of section 73, and none for the
+six runs of the places.
+
+### The run
+
+- **Before it**: the set and the image kept in `evidence/s4_4e_round2_second_frame_17A6/` — before the run, as
+  the chains do. Precheck 18:55:26Z: one reset, one SPL banner, `INT_STS` `a802000a`.
+- **`host/s1a_run.py --stage s4_4es --go`**, 18:55:35Z to 18:58:36Z, exit 0. PASS, no stop, no problem; 152
+  records; 78,502 words in 39 pieces, none asked for twice; no restart; `INT_STS` afterwards `50033004`.
+- **Stored as it came** (`bf0ab62`), with the counts of the two tests brought forward (332 runs; 141 that record
+  the status after a read, 96 with bit 5); which answer the run gave was read after that commit.
+
+### What it gave: `not_written`, which is what was said beforehand
+
+| write | the stream | what came out |
+|---|---|---|
+| 0 | at `0x00401220`; its second frame, `0x00401221`, with word 62, bit 31 (cell 9) turned over | reading C is reading B in every bit; the design read every cell as loaded; the 72 frames the first state's |
+| 1 | the same | the same |
+| 2 | at `0x00401221`; its first frame with the same bit turned over | kept: the design read cell 9 otherwise and no other; one bit of the 72 frames other, the bit sent |
+| 3 | at `0x00401221`; the bit turned back | kept: all as at the start |
+
+- At writes 0 and 1 reading C is other than what was sent in the one bit the block names, and in no other.
+- Bit 5 after the 14 records said: ten readings of the shift registers' two frames, and four readings that take
+  in `0x00401221` while the bit stood after write 2. After no record of writes 0 and 1.
+- The design's counter never stood (largest step 3,352,906); no edge of INIT.
+
+**So the question section 64 left (its point 14) and section 68 took into round 2 is answered for this place:
+a stream of two frames leaves its second frame unwritten.** Of the streams sent before round 2, each of which
+carried its second frame as read: what they show of the frame at their address stands; of the frame after it
+they show nothing. Not shown here: another column, a column's edge, a stream of more than two frames, the
+frames of the shift registers, and why.
+
+**This is also the first run on the board with a block of the second form** — a flip in the second frame of a
+stream and a bit named for reading C. The image took it, sent the stream the plan gives, and held reading C in
+every bit but the one named.
+
+**Four write streams more**: 1,553 since S4.1.
+
+### After the run
+
+`RESULT.md`, `status_seen.json`, and a test of the stored run (`tests/test_board_evidence.py`,
+`test_the_run_that_asked_whether_the_second_frame_of_a_stream_is_written`), which judges it again from its raw
+words. Run with the board idle: `tests/test_board_evidence.py` and `tests/test_status_seen.py`, and
+`tests/test_evidence_audit.py` — passed. The whole suite was not run, as in section 73.
+
+### What is left
+
+The six runs for the 140 places (section 69): `host/s4_4e_chain.py --round 2 … --part zero`, the first run
+(`s4_4ez4`, 12 writes) alone, committed and read; then `s4_4ez5`; then the four runs of the inverted places.
+Each waits for the owner's word. And the push of the four commits since `13117a3`.

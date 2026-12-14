@@ -2355,6 +2355,71 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual((listed["bits"], listed["bits_after_records"], listed["by_run"][0]["status_words"]), ([5], [5], 464))
         self.assertFalse((d / "grade.json").exists(), "nothing was graded")
 
+    def test_the_run_that_asked_whether_the_second_frame_of_a_stream_is_written(self) -> None:
+        """S4.4e, round 2, 2026-12-14 (docs/s4_plan.md, sections 68, 69 and 74): the run on the second frame, judged
+        again here from the raw words of its result, against the set and the image kept with it: PASS, and the answer
+        is the one said beforehand — the second frame of a stream is not written. Twice a stream at one frame carried
+        the frame after it with one cell of the RAM turned over: reading C was reading B in every bit, the design read
+        every cell as loaded, the frames were the first state's. The same bit sent as the first frame of a stream was
+        kept, the design read that cell otherwise and no other, and a second such stream turned it back. Nothing was
+        graded."""
+        import s1a_run, s2_3_judge, s4_4es_judge, s4_4es_states, stage_designs, status_seen
+        d = ROOT / "evidence" / "s4_4e_round2_second_frame_17A6"
+        base = json.loads((d / "expected_s4_4es.json").read_text())
+        self.assertEqual({hashlib.sha256((d / "prober.bin").read_bytes()).hexdigest(), base["image_sha256"]},
+                         {"0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3"})
+        self.assertEqual(hashlib.sha256((d / "run" / "result.bin").read_bytes()).hexdigest(), "f7cd215b3921cf7c1aae4092f2719257bd3bafcc712c60d6af861c4d1d703105")
+        stage_designs.stage()
+        known = s1a_run.known_for(s4_4es_states.SET)
+        exp = s1a_run.with_cor1(s4_4es_states.SET, base, known)
+        self.assertEqual(((d / "run" / "list.bin").read_bytes(), (d / "run" / "acc.bin").read_bytes(), (d / "run" / "wblk.bin").read_bytes()),
+                         (s1a_run.list_bytes(exp), s1a_run.acc_bytes(exp), s1a_run.wblk_bytes(exp)), "what the run was given is what the set gives now")
+        v = s4_4es_judge.judge(s2_3_judge.load(d / "run" / "result.bin"), known, s1a_run.planned_words(exp))
+        self.assertEqual(json.loads(json.dumps(v)), json.loads((d / "run" / "verdict.json").read_text()))
+        self.assertEqual((v["verdict"], v["problems"], v["header"]["records"], v["header"]["total_words"]), ("PASS", [], 152, 78502))
+        # ---- the answer, and what was seen at the two writes that ask
+        run = v["run"]
+        self.assertEqual((run["went_through"], run["said_beforehand"], run["the_second_frame_of_a_stream_is"], run["as_said"]), (True, "not_written", "not_written", True))
+        self.assertEqual((run["address"], run["address_after"], run["address_after_that"], run["cell"]),
+                         ("0x00401220", "0x00401221", "0x00401222", {"cell": 9, "memory": 0, "ram_address": 9, "word": 62, "bit": 31, "inverted": False}))
+        nothing = {"reading_c": "as before", "cells_the_design_read_otherwise": [], "bits_of_the_frames_other_than_in_the_first_state": [], "how_many_bits_of_the_frames": 0}
+        self.assertEqual(run["seen"], {"write_0": nothing, "write_1": nothing})
+        # ---- the four writes: two at the frame before, the bit in the second frame of the stream and named; two at the frame itself, naming nothing
+        w = v["writes"]
+        self.assertEqual([(x["entry"], x["state"], x["address"], (x["flip"]["word"], x["flip"]["bit"]), len(x["names"])) for x in w],
+                         [(0, 1, "0x00401220", (163, 31), 1), (1, 2, "0x00401220", (163, 31), 1), (2, 3, "0x00401221", (62, 31), 0), (3, 4, "0x00401221", (62, 31), 0)])
+        self.assertEqual([(x["sent"], x["b_is_a"], x["stream_is_the_plan_s"], x["whole"], x["stat_after"], x["c_is_what_was_sent_but_for_bits_named"]) for x in w],
+                         [(True, True, True, True, "0x46107ffc", True)] * 4)
+        self.assertEqual([(x["c_is_what_was_sent"], x["bits_in_which_c_is_not_b"], x["bit_at_the_place_before"], x["bit_at_the_place_after"]) for x in w],
+                         [(False, 0, 0, 0), (False, 0, 0, 0), (True, 1, 0, 1), (True, 1, 1, 0)])
+        for x in w[:2]:                                                  # reading C is other than what was sent in the one bit sent turned over, which the write names
+            self.assertEqual((x["c_differs"], x["c_differs_in_bits_not_named"]), ([{"frame": "the one after it", "word": 62, "bit": 31, "named": True}], 0))
+        # ---- the design's readings of the RAM: as loaded till write 2, cell 9 otherwise from write 2 to write 3, as loaded after
+        sets = v["the_design_read"]["sets"]
+        self.assertEqual((len(sets), {t["addresses_read"] for t in sets}), (14, {64}))
+        self.assertEqual([(t["state"], t["writes_before"], t["cells_that_read_otherwise_than_loaded"]) for t in sets if t["cells_that_read_otherwise_than_loaded"]],
+                         [(3, 3, [9]), (3, 3, [9]), (4, 3, [9])])
+        # ---- the frames: 72 a state; one bit other than in the first state, in the state read after write 2
+        f = v["frames"]
+        self.assertEqual((f["states_read"], f["frames_a_state"], [t["bits_other_than_in_the_first_state"] for t in f["states"]]), (5, 72, [0, 0, 0, 1, 0]))
+        self.assertEqual(f["states"][3]["listed"], [{"frame": "0x00401221", "word": 62, "bit": 31, "the_bit_turned_over": True}])
+        first = f["the_first_state_against_s2_3_s"]
+        self.assertEqual((first["frames_s2_3_stored"], first["states"][0]["frames_held"], first["states"][0]["bits_that_differ"]), (36, 36, 0))
+        # ---- the design otherwise, and the counter under the bound
+        self.assertEqual((v["pl"]["accesses"], v["pl"]["sets_of_readings_of_the_ram"], v["pl"]["counter_readings"], v["pl"]["counter_stood"], v["pl"]["counter_not_a_step_at"],
+                          v["pl"]["counter_largest_step"], v["init_edges"]), (2731, 14, 28, 0, [], 3352906, []))
+        self.assertLess(v["pl"]["counter_largest_step"], 1 << 24)
+        # ---- bit 5: as said; and after no record of the two writes that ask
+        b5 = v["bit_5"]
+        self.assertEqual((b5["as_said"], b5["shown_after_records"], b5["shown_after_records"] == b5["said_to_show_after_records"], b5["nothing_said_of_records"], b5["still_set_after_clearing"]),
+                         (True, [28, 29, 57, 58, 86, 87, 91, 104, 115, 116, 117, 118, 144, 145], True, [], []))
+        self.assertEqual(set(b5["shown_after_records"]) & {k for x in w[:2] for k in x["records"]}, set())
+        self.assertEqual({v["records"][k]["far"] for k in b5["shown_after_records"]}, {"0x0000181e", "0x00001821", "0x00401221"})
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual({k: listed["by_run"][0][k] for k in ("status_words", "bits", "after_records")}, dict(status_seen.seen(v), after_records=status_seen.seen_after(v)))
+        self.assertEqual((listed["bits"], listed["bits_after_records"], listed["by_run"][0]["status_words"]), ([5], [5], 746))
+        self.assertFalse((d / "grade.json").exists(), "nothing was graded")
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

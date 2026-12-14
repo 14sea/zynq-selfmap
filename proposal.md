@@ -10,9 +10,9 @@ is no part of the proposal.
 **Where the work stands (2026-12-14).** S0 to S3 are done: the census of the frame addresses
 (S1b), the places of LUT RAM and of shift registers (S2) and of flip-flop state (S3). Each was
 graded against prjxray-db at its end: nothing that was measured differs; one rule of S3 is wrong
-at 700 sites that were not measured. S4, the first writes, is in work since 2026-12-05: 1,549
-write streams so far; of its last step, round 2 of S4.4e, the first of three parts has been on
-the board. S5 and S6 have not been begun. `README.md` has the status table and a summary of the
+at 700 sites that were not measured. S4, the first writes, is in work since 2026-12-05: 1,553
+write streams so far; of its last step, round 2 of S4.4e, two of three parts have been on the
+board. S5 and S6 have not been begun. `README.md` has the status table and a summary of the
 results, `docs/results.md` the results in detail, and the plan of each stage (`docs/`) its record.
 
 ## 1. In one sentence

@@ -924,7 +924,9 @@ class TheChain(unittest.TestCase):
             a = self.drive(before=with_(change))
             self.assertEqual((a["state"], a["why"], self.calls), ("halted", ["round 1: " + why], []), why)
         a = self.drive(before=with_(lambda d: d["entries"][0].__setitem__("address", [1])))     # one that cannot be held to the map at all is a halt, said in a line
-        self.assertEqual((a["state"], a["why"], self.calls), ("halted", ["round 1: round 1's description cannot be held to S2.4's map: TypeError: unhashable type: 'list'"], []))
+        self.assertEqual((a["state"], len(a["why"]), self.calls), ("halted", 1, []))
+        # (the words after "TypeError: " are the interpreter's, and not the same in every version of it: Python 3.14 says more than 3.12 does)
+        self.assertRegex(a["why"][0], r"^round 1: round 1's description cannot be held to S2\.4's map: TypeError: .*unhashable type: 'list'\)?$")
         self.assertFalse(self.root.joinpath("run00").exists(), "nothing of round 2 was run")
 
     def test_a_round_1_the_owner_went_on_past_a_run_of_is_taken_with_the_owner_s_words(self):

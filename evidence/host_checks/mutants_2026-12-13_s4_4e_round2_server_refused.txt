@@ -1,0 +1,12 @@
+# The copy of the run of evidence/host_checks/mutants_2026-12-13_s4_4e_round2.txt that was begun on the owner's server: the tool refused to begin,
+#   and judged nothing. NOT a verdict on any mutant. The same script (sha256 bd11f7fb88218a1113d05f271ef25d44e1a1a2d8435007decff5a9516f81effb, printed in that record)
+#   and the same 1,655 mutants, on 172ef8787497f33b54f58e203b8729de4b0ae1a1 brought there as a bundle, two jobs; aarch64, 2 cores, Python 3.14.4.
+# started 2026-12-13T18:00:32Z, ended 2026-12-13T19:16:27Z, exit 2: on that machine the unmutated tree did not pass - one test of the 2,249 failed,
+#   test_round_2_stands_on_round_1 of tests/test_s4_4e2_host.py. The test held a whole line of the chain, and the end of that line is the text of
+#   a TypeError, which Python 3.14 words otherwise than 3.12 and 3.13 do ("cannot use 'list' as a dict key (unhashable type: 'list')" for
+#   "unhashable type: 'list'"). The program under test did the same thing on both; the test was held to the interpreter's words. It is corrected
+#   in 250f314 (the test only; no program is changed). The owner said the copy is not begun again (2026-12-14).
+# What follows is the output as it was written (sha256 31afbd825cbb197600d77873f7cc3c2d924c1e0392e416a3125c69a8b026b55a), nothing changed.
+chosen: 1655 of the 4423 in the list — every mutant of the 12 files that round 2 of S4.4e changed or added
+unmutated: Ran 2249 FAILED (failures=1, skipped=5); 1 test(s): round_2_stands_on_round_1
+the unmutated tree does not pass; nothing below would mean anything

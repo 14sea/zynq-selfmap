@@ -6747,3 +6747,78 @@ Every mutant of each file section 69 or this section changed or added: **1,655 o
 judged (the 550 of section 69 and the 21); the other 1,084 it judged on the files as they were. It runs on the
 commit of this section, on the three machines the owner named; what it gave is set down in the section after
 this one.
+
+## 71. The mutant tool on round 2 of S4.4e: 1,655 judged, 1,655 killed — of three copies of the run one ended (2026-12-14)
+
+**The owner, 2026-12-14**, on section 70: the commit is pushed (`172ef87`; `origin/main` is that commit); the
+copy of the run on the server is not begun again, and the copy on the Colab machine is kept. Later the same day,
+the Colab copy being lost: neither is begun again. No word for the board is given.
+
+- **What was judged** (section 70): the 1,655 mutants of the twelve files round 2 changed or added, of the 4,423
+  in the list, on `172ef87` with nothing changed or new in the tree.
+- **On this machine**, eight jobs, 2026-12-13T17:59:43Z to 2026-12-14T14:01:06Z (20 h 1 min by the clock, of
+  which the machine was asleep for about 1 h 35 min — below): the unmutated tree 2,249 OK and the 45 sets of
+  nearest tests pass; **1,655 killed** — 1,652 by their nearest tests alone and 3 by the whole suite (two of
+  stage 3 of the prober, one of S2's stage; each failed the whole suite with the count of the unmutated tree);
+  none survived, none broken, none stale; the eight copies restored and passing.
+  `evidence/host_checks/mutants_2026-12-13_s4_4e_round2.txt`. The last step — the whole suite in each of the
+  eight copies, all at once — took two hours, 12:01Z to 14:01Z, where one suite alone takes 40 minutes.
+- **On the owner's server**, two jobs, begun 18:00:32Z: **the tool refused to begin** at 19:16:27Z, exit 2 —
+  there the unmutated tree did not pass. One test of the 2,249 failed, `test_round_2_stands_on_round_1` of
+  `tests/test_s4_4e2_host.py`: it held a whole line of the chain, and the end of that line is the text of a
+  `TypeError`, which Python 3.14 (the server's) words otherwise than 3.12 (here) and 3.13 (Colab's). The chain
+  did the same on all three; the test was held to the interpreter's words, and that was my fault in writing it.
+  No mutant was judged there. Stored as what it is
+  (`evidence/host_checks/mutants_2026-12-13_s4_4e_round2_server_refused.txt`).
+- **On the Colab machine**, twelve jobs, begun 18:06:32Z: **lost on the way.** Its output was fetched every five
+  minutes from this machine, and the session there was held open from this machine too. This machine slept from
+  07:16Z to 08:51Z on 2026-12-14; the last fetch that came through was at 07:13:18Z, with 825 of the 1,655
+  judged, each killed, each of the 872 lines the same as the line of the record made here; after this machine
+  woke, the Colab machine was gone. No closing lines were seen, so it is no verdict of the tool
+  (`evidence/host_checks/mutants_2026-12-13_s4_4e_round2_colab_lost.txt`). No session is listed there, and none
+  was at the end of the run here.
+- **What went wrong in the arrangement, and it was mine.** The owner asked for three copies because this machine
+  is carried about and may sleep. I let both other copies hang on it: the server's by a test that only this
+  machine's interpreter passes, which a run of the suite there before the copies were begun would have shown;
+  Colab's by holding its session from here and not from the server. From now on: a run that is to outlast this
+  machine is held by the server, and the suite is run on the machine a copy is to run on before the copy is
+  counted.
+
+### The test, corrected (`250f314`, one commit after `172ef87`; no program is changed)
+
+`test_round_2_stands_on_round_1` now holds that the chain halted with one line, that the line begins as it did up
+to `TypeError: `, and that what follows names the unhashable list — in either interpreter's words. The test file
+passes here (54 tests, Python 3.12.3).
+
+### Two groups judged again, on the server
+
+- **The 61 that were being judged round the sleep.** The tool does not write the time of a line. From what was
+  looked at before and after, the mutants in work when the machine slept and woke are among the 1,000th to the
+  1,060th of the 1,655 — mutants of the judge and of the chain of S4.4e, each judged by
+  `tests/test_s4_4e_host.py` alone. Neither that file, nor the judge, the chain or the tool sets a time limit, and
+  every one of the 61 lines names tests of that file and no error of time; I know of no way the sleep could have
+  made a test fail. They are judged again all the same: a verdict made across a sleep is not one I can vouch for
+  by reading.
+- **The 19 that the corrected test had killed.** In the record of `172ef87`, 19 lines name
+  `round_2_stands_on_round_1`, 17 of them that test alone — mutants of the chain of round 2 and of
+  `host/s4_4e2_table.py`. They were judged with the test as it was; it now holds less of one line. They are
+  judged again on `250f314`.
+
+**The owner, 2026-12-14**, this machine being about to be carried home: the second judging is stopped here or
+put on the server. It is on the server, in a session of its own there, two jobs, on `250f314`, begun
+2026-12-14T14:18:08Z: 80 mutants, the tool's own run with its choice of mutants replaced, as before. (A first
+start here at 14:12:53Z was stopped at 14:15Z, two minutes into the unmutated suite, and a first start on the
+server at 14:15:38Z, of the 61 alone, was stopped by me two minutes later to add the 19; neither judged
+anything.) That run begins with the whole suite on the server's interpreter, which is also the first run of the
+whole suite on `250f314`. **What it gives is the next section's.** Until then the 1,655 verdicts stand as the
+tool gave them, with those 80 marked.
+
+### What is left
+
+The second judging. Then, of round 2, only the owner's word for the board is wanting — in the order section 69
+gives: the first run of S4.4c made again with the new image, the run on the second frame, then the six runs for
+the 140 places, the first of them alone, committed and read before the rest.
+
+**The owner, 2026-12-14**, on what S4 still is to hold: round 2 is its last step. S4.4f — a sample of the sites
+of `s2b`, which was to be decided when S4.4e is in (section 50, point 9) — is not made in S4; its question is
+left to S5. S4 is closed on the owner's word when round 2 has been on the board.

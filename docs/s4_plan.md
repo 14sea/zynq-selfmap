@@ -1,19 +1,15 @@
 # S4 — the first write to configuration memory: plan (2026-12-05; agreed by the owner the same day, all thirteen points as recommended — section 13)
 
-**Where S4 stands (2026-12-14).** This paragraph is brought forward when a step ends. Everything below it is
-in time sequence and is left as it was written; a later section may correct an earlier one.
-Done on the board: S4.0 and S4.1 (sections 19 to 23), S4.2 (sections 29 and 30), S4.3 (sections 35 to 40), the
-question of bit 5 of the status as far as it was taken (sections 41 to 48), S4.4a and S4.4b (sections 57 and
-58), S4.4c and S4.4d (sections 61 and 62), round 1 of S4.4e (section 67), and round 2, whole: one stored run of
-S4.4c made again with the new image, which came out the same (section 73); the run that asks whether the second
-frame of a write's stream is written — it is not, at the one place asked, as was said beforehand (section 74);
-and the six runs for the other 140 places of the shift registers, every place as said beforehand — the twelve
-keep a write, no write to an inverted place stays (sections 75 and 76) — 1,833 write streams in all. Nothing of
-S4 is built and not yet on a board. The mutant tool judged the 1,655 mutants of round 2, all killed; 80 of them
-were judged a second time, on a second machine, and killed again (sections 71 and 72). Round 2 was the last step
-of S4: S4.4f is not made here, and its question goes to S5 as a sample of SLICEM sites (the owner, 2026-12-14;
-section 71). What is wanting: the whole suite on the tree as it stands (not run since section 72, on the owner's
-word), and the owner's word that S4 is closed. Not answered by S4: what raises bit 5.
+**S4 is closed (the owner, 2026-12-14; section 77).** Everything below this paragraph is in time sequence and is
+left as it was written; a later section may correct an earlier one. Done on the board: S4.0 and S4.1 (sections
+19 to 23), S4.2 (sections 29 and 30), S4.3 (sections 35 to 40), the question of bit 5 of the status as far as it
+was taken (sections 41 to 48), S4.4a and S4.4b (sections 57 and 58), S4.4c and S4.4d (sections 61 and 62), round
+1 of S4.4e (section 67), and round 2: one stored run of S4.4c made again with the new image, which came out the
+same (section 73); the run that asks whether the second frame of a write's stream is written — it is not, at the
+one place asked (section 74); and the six runs for the other 140 places of the shift registers — the twelve keep
+a write, no write to an inverted place stays (sections 75 and 76). 1,833 write streams in all. S4.4f was not
+made: its question goes to S5 as a sample of SLICEM sites (section 71). S4 is not graded (section 13, point 12).
+Not answered by S4: what raises bit 5. Section 77 says what S4 shows and what it does not.
 
 S2 found where the cells of LUT RAM and of shift registers lie in configuration memory, by
 letting user logic write them and reading configuration memory back. S4 goes the other way:
@@ -7147,3 +7143,61 @@ read. Not shown: why; the inverted places with the registers all one; how the ot
 2. **Closing S4** is the owner's word (section 71). S4 is not graded (section 13, point 12).
 3. S5 has no plan yet. It is to carry, as a named item, the sample of SLICEM sites written from the write side
    (section 71).
+
+## 77. S4 is closed (2026-12-14)
+
+**The owner, 2026-12-14**, on section 76: the two commits may be pushed — done, `origin/main` is `7394d0b`; the
+whole suite is to be run once, as one run; "if it passes, S4 is closed".
+
+### The whole suite
+
+On `7394d0b`, the tree as pushed and clean, as one run, with the board idle: 20:45:00Z to 21:25:47Z, exit 0 —
+**2,252 tests, OK**, 2 skipped (the two that skip where part 1 of S2.5 is stored; a checkout of the database
+lies beside the repository and the tree is a git checkout, so the three others that can skip did not). That is
+the 2,249 of section 72 and three more.
+
+**Two things section 76 said wrongly of what changed since the suite before it**: the tests of stored runs
+added are three, not four (`s4_4c1` made again, the run on the second frame, the chain of round 2 — the last
+written once and brought forward once); and the stored runs added are eight, in three directories of
+`evidence/`, not "seven stored directories".
+
+### S4 is closed
+
+By the owner's word, the suite having passed. What S4 was for (`proposal.md`, the table of stages): the first
+write to configuration memory, changing only bits that S2 located, each write read back.
+
+**What S4 shows**, each on the board `17A6`, under the design `s2a`, with what the design itself reads as the
+witness:
+
+1. **A frame sent back as read changes nothing** that the prober can read (S4.0, S4.1).
+2. **The 256 cells of one site of LUT RAM are where S2.3 put them**: each bit written from 0 to 1 and back and
+   from 1 to 0 and back, the design reading the change at that cell's address and at no other (S4.2, S4.3).
+3. **A write of one bit changes nothing else in block type 0**: all 3,864 frames read before, with two bits
+   turned over, and after (S4.4a). Four bits of one frame may stand turned over together (S4.4b).
+4. **Of the 256 places S2.4 gave the shift registers' outputs, the 128 that read the output as it is are
+   where a write goes in**, and the design reads it; after a shift the value is at the next output (two
+   places; S4.4c, S4.4d, S4.4e). **A write to one of the 128 that read it inverted does not stay** (S4.4c; round 2 of S4.4e,
+   with the registers all zero). The description: `evidence/s4_4e_round2_part1_17A6/srl_write_map.json`.
+5. **The second frame of a write's stream is not written**, at the one place asked (section 74).
+6. **Bit 5 of the status** shows after some reads and is a function of what was read; a rule made from stored
+   runs said beforehand after which records it shows, and was right in every run of S4.4e. No result leans on
+   it.
+
+**What S4 does not show**: why an inverted place keeps no write, or what the places of a cell are to each
+other; an inverted place with the registers all one; the second frame of a stream anywhere but at one place;
+what raises bit 5 or what the device computes for it; anything of a site other than those of `s2a` — one site
+of LUT RAM and the sites of four shift registers; anything of an ordinary LUT, of routing, of a flip-flop
+written from the write side, or of a second device. No position was found in S4, and nothing of
+it was graded.
+
+**The numbers**: 1,833 write streams, 2026-12-05 to 2026-12-14, every one to a frame in which S2 found cells,
+every one changing one bit or none (two of them in their second frame, which was not written).
+
+### What goes on from here
+
+- **S5** (ordinary LUTs of SLICEL sites, then pin connectivity) is not planned. Its plan is to carry, as a
+  named item, the question S4.4f would have asked: a sample of SLICEM sites written from the write side — one
+  site of each column of sites at least, the columns X10 and X12 among them (section 71).
+- Open and not S4's to close: what raises bit 5; the second device.
+- The plan of S4 ends here. A later finding about S4 goes into the plan of the stage that finds it, with a
+  line at the head of this file.

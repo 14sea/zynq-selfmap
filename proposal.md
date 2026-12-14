@@ -10,9 +10,9 @@ is no part of the proposal.
 **Where the work stands (2026-12-14).** S0 to S3 are done: the census of the frame addresses
 (S1b), the places of LUT RAM and of shift registers (S2) and of flip-flop state (S3). Each was
 graded against prjxray-db at its end: nothing that was measured differs; one rule of S3 is wrong
-at 700 sites that were not measured. S4, the first writes, is in work since 2026-12-05: 1,833
-write streams; its last step, round 2 of S4.4e, was on the board on 2026-12-14, and S4 waits for
-the owner's word that it is closed. S5 and S6 have not been begun. `README.md` has the status table and a summary of the
+at 700 sites that were not measured. S4, the first writes, ran from 2026-12-05 and was closed on
+2026-12-14: 1,833 write streams, each read back, each changing one located bit or none. S4 is
+not graded, because it finds no new position. S5 and S6 have not been begun. `README.md` has the status table and a summary of the
 results, `docs/results.md` the results in detail, and the plan of each stage (`docs/`) its record.
 
 ## 1. In one sentence
@@ -190,7 +190,7 @@ it takes no anomaly budget and stops at the first anomaly.
 | S1b | Read-only census, widened in steps: walk the FAR space; record which addresses exist and how many frames each block type has | no | the frame list, compared afterwards with prjxray's 5144 — *Status: done, graded, and closed by the owner on 2026-11-20: 5,144 addresses, nothing differs; block type 2 has 112 more, every frame all zero* |
 | S2 | LUT RAM location: the probe circuit writes known patterns into LUT RAM through user logic; read back; find where the patterns land. Also settles the readback mask (GLUTMASK) and the bit order of shift registers | no (only user logic writes) | bit table for SLICEM LUTs (closed-book) — *Status: done in six steps and graded on 2026-11-26: nothing differs* |
 | S3 | Flip-flop state through GCAPTURE | no | flip-flop bit table (closed-book); optional — *Status: done in five steps, graded, and closed by the owner on 2026-12-04; the capture is made by `CAPTUREE2` in the design, not by GCAPTURE; no measured place differs, and the rule is wrong at 700 sites that were not measured* |
-| S4 | LUT-level read-modify-write with read-after-write, **writing only bits that S2 located** | yes | the first configuration write; confirms the located bits are LUT content — *Status: in work since 2026-12-05 (`docs/s4_plan.md`); a device takes whole frames, so only located bits are changed and every other bit of a frame is sent as it was read a moment before* |
+| S4 | LUT-level read-modify-write with read-after-write, **writing only bits that S2 located** | yes | the first configuration write; confirms the located bits are LUT content — *Status: done, 2026-12-05 to 2026-12-14, and closed (`docs/s4_plan.md`, section 77); a device takes whole frames, so only located bits are changed and every other bit of a frame is sent as it was read a moment before* |
 | S5 | Ordinary LUTs (SLICEL): known INIT values with locked pins in our design, searched for in readback; then pin-connectivity probing | yes | bit table for SLICEL LUTs (half-open); a connectivity graph |
 | S6 | Grading against prjxray-db; the report | no | a list of differences |
 

@@ -1,5 +1,18 @@
 # S4 — the first write to configuration memory: plan (2026-12-05; agreed by the owner the same day, all thirteen points as recommended — section 13)
 
+**Where S4 stands (2026-12-14).** This paragraph is brought forward when a step ends. Everything below it is
+in time sequence and is left as it was written; a later section may correct an earlier one.
+Done on the board: S4.0 and S4.1 (sections 19 to 23), S4.2 (sections 29 and 30), S4.3 (sections 35 to 40), the
+question of bit 5 of the status as far as it was taken (sections 41 to 48), S4.4a and S4.4b (sections 57 and
+58), S4.4c and S4.4d (sections 61 and 62), round 1 of S4.4e (section 67) — 1,547 write streams in all.
+Built on the host and not yet on a board: round 2 of S4.4e — the image's second change, the run that asks
+whether the second frame of a write's stream is written (section 68), and the six runs for the other 140
+places of the shift registers (sections 69 and 70). The mutant tool judged its 1,655 mutants, all killed; 80
+of them are being judged a second time (section 71). Round 2 is the last step of S4, and S4.4f is left to S5
+(the owner, 2026-12-14; section 71). What is wanting is the owner's word for the board, in the order section
+69 gives. Not answered by S4 so far: whether the second frame of a write's stream is written, and what raises
+bit 5.
+
 S2 found where the cells of LUT RAM and of shift registers lie in configuration memory, by
 letting user logic write them and reading configuration memory back. S4 goes the other way:
 the prober changes a bit that S2 located, by sending a frame to the device, and the design

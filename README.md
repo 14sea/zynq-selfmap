@@ -107,7 +107,7 @@ The runs use only the serial console. JTAG is not necessary.
 | `data/` | Frames that an earlier project measured on this board |
 | `schemas/` | The JSON schemas of the descriptions |
 | `imported/` | Files from other repositories of the author, with a record of their source |
-| `docs/` | The plans, the reviews and the results in detail |
+| `docs/` | The plans, the reviews, the results in detail, and the notes on the proposal |
 | `proposal.md` | The proposal for the full project |
 
 ## How to do the tests
@@ -149,7 +149,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 
 ## Documents
 
-- `proposal.md` gives the purpose, the closed-book rule and the stages.
+- `proposal.md` gives the purpose, the closed-book rule and the stages. `docs/proposal_notes.md` contains the notes that were added to it after 2026-11-13.
 - `docs/results.md` gives the results of each stage in detail.
 - `docs/s1a_plan.md`, `docs/s1b_plan.md` and `docs/s1b_review.md` are the records of S1.
 - `docs/s2_plan.md` is the record of S2. The first paragraphs tell you the status. `docs/s2_review.md` is the review of S2 as a whole.

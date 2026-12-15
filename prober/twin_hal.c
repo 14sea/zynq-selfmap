@@ -133,6 +133,19 @@
  *   dstuck                           probe 2 of site 77 takes nothing that is written, and the design says so (bit 31)
  *   dkind                            driven, the sites of kind 2 stay as they were
  *
+ * S5 (docs/s5_plan.md, sections 4 and 11). SM_DESIGN=s5a puts the fifth probe design behind the eight offsets: 512
+ * LUTs of 64 cells, which nothing changes — what they hold comes with the design. 0x04 which 32 of them a read of 0x10
+ * answers for (bits 3..0); 0x0c the address, six bits, of them all; 0x10, read only, the outputs of the LUTs 32 x word
+ * + 31 .. 32 x word there; 0x18, read only, over all 512 there: bit 0 one gives a one, bit 1 every one does, bit 2 the
+ * parity; 0x14 and 0x1c nothing. SM_EINIT=<file> is what they hold: 512 words of 64 bits (hex), bit a the content of
+ * address a; without it, zero. SM_EMAP=<file> says what shows in configuration memory, a line for each place: the frame
+ * address (hex), the word, the bit, 1 if inverted, how many cells the place hangs on, and their numbers (64 x LUT +
+ * address). A place delivers the sum of its cells, without carry: with one cell it is that cell's; with many it is
+ * what a check bit over them would be. A write to anything but 0x04 and 0x0c is logged as a VIOLATION. Faults of this
+ * design:
+ *   estuck                           the output of LUT 77 reads one at every address
+ *   edisturb@R                       frame read R changes a cell (LUT 5, address 9)
+ *
  * S4 (docs/s4_plan.md, sections 6 and 14). The engine answers a one-word read of COR1 (SM_CREG=…,cor1:V); its default,
  * F0000000, is bits UG470's table has reserved, so that no result of the twin is taken for a board's by it; RBCRC_EN is
  * clear. `twin genwrite <id-hex> <far-hex>` prints the words of a write that stand before the two frames, and those
@@ -327,6 +340,22 @@ static void wild(void)
     }
 }
 
+/* the fifth probe design, s5a (SM_DESIGN=s5a): 512 LUTs whose content comes with the design, behind the same offsets */
+#define E_ID_WORD  0x53354131u                         /* "S5A1" */
+#define E_LUTS     512u
+#define E_WORDS    16u
+#define E_DATA     0x10u
+#define E_CHECK    0x18u
+#define MAX_EPLACES 40000u
+#define MAX_ECELLS  1000000u
+static int design_e; static uint32_t e_word; static unsigned char e_cell[E_LUTS * RAM_DEPTH];
+static struct eplace { uint32_t far, word, bit, inv, first, n; } e_place[MAX_EPLACES]; static unsigned n_eplaces;    /* SM_EMAP, in the order of their frames */
+static uint16_t e_of[MAX_ECELLS]; static unsigned n_ecells;                   /* the cells the places hang on */
+static int e_by_far(const void *x, const void *y)
+{
+    const struct eplace *a = x, *b = y;
+    return (a->far > b->far) - (a->far < b->far);
+}
 /* faults */
 static const char *fault;
 static int fault_at(const char *name, unsigned index)
@@ -408,6 +437,16 @@ static const uint32_t *frame(uint32_t far)
             uint32_t cell = v ^ d_place[i].inv;
             if (!shown++) memcpy(changed, f, sizeof changed);
             changed[d_place[i].word] = (changed[d_place[i].word] & ~(1u << d_place[i].bit)) | cell << d_place[i].bit;
+        }
+    }
+    if (n_eplaces && !fault_on("masked")) {                                   /* s5a: a place delivers the sum of the cells it hangs on */
+        unsigned lo = 0, hi = n_eplaces, j;
+        while (lo < hi) { unsigned mid = (lo + hi) / 2u; if (e_place[mid].far < far) lo = mid + 1u; else hi = mid; }
+        for (i = lo; i < n_eplaces && e_place[i].far == far; i++) {
+            uint32_t v = e_place[i].inv;
+            for (j = 0; j < e_place[i].n; j++) v ^= e_cell[e_of[e_place[i].first + j]];
+            if (!shown++) memcpy(changed, f, sizeof changed);
+            changed[e_place[i].word] = (changed[e_place[i].word] & ~(1u << e_place[i].bit)) | v << e_place[i].bit;
         }
     }
     if (!disturbed) return shown ? changed : f;
@@ -623,6 +662,7 @@ static void dma_execute(uint32_t dlen)
             n_read_dma++;
             if (fault_at("ramdisturb", n_read_dma)) pl_ram[9] ^= 0x4u;
             if (fault_at("bdisturb", n_read_dma)) b_ram[3][9] ^= 0x2u;
+            if (fault_at("edisturb", n_read_dma)) e_cell[RAM_DEPTH * 5u + 9u] ^= 1u;
             if (fault_at("bit5", n_read_dma)) reg_sts |= STS_SEU_ERR;
             if (bit5_due) { reg_sts |= STS_SEU_ERR; bit5_due = 0; }           /* SM_BIT5=rule: the frames this transfer delivers raise it */
             if (fault_at("short", n_read_dma)) n = dlen > 150u ? 150u : dlen / 2u;
@@ -755,9 +795,34 @@ static void d_wr(uint32_t a, uint32_t v)
     }
 }
 
+/* s5a: a read of the register at an offset. */
+static uint32_t e_rd(uint32_t off)
+{
+    uint32_t v = 0u, n = 0u, l;
+    switch (off) {
+    case PL_ID:       return fault_on("plid") ? E_ID_WORD + 1u : E_ID_WORD;
+    case PL_SCRATCH:  return e_word;
+    case PL_COUNT:    v = pl_count; if (!fault_on("countstuck")) pl_count += 37u; return v;
+    case PL_RAM_ADDR: return pl_ram_addr;
+    case E_DATA:      for (l = 0; l < 32u; l++)
+                          v |= (uint32_t)((fault_on("estuck") && 32u * e_word + l == 77u) ? 1u : e_cell[RAM_DEPTH * (32u * e_word + l) + pl_ram_addr]) << l;
+                      return v;
+    case E_CHECK:     for (l = 0; l < E_LUTS; l++) n += (fault_on("estuck") && l == 77u) ? 1u : e_cell[RAM_DEPTH * l + pl_ram_addr];
+                      return (n ? 1u : 0u) | (n == E_LUTS ? 2u : 0u) | (n & 1u) << 2;
+    default:          return 0u;                        /* 0x14 and 0x1c read zero */
+    }
+}
+
 uint32_t hal_rd(uint32_t a)
 {
     uint32_t v;
+    if (design_e && a >= PL_BASE && a < PL_BASE + PL_SPAN && !(a & 3u)) {
+        v = e_rd(a - PL_BASE);
+        if (fault_at("plflip", ++n_pl_rd)) v ^= 0x1u;
+        wait_over();
+        printf("R %08x %08x\n", a, v);
+        return v;
+    }
     if (design_d && a >= PL_BASE && a < PL_BASE + PL_SPAN && !(a & 3u)) {
         v = d_rd(a - PL_BASE);
         wait_over();
@@ -813,6 +878,12 @@ void hal_wr(uint32_t a, uint32_t v)
     printf("W %08x %08x\n", a, v);
     if (design_c && a >= PL_BASE && a < PL_BASE + PL_SPAN) { c_wr(a, v); return; }
     if (design_d && a >= PL_BASE && a < PL_BASE + PL_SPAN) { d_wr(a, v); return; }
+    if (design_e && a >= PL_BASE && a < PL_BASE + PL_SPAN) {
+        if (a == PL_BASE + PL_SCRATCH)       e_word = v & (E_WORDS - 1u);
+        else if (a == PL_BASE + PL_RAM_ADDR) pl_ram_addr = v & (RAM_DEPTH - 1u);
+        else { printf("VIOLATION write %08x: no register of s5a that is written\n", a); wild(); }
+        return;
+    }
     switch (a) {
     case DEVCFG_INT_STS:  if (v != STS_SEU_ERR && fault_at("preclear", n_dma + 1u)) reg_sts |= 0x00040000u;
                           if (!fault_on("stale")) reg_sts &= ~(fault_on("donestays") ? v & ~0x00001000u : v); else reg_sts |= 0x00000800u;
@@ -1100,6 +1171,35 @@ int main(int argc, char **argv)
             }
             fclose(m);
             qsort(d_place, n_dplaces, sizeof d_place[0], d_by_far);
+        }
+        design_e = getenv("SM_DESIGN") && !strcmp(getenv("SM_DESIGN"), "s5a");
+        if (design_e && getenv("SM_EINIT")) {
+            FILE *m = fopen(getenv("SM_EINIT"), "r"); unsigned long long w; unsigned n = 0, a;
+            if (!m) return 2;
+            while (n < E_LUTS && fscanf(m, "%llx", &w) == 1) {
+                for (a = 0; a < RAM_DEPTH; a++) e_cell[RAM_DEPTH * n + a] = (unsigned char)((w >> a) & 1u);
+                n++;
+            }
+            fclose(m);
+            if (n != E_LUTS) return 2;
+        }
+        if (design_e && getenv("SM_EMAP")) {
+            FILE *m = fopen(getenv("SM_EMAP"), "r"); unsigned long c, d, e, g, n, x;
+            if (!m) return 2;
+            for (;;) {
+                int r = fscanf(m, "%lx %lu %lu %lu %lu", &c, &d, &e, &g, &n);
+                if (r == EOF) break;                     /* the end of the file, with no place begun */
+                if (r != 5 || n_eplaces >= MAX_EPLACES) { fclose(m); return 2; }   /* a line that is no place — one cut short too — or more places than there is room for */
+                if (d >= FRAME_WORDS || e >= 32u || g > 1u || !n || n > MAX_ECELLS - n_ecells) { fclose(m); return 2; }
+                e_place[n_eplaces].far = (uint32_t)c; e_place[n_eplaces].word = (uint32_t)d; e_place[n_eplaces].bit = (uint32_t)e;
+                e_place[n_eplaces].inv = (uint32_t)g; e_place[n_eplaces].first = n_ecells; e_place[n_eplaces].n = (uint32_t)n; n_eplaces++;
+                while (n--) {
+                    if (fscanf(m, "%lu", &x) != 1 || x >= E_LUTS * RAM_DEPTH) { fclose(m); return 2; }
+                    e_of[n_ecells++] = (uint16_t)x;
+                }
+            }
+            fclose(m);
+            qsort(e_place, n_eplaces, sizeof e_place[0], e_by_far);
         }
         if (fault_on("ctrl"))   reg_ctrl &= ~0x08000000u;
         if (fault_on("lpbk"))   reg_mctrl |= MCTRL_PCAP_LPBK;

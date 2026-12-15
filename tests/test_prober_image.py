@@ -473,6 +473,17 @@ class Image(unittest.TestCase):
                 e22, stage=f"S2.5, other sites — {what}", params=[f"{w:08x}" for w in p25],
                 pl_design={"sha256": built_b["bitstream"]["sha256"], "bytes": built_b["bitstream"]["bytes"], "file": "build/pl/s2b.bit", "card_name": "s2b.bit",
                            "note": "the probe design s2b (pl/s2b), built here and loaded as an opaque file"}), indent=1) + "\n")
+        # S5.1 to S5.3 (docs/s5_plan.md, section 11): the same stage and image with the family s5a, a set for each member.
+        # What differs between two of them is the file that is loaded, and nothing else.
+        design_5 = json.loads((ROOT / "pl" / "s5a" / "design.json").read_text())
+        built_5 = json.loads((ROOT / "pl" / "s5a" / "build.json").read_text())
+        p5 = list(p23)
+        p5[26] = int(design_5["id"], 16)
+        for member, its in built_5["members"].items():
+            (BUILD / f"expected_s5_{member}.json").write_text(json.dumps(dict(
+                e22, stage=f"S5, ordinary LUTs — the member {member} of the family s5a", params=[f"{w:08x}" for w in p5],
+                pl_design={"sha256": its["sha256"], "bytes": its["bytes"], "file": f"build/pl/{its['file']}", "card_name": its["file"],
+                           "note": f"the probe design s5a (pl/s5a) with the contents of the member {member}, built here and loaded as an opaque file"}), indent=1) + "\n")
         # S3.1 (docs/s3_plan.md, section 17): the third probe design, s3a, and the image as it is. s3_1r: the set of s3_0
         # word for word — stage 6, the five operations three times — with s3a loaded and no known frame; what the run
         # script must read at the prompt before `go` (the four SLCR words, the design's identification) is said beside

@@ -36,7 +36,7 @@ The commit of the prediction is earlier than the run on the board.
 | S2 | Position of the bits of LUT RAM and of shift registers | Complete. Grading: no difference. The owner closed S2 on 2026-11-26. |
 | S3 | State of flip-flops (not mandatory) | Complete. Grading: no measured place differs. The rule is incorrect at 700 sites that were not measured. The owner closed S3 on 2026-12-04. |
 | S4 | First write to the configuration memory | Done and closed on 2026-12-14. 1,833 write streams on the board, each read back. The cells of LUT RAM and 128 of the 256 places of the shift registers take a write, and the design reads it. The other 128 places do not keep a write. S4 has no grading. |
-| S5 | LUTs of SLICEL sites | A plan is proposed (`docs/s5_plan.md`). Nothing is built. |
+| S5 | LUTs of SLICEL sites | The plan is agreed (`docs/s5_plan.md`). The probe design and the programs for the first three steps are built. Nothing was on a board. |
 | S6 | Grading and report | Not started |
 
 ## Results
@@ -121,7 +121,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 2,269 tests. They take approximately 40 minutes.
+There are 2,335 tests. They take approximately 40 minutes.
 
 This command does the same tests in approximately 14 minutes. It uses eight copies of the repository, 10 GB of disk space and eight processor cores:
 

@@ -96,6 +96,8 @@ import s4_4es_states  # noqa: E402
 import s4_b5_judge  # noqa: E402
 import s4_b5_states  # noqa: E402
 import s4_judge  # noqa: E402
+import s5_judge  # noqa: E402
+import s5_states  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 # S4: what earlier steps stored and a run of S4 is held to (docs/s4_plan.md, section 14)
@@ -334,7 +336,16 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # the verdict and is no part of it.
           "s4_b5": {"judge": s4_b5_judge, "expected": ROOT / "build" / "prober" / "expected_s4_b5.json", "known": ROOT / "pl" / "s2a" / "design.json",
                     "census": s2_2_shares.CENSUS, "candidates": s2_3_states.CANDIDATES, "chain_before": s2_3_states.CHAIN_OF_S2_2,
-                    "fours": s4_b5_states.FOUND}}
+                    "fours": s4_b5_states.FOUND},
+          # S5.1 to S5.3 (docs/s5_plan.md, sections 4, 5 and 11): stage 9 and the image as it is, with the family s5a — a
+          # set for each of its thirty-three members: the same parameters, another file. s5_zero, s5_one and s5_w16 read
+          # all of block type 0, a share a run (--share); the others read once over the frames S5.1 found candidates
+          # in, as its chain writes them — until S5.1 is stored there is no such run. All are told what CTL0 read in
+          # the runs of S2.2, under which the census's shares were first read.
+          **{s5_states.set_of(m): dict({"judge": s5_judge, "expected": ROOT / "build" / "prober" / f"expected_{s5_states.set_of(m)}.json",
+                                        "known": s5_states.DESIGN, "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2, "member": m},
+                                       **({"candidates": s5_states.CANDIDATES} if s5_states.kind_of(m) == s5_states.OVER else {}))
+             for m in s5_states.MEMBERS}}
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -368,11 +379,14 @@ PLANS_AT_RUN_TIME.update(s3_4f=s3_4_states.FIND, s3_4w=s3_4_states.WHICH)   # S3
 PLANNED_BY.update(s3_4f=s3_4_states, s3_4w=s3_4_states)
 PLANS_AT_RUN_TIME["s4_b5"] = s4_b5_states.KIND               # the run of the fours: one run
 PLANNED_BY["s4_b5"] = s4_b5_states
+PLANS_AT_RUN_TIME.update({s5_states.set_of(m): s5_states.kind_of(m) for m in s5_states.MEMBERS})   # S5: a member whole, a share a run; or over the candidates, one run
+PLANNED_BY.update({s5_states.set_of(m): s5_states for m in s5_states.MEMBERS})
 SINGLES_OF = {"s2_4s": "two", "s2_5s": "sixteen"}        # how many runs of the singles a step has, where it is not S2.3's four
 ONE_OF_SEVERAL = {"find": "a run of part 1 is of one share of the census's addresses (--share)", "singles": "a run of the singles is one of four (--share)",
-                  s3_4_states.WHICH: "a run of part 2 is of one share of the reads of part 1's places (--share)"}
+                  s3_4_states.WHICH: "a run of part 2 is of one share of the reads of part 1's places (--share)",
+                  s5_states.WHOLE: "a run of a member that is read whole is of one share of the census's addresses (--share)"}
 ONE_RUN = {"code": "the code run is one run", "pairs": "the run of the pairs is one run", s3_3_states.KIND: "the run of S3.3 is one run",
-           s4_b5_states.KIND: "the run of the fours is one run"}
+           s4_b5_states.KIND: "the run of the fours is one run", s5_states.OVER: "the run of a member over the candidates is one run"}
 P_ACC_N, P_PL_WRITE = 18, 19                         # stage 9: how many entries the list of accesses has; which registers the run may write
 P_STATES_N, P_LIST_N = 7, 16                         # stage 8: how many states, how many reads the list has
 SLCR_GATES = ((0xF8000900, "LVL_SHFTR_EN"), (0xF8000240, "FPGA_RST_CTRL"), (0xF8000170, "FPGA0_CLK_CTRL"), (0xF800010C, "PLL_STATUS"))
@@ -402,6 +416,8 @@ def known_for(stage: str) -> dict:
     known = json.loads(STAGES[stage].get("known", KNOWN).read_text())
     if "census" in STAGES[stage]:
         known = dict(known, census=json.loads(STAGES[stage]["census"].read_text()))
+    if "member" in STAGES[stage]:                    # S5: which member of the family the set loads
+        known = dict(known, member=STAGES[stage]["member"])
     if "candidates" in STAGES[stage]:                # S2.3: what S2.2 found, as its chain wrote it
         known = dict(known, candidates=part_1["candidates"] if part_1 else json.loads(STAGES[stage]["candidates"].read_text()))
     if "chain_before" in STAGES[stage]:              # and what CTL0 read in the runs that found it: the chain of S2.3 holds its code run to it
@@ -1020,7 +1036,7 @@ def main() -> int:
         print(f"stage {a.stage}" + (f", starting at {exp['chain']['start']} ({exp['chain']['from']})" if "chain" in exp else "")
               + (f", share {exp['share']['index']} of {exp['share']['of']}: {exp['share']['reads']} reads, {exp['share']['frames']} frames, "
                  f"{exp['share']['first']} .. {exp['share']['last']}" if "share" in exp else "")
-              + (f", {ONE_RUN[exp['plan']['kind']].split(' is ')[0] if exp['plan']['kind'] in ONE_RUN else ('part 1, share %d' if exp['plan']['kind'] == 'find' else 'part 2, share %d' if exp['plan']['kind'] == s3_4_states.WHICH else 'the singles, run %d') % exp['plan']['share']}: {exp['plan']['states']} states, "
+              + (f", {ONE_RUN[exp['plan']['kind']].split(' is ')[0] if exp['plan']['kind'] in ONE_RUN else ('part 1, share %d' if exp['plan']['kind'] == 'find' else 'part 2, share %d' if exp['plan']['kind'] == s3_4_states.WHICH else 'the member whole, share %d' if exp['plan']['kind'] == s5_states.WHOLE else 'the singles, run %d') % exp['plan']['share']}: {exp['plan']['states']} states, "
                  f"{exp['plan']['entries']} entries in the list of accesses, {exp['plan']['reads']} reads a state, {exp['plan']['first']} .. {exp['plan']['last']}"
                  if "plan" in exp else "")
               + (f", the word for COR1 {exp['cor1']['word']} ({exp['cor1']['from']})" if "cor1" in exp else ""))

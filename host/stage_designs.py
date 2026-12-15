@@ -12,6 +12,7 @@ each design has a copy that is in git, and a record of its hash that is not that
     s2b.bit       evidence/s2_5_build_2026-11-23/s2b.bit    pl/s2b/build.json
     s3a.bit       evidence/s3_1_build_2026-11-30/s3a.bit    pl/s3a/build.json
     s3b.bit       evidence/s3_4_build_2026-12-02/s3b.bit    pl/s3b/build.json
+    s5a_*.bit     evidence/s5_0_build_2026-12-15/           pl/s5a/build.json: the thirty-three members of one family
 
 A design that is missing in build/pl/ is written there once its copy has the recorded hash and length; a copy that
 has not is refused and nothing is written. A design that is already there is left as it is, whatever it is: the run
@@ -48,11 +49,18 @@ def designs(root: Path = ROOT) -> list[dict]:
              "sha256": built_3b["sha256"], "bytes": built_3b["bytes"], "record": "pl/s3b/build.json"}]
 
 
+def family(root: Path = ROOT) -> list[dict]:
+    """The members of the family s5a, in the order their record has them: as `designs`."""
+    return [{"name": m["file"], "staged": root / "build" / "pl" / m["file"], "copy": root / "evidence" / "s5_0_build_2026-12-15" / m["file"],
+             "sha256": m["sha256"], "bytes": m["bytes"], "record": "pl/s5a/build.json"}
+            for m in json.loads((root / "pl" / "s5a" / "build.json").read_text())["members"].values()]
+
+
 def stage(root: Path = ROOT) -> list[str]:
     """Stage every design that is missing. Returns what was done, a line a design. Raises ValueError for a copy that
     is not what its record says; nothing of that design is written then."""
     done: list[str] = []
-    for d in designs(root):
+    for d in designs(root) + family(root):
         if d["staged"].exists():
             done.append(f"{d['name']}: already staged, left as it is")
             continue

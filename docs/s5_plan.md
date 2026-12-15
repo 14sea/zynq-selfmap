@@ -1,7 +1,7 @@
-# S5 — ordinary LUTs: plan (proposal, 2026-12-15; **not agreed, nothing built, nothing on a board**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.0 built on the host, nothing on a card or a board**)
 
-Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal; the points for the owner are in
-section 10. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
+section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -273,3 +273,81 @@ In numbers: block types 0 and 1 have 5,144 frames, 16,625,408 bits; 32,768 cells
     as in S4. Where, and at what cost, is put to the owner when the list is known.
 12. **Grading once, at the end of S5, on the owner's word**: unlike S4, S5 finds new places.
 13. **The image is not changed**; if it has to be, the owner hears of it first.
+
+## 11. Decided, and S5.0 as built (2026-12-15)
+
+**The owner's decision** (2026-12-15): all thirteen points of section 10 as recommended. The two commits that hold the
+tool of section 1 and this plan could be pushed once the whole suite had passed in one process — it did, on
+`81cb8bc`: 2,269 tests, 2 skipped, 2,293 s — and were. The 28 mutants of that tool are judged with the first batch of
+this stage. Nothing here has been on a card or a board.
+
+### A correction to section 5: how many runs
+
+Section 5 counted 546 records to a result and so three runs for one state of all of block type 0. **That is the room of
+the result; the list of reads a run is given holds 178** (`prober/sm.h`), and it was not looked at. With the image as
+it is, one member read whole is the eight shares of S2.2:
+
+| step | runs, section 5 | runs | board time, about |
+|---|---|---|---|
+| S5.1 | 6 | **16** | 55 min |
+| S5.2 | 30 | 30 | under two hours |
+| S5.3 | 3 | **8** | 30 min |
+
+The time hardly moves, since what takes it is the result's length: a run here gives 95,062 words at most; the
+stored chains have one of 76,286 words at 182 s, one of 108,894 at 235 s. A longer list would need a new image, and
+point 13 says it is not changed for less.
+
+### The design
+
+`pl/s5a`: `make_s5a.py` writes the constraints, the record of where each LUT goes, the members' words and
+`design.json` from one rule. Behind the offsets of `s2b`: 0x04 which 32 of the 512 LUTs a read answers for, 0x0c the
+address of them all, 0x10 their 32 outputs, 0x18 over all 512 whether one gives a one, whether every one does, and the
+parity. A run writes 0x04 and 0x0c and nothing else. `w<m>` gives LUT number l the word of the number 512 m + l, by the
+arithmetic of `s2b`.
+
+The build (Vivado 2025.2, four and a half minutes for all thirty-three): the 512 LUTs on their sites, positions and
+pins; setup slack 1.851 ns, hold slack 0.091 ns at twice the board's clock; and in every member where each cell is,
+what every other LUT holds and how every net is routed as in the routed design. The bitstreams are in
+`evidence/s5_0_build_2026-12-15`, 2.1 MB when compressed.
+
+### The host side
+
+| file | what it does |
+|---|---|
+| `host/s5_states.py` | the runs: a run is of one member and has one state. The design reads out all 32,768 cells before the frames and again after them, each reading held to the member |
+| `host/s5_judge.py` | which member is loaded is taken from those readings, not from a file's name |
+| `host/s5_decode.py` | candidates, claimants, cells, and the table held to `w16`; no layout is in it |
+| `host/s5_chain.py` | the three chains. Each keeps its sets and its image beside its runs; a part runs only where the part before is complete when taken again from its raw words **and is in git** — so the table is committed before `w16` is read |
+| `host/s5_predict.py` | the prediction, stored in `evidence/s5_prediction_2026-12-15` |
+| `host/s5_rule.py` | after S5.2: what the sites obey, the place in the pair and the kind of pair asked apart, and the prediction held to the table |
+
+In the run script each member is a set of its own (`s5_zero` to `s5_w16`); they differ in the file alone, and from
+the sets of S2.5 in the design's identification word. **The image is the one of S4** (`0276edae…`).
+
+**What halts part 1**, made exact: a column of the census with fewer candidates than one LUT has cells (64). Section 5
+had said "frames far from any other".
+
+### What the twin showed
+
+A made-up device in which a LUT's cells lie in an order that is **not** S2's, with thirteen made-up check bits in each of
+its twelve frames, each the sum of many cells. All thirty-three members were run, judged and decoded: 32,912 candidates,
+144 of them check bits; after the digits every one of the 144 stood as a second claimant of some cell; after `w1` 74
+were left, after `w7` none; 32,768 places, each the one the test had chosen; `w16` confirmed them.
+
+This shows that the method and the programs do what section 4 says **if the device is of that kind**. It shows nothing of
+the device.
+
+### The prediction
+
+For every LUT the half, the word, the half word and the moves; the column of the census for 240 LUTs, at the eleven
+columns of sites S3.4 measured, and for the other 272 none. Of the four frames only that they are not the
+neighbour's. It was made and stored before any bitstream of the family was on a card.
+
+### Tests and mutants
+
+The whole suite has 2,335 tests with those of this stage. Shared out over copies it passed on 2026-12-15 (21:58:13Z to
+22:13:17Z, 5 skipped, 904 s); **the one run in one process has not been made** on this state and is due before a push and
+before the board. The mutant list has 4,552, of them 101 new
+for S5.0 to S5.3 and the 28 of section 1. In a quick screen of mine, with the nearest tests only, 98 of the 101 were
+killed; three lived, the tests were made sharper, and the three were killed in a second screen. That is no verdict
+of the mutant tool, which has judged none of the 129.

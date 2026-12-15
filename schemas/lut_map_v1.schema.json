@@ -1,0 +1,231 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "lut_map 1 — the place in configuration memory of every cell of a probe design's ordinary LUTs",
+ "description": "zynq-selfmap, S5.2 (docs/s5_plan.md, sections 4 and 11). Written by host/s5_chain.py from the frames of stored runs of the members of one design family. Closed-book: nothing in a document of this form comes from a database or from a bitstream.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "schema_version",
+  "label",
+  "what",
+  "design",
+  "outcome",
+  "runs",
+  "candidates",
+  "cells_claimed_after_the_digits",
+  "cells_by_claims_after_the_digits",
+  "cells_with_one_place",
+  "cells_inverted",
+  "false_claimants",
+  "false_claimants_parted_by",
+  "bits_that_move_and_are_no_candidates",
+  "luts",
+  "false"
+ ],
+ "$defs": {
+  "far": {
+   "type": "string",
+   "pattern": "^0x[0-9a-f]{8}$"
+  },
+  "count": {
+   "type": "integer",
+   "minimum": 0
+  }
+ },
+ "properties": {
+  "schema": {
+   "const": "lut_map"
+  },
+  "schema_version": {
+   "const": 1
+  },
+  "label": {
+   "const": "closed-book"
+  },
+  "what": {
+   "type": "string"
+  },
+  "design": {
+   "type": "string"
+  },
+  "outcome": {
+   "type": "string"
+  },
+  "runs": {
+   "type": "array",
+   "minItems": 30,
+   "maxItems": 30,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "dir",
+     "member",
+     "share",
+     "result_sha256"
+    ],
+    "properties": {
+     "dir": {
+      "type": "string",
+      "pattern": "^run[0-9]{2}$"
+     },
+     "member": {
+      "type": "string"
+     },
+     "share": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "result_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   }
+  },
+  "candidates": {
+   "$ref": "#/$defs/count"
+  },
+  "cells_claimed_after_the_digits": {
+   "$ref": "#/$defs/count"
+  },
+  "cells_by_claims_after_the_digits": {
+   "type": "object",
+   "description": "how many cells had so many claimants once d0 to d14 were read",
+   "additionalProperties": {
+    "$ref": "#/$defs/count"
+   }
+  },
+  "cells_with_one_place": {
+   "const": 32768
+  },
+  "cells_inverted": {
+   "$ref": "#/$defs/count"
+  },
+  "false_claimants": {
+   "$ref": "#/$defs/count"
+  },
+  "false_claimants_parted_by": {
+   "type": "object",
+   "description": "the first member of words under which a false claimant did not read what the cell holds",
+   "additionalProperties": {
+    "$ref": "#/$defs/count"
+   }
+  },
+  "bits_that_move_and_are_no_candidates": {
+   "$ref": "#/$defs/count"
+  },
+  "luts": {
+   "type": "array",
+   "minItems": 512,
+   "maxItems": 512,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "lut",
+     "site",
+     "position",
+     "places",
+     "inverted"
+    ],
+    "properties": {
+     "lut": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 511
+     },
+     "site": {
+      "type": "string",
+      "pattern": "^SLICE_X[0-9]+Y[0-9]+$"
+     },
+     "position": {
+      "enum": [
+       "A6LUT",
+       "B6LUT",
+       "C6LUT",
+       "D6LUT"
+      ]
+     },
+     "places": {
+      "type": "array",
+      "minItems": 64,
+      "maxItems": 64,
+      "description": "places[a]: the cell of address a — the frame address, the word, the bit",
+      "items": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "prefixItems": [
+        {
+         "$ref": "#/$defs/far"
+        },
+        {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100
+        },
+        {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 31
+        }
+       ],
+       "items": false
+      }
+     },
+     "inverted": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 63
+      }
+     }
+    }
+   }
+  },
+  "false": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "far",
+     "word",
+     "bit",
+     "spelled",
+     "parted_by"
+    ],
+    "properties": {
+     "far": {
+      "$ref": "#/$defs/far"
+     },
+     "word": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "bit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 31
+     },
+     "spelled": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 32767
+     },
+     "parted_by": {
+      "type": "string",
+      "pattern": "^w([1-9]|1[0-5])$"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,2165 @@
+{
+ "schema": "probe_design",
+ "schema_version": 1,
+ "name": "s5a",
+ "what": "the probe design of S5 (docs/s5_plan.md, sections 4 and 11): ordinary LUTs at 128 SLICEL sites, read by the design itself through eight registers on M_AXI_GP0; a family of members that differ in what the LUTs hold",
+ "base": "0x40000000",
+ "id": "0x53354131",
+ "registers": {
+  "ID": {
+   "offset": "0x00",
+   "read": "the fixed word",
+   "write": "ignored"
+  },
+  "WORD": {
+   "offset": "0x04",
+   "read": "the number of a word, four bits",
+   "write": "which 32 LUTs a read of LUT_DATA answers for: LUT number 32 x WORD + bit"
+  },
+  "COUNT": {
+   "offset": "0x08",
+   "read": "a counter of FCLK0, free running",
+   "write": "ignored"
+  },
+  "LUT_ADDR": {
+   "offset": "0x0c",
+   "read": "the address, six bits",
+   "write": "the address of every LUT: bit i is the input I<i>, on the pin A<i+1>"
+  },
+  "LUT_DATA": {
+   "offset": "0x10",
+   "read": "the outputs at that address of the 32 LUTs WORD names",
+   "write": "ignored"
+  },
+  "NONE": {
+   "offset": "0x14",
+   "read": "zero",
+   "write": "ignored"
+  },
+  "CHECK": {
+   "offset": "0x18",
+   "read": "at that address, over all 512 LUTs: bit 0 \u2014 one gives a one; bit 1 \u2014 every one does; bit 2 \u2014 the parity",
+   "write": "ignored"
+  },
+  "NONE2": {
+   "offset": "0x1c",
+   "read": "zero",
+   "write": "ignored"
+  }
+ },
+ "lut": {
+  "primitive": "LUT6",
+  "cells": 64,
+  "luts_a_site": 4,
+  "pins": {
+   "I0": "A1",
+   "I1": "A2",
+   "I2": "A3",
+   "I3": "A4",
+   "I4": "A5",
+   "I5": "A6"
+  },
+  "cell_number": "256 site + 64 k + address; LUT number 4 site + k",
+  "sites": [
+   {
+    "site": 0,
+    "name": "SLICE_X11Y7",
+    "cells": [
+     "regs/at[0].lut0",
+     "regs/at[0].lut1",
+     "regs/at[0].lut2",
+     "regs/at[0].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 1,
+    "name": "SLICE_X13Y44",
+    "cells": [
+     "regs/at[1].lut0",
+     "regs/at[1].lut1",
+     "regs/at[1].lut2",
+     "regs/at[1].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 2,
+    "name": "SLICE_X14Y81",
+    "cells": [
+     "regs/at[2].lut0",
+     "regs/at[2].lut1",
+     "regs/at[2].lut2",
+     "regs/at[2].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 3,
+    "name": "SLICE_X15Y18",
+    "cells": [
+     "regs/at[3].lut0",
+     "regs/at[3].lut1",
+     "regs/at[3].lut2",
+     "regs/at[3].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 4,
+    "name": "SLICE_X17Y55",
+    "cells": [
+     "regs/at[4].lut0",
+     "regs/at[4].lut1",
+     "regs/at[4].lut2",
+     "regs/at[4].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 5,
+    "name": "SLICE_X18Y92",
+    "cells": [
+     "regs/at[5].lut0",
+     "regs/at[5].lut1",
+     "regs/at[5].lut2",
+     "regs/at[5].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 6,
+    "name": "SLICE_X19Y29",
+    "cells": [
+     "regs/at[6].lut0",
+     "regs/at[6].lut1",
+     "regs/at[6].lut2",
+     "regs/at[6].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 7,
+    "name": "SLICE_X21Y66",
+    "cells": [
+     "regs/at[7].lut0",
+     "regs/at[7].lut1",
+     "regs/at[7].lut2",
+     "regs/at[7].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 8,
+    "name": "SLICE_X22Y3",
+    "cells": [
+     "regs/at[8].lut0",
+     "regs/at[8].lut1",
+     "regs/at[8].lut2",
+     "regs/at[8].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 9,
+    "name": "SLICE_X23Y40",
+    "cells": [
+     "regs/at[9].lut0",
+     "regs/at[9].lut1",
+     "regs/at[9].lut2",
+     "regs/at[9].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 10,
+    "name": "SLICE_X25Y77",
+    "cells": [
+     "regs/at[10].lut0",
+     "regs/at[10].lut1",
+     "regs/at[10].lut2",
+     "regs/at[10].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 11,
+    "name": "SLICE_X26Y14",
+    "cells": [
+     "regs/at[11].lut0",
+     "regs/at[11].lut1",
+     "regs/at[11].lut2",
+     "regs/at[11].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 12,
+    "name": "SLICE_X27Y51",
+    "cells": [
+     "regs/at[12].lut0",
+     "regs/at[12].lut1",
+     "regs/at[12].lut2",
+     "regs/at[12].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 13,
+    "name": "SLICE_X29Y88",
+    "cells": [
+     "regs/at[13].lut0",
+     "regs/at[13].lut1",
+     "regs/at[13].lut2",
+     "regs/at[13].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 14,
+    "name": "SLICE_X31Y25",
+    "cells": [
+     "regs/at[14].lut0",
+     "regs/at[14].lut1",
+     "regs/at[14].lut2",
+     "regs/at[14].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 15,
+    "name": "SLICE_X33Y62",
+    "cells": [
+     "regs/at[15].lut0",
+     "regs/at[15].lut1",
+     "regs/at[15].lut2",
+     "regs/at[15].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 16,
+    "name": "SLICE_X35Y99",
+    "cells": [
+     "regs/at[16].lut0",
+     "regs/at[16].lut1",
+     "regs/at[16].lut2",
+     "regs/at[16].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 17,
+    "name": "SLICE_X36Y36",
+    "cells": [
+     "regs/at[17].lut0",
+     "regs/at[17].lut1",
+     "regs/at[17].lut2",
+     "regs/at[17].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 18,
+    "name": "SLICE_X37Y73",
+    "cells": [
+     "regs/at[18].lut0",
+     "regs/at[18].lut1",
+     "regs/at[18].lut2",
+     "regs/at[18].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 19,
+    "name": "SLICE_X39Y10",
+    "cells": [
+     "regs/at[19].lut0",
+     "regs/at[19].lut1",
+     "regs/at[19].lut2",
+     "regs/at[19].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 20,
+    "name": "SLICE_X40Y47",
+    "cells": [
+     "regs/at[20].lut0",
+     "regs/at[20].lut1",
+     "regs/at[20].lut2",
+     "regs/at[20].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 21,
+    "name": "SLICE_X41Y84",
+    "cells": [
+     "regs/at[21].lut0",
+     "regs/at[21].lut1",
+     "regs/at[21].lut2",
+     "regs/at[21].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 22,
+    "name": "SLICE_X43Y21",
+    "cells": [
+     "regs/at[22].lut0",
+     "regs/at[22].lut1",
+     "regs/at[22].lut2",
+     "regs/at[22].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 23,
+    "name": "SLICE_X11Y58",
+    "cells": [
+     "regs/at[23].lut0",
+     "regs/at[23].lut1",
+     "regs/at[23].lut2",
+     "regs/at[23].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 24,
+    "name": "SLICE_X13Y95",
+    "cells": [
+     "regs/at[24].lut0",
+     "regs/at[24].lut1",
+     "regs/at[24].lut2",
+     "regs/at[24].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 25,
+    "name": "SLICE_X14Y32",
+    "cells": [
+     "regs/at[25].lut0",
+     "regs/at[25].lut1",
+     "regs/at[25].lut2",
+     "regs/at[25].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 26,
+    "name": "SLICE_X15Y69",
+    "cells": [
+     "regs/at[26].lut0",
+     "regs/at[26].lut1",
+     "regs/at[26].lut2",
+     "regs/at[26].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 27,
+    "name": "SLICE_X17Y6",
+    "cells": [
+     "regs/at[27].lut0",
+     "regs/at[27].lut1",
+     "regs/at[27].lut2",
+     "regs/at[27].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 28,
+    "name": "SLICE_X18Y43",
+    "cells": [
+     "regs/at[28].lut0",
+     "regs/at[28].lut1",
+     "regs/at[28].lut2",
+     "regs/at[28].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 29,
+    "name": "SLICE_X19Y80",
+    "cells": [
+     "regs/at[29].lut0",
+     "regs/at[29].lut1",
+     "regs/at[29].lut2",
+     "regs/at[29].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 30,
+    "name": "SLICE_X21Y17",
+    "cells": [
+     "regs/at[30].lut0",
+     "regs/at[30].lut1",
+     "regs/at[30].lut2",
+     "regs/at[30].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 31,
+    "name": "SLICE_X22Y54",
+    "cells": [
+     "regs/at[31].lut0",
+     "regs/at[31].lut1",
+     "regs/at[31].lut2",
+     "regs/at[31].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 32,
+    "name": "SLICE_X23Y91",
+    "cells": [
+     "regs/at[32].lut0",
+     "regs/at[32].lut1",
+     "regs/at[32].lut2",
+     "regs/at[32].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 33,
+    "name": "SLICE_X25Y28",
+    "cells": [
+     "regs/at[33].lut0",
+     "regs/at[33].lut1",
+     "regs/at[33].lut2",
+     "regs/at[33].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 34,
+    "name": "SLICE_X26Y65",
+    "cells": [
+     "regs/at[34].lut0",
+     "regs/at[34].lut1",
+     "regs/at[34].lut2",
+     "regs/at[34].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 35,
+    "name": "SLICE_X27Y2",
+    "cells": [
+     "regs/at[35].lut0",
+     "regs/at[35].lut1",
+     "regs/at[35].lut2",
+     "regs/at[35].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 36,
+    "name": "SLICE_X29Y39",
+    "cells": [
+     "regs/at[36].lut0",
+     "regs/at[36].lut1",
+     "regs/at[36].lut2",
+     "regs/at[36].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 37,
+    "name": "SLICE_X31Y76",
+    "cells": [
+     "regs/at[37].lut0",
+     "regs/at[37].lut1",
+     "regs/at[37].lut2",
+     "regs/at[37].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 38,
+    "name": "SLICE_X33Y13",
+    "cells": [
+     "regs/at[38].lut0",
+     "regs/at[38].lut1",
+     "regs/at[38].lut2",
+     "regs/at[38].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 39,
+    "name": "SLICE_X35Y50",
+    "cells": [
+     "regs/at[39].lut0",
+     "regs/at[39].lut1",
+     "regs/at[39].lut2",
+     "regs/at[39].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 40,
+    "name": "SLICE_X36Y87",
+    "cells": [
+     "regs/at[40].lut0",
+     "regs/at[40].lut1",
+     "regs/at[40].lut2",
+     "regs/at[40].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 41,
+    "name": "SLICE_X37Y24",
+    "cells": [
+     "regs/at[41].lut0",
+     "regs/at[41].lut1",
+     "regs/at[41].lut2",
+     "regs/at[41].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 42,
+    "name": "SLICE_X39Y61",
+    "cells": [
+     "regs/at[42].lut0",
+     "regs/at[42].lut1",
+     "regs/at[42].lut2",
+     "regs/at[42].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 43,
+    "name": "SLICE_X40Y98",
+    "cells": [
+     "regs/at[43].lut0",
+     "regs/at[43].lut1",
+     "regs/at[43].lut2",
+     "regs/at[43].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 44,
+    "name": "SLICE_X41Y35",
+    "cells": [
+     "regs/at[44].lut0",
+     "regs/at[44].lut1",
+     "regs/at[44].lut2",
+     "regs/at[44].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 45,
+    "name": "SLICE_X43Y72",
+    "cells": [
+     "regs/at[45].lut0",
+     "regs/at[45].lut1",
+     "regs/at[45].lut2",
+     "regs/at[45].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 46,
+    "name": "SLICE_X11Y9",
+    "cells": [
+     "regs/at[46].lut0",
+     "regs/at[46].lut1",
+     "regs/at[46].lut2",
+     "regs/at[46].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 47,
+    "name": "SLICE_X13Y46",
+    "cells": [
+     "regs/at[47].lut0",
+     "regs/at[47].lut1",
+     "regs/at[47].lut2",
+     "regs/at[47].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 48,
+    "name": "SLICE_X14Y83",
+    "cells": [
+     "regs/at[48].lut0",
+     "regs/at[48].lut1",
+     "regs/at[48].lut2",
+     "regs/at[48].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 49,
+    "name": "SLICE_X15Y20",
+    "cells": [
+     "regs/at[49].lut0",
+     "regs/at[49].lut1",
+     "regs/at[49].lut2",
+     "regs/at[49].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 50,
+    "name": "SLICE_X17Y57",
+    "cells": [
+     "regs/at[50].lut0",
+     "regs/at[50].lut1",
+     "regs/at[50].lut2",
+     "regs/at[50].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 51,
+    "name": "SLICE_X18Y94",
+    "cells": [
+     "regs/at[51].lut0",
+     "regs/at[51].lut1",
+     "regs/at[51].lut2",
+     "regs/at[51].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 52,
+    "name": "SLICE_X19Y31",
+    "cells": [
+     "regs/at[52].lut0",
+     "regs/at[52].lut1",
+     "regs/at[52].lut2",
+     "regs/at[52].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 53,
+    "name": "SLICE_X21Y68",
+    "cells": [
+     "regs/at[53].lut0",
+     "regs/at[53].lut1",
+     "regs/at[53].lut2",
+     "regs/at[53].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 54,
+    "name": "SLICE_X22Y5",
+    "cells": [
+     "regs/at[54].lut0",
+     "regs/at[54].lut1",
+     "regs/at[54].lut2",
+     "regs/at[54].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 55,
+    "name": "SLICE_X23Y42",
+    "cells": [
+     "regs/at[55].lut0",
+     "regs/at[55].lut1",
+     "regs/at[55].lut2",
+     "regs/at[55].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 56,
+    "name": "SLICE_X25Y79",
+    "cells": [
+     "regs/at[56].lut0",
+     "regs/at[56].lut1",
+     "regs/at[56].lut2",
+     "regs/at[56].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 57,
+    "name": "SLICE_X26Y16",
+    "cells": [
+     "regs/at[57].lut0",
+     "regs/at[57].lut1",
+     "regs/at[57].lut2",
+     "regs/at[57].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 58,
+    "name": "SLICE_X27Y53",
+    "cells": [
+     "regs/at[58].lut0",
+     "regs/at[58].lut1",
+     "regs/at[58].lut2",
+     "regs/at[58].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 59,
+    "name": "SLICE_X29Y90",
+    "cells": [
+     "regs/at[59].lut0",
+     "regs/at[59].lut1",
+     "regs/at[59].lut2",
+     "regs/at[59].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 60,
+    "name": "SLICE_X31Y27",
+    "cells": [
+     "regs/at[60].lut0",
+     "regs/at[60].lut1",
+     "regs/at[60].lut2",
+     "regs/at[60].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 61,
+    "name": "SLICE_X33Y64",
+    "cells": [
+     "regs/at[61].lut0",
+     "regs/at[61].lut1",
+     "regs/at[61].lut2",
+     "regs/at[61].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 62,
+    "name": "SLICE_X35Y1",
+    "cells": [
+     "regs/at[62].lut0",
+     "regs/at[62].lut1",
+     "regs/at[62].lut2",
+     "regs/at[62].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 63,
+    "name": "SLICE_X36Y38",
+    "cells": [
+     "regs/at[63].lut0",
+     "regs/at[63].lut1",
+     "regs/at[63].lut2",
+     "regs/at[63].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 64,
+    "name": "SLICE_X37Y75",
+    "cells": [
+     "regs/at[64].lut0",
+     "regs/at[64].lut1",
+     "regs/at[64].lut2",
+     "regs/at[64].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 65,
+    "name": "SLICE_X39Y12",
+    "cells": [
+     "regs/at[65].lut0",
+     "regs/at[65].lut1",
+     "regs/at[65].lut2",
+     "regs/at[65].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 66,
+    "name": "SLICE_X40Y49",
+    "cells": [
+     "regs/at[66].lut0",
+     "regs/at[66].lut1",
+     "regs/at[66].lut2",
+     "regs/at[66].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 67,
+    "name": "SLICE_X41Y86",
+    "cells": [
+     "regs/at[67].lut0",
+     "regs/at[67].lut1",
+     "regs/at[67].lut2",
+     "regs/at[67].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 68,
+    "name": "SLICE_X43Y23",
+    "cells": [
+     "regs/at[68].lut0",
+     "regs/at[68].lut1",
+     "regs/at[68].lut2",
+     "regs/at[68].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 69,
+    "name": "SLICE_X11Y60",
+    "cells": [
+     "regs/at[69].lut0",
+     "regs/at[69].lut1",
+     "regs/at[69].lut2",
+     "regs/at[69].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 70,
+    "name": "SLICE_X13Y97",
+    "cells": [
+     "regs/at[70].lut0",
+     "regs/at[70].lut1",
+     "regs/at[70].lut2",
+     "regs/at[70].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 71,
+    "name": "SLICE_X14Y34",
+    "cells": [
+     "regs/at[71].lut0",
+     "regs/at[71].lut1",
+     "regs/at[71].lut2",
+     "regs/at[71].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 72,
+    "name": "SLICE_X15Y71",
+    "cells": [
+     "regs/at[72].lut0",
+     "regs/at[72].lut1",
+     "regs/at[72].lut2",
+     "regs/at[72].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 73,
+    "name": "SLICE_X17Y8",
+    "cells": [
+     "regs/at[73].lut0",
+     "regs/at[73].lut1",
+     "regs/at[73].lut2",
+     "regs/at[73].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 74,
+    "name": "SLICE_X18Y45",
+    "cells": [
+     "regs/at[74].lut0",
+     "regs/at[74].lut1",
+     "regs/at[74].lut2",
+     "regs/at[74].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 75,
+    "name": "SLICE_X19Y82",
+    "cells": [
+     "regs/at[75].lut0",
+     "regs/at[75].lut1",
+     "regs/at[75].lut2",
+     "regs/at[75].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 76,
+    "name": "SLICE_X21Y19",
+    "cells": [
+     "regs/at[76].lut0",
+     "regs/at[76].lut1",
+     "regs/at[76].lut2",
+     "regs/at[76].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 77,
+    "name": "SLICE_X22Y56",
+    "cells": [
+     "regs/at[77].lut0",
+     "regs/at[77].lut1",
+     "regs/at[77].lut2",
+     "regs/at[77].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 78,
+    "name": "SLICE_X23Y93",
+    "cells": [
+     "regs/at[78].lut0",
+     "regs/at[78].lut1",
+     "regs/at[78].lut2",
+     "regs/at[78].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 79,
+    "name": "SLICE_X25Y30",
+    "cells": [
+     "regs/at[79].lut0",
+     "regs/at[79].lut1",
+     "regs/at[79].lut2",
+     "regs/at[79].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 80,
+    "name": "SLICE_X26Y67",
+    "cells": [
+     "regs/at[80].lut0",
+     "regs/at[80].lut1",
+     "regs/at[80].lut2",
+     "regs/at[80].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 81,
+    "name": "SLICE_X27Y4",
+    "cells": [
+     "regs/at[81].lut0",
+     "regs/at[81].lut1",
+     "regs/at[81].lut2",
+     "regs/at[81].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 82,
+    "name": "SLICE_X29Y41",
+    "cells": [
+     "regs/at[82].lut0",
+     "regs/at[82].lut1",
+     "regs/at[82].lut2",
+     "regs/at[82].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 83,
+    "name": "SLICE_X31Y78",
+    "cells": [
+     "regs/at[83].lut0",
+     "regs/at[83].lut1",
+     "regs/at[83].lut2",
+     "regs/at[83].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 84,
+    "name": "SLICE_X33Y15",
+    "cells": [
+     "regs/at[84].lut0",
+     "regs/at[84].lut1",
+     "regs/at[84].lut2",
+     "regs/at[84].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 85,
+    "name": "SLICE_X35Y52",
+    "cells": [
+     "regs/at[85].lut0",
+     "regs/at[85].lut1",
+     "regs/at[85].lut2",
+     "regs/at[85].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 86,
+    "name": "SLICE_X36Y89",
+    "cells": [
+     "regs/at[86].lut0",
+     "regs/at[86].lut1",
+     "regs/at[86].lut2",
+     "regs/at[86].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 87,
+    "name": "SLICE_X37Y26",
+    "cells": [
+     "regs/at[87].lut0",
+     "regs/at[87].lut1",
+     "regs/at[87].lut2",
+     "regs/at[87].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 88,
+    "name": "SLICE_X39Y63",
+    "cells": [
+     "regs/at[88].lut0",
+     "regs/at[88].lut1",
+     "regs/at[88].lut2",
+     "regs/at[88].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 89,
+    "name": "SLICE_X40Y0",
+    "cells": [
+     "regs/at[89].lut0",
+     "regs/at[89].lut1",
+     "regs/at[89].lut2",
+     "regs/at[89].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 90,
+    "name": "SLICE_X41Y37",
+    "cells": [
+     "regs/at[90].lut0",
+     "regs/at[90].lut1",
+     "regs/at[90].lut2",
+     "regs/at[90].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 91,
+    "name": "SLICE_X43Y74",
+    "cells": [
+     "regs/at[91].lut0",
+     "regs/at[91].lut1",
+     "regs/at[91].lut2",
+     "regs/at[91].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 92,
+    "name": "SLICE_X11Y11",
+    "cells": [
+     "regs/at[92].lut0",
+     "regs/at[92].lut1",
+     "regs/at[92].lut2",
+     "regs/at[92].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 93,
+    "name": "SLICE_X13Y48",
+    "cells": [
+     "regs/at[93].lut0",
+     "regs/at[93].lut1",
+     "regs/at[93].lut2",
+     "regs/at[93].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 94,
+    "name": "SLICE_X14Y85",
+    "cells": [
+     "regs/at[94].lut0",
+     "regs/at[94].lut1",
+     "regs/at[94].lut2",
+     "regs/at[94].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 95,
+    "name": "SLICE_X15Y22",
+    "cells": [
+     "regs/at[95].lut0",
+     "regs/at[95].lut1",
+     "regs/at[95].lut2",
+     "regs/at[95].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 96,
+    "name": "SLICE_X17Y59",
+    "cells": [
+     "regs/at[96].lut0",
+     "regs/at[96].lut1",
+     "regs/at[96].lut2",
+     "regs/at[96].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 97,
+    "name": "SLICE_X18Y96",
+    "cells": [
+     "regs/at[97].lut0",
+     "regs/at[97].lut1",
+     "regs/at[97].lut2",
+     "regs/at[97].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 98,
+    "name": "SLICE_X19Y33",
+    "cells": [
+     "regs/at[98].lut0",
+     "regs/at[98].lut1",
+     "regs/at[98].lut2",
+     "regs/at[98].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 99,
+    "name": "SLICE_X21Y70",
+    "cells": [
+     "regs/at[99].lut0",
+     "regs/at[99].lut1",
+     "regs/at[99].lut2",
+     "regs/at[99].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 100,
+    "name": "SLICE_X22Y7",
+    "cells": [
+     "regs/at[100].lut0",
+     "regs/at[100].lut1",
+     "regs/at[100].lut2",
+     "regs/at[100].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 101,
+    "name": "SLICE_X23Y44",
+    "cells": [
+     "regs/at[101].lut0",
+     "regs/at[101].lut1",
+     "regs/at[101].lut2",
+     "regs/at[101].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 102,
+    "name": "SLICE_X25Y81",
+    "cells": [
+     "regs/at[102].lut0",
+     "regs/at[102].lut1",
+     "regs/at[102].lut2",
+     "regs/at[102].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 103,
+    "name": "SLICE_X26Y18",
+    "cells": [
+     "regs/at[103].lut0",
+     "regs/at[103].lut1",
+     "regs/at[103].lut2",
+     "regs/at[103].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 104,
+    "name": "SLICE_X27Y55",
+    "cells": [
+     "regs/at[104].lut0",
+     "regs/at[104].lut1",
+     "regs/at[104].lut2",
+     "regs/at[104].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 105,
+    "name": "SLICE_X29Y92",
+    "cells": [
+     "regs/at[105].lut0",
+     "regs/at[105].lut1",
+     "regs/at[105].lut2",
+     "regs/at[105].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 106,
+    "name": "SLICE_X31Y29",
+    "cells": [
+     "regs/at[106].lut0",
+     "regs/at[106].lut1",
+     "regs/at[106].lut2",
+     "regs/at[106].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 107,
+    "name": "SLICE_X33Y66",
+    "cells": [
+     "regs/at[107].lut0",
+     "regs/at[107].lut1",
+     "regs/at[107].lut2",
+     "regs/at[107].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 108,
+    "name": "SLICE_X35Y3",
+    "cells": [
+     "regs/at[108].lut0",
+     "regs/at[108].lut1",
+     "regs/at[108].lut2",
+     "regs/at[108].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 109,
+    "name": "SLICE_X36Y40",
+    "cells": [
+     "regs/at[109].lut0",
+     "regs/at[109].lut1",
+     "regs/at[109].lut2",
+     "regs/at[109].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 110,
+    "name": "SLICE_X37Y77",
+    "cells": [
+     "regs/at[110].lut0",
+     "regs/at[110].lut1",
+     "regs/at[110].lut2",
+     "regs/at[110].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 111,
+    "name": "SLICE_X39Y14",
+    "cells": [
+     "regs/at[111].lut0",
+     "regs/at[111].lut1",
+     "regs/at[111].lut2",
+     "regs/at[111].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 112,
+    "name": "SLICE_X40Y51",
+    "cells": [
+     "regs/at[112].lut0",
+     "regs/at[112].lut1",
+     "regs/at[112].lut2",
+     "regs/at[112].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 113,
+    "name": "SLICE_X41Y88",
+    "cells": [
+     "regs/at[113].lut0",
+     "regs/at[113].lut1",
+     "regs/at[113].lut2",
+     "regs/at[113].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 114,
+    "name": "SLICE_X43Y25",
+    "cells": [
+     "regs/at[114].lut0",
+     "regs/at[114].lut1",
+     "regs/at[114].lut2",
+     "regs/at[114].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 115,
+    "name": "SLICE_X11Y62",
+    "cells": [
+     "regs/at[115].lut0",
+     "regs/at[115].lut1",
+     "regs/at[115].lut2",
+     "regs/at[115].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 116,
+    "name": "SLICE_X13Y99",
+    "cells": [
+     "regs/at[116].lut0",
+     "regs/at[116].lut1",
+     "regs/at[116].lut2",
+     "regs/at[116].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 117,
+    "name": "SLICE_X14Y36",
+    "cells": [
+     "regs/at[117].lut0",
+     "regs/at[117].lut1",
+     "regs/at[117].lut2",
+     "regs/at[117].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 118,
+    "name": "SLICE_X15Y73",
+    "cells": [
+     "regs/at[118].lut0",
+     "regs/at[118].lut1",
+     "regs/at[118].lut2",
+     "regs/at[118].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 119,
+    "name": "SLICE_X17Y10",
+    "cells": [
+     "regs/at[119].lut0",
+     "regs/at[119].lut1",
+     "regs/at[119].lut2",
+     "regs/at[119].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 120,
+    "name": "SLICE_X18Y47",
+    "cells": [
+     "regs/at[120].lut0",
+     "regs/at[120].lut1",
+     "regs/at[120].lut2",
+     "regs/at[120].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 121,
+    "name": "SLICE_X19Y84",
+    "cells": [
+     "regs/at[121].lut0",
+     "regs/at[121].lut1",
+     "regs/at[121].lut2",
+     "regs/at[121].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 122,
+    "name": "SLICE_X21Y21",
+    "cells": [
+     "regs/at[122].lut0",
+     "regs/at[122].lut1",
+     "regs/at[122].lut2",
+     "regs/at[122].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 123,
+    "name": "SLICE_X22Y58",
+    "cells": [
+     "regs/at[123].lut0",
+     "regs/at[123].lut1",
+     "regs/at[123].lut2",
+     "regs/at[123].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 124,
+    "name": "SLICE_X23Y95",
+    "cells": [
+     "regs/at[124].lut0",
+     "regs/at[124].lut1",
+     "regs/at[124].lut2",
+     "regs/at[124].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 125,
+    "name": "SLICE_X25Y32",
+    "cells": [
+     "regs/at[125].lut0",
+     "regs/at[125].lut1",
+     "regs/at[125].lut2",
+     "regs/at[125].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 126,
+    "name": "SLICE_X26Y69",
+    "cells": [
+     "regs/at[126].lut0",
+     "regs/at[126].lut1",
+     "regs/at[126].lut2",
+     "regs/at[126].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 127,
+    "name": "SLICE_X27Y6",
+    "cells": [
+     "regs/at[127].lut0",
+     "regs/at[127].lut1",
+     "regs/at[127].lut2",
+     "regs/at[127].lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   }
+  ]
+ },
+ "members": {
+  "names": [
+   "zero",
+   "one",
+   "d0",
+   "d1",
+   "d2",
+   "d3",
+   "d4",
+   "d5",
+   "d6",
+   "d7",
+   "d8",
+   "d9",
+   "d10",
+   "d11",
+   "d12",
+   "d13",
+   "d14",
+   "w1",
+   "w2",
+   "w3",
+   "w4",
+   "w5",
+   "w6",
+   "w7",
+   "w8",
+   "w9",
+   "w10",
+   "w11",
+   "w12",
+   "w13",
+   "w14",
+   "w15",
+   "w16"
+  ],
+  "rule": {
+   "zero": "every cell 0",
+   "one": "every cell 1",
+   "d<j>": "binary digit j of the cell's number",
+   "w<m>": "LUT number l holds init_of(512 m + l) of pl/s5a/make_s5a.py, bit a the content of address a"
+  },
+  "routed_with": "w16",
+  "words_file": "pl/s5a/members.tcl",
+  "words_sha256": "22a8c6a5eec0151e861e16b98240837b603275c266f2bed3c90da692cce5a013"
+ },
+ "sites_chosen": "site i in the (i mod 23)-th of the columns of SLICEL sites numbered 10 or above, at row (7 + 37 i) mod 100: a rule fixed in docs/s5_plan.md, section 4, before anything was built",
+ "clock": {
+  "source": "FCLK0 as the boot loader leaves it (50 MHz on 17A6), through a BUFG",
+  "constrained_period_ns": 10.0
+ }
+}

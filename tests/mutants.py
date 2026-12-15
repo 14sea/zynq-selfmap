@@ -4614,6 +4614,35 @@ MUTANTS = [
     ('host/s4_4c_again.py', 'again s4.4c: command: a halt is not said', '    if state["state"] == "halted":\n        print(f"HALTED — {AFTER_A_HALT}")\n', ''),
     ('host/s4_4c_again.py', 'again s4.4c: the image is not kept with the runs', '                (root / KEPT_IMAGE).write_bytes(s1a_run.IMAGE.read_bytes())', '                pass'),
     ('host/s4_4c_again.py', 'again s4.4c: a refusal of the run script is not passed on', '    return "" if r.returncode == 0 else ((r.stdout + r.stderr).strip().splitlines() or ["it ended with a code and said nothing"])[-1]', '    return ""'),
+    # ---- the whole suite shared out over copies (tests/suite_in_copies.py; docs/s5_plan.md, section 1)
+    ('tests/suite_in_copies.py', 'copies: a file that failed is not said', '    failed = [f for f in files if f in done and not mutants.passed(done[f][0])]', '    failed = []'),
+    ('tests/suite_in_copies.py', 'copies: a file that was not run is passed over', '    not_run = [f for f in files if f not in done]', '    not_run = []'),
+    ('tests/suite_in_copies.py', 'copies: the number of tests is not held to what unittest finds', '    elif ran != found:', '    elif False:'),
+    ('tests/suite_in_copies.py', 'copies: more tests than unittest finds are taken', '    elif ran != found:', '    elif ran < found:'),
+    ('tests/suite_in_copies.py', 'copies: a number that is not known is passed over', '    elif found is None:', '    elif False:'),
+    ('tests/suite_in_copies.py', 'copies: a run of no file passed', '    good = not lines and bool(files)', '    good = not lines'),
+    ('tests/suite_in_copies.py', 'copies: a run that was not all run has the code of one that failed', '2 if not_run or not files else 1 if failed', '1 if failed else 2 if not_run or not files else 1 if failed'),
+    ('tests/suite_in_copies.py', 'copies: a run that failed is exit zero', '    return code\n\n\nif __name__', '    return 0\n\n\nif __name__'),
+    ('tests/suite_in_copies.py', 'copies: a copy is not brought back to what it was between two files', '            mutants.MADE[trees[-1]] = mutants.within(trees[-1])', '            pass'),
+    ('tests/suite_in_copies.py', 'copies: the copies are left behind', '            shutil.rmtree(t.parent, ignore_errors=True)', '            pass'),
+    ('tests/suite_in_copies.py', 'copies: what is left of a copy is its directory', '            shutil.rmtree(t.parent, ignore_errors=True)', '            shutil.rmtree(t, ignore_errors=True)'),
+    ('tests/suite_in_copies.py', 'copies: a stopped run goes on', '                if stopped.is_set() or not left:', '                if not left:'),
+    ('tests/suite_in_copies.py', 'copies: a signal is not given back', '            signal.signal(s, handler)', '            pass'),
+    ('tests/suite_in_copies.py', 'copies: SIGTERM ends the tool at once', 'for s in (signal.SIGINT, signal.SIGTERM)}', 'for s in (signal.SIGINT,)}'),
+    ('tests/suite_in_copies.py', 'copies: too little room is not refused', '    if free < wanted:', '    if False:'),
+    ('tests/suite_in_copies.py', 'copies: just enough room is refused', '    if free < wanted:', '    if free <= wanted:'),
+    ('tests/suite_in_copies.py', 'copies: the room is that of one copy', '    wanted, free = jobs * (size(root) + SPARE)', '    wanted, free = (size(root) + SPARE)'),
+    ('tests/suite_in_copies.py', 'copies: the room the files need is not counted', '    wanted, free = jobs * (size(root) + SPARE)', '    wanted, free = jobs * size(root)'),
+    ('tests/suite_in_copies.py', "copies: the repository's own store is counted", '        dirs[:] = [n for n in dirs if n != ".git"]\n', ''),
+    ('tests/suite_in_copies.py', 'copies: the quickest file is first', '(-times[f] if isinstance', '(times[f] if isinstance'),
+    ('tests/suite_in_copies.py', 'copies: a file of no known time is last', 'else float("-inf"), f))', 'else float("inf"), f))'),
+    ('tests/suite_in_copies.py', 'copies: the times of a run that did not pass are kept', '    if code == 0:\n        (root / TIMES)', '    if True:\n        (root / TIMES)'),
+    ('tests/suite_in_copies.py', 'copies: what a failing file printed is not shown', '            say("\\n".join(done[f][2].splitlines()[-SHOWN:]))', '            pass'),
+    ('tests/suite_in_copies.py', 'copies: a tree that is changed is said to be as committed', '(f"with {len(changed.splitlines())} path(s) changed or new" if changed else "nothing changed")', '"nothing changed"'),
+    ('tests/suite_in_copies.py', 'copies: no copies at all are taken for one', '    if a.jobs < 1:', '    if a.jobs < 0:'),
+    ('tests/suite_in_copies.py', 'copies: a passing run does not say what it is not', '" — not the one run of the whole suite, which is still made before a push" if good else ""', '""'),
+    ('tests/suite_in_copies.py', 'copies: the skipped tests are not counted', 'for n in re.findall(r"skipped=(\\d+)", s))', 'for n in ())'),
+    ('tests/suite_in_copies.py', 'copies: the number of tests is taken from a run that ended with an error', 'return int(found[-1]) if r.returncode == 0 and found else None', 'return int(found[-1]) if found else 0'),
 ]
 
 
@@ -4645,6 +4674,7 @@ NEEDS_FREE = 8 << 30                                 # bytes free where the scra
 # rule that fits is taken; a mutant that no rule fits has no nearest tests and is given the whole suite at once. A rule
 # that names the wrong tests costs time and nothing else: what they let live is given the whole suite all the same.
 NEAREST: list[tuple[str, str | None, tuple[str, ...]]] = [
+    ("copies:", "tests/suite_in_copies.py", ("test_suite_in_copies.py",)),
     # S4.4e, round 2 (docs/s4_plan.md, section 69): the block's second form, the round's runs, the run on the second frame,
     # and s4_4c1 made again — each by its own tests. None of these names holds a name of the rules below.
     ("s4 core2:", "prober/sm_core.c", ("test_prober_s4_block2.py", "test_s4_4es_host.py")),
@@ -4942,9 +4972,10 @@ def as_made(tree: Path, made: frozenset[str]) -> list[str]:
     return gone
 
 
-def suite(tree: Path, files: tuple[str, ...] = ()) -> tuple[bool, str]:
+def suite(tree: Path, files: tuple[str, ...] = (), said: list[str] | None = None) -> tuple[bool, str]:
     """A run of the suite in a tree: the whole of it, or the test files named and no others (each found as the whole
-    suite finds it). In a scratch copy of this run, what an earlier run left there is taken out first (`as_made`)."""
+    suite finds it). In a scratch copy of this run, what an earlier run left there is taken out first (`as_made`).
+    `said`, if given, is added to: all that each run printed (tests/suite_in_copies.py shows it of a file that failed)."""
     if tree in MADE:
         as_made(tree, MADE[tree])
     tmp = tree.parent / "tmp"                            # whatever a run of the suite leaves behind goes with it, also if it was cut short
@@ -4957,6 +4988,8 @@ def suite(tree: Path, files: tuple[str, ...] = ()) -> tuple[bool, str]:
             outs.append(r.stdout + r.stderr)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    if said is not None:
+        said.extend(outs)
     return read(outs[0]) if len(outs) == 1 else several(outs)
 
 

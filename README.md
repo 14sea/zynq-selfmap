@@ -80,7 +80,11 @@ S4 has no grading, because it finds no new position.
 - **Four bits of one frame** (S4.4b; 2026-12-10). The device accepted each write while the other changed bits stayed.
 - **Shift registers** (S4.4c, S4.4d and round 1 of S4.4e; 2026-12-11 and 2026-12-13). 116 of the 256 places were changed by a write and changed back, from the two values. Each time, the design read that output changed and no other output. After a shift, the changed value is at the next output (two places). Two places that show the opposite value were written alone: the device accepted the stream, but the frame read back as it was before.
 - **Bit 5 of the status** (`PCFG_SEU_ERR`). This bit shows after some reads. It is a function of the contents that the prober read. One rule gave the bit correctly for 80 reads on the board. What the device calculates is not known. No result uses this bit.
-- **Round 2 of S4.4e** (2026-12-14). It changes the image of the prober. Two of its three parts ran on the board on 2026-12-14. First, one run of S4.4c, made again with the new image, gave the same result as the stored run. Second, one run asked if the device writes the second frame of a write stream. No run before it can show this. The answer is no, as was said before the run: two streams carried a second frame with one bit changed, and that bit did not change in the device. The same bit, sent as the first frame of a stream, changed. This is shown for one place only. The third part is six runs for the other 140 places of the shift registers. All six ran the same day, and each of the 140 places did what was said before the runs. Twelve places show the output as it is: each took the write, and the other place of its cell changed with it. 128 places show the opposite value: no write to them stayed. The device accepted each stream, but the frame read back as it was before. With round 1, this is the result for all 256 places: the 128 that show the output as it is can be written, and the 128 that show the opposite value cannot (tested from the value zero). The mutant tool judged the 1,655 mutants of the changed files on 2026-12-14: all killed. 80 of them were judged a second time, on a second computer, with the same result (`docs/s4_plan.md`, sections 71 and 72).
+- **Round 2 of S4.4e** (2026-12-14). This round used a changed image of the prober. All its three parts ran on the board.
+  - One run of S4.4c, made again with the new image, gave the same result as the stored run.
+  - The device does not write the second frame of a write stream. This is shown for one place only.
+  - The other 140 places of the shift registers did what was said before the runs. Twelve places show the output as it is, and each took the write. 128 places show the opposite value, and no write to them stayed (tested from the value zero).
+  - With round 1, this is the result for all 256 places: the 128 that show the output as it is can be written, and the other 128 cannot.
 
 Until S4.1 (2026-12-05), no program of this project wrote to the configuration memory. S4.1 to round 2 of S4.4e sent 1,833 write streams, each to a frame in which S2 found cells. Each stream also carries the frame after that frame. A stream for the last frame of its column thus carries the first frame of the next column. In 1,831 streams the second frame was sent without change. In two streams of 2026-12-14 it was sent with one bit changed, and the device did not write it.
 In S3, the capture caused the device to write into configuration memory cells. The prober sent no frame and no write command for this (`docs/s3_plan.md`, section 3).
@@ -117,7 +121,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 2,249 tests. They take approximately 40 minutes.
+There are 2,252 tests. They take approximately 40 minutes.
 
 These tools are necessary:
 

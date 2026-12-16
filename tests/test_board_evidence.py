@@ -2601,6 +2601,35 @@ class StoredBoardResults(unittest.TestCase):
         listed = json.loads((d / "status_seen.json").read_text())
         self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (30, [], []))
 
+    def test_the_eight_runs_that_held_the_table_of_the_luts_to_a_member_it_was_not_made_from(self) -> None:
+        """S5.3 (2026-12-16; docs/s5_plan.md, section 15): every cell as the table says, taken again from the raw words; and
+        in all of block type 0 nothing differs from `zero` or from `one` but the cells and a word of their frames."""
+        import s5_judge, s5_states
+        d1, d = ROOT / "evidence" / "s5_1_17A6", ROOT / "evidence" / "s5_3_17A6"
+        self.assertEqual([json.loads((d / f"run{k:02d}" / "verdict.json").read_text())["run"] for k in range(8)], [{"member": "w16", "kind": "whole", "share": k} for k in range(8)])
+        frames: dict[str, dict] = {"zero": {}, "one": {}, "w16": {}}
+        for at, n in ((d1, 16), (d, 8)):
+            for k in range(n):
+                raw = (at / f"run{k:02d}" / "result.bin").read_bytes()
+                member = json.loads((at / f"run{k:02d}" / "verdict.json").read_text())["run"]["member"]
+                frames[member].update(s5_judge.frames(list(struct.unpack("<%dI" % (len(raw) // 4), raw))))
+        self.assertEqual([len(f) for f in frames.values()], [3864] * 3)
+        table = json.loads((ROOT / "evidence" / "s5_2_17A6" / "table.json").read_text())
+        cells = {(int(f, 16), w, b): 64 * l["lut"] + a for l in table["luts"] for a, (f, w, b) in enumerate(l["places"])}
+        words = s5_states.contents("w16")
+        holds = {n: words[n // 64] >> n % 64 & 1 for n in range(32768)}
+        self.assertEqual((len(cells), sum(holds.values())), (32768, 16328))
+        self.assertEqual([p for p, n in cells.items() if frames["w16"][p[0]][p[1]] >> p[2] & 1 != holds[n]], [])
+        for name, n_cells, n_others in (("zero", 16328, 1084), ("one", 16440, 1084)):
+            moved = [(far, w, b) for far, f in frames[name].items() for w, x in enumerate(f) if x != frames["w16"][far][w] for b in range(32) if (x ^ frames["w16"][far][w]) >> b & 1]
+            others = [p for p in moved if p not in cells]
+            self.assertEqual((len(moved) - len(others), len(others), {w for _, w, _ in others}, {b for _, _, b in others}), (n_cells, n_others, {50}, set(range(13))))
+            self.assertLessEqual({far for far, _, _ in others}, {far for far, _, _ in cells})
+        said = json.loads((d / "confirmed.json").read_text())
+        self.assertEqual((said["holds"], said["cells"], said["as_the_table_says"], said["wrong"], said["not_read"], said["label"]), (True, 32768, 32768, [], [], "half-open"))
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (8, [], []))
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

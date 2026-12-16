@@ -1,8 +1,8 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 and S5.2 done on the board on 2026-12-16; S5.3 waits for the owner's word**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; the steps that write are not built**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
-review of it, sections 13 and 14 the runs of S5.1 and S5.2. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+review of it, sections 13 to 15 the runs of S5.1 to S5.3. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -443,3 +443,19 @@ has it. Nothing in the plan changes.
 
 **S5.3** is eight runs of `w16`, read whole, about 30 minutes: the table against a member it was not made from, and in all
 of block type 0. `table.json` is in git before it, as the chain asks.
+
+## 15. S5.3 on the board: the table holds (2026-12-16)
+
+**The owner, 2026-12-16**: S5.3 may go on the board; S5.2 and S5.3 are pushed together.
+
+Eight runs of `w16`, every one PASS, 20:35:00Z to 21:00:42Z. **All 32,768 cells read as the table of S5.2 says**, under
+contents that had no part in making it; the table was in git before. In all 3,864 frames nothing else is other than
+under `zero` or under `one` but bits 0 to 12 of word 50 of the frames that hold the cells.
+`evidence/s5_3_17A6/RESULT.md` has the details.
+
+**The round that only reads is done**: S5.1, S5.2 and S5.3, 54 runs, all PASS, two and a half hours of board time. The first
+question of section 2 — where each cell of an ordinary LUT is, and how that carries from site to site — is answered
+for the 128 sites measured.
+
+**Next is the round that writes**: S5.5, then S5.4 (section 5), neither built. Before its first write the 265 older mutants
+put off in section 11 are judged; building, judging and each step on the board are put to the owner as they come.

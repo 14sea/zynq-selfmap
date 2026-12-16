@@ -384,3 +384,13 @@ Each was held against the source, and the two on the behaviour of a program were
 6. The branch was one commit ahead of `origin/main`: so it was, and it waits for the owner's word.
 
 One test and six mutants more: 2,336 and 4,558.
+
+The whole suite passed on `8db0c25` in one process (2026-12-16T07:51:37Z to 08:33:30Z, 2,336 tests, 2 skipped, 2,509 s),
+and that commit was pushed on the owner's word. **The mutant tool** then judged the 62 mutants of the three programs
+changed here and the one made again, on `8db0c25`, eight jobs, 08:33:48Z to 11:22:09Z, exit 0: **62 judged, 62
+killed**, none survived, the eight copies restored and passing
+(`evidence/host_checks/mutants_2026-12-16_s5_0_review.txt`). It was the tool of the repository with its list narrowed to
+the 62 from outside, since they do not stand next to each other in it.
+
+The owner's word (2026-12-16) is that the bitstreams go on the card when that judging is without fault. The board
+waits for a word of its own.

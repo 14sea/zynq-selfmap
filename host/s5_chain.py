@@ -326,9 +326,10 @@ def brief(a: dict) -> dict:
 
 
 def product(part: int, a: dict, known: dict) -> dict:
-    """What a complete chain found, as it is written out: closed-book."""
+    """What a complete chain found, as it is written out. Half-open (proposal.md, section 3): which site, which LUT and which
+    address a cell is, and what a member holds, is what our own design put there."""
     c = a["closing"]
-    head = {"schema": "lut_map" if part == 2 else f"s5_{part}_{PRODUCT[part][:-len('.json')]}", "schema_version": 1, "label": "closed-book", "design": known.get("name"),
+    head = {"schema": "lut_map" if part == 2 else f"s5_{part}_{PRODUCT[part][:-len('.json')]}", "schema_version": 1, "label": "half-open", "design": known.get("name"),
             "runs": [{"dir": r["dir"], "member": r["member"], "share": r["share"], "result_sha256": r["result_sha256"]} for r in a["runs"]], "outcome": c["outcome"]}
     if part == 1:
         rows: dict[tuple[int, int], list[list[int]]] = {}

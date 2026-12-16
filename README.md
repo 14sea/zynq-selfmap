@@ -103,7 +103,7 @@ The runs use only the serial console. JTAG is not necessary.
 |---|---|
 | `prober/` | The prober in C: the program for the board, and a twin for the host computer |
 | `probes/` | A small program that showed that a program can return to U-Boot |
-| `pl/` | The four PL designs, `s2a`, `s2b`, `s3a` and `s3b`, with their test benches and build records |
+| `pl/` | The five PL designs, `s2a`, `s2b`, `s3a`, `s3b` and `s5a`, with their test benches and build records |
 | `host/` | The host programs: run scripts, judges, chains, tables, census and grading |
 | `tests/` | The tests and the list of mutants |
 | `evidence/` | The records of each step on the board |
@@ -121,7 +121,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 2,335 tests. They take approximately 40 minutes.
+There are 2,336 tests. They take approximately 40 minutes.
 
 This command does the same tests in approximately 14 minutes. It uses eight copies of the repository, 10 GB of disk space and eight processor cores:
 
@@ -141,7 +141,8 @@ The Makefiles look for the ARM compiler beside this repository, in `../zynq_psor
 Set `XGCC` to use a compiler in a different location.
 One test compares the image of the prober with a recorded hash. A different version of the compiler can make a different image. Then this test fails.
 
-Vivado 2025.2 is necessary only to build the PL designs again. The bitstreams are in the repository.
+Vivado 2025.2 is necessary to build the PL designs again. The bitstreams are in the repository.
+The tests of the PL designs (`tests/test_pl_*.py`) also use the simulation models that Vivado supplies. They look for them in `~/Xilinx/2025.2/Vivado/data/verilog/src/unisims`. Without these files, those tests fail.
 
 ## How to read the evidence
 
@@ -165,6 +166,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/s2_plan.md` is the record of S2. The first paragraphs tell you the status. `docs/s2_review.md` is the review of S2 as a whole.
 - `docs/s3_plan.md` is the plan for S3 and the record of its steps. The owner agreed the plan on 2026-11-26. Section 54 tells how S3 closed.
 - `docs/s4_plan.md` is the plan for S4, the first write to the configuration memory. The owner agreed the plan on 2026-12-05. The first paragraphs tell you the status.
+- `docs/s5_plan.md` is the plan for S5, the ordinary LUTs. The owner agreed the plan on 2026-12-15. Section 11 gives the decision and tells what is built.
 - `census/README.md` describes the census.
 
 The plans are in time sequence. A later section can correct an earlier section.

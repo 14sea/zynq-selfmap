@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "lut_map 1 — the place in configuration memory of every cell of a probe design's ordinary LUTs",
- "description": "zynq-selfmap, S5.2 (docs/s5_plan.md, sections 4 and 11). Written by host/s5_chain.py from the frames of stored runs of the members of one design family. Closed-book: nothing in a document of this form comes from a database or from a bitstream.",
+ "description": "zynq-selfmap, S5.2 (docs/s5_plan.md, sections 4 and 11). Written by host/s5_chain.py from the frames of stored runs of the members of one design family. Half-open (proposal.md, section 3): which site, LUT and address a cell is comes from our own design. Nothing in a document of this form comes from a bit database or from a bitstream.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -41,7 +41,7 @@
    "const": 1
   },
   "label": {
-   "const": "closed-book"
+   "const": "half-open"
   },
   "what": {
    "type": "string"

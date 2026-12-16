@@ -184,6 +184,8 @@ def judge(words: list[int], known: dict | None, planned: list[int]) -> dict:
 def frames(words: list[int]) -> dict[int, list[int]]:
     """The frames a run that passed delivered, by address, from the raw words of its result: the reads of its list, in
     order. What is not a result with one state's reads whole is refused."""
+    if len(words) < 64:
+        raise ValueError("not the result of a run: it has no header and no parameters")
     par = words[32:64]
     hdr, n_list = s2_3_judge.hdr_words(par), par[16]
     if par[7] != 1 or words[2] != 1 or words[3] != 4 + n_list or len(words) != hdr + words[3] * REC:

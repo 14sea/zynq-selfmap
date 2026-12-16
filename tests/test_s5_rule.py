@@ -74,6 +74,12 @@ class TheRule(unittest.TestCase):
                 if key == "the_lut":
                     self.assertEqual(r["luts_not_laid_out_so"], [9])
         self.assertEqual(self.of({"luts": []})["one_rule"], False)
+        self.assertIsNone(R.laid_out([]))
+
+    def test_four_frames_of_two_columns_are_not_a_lut_laid_out_so(self) -> None:
+        where = {f: (("bottom", 1 if f < 102 else 2), f) for f in range(100, 110)}
+        at = lambda low: [(low + a // 16, 5, a % 16) for a in range(64)]   # noqa: E731
+        self.assertEqual([bool(R.of_one_column(at(low), where)) for low in (97, 98, 99, 100, 101, 102, 106, 107, 200)], [False] * 5 + [True, True, False, False])
 
     def test_a_column_of_sites_in_two_columns_and_a_row_in_the_other_half(self) -> None:
         t = table()
@@ -91,6 +97,11 @@ class TheRule(unittest.TestCase):
                           "not_the_memories_frames": (240, 240), "as_it_is": (512, 512)})
         h = R.held(table(column={11: 27}), SAID, CENSUS)
         self.assertEqual((h["the_column"]["so"], h["the_half"]["so"]), (240 - 4 * sum(p["site"].startswith("SLICE_X11Y") and p["position"] == "A6LUT" for p in SAID["luts"]), 512))
+        for low, so in ((28, 240), (29, 0), (31, 0), (32, 0), (35, 0)):      # one frame of the neighbour's four is enough
+            self.assertEqual(R.held(table(frames=lambda x: low), SAID, CENSUS)["not_the_memories_frames"]["so"], so, low)
+        h = R.held(table(column={x: 2 for x in (11, 13, 15)}, frames=lambda x: 32), SAID, CENSUS)     # the same frames of another column are not the neighbour's
+        n = sum(P.site_xy(p["site"])[0] in (11, 13, 15) and p["column"] not in (None, 2) for p in SAID["luts"])
+        self.assertEqual((n > 0, h["not_the_memories_frames"]["so"], h["the_column"]["so"]), (True, n, 240 - n))
         h = R.held(table(frames=lambda x: 32), SAID, CENSUS)
         self.assertEqual((h["not_the_memories_frames"]["so"], len(h["not_the_memories_frames"]["not_so"])), (0, 32))
         t = copy.deepcopy(table())
@@ -105,7 +116,7 @@ class TheRule(unittest.TestCase):
         path.write_text(json.dumps(table()))
         r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s5_rule.py"), str(path)], capture_output=True, text=True)
         doc = json.loads(r.stdout)
-        self.assertEqual((r.returncode, doc["schema"], doc["label"], doc["rule"]["one_rule"], doc["the_prediction"]["the_half"]["so"]), (0, "s5_rule", "closed-book", True, 512))
+        self.assertEqual((r.returncode, doc["schema"], doc["label"], doc["rule"]["one_rule"], doc["the_prediction"]["the_half"]["so"]), (0, "s5_rule", "half-open", True, 512))
 
 
 if __name__ == "__main__":

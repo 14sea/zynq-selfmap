@@ -48,11 +48,17 @@ def laid_out(places: list[tuple[int, int, int]]) -> dict | None:
     """One LUT: its lowest frame, its word, the lowest bit of its half word, and where each address lies in them; None
     if its cells do not lie in one half word of four frames next to each other."""
     fars, words, halves = {p[0] for p in places}, {p[1] for p in places}, {p[2] // 16 for p in places}
-    low = min(fars)
+    low = min(fars, default=0)
     if len(places) != st.DEPTH or fars != {low + f for f in range(4)} or len(words) != 1 or len(halves) != 1 or len(set(places)) != st.DEPTH:
         return None
     half = halves.pop()
     return {"lowest": low, "word": words.pop(), "lowest_bit": 16 * half, "moves": [(far - low, bit - 16 * half) for far, _, bit in places]}
+
+
+def of_one_column(places: list[tuple[int, int, int]], where: dict) -> dict | None:
+    """One LUT laid out so, its four frames in one column of the census (`where`: of each address the column, and how far into it)."""
+    got = laid_out(places)
+    return got if got and len({where[far][0] if far in where else None for far in range(got["lowest"], got["lowest"] + 4)}) == 1 and got["lowest"] in where else None
 
 
 def rule(table: dict, census: dict, slicem: set[int]) -> dict:
@@ -61,8 +67,8 @@ def rule(table: dict, census: dict, slicem: set[int]) -> dict:
     where = {far: (key, at) for key, fars in cols.items() for at, far in enumerate(fars)}
     luts, not_laid_out = [], []
     for e in table["luts"]:
-        got = laid_out([(int(f, 16), w, b) for f, w, b in e["places"]])
-        if got is None or len({where[got["lowest"] + f][0] if got["lowest"] + f in where else None for f in range(4)}) != 1:
+        got = of_one_column([(int(f, 16), w, b) for f, w, b in e["places"]], where)
+        if got is None:
             not_laid_out.append(e["lut"]); continue
         x, y = site_xy(e["site"])
         (half, column), at = where[got["lowest"]]
@@ -103,7 +109,8 @@ def rule(table: dict, census: dict, slicem: set[int]) -> dict:
 
 def held(table: dict, prediction: dict, census: dict) -> dict:
     """The prediction against the table: for each form how many LUTs it spoke of, and at how many it was so."""
-    where = {far: (key, at) for key, fars in columns(census).items() for at, far in enumerate(fars)}
+    cols = columns(census)
+    where = {far: (key, at) for key, fars in cols.items() for at, far in enumerate(fars)}
     said = {p["lut"]: p for p in prediction["luts"]}
     moves = [tuple(m) for m in prediction["forms"]["the_moves"]]
     score = {name: {"said_of": 0, "so": 0, "not_so": []} for name in ("the_half", "the_column", "the_word", "the_half_word", "the_moves", "not_the_memories_frames", "as_it_is")}
@@ -114,8 +121,8 @@ def held(table: dict, prediction: dict, census: dict) -> dict:
         if not so and len(score[name]["not_so"]) < LISTED:
             score[name]["not_so"].append(lut)
     for e in table["luts"]:
-        p, got = said[e["lut"]], laid_out([(int(f, 16), w, b) for f, w, b in e["places"]])
-        (half, column), at = where[got["lowest"]] if got and got["lowest"] in where else ((None, None), None)
+        p, got = said[e["lut"]], of_one_column([(int(f, 16), w, b) for f, w, b in e["places"]], where)
+        half, column = where[got["lowest"]][0] if got else (None, None)
         count("the_half", e["lut"], half == p["half"])
         count("the_word", e["lut"], bool(got) and got["word"] == p["word"])
         count("the_half_word", e["lut"], bool(got) and got["lowest_bit"] == p["lowest_bit"])
@@ -123,7 +130,9 @@ def held(table: dict, prediction: dict, census: dict) -> dict:
         count("as_it_is", e["lut"], not e["inverted"])
         if p["column"] is not None:
             count("the_column", e["lut"], column == p["column"])
-            count("not_the_memories_frames", e["lut"], at is not None and at != p["not_the_lowest_frame_of_its_column"])
+            first = p["not_the_lowest_frame_of_its_column"]   # the neighbour's memories have four frames from this one on, in the column said: none of the four is the LUT's
+            theirs = set(cols[(p["half"], p["column"])][first:first + 4])
+            count("not_the_memories_frames", e["lut"], bool(got) and not theirs & set(range(got["lowest"], got["lowest"] + 4)))
     return score
 
 
@@ -131,7 +140,7 @@ def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__); return 2
     table, census = json.loads(Path(argv[1]).read_text()), json.loads(s2_2_shares.CENSUS.read_text())
-    print(json.dumps({"schema": "s5_rule", "schema_version": 1, "label": "closed-book", "design": table.get("design"),
+    print(json.dumps({"schema": "s5_rule", "schema_version": 1, "label": "half-open", "design": table.get("design"),
                       "what": "how the place of an ordinary LUT's cells depends on its site, as the sites probed by the design s5a show it (docs/s5_plan.md, section 4); for "
                               "every other site this is what the rule says, and nothing here has shown it",
                       "rule": rule(table, census, slicem_columns(SLICEM_SITES.read_text())), "the_prediction": held(table, json.loads(PREDICTION.read_text()), census)}, indent=1))

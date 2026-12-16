@@ -357,5 +357,30 @@ the three that lived the tests were made sharper before the commit.
 survived; the eight copies restored and passing. The record is `evidence/host_checks/mutants_2026-12-15_s5_0.txt`.
 
 **Not judged again**: the 265 older mutants of the two files this stage changed (`host/s1a_run.py`,
-`host/stage_designs.py`). Point 11 of section 10 has them in the range. The proposal put to the owner is to judge them
-before the first write (S5.5), since S5.1 to S5.3 only read; the owner has not yet said yes or no to that.
+`host/stage_designs.py`). Point 11 of section 10 has them in the range. **The owner, 2026-12-16: they can wait.** They
+are judged before the first write (S5.5), as was proposed, since S5.1 to S5.3 only read.
+
+## 12. A review of S5.0, and what was changed for it (2026-12-16)
+
+The owner gave a review of `afa0f0f` and the commit after it. It found nothing that endangers the board, and six points.
+Each was held against the source, and the two on the behaviour of a program were run. All six stand.
+
+1. **A mutant that could no longer be made.** The run of S5.2 had been added to the line of `host/s1a_run.py` that the
+   mutant "the run of the fours is one of several" replaces. Corrected; every one of the list's places is found again.
+   The tool had not shown it because it looks at a mutant's place when it comes to that mutant, and this one is among
+   the 265.
+2. **The label.** Section 4 says half-open; the chain, the rule and the schema said closed-book. They say
+   `half-open` now: the candidates, the table, the confirmation and the rule. Nothing had been written with the
+   other word but the prediction, which stays as it was committed; its README says what it is.
+3. **The neighbour's frames** (`host/s5_rule.py`). "Not the neighbour's four frames" was asked of the lowest frame alone,
+   so a LUT over three of the four passed, and a LUT in another column could fail by its offset. Now none of the
+   LUT's four frame addresses may be one of the neighbour's four, and four frames that are not in one column are no LUT
+   laid out so, for the prediction as for the rule. An empty list of places is answered and no longer an error.
+   The prediction itself is unchanged.
+4. **`frames` of `host/s5_judge.py`** refuses a result too short to hold its parameters by its own word. The chain
+   gives it only results that passed, so no run could have met this.
+5. **README**: the fifth design, this plan, and that the tests of the PL designs need Vivado's simulation models. Without
+   them those tests fail; they are not skipped.
+6. The branch was one commit ahead of `origin/main`: so it was, and it waits for the owner's word.
+
+One test and six mutants more: 2,336 and 4,558.

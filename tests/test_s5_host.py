@@ -140,6 +140,8 @@ class TheJudge(unittest.TestCase):
             with self.subTest(name):
                 w = list(r.words); change(w)
                 self.assertRaises(ValueError, J.frames, w)
+        for n in (0, 10, 63, 64, 200):                   # too short to say what run it was
+            self.assertRaises(ValueError, J.frames, r.words[:n])
 
     def test_another_member_than_the_one_planned_stops_at_the_first_reading(self) -> None:
         p, r, k = M.twin("w5", holds="w6")

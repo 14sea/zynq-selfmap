@@ -19,6 +19,10 @@ sha256 of `prediction.json`: `0fc481384c9302daa4c50501f0917d7104d1542c7a1a7759ed
 For the other 272 LUTs, at twelve columns of sites in pairs of two SLICEL columns, no column is said: neither
 stage measured one, and S2.5 found the columns on no line.
 
+Its label says `closed-book in its programs`. By the words of `proposal.md`, section 3, it is **half-open**, as the
+predictions of S2.4 and S2.5 are: which site a place belongs to is our own design's word. The file is left as it was
+committed before the first run.
+
 It decides nothing. No program that finds the cells reads it (a test holds that), and `host/s5_rule.py` holds it
 against the table afterwards, form by form.
 

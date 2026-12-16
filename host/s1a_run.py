@@ -96,6 +96,8 @@ import s4_4es_states  # noqa: E402
 import s4_b5_judge  # noqa: E402
 import s4_b5_states  # noqa: E402
 import s4_judge  # noqa: E402
+import s5_5_judge  # noqa: E402
+import s5_5_states  # noqa: E402
 import s5_judge  # noqa: E402
 import s5_states  # noqa: E402
 
@@ -345,7 +347,13 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           **{s5_states.set_of(m): dict({"judge": s5_judge, "expected": ROOT / "build" / "prober" / f"expected_{s5_states.set_of(m)}.json",
                                         "known": s5_states.DESIGN, "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2, "member": m},
                                        **({"candidates": s5_states.CANDIDATES} if s5_states.kind_of(m) == s5_states.OVER else {}))
-             for m in s5_states.MEMBERS}}
+             for m in s5_states.MEMBERS},
+          # S5.5 (docs/s5_plan.md, sections 6 and 16): stage 10 under s2b as loaded — one cell of each memory of three or
+          # four sites turned over by a write and turned back by a second. All three lists of each are the set's own,
+          # written with it. Their judge holds every frame to the one S2.5 read with the design as loaded (known_for below).
+          **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": s5_5_states.DESIGN,
+                    "census": s2_2_shares.CENSUS, "s5_5": layout.RUN, "s4_0": S4_0_VERDICT}
+             for name, layout in s5_5_judge.SETS.items()}}
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -435,18 +443,17 @@ def known_for(stage: str) -> dict:
         known = dict(known, fours=json.loads(STAGES[stage]["fours"].read_text()), ram_map=json.loads(s4_b5_states.RAM_MAP.read_text()))
     if "ram_places" in STAGES[stage]:                # S2.4: where the RAM's cells are, which no bit of the shift registers may be
         known = dict(known, ram_places=json.loads(STAGES[stage]["ram_places"].read_text()))
+    if "s5_5" in STAGES[stage]:                      # S5.5: S2.5's map, every frame as S2.5 read it with the design as loaded, the registers of S3.0 and S4.0
+        known = dict(known, ram_map=json.loads(s5_5_states.RAM_MAP.read_text()), as_loaded_in_s2_5=s5_5_judge.stored_as_loaded(s5_5_judge.LOADED_IN),
+                     registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),
+                     cor1_in_s4_0=cor1_read(stage))
     if "s4" in STAGES[stage]:                        # S4: what S2.3, S2.4 and S3.0 stored; for a run that writes, what S4.0 stored
         known = dict(known, ram_map=json.loads(s4_1_states.RAM_MAP.read_text()), srl_map=json.loads(s4_1_states.SRL_MAP.read_text()),
                      registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A))
         if STAGES[stage]["s4"] in (s4_1_states.NONE, s4_1_states.ONES) + s4_1_states.FLIPS or "second_frame" in STAGES[stage]:   # the frames S2.3 stored for the RAM all zero
             known = dict(known, frames_of_s2_3_state_0=s4_judge.frames_of_state_0(s4_judge.load(S2_3_CODE_RUN)))
         if STAGES[stage]["s4"] != s4_1_states.NONE:
-            if not STAGES[stage]["s4_0"].is_file():
-                raise ValueError(f"{stage} writes, and no run that writes is made before S4.0's is stored ({named(STAGES[stage]['s4_0'])})")
-            s4_0 = json.loads(STAGES[stage]["s4_0"].read_text())
-            if not isinstance(s4_0, dict) or s4_0.get("verdict") != "PASS":
-                raise ValueError(f"{stage} writes, and the stored verdict of S4.0 is not PASS")
-            known = dict(known, cor1_in_s4_0=registers_read(s4_0, ("COR1",), STAGES[stage]["s4_0"])["COR1"])
+            known = dict(known, cor1_in_s4_0=cor1_read(stage))
         if "s4_3" in STAGES[stage]:                  # S4.3: where the address after the frame written is in another column, the frame S2.2 stored for it
             run = s4_3_states.runs(known["census"], known["ram_map"])[STAGES[stage]["s4_3"]]
             if run["column_after"] is not None:
@@ -458,6 +465,16 @@ def known_for(stage: str) -> dict:
         if "s4_4e" in STAGES[stage] or "s4_4e2" in STAGES[stage]:   # S4.4e, both rounds: every frame of block type 0 as the stored runs of S2.4, part 1, have it with the registers all zero, and all one
             known = dict(known, frames_uniform=s4_4e_judge.stored_uniform(s4_4e_states.STORED))
     return known
+
+
+def cor1_read(stage: str) -> str:
+    """What COR1 read in S4.0, for a set that writes: no such run is made before that of S4.0 is stored, and passes."""
+    if not STAGES[stage]["s4_0"].is_file():
+        raise ValueError(f"{stage} writes, and no run that writes is made before S4.0's is stored ({named(STAGES[stage]['s4_0'])})")
+    s4_0 = json.loads(STAGES[stage]["s4_0"].read_text())
+    if not isinstance(s4_0, dict) or s4_0.get("verdict") != "PASS":
+        raise ValueError(f"{stage} writes, and the stored verdict of S4.0 is not PASS")
+    return registers_read(s4_0, ("COR1",), STAGES[stage]["s4_0"])["COR1"]
 
 
 def named(path: Path) -> str:

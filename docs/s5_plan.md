@@ -1,7 +1,8 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.0 built on the host, nothing on a card or a board**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 done on the board on 2026-12-16; S5.2 waits for the owner's word**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
-section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
+review of it, section 13 the runs of S5.1. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -396,3 +397,23 @@ the 62 from outside, since they do not stand next to each other in it.
 were copied to the first partition of the board's card in a card reader, the card known by its `cardid`. After the
 partition had been unmounted and mounted again, read only, each was read back and has the sha256 of `pl/s5a/build.json`;
 the 347 files that were there before are unchanged; 251 MiB are free. The board waits for a word of its own.
+
+## 13. S5.1 on the board: 32,768 candidates (2026-12-16)
+
+**The owner, 2026-12-16**: the devices to be looked at, then the first run, and all of S5.1 if nothing is wrong with it;
+the push after all have run and been looked at. I take "all" to be the sixteen runs of S5.1. S5.2 is put to the owner.
+
+Sixteen runs under `zero` and `one`, every one PASS, 17:19:41Z to 18:19:35Z with the pause for the first commit: 51 minutes
+of runs where section 11 said about 55. No restart, no bit 5, no piece asked for twice. `evidence/s5_1_17A6/RESULT.md`
+has the details.
+
+**32,768 bits of block type 0 differ between the two, and the design has 32,768 cells.** Each is zero with the cells
+zero. They lie in frames 26 to 29 of 34 columns of the census, and in frames 32 to 35 of six of these as well. In the 22
+pairs of a column and a half for which a column was predicted, the numbers are the prediction's.
+
+So no bit beside the cells hangs on an odd number of them — if the candidates are the cells, which the number suggests
+and does not prove. The made-up device of section 11 had 144 such bits. A bit that is the sum of an even number
+does not show between all zero and all one; it is no candidate, and cannot be taken for a cell in S5.2.
+
+Outcome 1 of the chain; nothing halts. The candidates can be read in one run of 92 reads, so **S5.2 is thirty runs, one
+for each of `d0` to `d14` and `w1` to `w15`**, as planned.

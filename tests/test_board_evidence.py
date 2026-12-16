@@ -2530,6 +2530,38 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual((listed["bits"], listed["bits_after_records"], [[b["bit"] for b in r["bits"]] for r in listed["by_run"]]), ([5], [5], [[5], [5], [], [], [], []]))
         self.assertFalse((d / "grade.json").exists(), "nothing was graded")
 
+    def test_the_sixteen_runs_that_read_the_frames_under_all_zero_and_all_one(self) -> None:
+        """S5.1 (2026-12-16; docs/s5_plan.md, section 13): the chain taken again from the raw words, and what RESULT.md
+        says of it — as many candidates as the design has cells, none inverted, in four frames of a column or twice four."""
+        import collections
+        import s5_chain, s5_predict
+        d = ROOT / "evidence" / "s5_1_17A6"
+        known = s5_chain.known_of_the_device()
+        kept = {m: json.loads((d / s5_chain.kept_name(m)).read_text()) for m in ("zero", "one")}      # what the runs were made with, kept beside them
+        a = s5_chain.assess(1, d, kept, known)
+        self.assertEqual((a["state"], [(r["member"], r["share"], r["decision"]) for r in a["runs"]]),
+                         ("complete", [(m, k, "complete" if (m, k) == ("one", 7) else "go on") for m in ("zero", "one") for k in range(8)]))
+        found = json.loads((d / "candidates.json").read_text())
+        self.assertEqual(found, json.loads(json.dumps(s5_chain.product(1, a, known))))
+        self.assertEqual((found["candidates"], found["candidates_inverted"], found["cells_in_the_design"], found["label"]), (32768, 0, 32768, "half-open"))
+        cols = s5_predict.columns(json.loads(s5_predict.CENSUS.read_text()))
+        where = {far: (key, at) for key, fars in cols.items() for at, far in enumerate(fars)}
+        frames, cells = collections.defaultdict(set), collections.Counter()
+        for far, n in found["frames_with_candidates"].items():
+            key, at = where[int(far, 16)]
+            frames[key].add(at); cells[key] += n
+        low, both = set(range(26, 30)), set(range(26, 30)) | set(range(32, 36))
+        self.assertEqual((len(frames), {c for (_, c), at in frames.items() if at == both}), (34, {35, 37, 40, 43, 50, 52}))
+        self.assertTrue(all(at in (low, both) for at in frames.values()))
+        self.assertEqual(collections.Counter(found["frames_with_candidates"].values()), {192: 144, 128: 40})
+        said = collections.Counter()
+        for p in json.loads((ROOT / "evidence" / "s5_prediction_2026-12-15" / "prediction.json").read_text())["luts"]:
+            if p["column"] is not None:
+                said[(p["half"], p["column"])] += 64
+        self.assertEqual((len(said), [k for k, n in said.items() if cells[k] != n]), (22, []))
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (16, [], []))
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

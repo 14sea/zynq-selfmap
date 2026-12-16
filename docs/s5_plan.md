@@ -392,5 +392,7 @@ killed**, none survived, the eight copies restored and passing
 (`evidence/host_checks/mutants_2026-12-16_s5_0_review.txt`). It was the tool of the repository with its list narrowed to
 the 62 from outside, since they do not stand next to each other in it.
 
-The owner's word (2026-12-16) is that the bitstreams go on the card when that judging is without fault. The board
-waits for a word of its own.
+**The card** (2026-12-16, on the owner's word, given for when that judging was without fault): the thirty-three files
+were copied to the first partition of the board's card in a card reader, the card known by its `cardid`. After the
+partition had been unmounted and mounted again, read only, each was read back and has the sha256 of `pl/s5a/build.json`;
+the 347 files that were there before are unchanged; 251 MiB are free. The board waits for a word of its own.

@@ -2562,6 +2562,45 @@ class StoredBoardResults(unittest.TestCase):
         listed = json.loads((d / "status_seen.json").read_text())
         self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (16, [], []))
 
+    def test_the_thirty_runs_that_gave_each_cell_of_the_luts_its_place(self) -> None:
+        """S5.2 (2026-12-16; docs/s5_plan.md, section 14): the chain taken again from the raw words, the rule from the
+        table, and what RESULT.md says of them — with the one form of the prediction that was wrong, and how."""
+        import s5_chain, s5_decode, s5_predict, s5_rule
+        d1, d = ROOT / "evidence" / "s5_1_17A6", ROOT / "evidence" / "s5_2_17A6"
+        known = s5_chain.known_of_the_device()
+        kept = lambda at, names: {m: json.loads((at / s5_chain.kept_name(m)).read_text()) for m in names}   # noqa: E731
+        asked = [f"d{k}" for k in range(15)] + [f"w{k}" for k in range(1, 16)]
+        before = s5_chain.assess(1, d1, kept(d1, ("zero", "one")), known)
+        a = s5_chain.assess(2, d, kept(d, asked), known, before)
+        self.assertEqual((a["state"], [r["member"] for r in a["runs"]]), ("complete", asked))
+        table = json.loads((d / "table.json").read_text())
+        self.assertEqual(table, json.loads(json.dumps(s5_chain.product(2, a, known))))
+        self.assertEqual((table["cells_with_one_place"], table["cells_by_claims_after_the_digits"], table["false_claimants"], table["cells_inverted"], table["label"]),
+                         (32768, {"1": 32768}, 0, 0, "half-open"))
+        self.assertEqual(len({tuple(p) for l in table["luts"] for p in l["places"]}), 32768)
+        # the other bits that move: a word of each frame that has candidates, and of no other frame
+        zero_one = {r["member"]: {} for r in before["runs"]}
+        for r in before["runs"]:
+            zero_one[r["member"]].update(r["_frames"])
+        places = s5_decode.candidates(zero_one["zero"], zero_one["one"])
+        moved = s5_decode.others(places, {r["member"]: r["_frames"] for r in a["runs"]})
+        self.assertEqual((len(moved), {w for _, w, _ in moved}, {b for _, _, b in moved}), (2184, {50}, set(range(13))))
+        self.assertEqual({far for far, _, _ in moved}, {far for far, _, _ in places})
+        # the rule and the prediction
+        stored = json.loads((d / "rule.json").read_text())
+        census, said = json.loads(s5_predict.CENSUS.read_text()), json.loads(s5_rule.PREDICTION.read_text())
+        rule = s5_rule.rule(table, census, s5_rule.slicem_columns(s5_rule.SLICEM_SITES.read_text()))
+        self.assertEqual((stored["rule"], stored["the_prediction"]), tuple(json.loads(json.dumps(x)) for x in (rule, s5_rule.held(table, said, census))))
+        self.assertEqual((rule["one_rule"], len(rule["the_column"]), rule["the_frames_by_the_place_in_the_pair"]), (True, 23, {"even": [32], "odd": [26]}))
+        self.assertEqual({k: (v["said_of"], v["so"]) for k, v in stored["the_prediction"].items()},
+                         {"the_half": (512, 512), "the_column": (240, 240), "the_word": (512, 512), "the_half_word": (512, 512), "the_moves": (512, 0),
+                          "not_the_memories_frames": (240, 240), "as_it_is": (512, 512)})
+        found, told = stored["rule"]["the_moves"], said["forms"]["the_moves"]
+        self.assertEqual([m[1] for m in found], [m[1] for m in told])
+        self.assertEqual({(n >> 3 & 1, n & 1, told[n][0], found[n][0]) for n in range(64)}, {(0, 0, 2, 0), (0, 1, 3, 1), (1, 0, 0, 3), (1, 1, 1, 2)})
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (30, [], []))
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

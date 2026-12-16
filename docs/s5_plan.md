@@ -1,8 +1,8 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 done on the board on 2026-12-16; S5.2 waits for the owner's word**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 and S5.2 done on the board on 2026-12-16; S5.3 waits for the owner's word**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
-review of it, section 13 the runs of S5.1. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+review of it, sections 13 and 14 the runs of S5.1 and S5.2. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -417,3 +417,29 @@ does not show between all zero and all one; it is no candidate, and cannot be ta
 
 Outcome 1 of the chain; nothing halts. The candidates can be read in one run of 92 reads, so **S5.2 is thirty runs, one
 for each of `d0` to `d14` and `w1` to `w15`**, as planned.
+
+## 14. S5.2 on the board: a place for each cell, one rule, and one form of the prediction wrong (2026-12-16)
+
+**The owner, 2026-12-16**: S5.2 may go on the board. `8c6f68c` had been pushed after the whole suite had passed on it in one
+process (18:24:12Z to 19:05:55Z, 2,337 tests, 2 skipped).
+
+Thirty runs, every one PASS, 19:06:31Z to 20:16:25Z. `evidence/s5_2_17A6/RESULT.md` has the details; what it comes to:
+
+1. **Each of the 32,768 cells has one place** (`table.json`). The digits alone gave it; `w1` to `w15` found nothing to
+   part and agreed with every place.
+2. **One rule at all 128 sites** (`rule.json`), the two kinds of pair alike. At a column of sites of even number the LUTs
+   begin at frame 32 of its column of the census, at one of odd number at frame 26. Both kinds of pair had been sampled
+   for themselves after what S3 taught; here they do not differ.
+3. **Six forms of the prediction were right at every LUT they spoke of; the moves were wrong at all 512.** They had been
+   taken over from the memories of SLICEM sites. The bit within the half word is as said; the four frames come in
+   another order, which no exchange or inversion of address lines turns into the one predicted. A rule measured at one
+   kind of site was again not the rule of another, as in S3. The cells were found without the prediction, so nothing
+   has to be taken back.
+4. **The bits that move and are no candidates**, 2,184, are bits 0 to 12 of word 50 of the 184 frames with candidates: as a
+   check word would be. It answers what section 13 left open.
+
+**What follows for S5.4**: the plan turns over bits of SLICEL LUTs by this table and not by S2's moves, as section 4
+has it. Nothing in the plan changes.
+
+**S5.3** is eight runs of `w16`, read whole, about 30 minutes: the table against a member it was not made from, and in all
+of block type 0. `table.json` is in git before it, as the chain asks.

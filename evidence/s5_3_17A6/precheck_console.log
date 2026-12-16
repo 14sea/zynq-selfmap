@@ -1,0 +1,277 @@
+
+<<TX b'\x03'>>
+<INTERRUPT>
+Zynq> 
+<<TX b'version\r'>>
+version
+U-Boot 2026.04-rc5-dirty (Aug 01 2026 - 15:00:50 +0100)
+
+arm-linux-gnueabihf-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Zynq> 
+<<TX b'md.l f800700c 1\r'>>
+md.l f800700c 1
+f800700c: 50033004                             .0.P
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_zero.bit\r'>>
+fatsize mmc 0:1 s5a_zero.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_one.bit\r'>>
+fatsize mmc 0:1 s5a_one.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d0.bit\r'>>
+fatsize mmc 0:1 s5a_d0.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d1.bit\r'>>
+fatsize mmc 0:1 s5a_d1.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d2.bit\r'>>
+fatsize mmc 0:1 s5a_d2.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d3.bit\r'>>
+fatsize mmc 0:1 s5a_d3.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d4.bit\r'>>
+fatsize mmc 0:1 s5a_d4.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d5.bit\r'>>
+fatsize mmc 0:1 s5a_d5.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d6.bit\r'>>
+fatsize mmc 0:1 s5a_d6.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d7.bit\r'>>
+fatsize mmc 0:1 s5a_d7.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d8.bit\r'>>
+fatsize mmc 0:1 s5a_d8.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d9.bit\r'>>
+fatsize mmc 0:1 s5a_d9.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d10.bit\r'>>
+fatsize mmc 0:1 s5a_d10.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d11.bit\r'>>
+fatsize mmc 0:1 s5a_d11.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d12.bit\r'>>
+fatsize mmc 0:1 s5a_d12.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d13.bit\r'>>
+fatsize mmc 0:1 s5a_d13.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_d14.bit\r'>>
+fatsize mmc 0:1 s5a_d14.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w1.bit\r'>>
+fatsize mmc 0:1 s5a_w1.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w2.bit\r'>>
+fatsize mmc 0:1 s5a_w2.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w3.bit\r'>>
+fatsize mmc 0:1 s5a_w3.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w4.bit\r'>>
+fatsize mmc 0:1 s5a_w4.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w5.bit\r'>>
+fatsize mmc 0:1 s5a_w5.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w6.bit\r'>>
+fatsize mmc 0:1 s5a_w6.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w7.bit\r'>>
+fatsize mmc 0:1 s5a_w7.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w8.bit\r'>>
+fatsize mmc 0:1 s5a_w8.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w9.bit\r'>>
+fatsize mmc 0:1 s5a_w9.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w10.bit\r'>>
+fatsize mmc 0:1 s5a_w10.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w11.bit\r'>>
+fatsize mmc 0:1 s5a_w11.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w12.bit\r'>>
+fatsize mmc 0:1 s5a_w12.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w13.bit\r'>>
+fatsize mmc 0:1 s5a_w13.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w14.bit\r'>>
+fatsize mmc 0:1 s5a_w14.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w15.bit\r'>>
+fatsize mmc 0:1 s5a_w15.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'fatsize mmc 0:1 s5a_w16.bit\r'>>
+fatsize mmc 0:1 s5a_w16.bit
+Zynq> 
+<<TX b'printenv filesize\r'>>
+printenv filesize
+filesize=1fcc13
+Zynq> 
+<<TX b'reset\r'>>
+reset
+
+U-Boot SPL 2026.04-rc5-dirty (Aug 01 2026 - 15:00:50 +0100)
+Silicon version:	3
+Trying to boot from MMC1
+
+
+U-Boot 2026.04-rc5-dirty (Aug 01 2026 - 15:00:50 +0100)
+
+CPU:   Zynq 7z010
+Silicon: v3.1
+Model: Ebang EBAZ4203
+DRAM:  ECC disabled 512 MiB
+Core:  20 devices, 14 uclasses, devicetree: separate
+Flash: 0 Bytes
+NAND:  0 MiB
+MMC:   mmc@e0100000: 0
+Loading Environment from FAT... *** Warning - some problems detected reading environment; recovered successfully
+OK
+In:    serial@e0001000
+Out:   serial@e0001000
+Err:   serial@e0001000
+Net:   Could not get PHY for eth0: addr 0
+No ethernet found.
+
+Zynq> 
+<<TX b'md.l f800700c 1\r'>>
+md.l f800700c 1
+f800700c: a802000a                             ....
+Zynq> 

@@ -345,9 +345,17 @@ neighbour's. It was made and stored before any bitstream of the family was on a 
 
 ### Tests and mutants
 
-The whole suite has 2,335 tests with those of this stage. Shared out over copies it passed on 2026-12-15 (21:58:13Z to
-22:13:17Z, 5 skipped, 904 s); **the one run in one process has not been made** on this state and is due before a push and
-before the board. The mutant list has 4,552, of them 101 new
-for S5.0 to S5.3 and the 28 of section 1. In a quick screen of mine, with the nearest tests only, 98 of the 101 were
-killed; three lived, the tests were made sharper, and the three were killed in a second screen. That is no verdict
-of the mutant tool, which has judged none of the 129.
+The whole suite has 2,335 tests with those of this stage. It passed on 2026-12-15 shared out over copies (21:58:13Z to
+22:13:17Z, 5 skipped, 904 s), and then in one process on `afa0f0f` (22:15:08Z to 22:58:28Z, 2 skipped, 2,596 s).
+The owner had agreed to the push (2026-12-15), and `afa0f0f` was pushed after that.
+
+The mutant list has 4,552, of them 101 new for S5.0 to S5.3. In a quick screen of mine 98 of the 101 were killed; for
+the three that lived the tests were made sharper before the commit.
+
+**The mutant tool** judged the 101 and the 28 of section 1 on `afa0f0f`, on the owner's machine with eight jobs,
+2026-12-15T22:58:48Z to 2026-12-16T01:56:58Z, exit 0: **129 judged, 129 killed**, each by its nearest tests alone; none
+survived; the eight copies restored and passing. The record is `evidence/host_checks/mutants_2026-12-15_s5_0.txt`.
+
+**Not judged again**: the 265 older mutants of the two files this stage changed (`host/s1a_run.py`,
+`host/stage_designs.py`). Point 11 of section 10 has them in the range. The proposal put to the owner is to judge them
+before the first write (S5.5), since S5.1 to S5.3 only read; the owner has not yet said yes or no to that.

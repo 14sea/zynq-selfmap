@@ -735,6 +735,30 @@ class Image(unittest.TestCase):
                 wblk=[f"{w:08x}" for w in plan_55["wblk"]], records=plan_55["records"], result_words=plan_55["result_words"],
                 console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_55["records"], plan_55["result_words"])]),
                 indent=1) + "\n")
+        # S5.4 (docs/s5_plan.md, sections 5 and 19): fourteen sets, stage 10 under the member w16 of s5a — the three lists from
+        # host/s5_4_states.py for that run.
+        import s5_4_states
+        table_5 = json.loads(s5_4_states.TABLE.read_text())
+        member = built_5["members"][s5_4_states.MEMBER]
+        for run in range(s5_4_states.RUNS):
+            plan_54 = s5_4_states.plan(run, design_5, census, table_5)
+            p54 = [0] * 32
+            p54[0:10] = [0x31504D53, 1, 10, min(block0), max(block0), 0xB99, 0, len(plan_54["states"]), 0, 0x00200000]
+            p54[15] = 2 << 8
+            p54[16], p54[18], p54[19] = len(plan_54["reads"]), len(plan_54["entries"]), plan_54["may_write"]
+            p54[20], p54[21], p54[22] = plan_54["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+            p54[24], p54[25], p54[26] = PL_BASE, PL_BASE + 0x1F, int(design_5["id"], 16)
+            p54[28:32] = slcr
+            sites = ", ".join(dict.fromkeys(c["name"] for c in plan_54["cells"]))
+            (BUILD / f"expected_{s5_4_states.set_name(run)}.json").write_text(json.dumps(dict(
+                e22, stage=f"S5.4, run {run}: under the member {s5_4_states.MEMBER} of s5a, {len(plan_54['cells'])} cells of ordinary LUTs at {sites} turned over by a write and turned back by a second",
+                params=[f"{w:08x}" for w in p54],
+                pl_design={"sha256": member["sha256"], "bytes": member["bytes"], "file": f"build/pl/{member['file']}", "card_name": member["file"],
+                           "note": f"the probe design s5a (pl/s5a) with the contents of the member {s5_4_states.MEMBER}, built here and loaded as an opaque file"},
+                list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_54["reads"])], acc=[f"{w:08x}" for w in plan_54["acc"]],
+                wblk=[f"{w:08x}" for w in plan_54["wblk"]], records=plan_54["records"], result_words=plan_54["result_words"],
+                console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_54["records"], plan_54["result_words"])]),
+                indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

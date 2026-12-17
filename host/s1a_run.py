@@ -44,6 +44,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
+import check_word  # noqa: E402
 import s1a_judge  # noqa: E402
 import s1b0_judge  # noqa: E402
 import s1b0b_judge  # noqa: E402
@@ -96,6 +97,8 @@ import s4_4es_states  # noqa: E402
 import s4_b5_judge  # noqa: E402
 import s4_b5_states  # noqa: E402
 import s4_judge  # noqa: E402
+import s5_4_judge  # noqa: E402
+import s5_4_states  # noqa: E402
 import s5_5_judge  # noqa: E402
 import s5_5_states  # noqa: E402
 import s5_judge  # noqa: E402
@@ -353,7 +356,13 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # written with it. Their judge holds every frame to the one S2.5 read with the design as loaded (known_for below).
           **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": s5_5_states.DESIGN,
                     "census": s2_2_shares.CENSUS, "s5_5": layout.RUN, "s4_0": S4_0_VERDICT}
-             for name, layout in s5_5_judge.SETS.items()}}
+             for name, layout in s5_5_judge.SETS.items()},
+          # S5.4 (docs/s5_plan.md, sections 5 and 19): stage 10 under the member w16 of s5a — cells of ordinary LUTs turned
+          # over by a write and turned back by a second. All three lists of each are the set's own, written with it.
+          # Their judge holds every frame to the one S5.3 read with that member, and bit 5 to the map of the check bits.
+          **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": s5_4_states.DESIGN,
+                    "census": s2_2_shares.CENSUS, "s5_4": layout.RUN, "s4_0": S4_0_VERDICT}
+             for name, layout in s5_4_judge.SETS.items()}}
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -443,6 +452,11 @@ def known_for(stage: str) -> dict:
         known = dict(known, fours=json.loads(STAGES[stage]["fours"].read_text()), ram_map=json.loads(s4_b5_states.RAM_MAP.read_text()))
     if "ram_places" in STAGES[stage]:                # S2.4: where the RAM's cells are, which no bit of the shift registers may be
         known = dict(known, ram_places=json.loads(STAGES[stage]["ram_places"].read_text()))
+    if "s5_4" in STAGES[stage]:                      # S5.4: S5.2's table, every frame as S5.3 read it of the member, the map of the check bits, the registers of S3.0 and S4.0
+        known = dict(known, table=json.loads(s5_4_states.TABLE.read_text()), as_loaded_in_s5_3=s5_4_judge.stored_as_loaded(s5_4_judge.READ_IN),
+                     check_word=json.loads(check_word.MAP.read_text()),
+                     registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),
+                     cor1_in_s4_0=cor1_read(stage))
     if "s5_5" in STAGES[stage]:                      # S5.5: S2.5's map, every frame as S2.5 read it with the design as loaded, the registers of S3.0 and S4.0
         known = dict(known, ram_map=json.loads(s5_5_states.RAM_MAP.read_text()), as_loaded_in_s2_5=s5_5_judge.stored_as_loaded(s5_5_judge.LOADED_IN),
                      registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),

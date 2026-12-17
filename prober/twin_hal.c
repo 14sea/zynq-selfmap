@@ -134,14 +134,15 @@
  *   dkind                            driven, the sites of kind 2 stay as they were
  *
  * S5 (docs/s5_plan.md, sections 4 and 11). SM_DESIGN=s5a puts the fifth probe design behind the eight offsets: 512
- * LUTs of 64 cells, which nothing changes — what they hold comes with the design. 0x04 which 32 of them a read of 0x10
- * answers for (bits 3..0); 0x0c the address, six bits, of them all; 0x10, read only, the outputs of the LUTs 32 x word
- * + 31 .. 32 x word there; 0x18, read only, over all 512 there: bit 0 one gives a one, bit 1 every one does, bit 2 the
- * parity; 0x14 and 0x1c nothing. SM_EINIT=<file> is what they hold: 512 words of 64 bits (hex), bit a the content of
- * address a; without it, zero. SM_EMAP=<file> says what shows in configuration memory, a line for each place: the frame
- * address (hex), the word, the bit, 1 if inverted, how many cells the place hangs on, and their numbers (64 x LUT +
- * address). A place delivers the sum of its cells, without carry: with one cell it is that cell's; with many it is
- * what a check bit over them would be. A write to anything but 0x04 and 0x0c is logged as a VIOLATION. Faults of this
+ * LUTs of 64 cells, which user logic cannot change — what they hold comes with the design, and a write sets a cell
+ * (S5.4). 0x04 which 32 of them a read of 0x10 answers for (bits 3..0); 0x0c the address, six bits, of them all; 0x10,
+ * read only, the outputs of the LUTs 32 x word + 31 .. 32 x word there; 0x18, read only, over all 512 there: bit 0 one
+ * gives a one, bit 1 every one does, bit 2 the parity; 0x14 and 0x1c nothing. SM_EINIT=<file> is what they hold: 512
+ * words of 64 bits (hex), bit a the content of address a; without it, zero. SM_EMAP=<file> says what shows in
+ * configuration memory, a line for each place: the frame address (hex), the word, the bit, 1 if inverted, how many cells
+ * the place hangs on, and their numbers (64 x LUT + address). A place delivers the sum of its cells, without carry: with
+ * one cell it is that cell's; with many it is what a check bit over them would be. A write to anything but 0x04 and 0x0c
+ * is logged as a VIOLATION. Faults of this
  * design:
  *   estuck                           the output of LUT 77 reads one at every address
  *   edisturb@R                       frame read R changes a cell (LUT 5, address 9)
@@ -158,7 +159,8 @@
  * has one bit turned over: docs/s4_plan.md, section 68. The twin gives either answer — this one, and with `wpad` the
  * other.) A written bit that is a place of the RAM (SM_RAMMAP) or of a shift register's output (SM_SRLMAP, registers
  * 0 to 3) sets that cell; every other bit is kept and read back. An IDCODE word that is not the device's sets
- * ID_ERROR in STAT and the frames are not written. Under s2b (S5.5, docs/s5_plan.md) the same of its cells (SM_BMAP); with
+ * ID_ERROR in STAT and the frames are not written. Under s2b (S5.5, docs/s5_plan.md) the same of its cells (SM_BMAP), and
+ * under s5a (S5.4) of its (SM_EMAP), a place of one cell setting that cell; with
  * SM_BIT5=rule a frame with cells of s2b raises bit 5 where they hold neither all zero nor all one, which is how S2.5
  * read them. Faults, K the number of the
  * write, from 1:
@@ -170,7 +172,7 @@
  *   wstray@K                         the last frame of the data is written too, to the address one below the first: a second
  *                                    frame that went astray (S4.3, docs/s4_plan.md, section 31)
  *   wother@K wnext@K wfar@K          a bit of the frame written / of the frame after it / of the frame two after that changes with it
- *   wram@K wsrl@K wcount@K           a cell of the RAM (s2b: of site 7) / an output of a shift register changes / the design's count of writes moves
+ *   wram@K wsrl@K wcount@K           a cell of the RAM (s2b: of site 7; s5a: address 9 of LUT 5) / an output of a shift register changes / the design's count of writes moves
  *   wstat@K winit@K wbit5@K          STAT reads otherwise afterwards / INT_STS records a falling edge of INIT / bit 5 of INT_STS shows
  *   werr@K wdrop@K wtimeout@K        the transfer ends with an error bit / takes PCFG_DONE away / never completes
  *   wctl0@K                          CTL0 reads otherwise afterwards
@@ -354,6 +356,7 @@ static void wild(void)
 static int design_e; static uint32_t e_word; static unsigned char e_cell[E_LUTS * RAM_DEPTH];
 static struct eplace { uint32_t far, word, bit, inv, first, n; } e_place[MAX_EPLACES]; static unsigned n_eplaces;    /* SM_EMAP, in the order of their frames */
 static uint16_t e_of[MAX_ECELLS]; static unsigned n_ecells;                   /* the cells the places hang on */
+static unsigned char e_deaf[MAX_EPLACES], e_shows[MAX_EPLACES];               /* as place_deaf and place_shows, of the places of s5a */
 static int e_by_far(const void *x, const void *y)
 {
     const struct eplace *a = x, *b = y;
@@ -448,6 +451,7 @@ static const uint32_t *frame(uint32_t far)
         for (i = lo; i < n_eplaces && e_place[i].far == far; i++) {
             uint32_t v = e_place[i].inv;
             for (j = 0; j < e_place[i].n; j++) v ^= e_cell[e_of[e_place[i].first + j]];
+            if (e_deaf[i]) v = e_shows[i];
             if (!shown++) memcpy(changed, f, sizeof changed);
             changed[e_place[i].word] = (changed[e_place[i].word] & ~(1u << e_place[i].bit)) | v << e_place[i].bit;
         }
@@ -503,6 +507,13 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
             b_deaf[i] = (unsigned char)(deaf != 0);
             b_shows[i] = (unsigned char)shows;
             if (!deaf) *cells = (*cells & ~(1u << b_place[i].mem)) | (shows ^ b_place[i].inv) << b_place[i].mem;
+        }
+    for (i = 0; i < n_eplaces; i++)                      /* S5.4: and of the cells of s5a. Only a place of one cell can be written; one that is a sum shows its cells still */
+        if (e_place[i].far == far && e_place[i].n == 1u) {
+            uint32_t shows = (words[e_place[i].word] >> e_place[i].bit) & 1u;
+            e_deaf[i] = (unsigned char)(deaf != 0);
+            e_shows[i] = (unsigned char)shows;
+            if (!deaf) e_cell[e_of[e_place[i].first]] = (unsigned char)(shows ^ e_place[i].inv);
         }
     for (i = 0; i < n_srl_places; i++)                   /* a place of a shift register that is written other than it reads: turned over */
         if (srl_place[i].far == far && (turned[srl_place[i].word] >> srl_place[i].bit & 1u)) {
@@ -577,7 +588,7 @@ static void engine_write(const uint32_t *d, uint32_t count)
     if (fault_at("wother", n_w)) frame_flip(first, 3u, 16u);
     if (fault_at("wnext", n_w))  frame_flip(succ(first), 3u, 16u);
     if (fault_at("wfar", n_w))   frame_flip(succ(succ(first)), 3u, 16u);
-    if (fault_at("wram", n_w))   { if (design_b) b_ram[7][9] ^= 0x4u; else pl_ram[9] ^= 0x4u; }
+    if (fault_at("wram", n_w))   { if (design_e) e_cell[RAM_DEPTH * 5u + 9u] ^= 1u; else if (design_b) b_ram[7][9] ^= 0x4u; else pl_ram[9] ^= 0x4u; }
     if (fault_at("wsrl", n_w))   pl_srl[3] ^= 0x1u;
     if (fault_at("wcount", n_w)) pl_ram_writes = (pl_ram_writes + 1u) & 0xFFFFu;
     if (fault_at("wstat", n_w))  creg_stat |= 0x00000001u;

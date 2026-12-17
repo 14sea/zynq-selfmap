@@ -1,8 +1,9 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 is not built**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 is built and has not been on a board**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
-review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs,
+section 18 the rule for bit 5, section 19 the host side of S5.4 as built. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -598,3 +599,97 @@ Run 0 alone, read and committed (`4b03c59`), then runs 1 and 2: every one PASS, 
 
 **Next is S5.4**, the same question for the SLICEL LUTs: not built. Its building, its rule for bit 5, its mutants and its runs are
 put to the owner as they come.
+
+## 18. The rule for bit 5 (2026-12-17; set down before any write of S5.4)
+
+Section 5 asks for it before the first write, and section 17 handed it what S5.5 had left open: 63 records of which
+nothing had been said, and the bit at every one.
+
+**The rule**: after a read bit 5 shows if one of the frames read has other check bits than its content gives, and
+not otherwise. This is candidate (d) of `docs/s4_plan.md`, section 43. What was stored when S4 asked did not determine the check;
+the thirty-three members of `s5a` do, since S5.2 had shown which bits it is: thirteen, in word 50.
+
+- `host/check_word.py` solves for the check from the raw words of S5.1 to S5.3 and reads nothing else. 5,640 contents, of which
+  3,208 make the map; the other 2,432 had to follow from them, and did.
+- Held to the status after all 60,446 stored reads since S2.2: 7,809 said to show the bit and showing it, 52,637 said not to
+  and not showing it, **no exception, and none of which nothing could be said**. 53,786 of them are of runs the map was not
+  made from.
+- One place turned over always shows, and so do two or three in one frame: no two of the check's words are alike, and all
+  are odd.
+
+**What it says for S5.4.** Under `w16` as loaded every frame is right, so every read is quiet. The prober sends a frame back with one bit
+turned over and the thirteen bits as they were, so the frame is then wrong. Bit 5 is therefore said to show after every read that delivers a
+frame in which a cell stands turned over — reading C of a write over, A and B of the write back, and the reads of
+the state between — and after no other. The judge works that out for each record from S5.3's frames and the map, and not from
+what the run read.
+
+**If it is wrong**, the run passes and the chain halts: the rule then fails at frames written by us, and that is a
+finding. `evidence/check_word_2026-12-17/RESULT.md` has the numbers and what they do not show.
+
+## 19. S5.4, the host side as built (2026-12-17; nothing of it on a board yet)
+
+**The owner, 2026-12-17**: the host side of S5.4 can be built. That is this section, and no more: no write has been sent.
+The files are `host/s5_4_states.py` (the rule and the lists), `host/s5_4_judge.py`, `host/s5_4_chain.py`, the fourteen sets
+`s5_4r0` to `s5_4r13` in the run script, and the twin's model of a write under `s5a`. **The image is not changed** (`0276edae`).
+The bitstream is the member `w16`, the file S5.3 read, which is on the card.
+
+### The rule for the cells
+
+- **Runs 0 to 7: site 0 whole**, `SLICE_X11Y7`, 256 cells. A run is one word of one frame: 32 cells, 64 writes. The table has the
+  site's cells in four frames and two words.
+- **Runs 8 to 13: sites 1 to 22**, four a run, the last run two: with site 0 one site of every column the design uses. One
+  cell of each of the four LUTs. Site i: its cells are taken in the (i mod 4)-th of its four frames. LUT k of it: from the
+  i-th cell of that frame on, the first that is loaded with (i + i div 4 + k) mod 2. So every LUT of a site occurs in all four
+  frames with both values.
+
+344 cells, 688 writes. The places are S5.2's, as section 14 asks, and not S2's moves.
+
+### What a run does
+
+As S5.5's: before; the cells, each over and back but the last of every site; those over together, and the frames read while they
+stand; back, and the frames again. Never two bits of one frame.
+
+- **The design cannot write its LUTs**, so no write by user logic has to be kept out or counted. What the list writes is the two
+  registers that select what is read.
+- After each write: the 32 LUTs of every word of outputs in which the run has cells, at all 64 addresses, and CHECK at
+  each, whose parity runs over all 512 LUTs. **Around the frames of each state: every one of the 32,768 cells.** To read them all
+  after every write would be 137,000 readings, and a list has 32,768 entries.
+- The frames: the written columns whole, and a share of the 92 reads with cells, so that each part sees every frame with a
+  cell in all three states. The result has no room for all of them in each run.
+
+### What the judge holds a run to
+
+What S5.5's does (section 16), with S5.3's frames for "as loaded", S5.2's table for the places, and the rule of
+section 18 for bit 5. A record of which nothing could be said would halt the chain too; by the map there is none.
+
+### What may come out
+
+1. All 344 cells follow: the write stays, the design reads that cell turned over and no other, and the write back undoes it.
+2. The bit stays as written and the design does not read it: the table's place for that cell is not the cell.
+3. Reading C is not what was sent, or another frame moved: the prober stops, or the judge fails the run.
+4. The design reads another cell turned over: the table is wrong at that site.
+5. Bit 5 other than said, or `STAT`/`COR0` other than in run 0: a passing run, and a halt; going on is the owner's to say.
+
+After 2, 3 or 4 the board is switched off and on by hand, and nothing is run again.
+
+**Run 0 is made alone**, and no other is started before it is committed as it stands. **Board time**: by the length of the
+results about an hour and forty minutes, and the look at run 0 between.
+
+### What the twin showed
+
+With the frames, the census and the table as the board gave them, and a write as the model has it, the fourteen runs pass, all
+344 cells following and bit 5 as said. Seventeen kinds of fault
+were put in: fifteen fail the run, one (`wbit5`) is a passing run at which the chain halts, and one (`wpad`, a second frame written
+as it was read) shows nowhere. The model's answer to a write is ours; whether the device answers so is what
+the runs are for.
+
+### Tests and mutants
+
+Seventy-two tests: `tests/test_check_word.py` (the map made again from the stored frames, and held to the stored reads),
+`tests/test_s5_4_host.py` and `tests/test_s5_4_chain.py`. The whole suite has 2,468.
+
+The mutant list has 4,872, of them 175 new. In a quick screen of mine, with the nearest tests only, one lived: it changed a
+condition that could never decide anything, which was taken out. One was only slow and was dropped. The others were
+killed, and so was the one written in place of the first. This is not the tool's verdict: **the new mutants, and all those of
+`host/s1a_run.py`, which was changed here again, are to be judged by the tool before the first write**, where and
+when is the owner's to say.

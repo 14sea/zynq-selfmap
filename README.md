@@ -26,7 +26,7 @@ No program and no judge uses it.
 Where a prediction is possible, the project makes the prediction before the measurement.
 The commit of the prediction is earlier than the run on the board.
 
-## Status on 2026-12-16
+## Status on 2026-12-17
 
 | Stage | Subject | Status |
 |---|---|---|
@@ -36,7 +36,7 @@ The commit of the prediction is earlier than the run on the board.
 | S2 | Position of the bits of LUT RAM and of shift registers | Complete. Grading: no difference. The owner closed S2 on 2026-11-26. |
 | S3 | State of flip-flops (not mandatory) | Complete. Grading: no measured place differs. The rule is incorrect at 700 sites that were not measured. The owner closed S3 on 2026-12-04. |
 | S4 | First write to the configuration memory | Done and closed on 2026-12-14. 1,833 write streams on the board, each read back. The cells of LUT RAM and 128 of the 256 places of the shift registers take a write, and the design reads it. The other 128 places do not keep a write. S4 has no grading. |
-| S5 | LUTs of SLICEL sites | The plan is agreed (`docs/s5_plan.md`). The three steps that only read are done on the board. Each of the 32,768 cells of 512 LUTs has one position, and one rule gives the positions at all 128 sites. The prediction made before the runs was correct in six parts and incorrect in one: the sequence of the four frames of a LUT. New contents confirmed all the positions. The first step that writes (S5.5) is done on the board: 44 cells of LUT RAM at 11 sites, 88 writes. Each time, the design read the change at that cell, and no other bit that the prober read changed. The next step writes to SLICEL LUTs. It is not built. |
+| S5 | LUTs of SLICEL sites | The plan is agreed (`docs/s5_plan.md`). The three steps that only read are done on the board. Each of the 32,768 cells of 512 LUTs has one position, and one rule gives the positions at all 128 sites. The prediction made before the runs was correct in six parts and incorrect in one: the sequence of the four frames of a LUT. New contents confirmed all the positions. The first step that writes (S5.5) is done on the board: 44 cells of LUT RAM at 11 sites, 88 writes. Each time, the design read the change at that cell, and no other bit that the prober read changed. The next step (S5.4) writes to SLICEL LUTs. Its host side is built. It has not run on the board. |
 | S6 | Grading and report | Not started |
 
 ## Results
@@ -121,7 +121,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 2,396 tests. They take approximately 40 minutes.
+There are 2,468 tests. They take approximately 40 minutes.
 
 This command does the same tests in approximately 14 minutes. It uses eight copies of the repository, 10 GB of disk space and eight processor cores:
 

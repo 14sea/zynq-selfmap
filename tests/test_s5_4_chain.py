@@ -126,6 +126,9 @@ class TheChain(unittest.TestCase):
         a = self.drive(runner=lambda k, out: run54(k, out=out, env={"SM_CREG": f"cor1:0,cor0:{0x02003FE5 + (k == 1):x}"}))
         self.assertEqual((a["state"], len(a["runs"]), [r["judge"] for r in a["runs"]]), ("halted", 2, ["PASS", "PASS"]))
         self.assertEqual(a["why"], ["run01: A PASSING RUN, and COR0 reads 0x02003fe6; in run 0 it read 0x02003fe5 — going on is the owner's to say"])
+        self.root = self.root.parent / "a fourth"
+        a = self.drive(runner=lambda k, out: run54(k, out=out, env={"SM_CREG": f"cor1:0,stat:{0x401079FC + (k == 1):x},cor0:{0x02003FE5 + (k == 1):x}"}))
+        self.assertEqual([w.split(";")[0] for w in a["why"]], ["run01: A PASSING RUN, and STAT reads 0x401079fd", "run01: A PASSING RUN, and COR0 reads 0x02003fe6"], "both, where both read otherwise")
 
     def test_what_keeps_a_run_from_being_started(self):
         a = self.drive(refuses=lambda k, out: f"the run script refuses the run (REFUSED: no run {k})")

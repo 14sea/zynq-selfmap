@@ -3,6 +3,7 @@
 This file contains the results of each stage in more detail than `README.md`.
 Until 2026-12-14, this text was in `README.md`. It is here without change, but for the headings of the part about S4, the division of that part into paragraphs, and the notes that have a date.
 The record of each step, with all its numbers, is in the plan of its stage (`docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`).
+This file does not contain results of S5, which is not complete. They are in `docs/s5_plan.md`.
 
 ## Results of S1b
 

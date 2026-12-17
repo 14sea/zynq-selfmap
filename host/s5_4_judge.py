@@ -34,7 +34,8 @@ Then the step, which is this file. A run turns cells of ordinary LUTs over by a 
      (host/check_word.py; docs/s5_plan.md, section 18), and not otherwise. The contents it is asked of are S5.3's with
      the bits that stand turned over, and not what the run read. Where the map can say nothing the verdict lists the
      record as that. A run in which the bit is not as said is not failed for it: the chain does not go on
-     (host/s5_4_chain.py).
+     (host/s5_4_chain.py). Beside it, and held to nothing, stands whether the bit is as the frames say that the run did
+     read: where a write left nothing, the bit is not as said beforehand, and the rule may hold all the same.
 
 No database is read and nothing is graded."""
 from __future__ import annotations
@@ -392,6 +393,10 @@ def step(c: dict, index: int) -> dict:
                         shown_where_it_was_said_not_to=sorted(set(shown) - set(due_here) - set(nothing)), not_shown_where_it_was_said=sorted(set(due_here) - set(shown)))
     out["bit_5"]["as_said"] = bool(said_of) and not (out["bit_5"]["shown_where_it_was_said_not_to"] or out["bit_5"]["not_shown_where_it_was_said"]
                                                      or out["bit_5"]["still_set_after_clearing"] or out["bit_5"]["cleared_after_records"] != shown)
+    # and the same asked of the frames as they were read: in a run that failed, whether the rule failed or only the write
+    by_read = {i: check.raises(recs[i]["frames"]) for i in said_of if i < len(recs) and recs[i]["own"] == 0 and recs[i]["frames"]}
+    out["bit_5"]["by_the_frames_read"] = {"records": len(by_read), "not_as_they_say": [i for i, says in by_read.items() if says is not None and says != (i in shown)],
+                                          "nothing_said_of": [i for i, says in by_read.items() if says is None]}
 
     out["run"] = {"step": "S5.4", "kind": st4.KIND, "run": index, "states": [s["name"] for s in plan["states"]] if plan else None, "went_through": whole,
                   "sites": list(dict.fromkeys(row["site"] for row in table)), "written": [{"address": f"{w['address']:#010x}", "address_after": f"{w['next']:#010x}",

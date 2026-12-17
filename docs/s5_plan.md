@@ -685,11 +685,28 @@ the runs are for.
 
 ### Tests and mutants
 
-Seventy-two tests: `tests/test_check_word.py` (the map made again from the stored frames, and held to the stored reads),
-`tests/test_s5_4_host.py` and `tests/test_s5_4_chain.py`. The whole suite has 2,468.
+Seventy-three tests: `tests/test_check_word.py` (the map made again from the stored frames, and held to the stored reads),
+`tests/test_s5_4_host.py` and `tests/test_s5_4_chain.py`. The whole suite has 2,469.
 
-The mutant list has 4,872, of them 175 new. In a quick screen of mine, with the nearest tests only, one lived: it changed a
-condition that could never decide anything, which was taken out. One was only slow and was dropped. The others were
-killed, and so was the one written in place of the first. This is not the tool's verdict: **the new mutants, and all those of
+The mutant list has 4,877, of them 180 new. In a quick screen of mine, with the nearest tests only, two lived. For one a test
+was missing and was written. The other changed a condition that could never decide anything, which was taken out. One was only slow and was dropped. The others were
+killed, and so was the one written in place of it. This is not the tool's verdict: **the new mutants, and all those of
 `host/s1a_run.py`, which was changed here again, are to be judged by the tool before the first write**, where and
 when is the owner's to say.
+
+### A review of it (2026-12-17)
+
+The owner had `f652b04` reviewed by another reader: nothing that stands in the way of a run, three small faults and two remarks.
+Each was held against the source; the three are changed.
+
+1. **Where a write leaves nothing, the verdict said that bit 5 was not as said.** That is so, and stays: "as said" means said beforehand, and not from what the
+   run read (section 18). But it does not tell a rule that fails from a write that failed. The verdict now has beside it, held to nothing, whether the bit is as the
+   frames say that the run did read. The change proposed was to take a cell for turned over only where reading C is what was sent.
+   That is wrong where the bit is turned over and another moves with it: C is then not what was sent, and the bit does show.
+2. **Where `STAT` and `COR0` both read otherwise than in run 0, the chain halted and named only the first.** It names both. The chain of
+   S5.5 does the same and is left: that step is done.
+3. **A test asked of every run ever stored that bit 5 be as the map says.** A run of S5.4 in which it is not would be a finding, and would
+   have failed the suite. The test now holds the map to the runs that were stored when it was made.
+
+The remarks: the mutants that are still to be judged, now 445 with those of these changes; and `docs/results.md`, which now says that S5
+is not in it.

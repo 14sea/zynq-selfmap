@@ -193,8 +193,9 @@ def assess(root: Path, built: list[dict], known: dict) -> dict:
         r = read_run(root / name, k, s1a_run.with_cor1(st.set_name(k), bases[k], known), known, held)
         out["runs"].append(r)
         first = out["runs"][0]["registers"] if "registers" in out["runs"][0] else {}
+        passed = not r["problems"]
         for reg in ("STAT", "COR0"):
-            if not r["problems"] and r["registers"].get(reg) != first.get(reg):
+            if passed and r["registers"].get(reg) != first.get(reg):
                 r["problems"].append(f"A PASSING RUN, and {reg} reads {r['registers'].get(reg)}; in run 0 it read {first.get(reg)} — going on is the owner's to say")
         if r["problems"]:
             r["decision"] = "halt"

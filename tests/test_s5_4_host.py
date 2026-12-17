@@ -416,6 +416,23 @@ class OnTheTwin(unittest.TestCase):
             a, b, sent, c, stat = w["records"]
             self.assertEqual([i in shows for i in (a, b, sent, c, stat)], [w["turns_it"] == "back"] * 2 + [False, w["turns_it"] == "over", False])
 
+    def test_bit_5_by_the_frames_that_were_read(self):
+        """What tells a write that left nothing from a rule that does not hold."""
+        for fault, as_said in (("wignored@1", False), ("wignored@2", False), ("wother@1", True), ("wstat@1", True), ("", True)):
+            b = judged(13, M.Run(13, fault))["bit_5"]
+            self.assertEqual((b["as_said"], b["by_the_frames_read"]["not_as_they_say"], b["by_the_frames_read"]["nothing_said_of"]), (as_said, [], []), fault)
+            self.assertGreater(b["by_the_frames_read"]["records"], 38, fault)
+        self.assertEqual(b["by_the_frames_read"]["records"], 3 * 38 + 3 * 16, "the reads of three states and the readings A, B and C of sixteen writes")
+        self.assertEqual(len(judged(13, M.Run(13, bit5=False))["bit_5"]["by_the_frames_read"]["not_as_they_say"]), 26, "a device that never shows it")
+        self.assertEqual(len(judged(13, M.Run(13, "wbit5@5"))["bit_5"]["by_the_frames_read"]["not_as_they_say"]), 0, "after the transfer of a write, which reads nothing")
+        r, v0 = clean(13)
+        quiet = next(i for i in range(6, 40) if i not in v0["bit_5"]["shown_after_records"])
+        v = tampered(13, lambda w, r: w.__setitem__(r.at(quiet, FARBLK + 7), w[r.at(quiet, FARBLK + 7)] | SEU))
+        self.assertEqual(v["bit_5"]["by_the_frames_read"]["not_as_they_say"], [quiet], "shown after frames that are right")
+        v = tampered(13, lambda w, r: w.__setitem__(r.at(quiet, FARBLK + 7), w[r.at(quiet, FARBLK + 7)] | SEU | 0x8000))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertNotIn(quiet, v["bit_5"]["by_the_frames_read"]["not_as_they_say"], "a read that failed is asked nothing")
+
     def test_the_registers_beside_those_under_s2a(self):
         _, v = clean(13)
         self.assertEqual(v["registers_held_to"], {"IDCODE": "0x13722093", "CTL0": "0x00000501", "COR1": "0x00000000"})

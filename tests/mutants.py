@@ -4892,6 +4892,11 @@ MUTANTS = [
     ('host/s1a_run.py', 'run s5.5: every run is judged as run 0', '"census": s2_2_shares.CENSUS, "s5_5": layout.RUN, "s4_0": S4_0_VERDICT}\n             for name, layout in s5_5_judge.SETS.items()},', '"census": s2_2_shares.CENSUS, "s5_5": layout.RUN, "s4_0": S4_0_VERDICT}\n             for name, layout in zip(s5_5_judge.SETS, [s5_5_judge.SETS["s5_5r0"]] * 3)},'),
     ('host/s1a_run.py', "run s5.5: the design's record is s2a's", '"known": s5_5_states.DESIGN,', '"known": ROOT / "pl" / "s2a" / "design.json",'),
     # ---- S5.4 and the map of the check bits (docs/s5_plan.md, sections 18 and 19)
+    ('host/s5_4_judge.py', 'judge s5.4: what the frames read say of bit 5 is what was said beforehand', 'check.raises(recs[i]["frames"]) for i in said_of', 'said_of[i] for i in said_of'),
+    ('host/s5_4_judge.py', 'judge s5.4: a bit 5 that frames do not give is passed over', 'if says is not None and says != (i in shown)]', 'if says and i not in shown]'),
+    ('host/s5_4_judge.py', 'judge s5.4: a bit 5 that frames give and that is not there is passed over', 'if says is not None and says != (i in shown)]', 'if says is False and i in shown]'),
+    ('host/s5_4_judge.py', 'judge s5.4: a read that failed is asked what its frames say', ' and recs[i]["own"] == 0 and recs[i]["frames"]}', ' and recs[i]["frames"]}'),
+    ('host/s5_4_chain.py', 'chain s5.4: of two registers that read otherwise only the first is named', '            if passed and r["registers"]', '            if not r["problems"] and r["registers"]'),
     ('host/check_word.py', 'check word: the first content of an address is all that is looked at', '        for frame in contents[1:]:', '        for frame in contents[1:2]:'),
     ('host/check_word.py', 'check word: a cell is taken for a bit of the check', ' and (far, w, b) not in cells}', '}'),
     ('host/check_word.py', 'check word: a check in two words is taken', '    if len(words) != 1 or bits', '    if bits'),

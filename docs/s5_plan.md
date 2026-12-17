@@ -685,10 +685,10 @@ the runs are for.
 
 ### Tests and mutants
 
-Seventy-three tests: `tests/test_check_word.py` (the map made again from the stored frames, and held to the stored reads),
-`tests/test_s5_4_host.py` and `tests/test_s5_4_chain.py`. The whole suite has 2,469.
+Seventy-four tests: `tests/test_check_word.py` (the map made again from the stored frames, and held to the stored reads),
+`tests/test_s5_4_host.py` and `tests/test_s5_4_chain.py`. The whole suite has 2,470.
 
-The mutant list has 4,877, of them 180 new. In a quick screen of mine, with the nearest tests only, two lived. For one a test
+The mutant list has 4,880, of them 183 new. In a quick screen of mine, with the nearest tests only, two lived. For one a test
 was missing and was written. The other changed a condition that could never decide anything, which was taken out. One was only slow and was dropped. The others were
 killed, and so was the one written in place of it. This is not the tool's verdict: **the new mutants, and all those of
 `host/s1a_run.py`, which was changed here again, are to be judged by the tool before the first write**, where and
@@ -708,5 +708,9 @@ Each was held against the source; the three are changed.
 3. **A test asked of every run ever stored that bit 5 be as the map says.** A run of S5.4 in which it is not would be a finding, and would
    have failed the suite. The test now holds the map to the runs that were stored when it was made.
 
-The remarks: the mutants that are still to be judged, now 445 with those of these changes; and `docs/results.md`, which now says that S5
+The remarks: the mutants that are still to be judged, now 448 with those of these changes and the next; and `docs/results.md`, which now says that S5
 is not in it.
+
+**The making of the sets was slow, and is faster (2026-12-17).** Many tests make all the sets anew, and the fourteen of S5.4 had taken that from 2.0 to 4.2
+seconds each time, half of it for what `CHECK` reads at one address after the other. `checks_of` takes all 64 at once: 2.9 seconds, and the 154 sets
+come out byte for byte as before.

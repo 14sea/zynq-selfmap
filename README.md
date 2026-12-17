@@ -121,7 +121,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 2,469 tests. They take approximately 40 minutes.
+There are 2,470 tests. They take approximately 40 minutes.
 
 This command does the same tests in approximately 14 minutes. It uses eight copies of the repository, 10 GB of disk space and eight processor cores:
 

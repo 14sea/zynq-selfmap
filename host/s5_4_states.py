@@ -138,6 +138,15 @@ def turned(words, cells: list[dict]) -> list[int]:
     return out
 
 
+def checks_of(words) -> list[int]:
+    """What CHECK reads at each of the 64 addresses: `s5_states.check_of`, all addresses at once — a run asks for it after
+    every write, and one address after the other that was half of the time its set took to make."""
+    some, every, parity = 0, (1 << DEPTH) - 1, 0
+    for w in words:
+        some, every, parity = some | w, every & w, parity ^ w
+    return [some >> a & 1 | (every >> a & 1) << 1 | (parity >> a & 1) << 2 for a in range(DEPTH)]
+
+
 def accesses(design: dict, cells: list[dict], loaded) -> list[tuple[int, int, int]]:
     """The list of accesses of a run: (kind, address, value) an entry, the marks with address 0."""
     reg, todo = st9.registers(design), schedule(cells)
@@ -147,6 +156,7 @@ def accesses(design: dict, cells: list[dict], loaded) -> list[tuple[int, int, in
 
     def readings(of=range(s5.WORDS)) -> None:
         hold = turned(loaded, [cells[n] for n in over])
+        check = checks_of(hold)
         for w in of:
             out.append((A_WRITE, reg["WORD"], w))
             out.append((A_EXPECT, reg["WORD"], w))
@@ -154,7 +164,7 @@ def accesses(design: dict, cells: list[dict], loaded) -> list[tuple[int, int, in
                 out.append((A_WRITE, reg["LUT_ADDR"], a))
                 out.append((A_EXPECT, reg["LUT_DATA"], s5.outputs(hold, w, a)))
                 if w == of[0]:
-                    out.append((A_EXPECT, reg["CHECK"], s5.check_of(hold, a)))
+                    out.append((A_EXPECT, reg["CHECK"], check[a]))
         out.append((A_READ, reg["COUNT"], 0))
         out.append((A_READ, reg["COUNT"], 0))
 

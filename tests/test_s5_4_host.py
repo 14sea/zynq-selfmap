@@ -24,6 +24,7 @@ import s4_1_states as st1  # noqa: E402
 import s5_4_judge as J  # noqa: E402
 import s5_4_made_up as M  # noqa: E402
 import s5_4_states as st  # noqa: E402
+import s5_states as s5  # noqa: E402
 import scratch_dirs  # noqa: E402
 from s4_1_states import A_EXPECT, A_MARK, A_READ, A_WRITE, MARK_END, MARK_FRAMES  # noqa: E402
 from s5_4_made_up import CENSUS, DATA, DESIGN, ENTRIES, FARBLK, FRAME, TABLE, WORDS, clean, judged, known, plan  # noqa: E402
@@ -415,6 +416,13 @@ class OnTheTwin(unittest.TestCase):
         for w in v["writes"]:
             a, b, sent, c, stat = w["records"]
             self.assertEqual([i in shows for i in (a, b, sent, c, stat)], [w["turns_it"] == "back"] * 2 + [False, w["turns_it"] == "over", False])
+
+    def test_check_at_all_addresses_at_once_is_what_it_is_at_each(self):
+        for name in ("zero", "one", "d0", "d14", "w1", "w16"):
+            words = list(s5.contents(name))
+            for k in range(3):
+                self.assertEqual(st.checks_of(words), [s5.check_of(words, a) for a in range(64)], (name, k))
+                words[77 * k + 5] ^= 1 << (9 + k)
 
     def test_bit_5_by_the_frames_that_were_read(self):
         """What tells a write that left nothing from a rule that does not hold."""

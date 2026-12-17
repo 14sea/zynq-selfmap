@@ -4892,6 +4892,9 @@ MUTANTS = [
     ('host/s1a_run.py', 'run s5.5: every run is judged as run 0', '"census": s2_2_shares.CENSUS, "s5_5": layout.RUN, "s4_0": S4_0_VERDICT}\n             for name, layout in s5_5_judge.SETS.items()},', '"census": s2_2_shares.CENSUS, "s5_5": layout.RUN, "s4_0": S4_0_VERDICT}\n             for name, layout in zip(s5_5_judge.SETS, [s5_5_judge.SETS["s5_5r0"]] * 3)},'),
     ('host/s1a_run.py', "run s5.5: the design's record is s2a's", '"known": s5_5_states.DESIGN,', '"known": ROOT / "pl" / "s2a" / "design.json",'),
     # ---- S5.4 and the map of the check bits (docs/s5_plan.md, sections 18 and 19)
+    ('host/s5_4_states.py', 'states s5.4: CHECK says that one LUT gives a one where every one does', 'some | w, every & w', 'some & w, every & w'),
+    ('host/s5_4_states.py', 'states s5.4: CHECK says that every LUT gives a one where the last does', 'some | w, every & w', 'some | w, w'),
+    ('host/s5_4_states.py', 'states s5.4: the parity in CHECK is of the last LUT', 'parity ^ w\n', 'w\n'),
     ('host/s5_4_judge.py', 'judge s5.4: what the frames read say of bit 5 is what was said beforehand', 'check.raises(recs[i]["frames"]) for i in said_of', 'said_of[i] for i in said_of'),
     ('host/s5_4_judge.py', 'judge s5.4: a bit 5 that frames do not give is passed over', 'if says is not None and says != (i in shown)]', 'if says and i not in shown]'),
     ('host/s5_4_judge.py', 'judge s5.4: a bit 5 that frames give and that is not there is passed over', 'if says is not None and says != (i in shown)]', 'if says is False and i in shown]'),

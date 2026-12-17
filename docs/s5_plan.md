@@ -573,5 +573,9 @@ was taken out. The seven, and three written anew in place of the mutants of that
 The whole suite passed shared out over copies on 2026-12-16: 2,395 tests, 5 skipped, 1,282 s. After it one test was
 changed, the one for the chain without an end; its file was run again and passed.
 
-**To be judged by the tool before run 0**: 409, all there are of the five files — the 139, the 265 put off in section 11, and
-five of `host/s1a_run.py` and `host/stage_designs.py` that were judged with S5.0, since the first of the two is changed here again.
+**The mutant tool** judged 409 on `1144a11`, on the owner's machine with eight jobs: all there are of the five files — the
+139, the 265 put off in section 11, and five of `host/s1a_run.py` and `host/stage_designs.py` that had been judged with
+S5.0, since the first of the two was changed here again. **409 judged, 409 killed**, each by its nearest tests alone;
+none survived; the eight copies restored and passing. It ran from 2026-12-16T23:46:36Z to 2026-12-17T11:36:57Z, exit 0,
+and stood still from 09:05:52Z to 09:08:11Z, at the owner's wish, between the last judgement and the check of the
+copies. The record is `evidence/host_checks/mutants_2026-12-16_s5_5.txt`. Nothing is put off any more.

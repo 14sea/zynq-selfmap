@@ -2630,6 +2630,42 @@ class StoredBoardResults(unittest.TestCase):
         listed = json.loads((d / "status_seen.json").read_text())
         self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (8, [], []))
 
+    def test_the_three_runs_that_turned_over_44_cells_at_eleven_sites_of_luts_used_as_ram(self) -> None:
+        """S5.5 (2026-12-17; docs/s5_plan.md, section 17): the chain as it stands, taken again from the raw words; and, beside
+        the judge, every frame of every state against S2.5's frames: nothing differs but the cells that stood turned over."""
+        import s1a_run, s5_5_chain, s5_5_judge
+        d = ROOT / "evidence" / "s5_5_17A6"
+        known = s1a_run.known_for("s5_5r0")
+        a = s5_5_chain.assess(d, [json.loads((d / f"expected_s5_5r{k}.json").read_text()) for k in range(3)], known)
+        self.assertEqual((a["state"], a["closing"]), ("complete", {"cells": 44, "in_a_table": 44, "follow": 44, "sites": 11, "problems": []}))
+        table = json.loads((d / "write_table.json").read_text())
+        self.assertEqual((table["label"], table["counts"], [e["follows"] for e in table["entries"]]), ("half-open", {"sites": 11, "cells": 44, "follow": 44}, [True] * 44))
+        loaded = s5_5_judge.stored_as_loaded(s5_5_judge.LOADED_IN)["frames"]
+        stood, quiet_of_the_unsaid = [], 0
+        for k, n_frames in enumerate((222, 228, 162)):
+            raw = (d / f"run{k:02d}" / "result.bin").read_bytes()
+            words = list(struct.unpack("<%dI" % (len(raw) // 4), raw))
+            seen: dict[int, set] = {0: set(), 1: set(), 2: set()}
+            other: dict[int, set] = {0: set(), 1: set(), 2: set()}
+            for i in range(words[3]):
+                r = words[words[7] + 480 * i:][:480]
+                if r[1] or r[2] or r[15] >= 0x100:                              # the reference frame, a read that failed, a write's or a register's
+                    continue
+                for j in range(r[14]):
+                    frame = r[s5_5_judge.DATA + 101 * (j + 1):][:101]
+                    seen[r[12]].add(r[0] + j)
+                    other[r[12]] |= {(r[0] + j, w, b) for w in range(101) if frame[w] != loaded[r[0] + j][w] for b in range(32) if (frame[w] ^ loaded[r[0] + j][w]) >> b & 1}
+            self.assertEqual([len(x) for x in seen.values()], [n_frames] * 3)
+            self.assertEqual((other[0], other[2]), (set(), set()))
+            stood.append(other[1])
+            bit5 = json.loads((d / f"run{k:02d}" / "verdict.json").read_text())["bit_5"]
+            quiet_of_the_unsaid += len(set(bit5["nothing_said_of_records"]) - set(bit5["shown_after_records"]))
+        last = {tuple(int(x, 0) for x in e["address"].split("/")) for e in table["entries"] if e["memory"] == 3}
+        self.assertEqual(([len(x) for x in stood], set().union(*stood)), ([4, 4, 3], last))
+        self.assertEqual(quiet_of_the_unsaid, 0, "it showed at every record of which nothing had been said")
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (3, [5], [5]))
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

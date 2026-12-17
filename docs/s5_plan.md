@@ -1,8 +1,8 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; of the steps that write, the host side of S5.5 is built and nothing of it has been on the board**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 is not built**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
-review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -579,3 +579,22 @@ S5.0, since the first of the two was changed here again. **409 judged, 409 kille
 none survived; the eight copies restored and passing. It ran from 2026-12-16T23:46:36Z to 2026-12-17T11:36:57Z, exit 0,
 and stood still from 09:05:52Z to 09:08:11Z, at the owner's wish, between the last judgement and the check of the
 copies. The record is `evidence/host_checks/mutants_2026-12-16_s5_5.txt`. Nothing is put off any more.
+
+## 17. S5.5 on the board: 44 of 44 cells follow (2026-12-17)
+
+**The owner, 2026-12-17**: S5.5 may go on the board; the push after it, all together. The whole suite had passed on `9610258` in one
+process (11:38:34Z to 12:36:11Z, 2,395 tests, 2 skipped).
+
+Run 0 alone, read and committed (`4b03c59`), then runs 1 and 2: every one PASS, 17:32:50Z to 17:54:40Z.
+`evidence/s5_5_17A6/RESULT.md` has the details; what it comes to:
+
+1. **Outcome 1 of section 16.** At one site in each of eleven columns the bits found by reading are the cells: each of the 44 was
+   turned over by a write and back by a second, the design read it so, and nothing else moved, in the frames or in
+   the design. What S4 handed on is answered, **X10 and X12 with it**.
+2. **The three things that had not been done before** went as they were to: a site read by itself, a write at the last frame of two more
+   columns, and writes under a design other than `s2a`.
+3. **Bit 5 as said** at the 417 records it was said for. Of 63 nothing had been said, and it showed at every one of them.
+   That is more than the rule of section 16 gives, and belongs in the rule S5.4 needs before its first write.
+
+**Next is S5.4**, the same question for the SLICEL LUTs: not built. Its building, its rule for bit 5, its mutants and its runs are
+put to the owner as they come.

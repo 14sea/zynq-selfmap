@@ -7,13 +7,18 @@ section 11. On 2026-12-14 those notes were moved to `docs/proposal_notes.md`, ea
 Where a note stood, a line marked *Status* is left; it says where the matter stands now and
 is no part of the proposal.
 
-**Where the work stands (2026-12-14).** S0 to S3 are done: the census of the frame addresses
+**Where the work stands (2026-12-19).** S0 to S3 are done: the census of the frame addresses
 (S1b), the places of LUT RAM and of shift registers (S2) and of flip-flop state (S3). Each was
 graded against prjxray-db at its end: nothing that was measured differs; one rule of S3 is wrong
 at 700 sites that were not measured. S4, the first writes, ran from 2026-12-05 and was closed on
 2026-12-14: 1,833 write streams, each read back, each changing one located bit or none. S4 is
-not graded, because it finds no new position. S5 and S6 have not been begun. `README.md` has the status table and a summary of the
-results, `docs/results.md` the results in detail, and the plan of each stage (`docs/`) its record.
+not graded, because it finds no new position. S5, the LUTs of SLICEL sites, is under way
+(`docs/s5_plan.md`). The three steps that only read are done on the board: each of the 32,768
+cells of 512 LUTs has one position, and one rule gives the positions at all 128 sites. The first
+step that writes (S5.5) is done on the board, at 44 cells of LUT RAM; the next (S5.4) is built
+on the host and has not run on the board. S6 has not been begun. `README.md` has the status
+table and a summary of the results, `docs/results.md` the results in detail, and the plan of
+each stage (`docs/`) its record.
 
 ## 1. In one sentence
 

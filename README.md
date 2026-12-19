@@ -167,6 +167,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/s3_plan.md` is the plan for S3 and the record of its steps. The owner agreed the plan on 2026-11-26. Section 54 tells how S3 closed.
 - `docs/s4_plan.md` is the plan for S4, the first write to the configuration memory. The owner agreed the plan on 2026-12-05. The first paragraphs tell you the status.
 - `docs/s5_plan.md` is the plan for S5, the ordinary LUTs. The owner agreed the plan on 2026-12-15. Section 11 gives the decision and tells what is built. Section 17 gives the result of the first step that writes. Section 20 gives the result of the second.
+- `docs/roadmap.md` gives the sequence of the work that remains. The owner set it on 2026-12-19.
 - `census/README.md` describes the census.
 
 The plans are in time sequence. A later section can correct an earlier section.

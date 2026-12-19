@@ -1,0 +1,91 @@
+# What is left of this project, and what comes after it (the owner, 2026-12-19)
+
+S5.4 was on the board on 2026-12-19 (`docs/s5_plan.md`, section 20). The same day the owner set the order of what is left.
+**This file is that order, and no more.** It is no go-ahead for any step: each step still has its own proposal, the owner's
+decision on each point of it, and the owner's word before anything of it goes on a board. Where a line below is a proposal of
+the author's and not a decision, it says so.
+
+## The order
+
+| | step | what it is for | state |
+|---|---|---|---|
+| 1 | S5.6, the pins | the connections between LUTs, seen through their pins; the instrument for the later work on routing | the proposal is the next thing to write |
+| 2 | Grading of S5 | the table and the rule of S5 against prjxray-db | when the owner calls for it |
+| 3 | Block RAM | the last of the memory-like bits of the proposal, section 2 | not planned in detail |
+| 4 | A second EBAZ4203 | whether what `17A6` gave holds on another die | not planned in detail |
+| 5 | The whole suite in one process | due before a stage is closed | not run since `de4d3f3` |
+| 6 | S6 | grading, the report, and the end of this project | not begun |
+
+### 1. S5.6, the pins
+
+The plan of S5, section 7, has the outline, and the author's reservation: in a design of our own the graph of connections is
+our own netlist. The owner wants the step, because work on routing is to follow and needs an instrument that sees where a net
+ends. So it is to be made as a measurement that can fail (the author's proposal, which the owner took):
+
+- **The judge is not given the netlist.** The prober finds "the output of LUT x reaches pin k of LUT y"; what the design
+  holds is committed beforehand and is opened for the comparison only.
+- **Controls that must come out empty**: pairs of LUTs that are not connected; and nets of more than one load, and loads
+  in other columns, so that a miss or a false edge can show.
+- **What comes out** is the graph, the count of edges missed and of edges that are not there, and what one edge costs in writes
+  and in board time. The last is what a plan for routing needs first.
+- **The design names its die**: a register that reads `DNA_PORT`, so that every run record says on which die it was made.
+  The second board (step 4) needs that; a card that is moved from board to board cannot say it.
+
+A write here is a write of S5.4's kind: to a cell this project located, of a LUT of the probe design.
+
+### 3. Block RAM
+
+It is in the scope of the proposal ("Block RAM last") and in no stage of its table. The owner, 2026-12-19: it is done in
+this project, before S6 and before the second board, so that one report and one replication have all of it. A note with a
+date adds it to the proposal's table when its plan is agreed; the stages are not numbered again. Its name is the owner's
+to give.
+
+What is known now, for its proposal:
+
+- Block type 1 has 1,280 frames, a quarter of the bits of block types 0 and 1. What is located so far is, by a rough count that S6 has to make properly,
+  under half a percent of them.
+- The method is S2's — user logic writes known contents, readback finds them — and then S4's for the write side.
+- **The risk of the proposal, section 10, stands**: reading block-RAM content may disturb its use. The design has to hold the
+  memories still while they are read. If the content cannot be read cleanly, that is a result.
+- **A question it can answer on the way**: bit 5 showed when S1b read columns of block type 1, and the rule for bit 5
+  (`docs/s5_plan.md`, section 18) was held only to reads since S2.2. Whether the rule holds in block type 1 is not known.
+
+### 4. A second EBAZ4203
+
+The EBAZ4205 is not used (the owner, 2026-12-19; the proposal, section 8, said so already). Which EBAZ4203 is the owner's to say.
+
+- **What "it holds" means is written and committed before the run**: the tables of `17A6` — LUT RAM, shift registers,
+  flip-flops, the LUTs of S5, block RAM — and the map of the check bits, bit for bit on the second die.
+- Most of it is a confirmation, as S5.3 was: the tables are held to what the second die reads. To the second die the tables of
+  `17A6` are a database, and the result is labelled so. **A small part is found again from nothing** (the author proposes the
+  two members of S5.1), to show that the search too comes out the same.
+- Before it: a list of what in the host programs is of `17A6` alone — register values "as recorded on this board", the names
+  of directories, the card. If no program changes, no mutant is new.
+
+### 6. S6
+
+Grading and the report, as the proposal has it, and with it:
+
+- the rule of S5 held to all SLICEL sites, and not only to the 128 that were measured — three times so far a rule or a prediction
+  went wrong where it spoke of sites of a kind that had not been sampled (S2.5, S3, S5.2);
+- the figure the proposal, section 9, says is still missing: which part of the bits this project has located;
+- what of the scope was not done, said plainly.
+
+S6 closes zynq-selfmap. The tree is tagged; what follows copies from it and does not change it.
+
+## Not in this project
+
+- **Routing** is a new project, with a proposal of its own: a pilot, the proposal, reading, and only then writing. The proposal
+  of this project keeps routing out of scope for two reasons — a blind write may connect two drivers, and a wire cannot be
+  seen from inside — and the new one has to answer both. The author's notes for it, none of them decided:
+  - first by reading only: designs whose routes are fixed by constraints, read back, and the bits that follow the route;
+  - a write only between two configurations that were each seen in a design that was loaded, and on a board that may be lost;
+  - whether a route named in Vivado's words is "the constraints of our own design" under the closed-book rule is the owner's
+    to rule;
+  - a pilot before the proposal: one net, two routes that differ in one switch, and whether the difference is a few bits;
+  - a design costs a build, its way to the card, and its reading — eight runs, about an hour, if all of block type 0 is read as
+    in S5.3 — so switch by switch is out of reach, and a rule that speaks for places not sampled is where this project went
+    wrong before.
+- **A device without a PS (XC7K70T)** is another new project, as the proposal, section 2, has it. The prober there cannot
+  come in through PCAP.
+- Other families are not planned.

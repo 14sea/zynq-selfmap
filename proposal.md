@@ -16,7 +16,7 @@ not graded, because it finds no new position. S5, the LUTs of SLICEL sites, is u
 (`docs/s5_plan.md`). The three steps that only read are done on the board: each of the 32,768
 cells of 512 LUTs has one position, and one rule gives the positions at all 128 sites. The first
 step that writes (S5.5) is done on the board, at 44 cells of LUT RAM, and so is the second (S5.4),
-at 344 cells of SLICEL LUTs. The step for the pins (S5.6) and S6 have not been begun. `README.md` has the status
+at 344 cells of SLICEL LUTs. The step for the pins (S5.6) and S6 have not been begun; `docs/roadmap.md` has the order of what is left. `README.md` has the status
 table and a summary of the results, `docs/results.md` the results in detail, and the plan of
 each stage (`docs/`) its record.
 

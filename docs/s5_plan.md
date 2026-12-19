@@ -714,3 +714,11 @@ is not in it.
 **The making of the sets was slow, and is faster (2026-12-17).** Many tests make all the sets anew, and the fourteen of S5.4 had taken that from 2.0 to 4.2
 seconds each time, half of it for what `CHECK` reads at one address after the other. `checks_of` takes all 64 at once: 2.9 seconds, and the 154 sets
 come out byte for byte as before.
+
+**The mutants judged (2026-12-18 and 19).** The tool judged 448 on `de4d3f3`, on the owner's machine with eight jobs: all
+there are of the five files that S5.4 added or changed (`host/check_word.py` 39, `host/s5_4_states.py` 48,
+`host/s5_4_judge.py` 55, `host/s5_4_chain.py` 37, `host/s1a_run.py` 269). **448 judged, 448 killed**, each by its nearest
+tests alone; none survived; the eight copies restored and passing. It ran from 2026-12-18T17:56:53Z to
+2026-12-19T14:25:53Z, exit 0. The record is `evidence/host_checks/mutants_2026-12-18_s5_4.txt`. Before it, on a Colab
+machine, the whole suite passed on `de4d3f3` in one process (ending 2026-12-18T00:56:01Z, 2,470 tests, 2 skipped,
+7,694 s); the mutant tool there had judged none when the machine was lost.

@@ -2666,6 +2666,51 @@ class StoredBoardResults(unittest.TestCase):
         listed = json.loads((d / "status_seen.json").read_text())
         self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (3, [5], [5]))
 
+    def test_the_fourteen_runs_that_turned_over_344_cells_of_ordinary_luts_at_23_sites(self) -> None:
+        """S5.4 (2026-12-19; docs/s5_plan.md, section 20): the chain as it stands, taken again from the raw words; and, beside
+        the judge, every frame of every state against S5.3's frames: nothing differs but the cells that stood turned over,
+        which are the last cell of each site of each run. Bit 5 after the records it was said for beforehand, and no other."""
+        import collections
+        import s1a_run, s5_4_chain, s5_4_judge, s5_5_judge
+        d = ROOT / "evidence" / "s5_4_17A6"
+        known = s1a_run.known_for("s5_4r0")
+        a = s5_4_chain.assess(d, [json.loads((d / f"expected_s5_4r{k}.json").read_text()) for k in range(14)], known)
+        self.assertEqual((a["state"], a["closing"]), ("complete", {"cells": 344, "in_a_table": 344, "follow": 344, "sites": 23, "problems": []}))
+        table = json.loads((d / "write_table.json").read_text())
+        self.assertEqual((table["label"], table["counts"], [e["follows"] for e in table["entries"]]), ("half-open", {"sites": 23, "cells": 344, "follow": 344}, [True] * 344))
+        self.assertEqual(collections.Counter((e["site"] == "SLICE_X11Y7", e["position"]) for e in table["entries"]),
+                         {(whole, lut): n for whole, n in ((True, 64), (False, 22)) for lut in ("A6LUT", "B6LUT", "C6LUT", "D6LUT")})
+        self.assertEqual(collections.Counter(e["loaded_with"] for e in table["entries"]), {1: 179, 0: 165})
+        loaded = s5_4_judge.stored_as_loaded(s5_4_judge.READ_IN)["frames"]
+        stood, said, shown = [], 0, 0
+        for k, n_frames in enumerate((72, 72, 72, 72, 69, 69, 66, 66, 186, 189, 216, 180, 180, 114)):
+            raw = (d / f"run{k:02d}" / "result.bin").read_bytes()
+            words = list(struct.unpack("<%dI" % (len(raw) // 4), raw))
+            seen: dict[int, set] = {0: set(), 1: set(), 2: set()}
+            other: dict[int, set] = {0: set(), 1: set(), 2: set()}
+            for i in range(words[3]):
+                r = words[words[7] + 480 * i:][:480]
+                if r[1] or r[2] or r[15] >= 0x100:                              # the reference frame, a read that failed, a write's or a register's
+                    continue
+                for j in range(r[14]):
+                    frame = r[s5_5_judge.DATA + 101 * (j + 1):][:101]
+                    seen[r[12]].add(r[0] + j)
+                    other[r[12]] |= {(r[0] + j, w, b) for w in range(101) if frame[w] != loaded[r[0] + j][w] for b in range(32) if (frame[w] ^ loaded[r[0] + j][w]) >> b & 1}
+            self.assertEqual([len(x) for x in seen.values()], [n_frames] * 3)
+            self.assertEqual((other[0], other[2]), (set(), set()))
+            stood.append(other[1])
+            bit5 = json.loads((d / f"run{k:02d}" / "verdict.json").read_text())["bit_5"]
+            self.assertEqual((bit5["shown_after_records"], bit5["nothing_said_of_records"], bit5["still_set_after_clearing"]), (bit5["said_to_show_after_records"], [], []))
+            said, shown = said + len(bit5["said_to_show_after_records"]), shown + len(bit5["shown_after_records"])
+        last: dict[tuple, dict] = {}
+        for e in table["entries"]:
+            if (e["run"], e["site"]) not in last or e["writes"][0] > last[e["run"], e["site"]]["writes"][0]:
+                last[e["run"], e["site"]] = e
+        self.assertEqual(([len(x) for x in stood], set().union(*stood)), ([1] * 8 + [4] * 5 + [2], {tuple(int(x, 0) for x in e["address"].split("/")) for e in last.values()}))
+        self.assertEqual((said, shown), (1062, 1062))
+        listed = json.loads((d / "status_seen.json").read_text())
+        self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (14, [5], [5]))
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

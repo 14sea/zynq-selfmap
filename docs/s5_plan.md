@@ -1,9 +1,9 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 is built and has not been on a board**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, are not begun**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
 review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs,
-section 18 the rule for bit 5, section 19 the host side of S5.4 as built. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+section 18 the rule for bit 5, section 19 the host side of S5.4 as built, section 20 its runs. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -722,3 +722,29 @@ tests alone; none survived; the eight copies restored and passing. It ran from 2
 2026-12-19T14:25:53Z, exit 0. The record is `evidence/host_checks/mutants_2026-12-18_s5_4.txt`. Before it, on a Colab
 machine, the whole suite passed on `de4d3f3` in one process (ending 2026-12-18T00:56:01Z, 2,470 tests, 2 skipped,
 7,694 s); the mutant tool there had judged none when the machine was lost.
+
+## 20. S5.4 on the board: 344 of 344 cells follow, and bit 5 as it was said (2026-12-19)
+
+**The owner, 2026-12-19**: S5.4 may go on the board. Of the whole suite in one process before a run on the board, the owner
+said that it counts as made: it passed on `de4d3f3` on the Colab machine, and again in each of the eight copies at the close of the
+mutant run; the two commits after that, `56deb10` and `ad75f15`, change records, documents and one comment.
+
+Run 0 alone, committed as it stood (`69e64f9`) and then read; then runs 1 to 13 (`ec39ff2`): every one PASS, 15:04:50Z to
+16:47:36Z. `evidence/s5_4_17A6/RESULT.md` has the details; what it comes to:
+
+1. **Outcome 1 of section 19.** The bits S5.2 located by reading are the cells: at `SLICE_X11Y7` all 256, and at one site of each
+   of the 22 other columns one cell of each of its four LUTs. Each of the 344 was turned over by a write and back by a second, 688
+   writes in 26 frames; the design read it so, and nothing else moved, in the frames or in the design. One of the frames is the
+   last of its column (`0x004015a3`): as everywhere.
+2. **Bit 5 came as the rule of section 18 said beforehand.** It was said for 1,062 of the 5,231 records; it showed after those
+   and after no other, and of no record was nothing said. Until now the rule had been held to stored runs only. What the device
+   computes for the thirteen bits is still not said: the map is solved from what was read.
+3. **`STAT` and `COR0`** read in all fourteen as in run 0, which is what they read under `s2a` and `s2b`. No stop, no anomaly, no
+   restart; no piece of a result had to be asked for again.
+
+A test takes the chain again from the raw words and holds every frame of every state to S5.3's frames
+(`tests/test_board_evidence.py`); the whole suite has 2,471. Only the three test files that read the stored runs were run for this
+record; the whole suite in one process is due before the stage is closed.
+
+**What is left of S5**: the pins (section 7, S5.6), which are a proposal of their own and not begun; and the grading at the end of the
+stage, which the owner calls for.

@@ -1,4 +1,4 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built — nothing of S5.6 on a card or a board**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on — nothing of S5.6 on a card or a board**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
@@ -28,6 +28,7 @@ to part that file, which is not proposed.
 - **The one run of the whole suite stays**: before a push, before programs that were changed go on the board, and
   before a stage is closed. It alone shows a file that spoils the next one, since it alone has them in one process
   and one tree.
+  (Narrowed on 2026-12-20 to once for a state of the programs: section 22, "Decided on 2026-12-20, after the review".)
 - For evidence, counts and documents alone: as the owner said on 2026-12-14, the three files that read every stored
   run, or nothing where no test reads the document.
 - Not while a board is in use, and not beside the mutant tool: it takes eight cores and 10 GB of disk while it runs.
@@ -1272,9 +1273,66 @@ beside 13.4 million before the other five are made. A step over the limit would 
 again, or its clock is not the one it had" and halt the chain. That would be a false alarm of the judge and not a finding
 about the device; what is done then is the owner's to say, and no run is made again without that word.
 
+### Decided on 2026-12-20, after the review: nothing is done twice that tells nothing the second time
+
+The owner asked whether all of this is needed, and took the five proposals below. They narrow the rule at the head of
+this plan ("What it is for, and what not"), section 21, points 8 and 10, and the rule of 2026-12-05 for a step that
+writes.
+
+**What this round cost and what it gave.**
+
+- Three runs of the whole suite in copies, 122 minutes: no failure. The first followed changes to files that other
+  steps share. After it only programs and tests of S5.6 itself were changed, and three test files (six minutes) were
+  all that could tell; the third was followed by the one run in one process on the same tree.
+- My quick screens of the mutants, 160 minutes: thirteen places where the tests fell short, and no fault of a program.
+  The tool was then to judge the same mutants by the same rule.
+- The review: two faults of commands, the mutant without its place, the README, and the counter's margin — which no
+  test and no mutant could have found.
+
+**Why S5.6 can bear less than S5.4.** What the design holds is committed before any run (`pl/s5b/nets.json`), and part 3
+holds the graph to it. A judge or a reading of the graph that lets too much pass gives a graph that is not the design's,
+and that shows; a fault of the host side most likely costs a halt or a comparison that does not agree, not a wrong result
+taken for a right one. The way of a write — the image, `host/packets.py`, the write block of the run script — is not
+changed, and made 688 writes in S5.4. What the host side has to hold by itself is that no cell is written but those of the
+list, that the comparison lets nothing pass, and that a halt stops the chain. The tests and the mutants of those stay.
+
+**The five.**
+
+1. **The whole suite** is run once after a change to a file that other steps share (the run script, the staging, the twin,
+   the prober and its packets). After a change to programs and tests of the step alone, the step's own test files are
+   run.
+2. **The one run in one process** is made once for a state of the programs, in place of a run in copies and not after
+   one. The run before a push is also the run before the board where no program was changed between; before a stage is
+   closed it is made if a program was changed since the last.
+3. **A mutant is judged once, by the tool.** I do not screen first. Those of S5.6 were screened already; the tool judges
+   the 334 once (`SM_MUTANT_FROM=4880`), before part 1 goes on the board, and that is the record.
+   **The older mutants of a file that was only added to are not judged again**: the 269 of `host/s1a_run.py` and the 9 of
+   `host/stage_designs.py`. The run script has 21 lines more and one closing brace moved; its 269 were judged on
+   2026-12-18 and 19, and the tests that killed them are not changed. The one way such a change undoes an older mutant
+   is to take its place away, which is what happened here and what the test of the list now holds. In their place: that
+   test passes, and the new mutants of those files (six and two) are among the 334. Where a line that was there before
+   is changed in such a file, every mutant of the file is judged, as the rule of 2026-12-05 has it.
+4. **Bit 5.** If part 1 shows what section 18 says — the map has a word for every frame of `s5b` that is read, and the
+   members read quiet as loaded — a paragraph here says so, and part 2 can be asked for. A section of its own, read by
+   the owner before any write, is written only if part 1 shows something else; the judge is then changed first, as said
+   above under "Bit 5".
+5. **Words for the board: two.** One for the card and part 1 together (part 1 writes nothing to the device); one for
+   part 2. The first run of each part is still made alone and committed before the next: the chain holds that, and it
+   needs no word. After run 0 of part 1 the counter's step is read as said above.
+
+**Not changed**: the tests of S5.6; the test of the list; that a halt or a restart stops everything until the owner has
+heard; the nets committed before any run; the comparison; that every push is asked, and where the tool runs.
+
+**The one run in one process** was made on `5d43105`: 2026-12-20T19:41:27Z to 21:15:38Z, 2,611 tests, 2 skipped,
+5,458 s, all passed. `5a715ef` and `5d43105` were then pushed on the owner's word. By the second of the five it is also
+the run before part 1 goes on the board, as long as no program is changed until then.
+
+**The tool**: the owner said the same evening that it is to be started at once after this is committed — on the
+development machine, eight jobs, overnight. Its record goes to `evidence/host_checks/` when it has ended, and what it
+judged is set down here then.
+
 ### What is asked of the owner next
 
-Nothing here goes on a card or a board without a word for it. In order: where and when the tool judges the new mutants
-(before part 1); the six bitstreams to the card, in a reader; part 1, run 0 alone and the counter's step read from it; the
-section on bit 5; every mutant of the files changed, the run script's among them, before the first write; part 2; the
+Nothing here goes on a card or a board without a word for it. In order: what the tool says of the 334; the word for the
+card and part 1 (run 0 alone, and the counter's step read from it); what part 1 shows of bit 5; the word for part 2; the
 comparison.

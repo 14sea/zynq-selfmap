@@ -13,7 +13,7 @@ the author's and not a decision, it says so.
 | 2 | Grading of S5 | the table and the rule of S5 against prjxray-db | when the owner calls for it |
 | 3 | Block RAM | the last of the memory-like bits of the proposal, section 2 | not planned in detail |
 | 4 | A second EBAZ4203 | whether what `17A6` gave holds on another die | not planned in detail |
-| 5 | The whole suite in one process | due before a stage is closed | not run since `de4d3f3` |
+| 5 | The whole suite in one process | due before a stage is closed, if a program was changed since the last | passed on `5d43105` (2026-12-20, 2,611 tests) |
 | 6 | S6 | grading, the report, and the end of this project | not begun |
 
 ### 1. S5.6, the pins

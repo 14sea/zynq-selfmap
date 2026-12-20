@@ -99,6 +99,8 @@ import s4_b5_states  # noqa: E402
 import s4_judge  # noqa: E402
 import s5_4_judge  # noqa: E402
 import s5_4_states  # noqa: E402
+import s5_6_judge  # noqa: E402
+import s5_6_states  # noqa: E402
 import s5_5_judge  # noqa: E402
 import s5_5_states  # noqa: E402
 import s5_judge  # noqa: E402
@@ -362,7 +364,16 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
           # Their judge holds every frame to the one S5.3 read with that member, and bit 5 to the map of the check bits.
           **{name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": s5_4_states.DESIGN,
                     "census": s2_2_shares.CENSUS, "s5_4": layout.RUN, "s4_0": S4_0_VERDICT}
-             for name, layout in s5_4_judge.SETS.items()}}
+             for name, layout in s5_4_judge.SETS.items()},
+          # S5.6 (docs/s5_plan.md, sections 21 and 22): stage 10 under the family s5b. Part 1, a set a member (s5_6_p0 to
+          # s5_6_p5): no write, the member as loaded. Part 2, 24 sets (s5_6r0 to s5_6r23): sixteen LUTs of a member, each
+          # turned over at address 0 by a write and turned back by a second. All three lists of each are the set's own,
+          # written with it. No set, and nothing its judge is given, has what hangs on what in the design. The judge of
+          # part 2 holds every frame to the one part 1 read with the same member: until part 1 is stored there is no such run.
+          **{name: dict({"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": s5_6_states.DESIGN,
+                         "census": s2_2_shares.CENSUS, "s5_6": layout.RUN, "s4_0": S4_0_VERDICT},
+                        **({"s5_6_part_1": s5_6_judge.PART_1} if layout.KIND == s5_6_states.TURNS else {}))
+             for name, layout in s5_6_judge.SETS.items()}}
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -457,6 +468,14 @@ def known_for(stage: str) -> dict:
                      check_word=json.loads(check_word.MAP.read_text()),
                      registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),
                      cor1_in_s4_0=cor1_read(stage))
+    if "s5_6" in STAGES[stage]:                      # S5.6: S5.2's table, the map of the check bits, the registers of S3.0 and S4.0; for part 2, what part 1 stored
+        known = dict(known, table=json.loads(s5_6_states.TABLE.read_text()), check_word=json.loads(check_word.MAP.read_text()),
+                     registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),
+                     cor1_in_s4_0=cor1_read(stage))
+        if "s5_6_part_1" in STAGES[stage]:           # every frame as part 1 read it with the run's member; STAT, COR0 and the die's number as its run 0 read them
+            part_1_of_s5_6 = STAGES[stage]["s5_6_part_1"]
+            known = dict(known, as_loaded_in_part_1=s5_6_judge.stored_as_loaded(part_1_of_s5_6, s5_6_states.of_run(STAGES[stage]["s5_6"])[0]),
+                         in_run_0_of_part_1=s5_6_judge.found_by_part_1(part_1_of_s5_6))
     if "s5_5" in STAGES[stage]:                      # S5.5: S2.5's map, every frame as S2.5 read it with the design as loaded, the registers of S3.0 and S4.0
         known = dict(known, ram_map=json.loads(s5_5_states.RAM_MAP.read_text()), as_loaded_in_s2_5=s5_5_judge.stored_as_loaded(s5_5_judge.LOADED_IN),
                      registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),

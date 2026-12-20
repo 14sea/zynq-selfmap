@@ -759,6 +759,35 @@ class Image(unittest.TestCase):
                 wblk=[f"{w:08x}" for w in plan_54["wblk"]], records=plan_54["records"], result_words=plan_54["result_words"],
                 console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_54["records"], plan_54["result_words"])]),
                 indent=1) + "\n")
+        # S5.6 (docs/s5_plan.md, sections 21 and 22): thirty sets, stage 10 under the family s5b — six that write nothing, one a
+        # member, and 24 of sixteen LUTs each; the three lists from host/s5_6_states.py. None has what hangs on what.
+        import s5_6_states
+        design_6 = json.loads(s5_6_states.DESIGN.read_text())
+        built_6 = json.loads((ROOT / "pl" / "s5b" / "build.json").read_text())
+        plans_6 = [(s5_6_states.set_of(m), s5_6_states.plan_as_loaded(m, design_6, census, table_5),
+                    f"S5.6, part 1: the member {m} of s5b as loaded — the base readings, each bit of the address register turned alone, the die's number; no write")
+                   for m in s5_6_states.MEMBERS]
+        plans_6 += [(s5_6_states.set_name(run), plan_56,
+                     f"S5.6, part 2, run {run}: under the member {plan_56['member']} of s5b, the LUTs {plan_56['luts'][0]} to {plan_56['luts'][-1]} "
+                     f"({', '.join(dict.fromkeys(c['name'] for c in plan_56['cells']))}), each turned over at address 0 by a write and turned back by a second")
+                    for run in range(s5_6_states.RUNS) for plan_56 in [s5_6_states.plan(run, design_6, census, table_5)]]
+        for name_6, plan_56, what_6 in plans_6:
+            member = built_6["members"][plan_56["member"]]
+            p56 = [0] * 32
+            p56[0:10] = [0x31504D53, 1, 10, min(block0), max(block0), 0xB99, 0, len(plan_56["states"]), 0, 0x00200000]
+            p56[15] = 2 << 8
+            p56[16], p56[18], p56[19] = len(plan_56["reads"]), len(plan_56["entries"]), plan_56["may_write"]
+            p56[20], p56[21], p56[22] = plan_56["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+            p56[24], p56[25], p56[26] = PL_BASE, PL_BASE + 0x1F, int(design_6["id"], 16)
+            p56[28:32] = slcr
+            (BUILD / f"expected_{name_6}.json").write_text(json.dumps(dict(
+                e22, stage=what_6, params=[f"{w:08x}" for w in p56],
+                pl_design={"sha256": member["sha256"], "bytes": member["bytes"], "file": f"build/pl/{member['file']}", "card_name": member["file"],
+                           "note": f"the probe design s5b (pl/s5b) with the contents of the member {plan_56['member']}, built here and loaded as an opaque file"},
+                list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_56["reads"])], acc=[f"{w:08x}" for w in plan_56["acc"]],
+                wblk=[f"{w:08x}" for w in plan_56["wblk"]], records=plan_56["records"], result_words=plan_56["result_words"],
+                console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_56["records"], plan_56["result_words"])]),
+                indent=1) + "\n")
         # No part of the memory map bounds the image: it is loaded at 0x02000000 and the next thing above it is the PL
         # design at 0x04000000. The bound is a guard against an image that has grown by accident; it was 16 KiB until
         # stage 8 (16,360 bytes) came within 24 bytes of it.

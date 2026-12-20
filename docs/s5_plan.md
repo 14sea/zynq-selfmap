@@ -1,10 +1,10 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, are proposed in section 21 and not decided**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built — nothing of S5.6 on a card or a board**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
 review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs,
 section 18 the rule for bit 5, section 19 the host side of S5.4 as built, section 20 its runs, section 21 the proposal for
-the pins (S5.6), as it is put to the owner. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+the pins (S5.6), as it was put to the owner, section 22 the decision and S5.6.0 as built. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -750,7 +750,7 @@ record; the whole suite in one process is due before the stage is closed.
 **What is left of S5**: the pins (section 7, S5.6), which are a proposal of their own and not begun; and the grading at the end of the
 stage, which the owner calls for.
 
-## 21. S5.6, the pins: the proposal (2026-12-20; nothing of it is decided, built or on a board)
+## 21. S5.6, the pins: the proposal (2026-12-20; left as it was put to the owner — section 22 has what was decided and built)
 
 Section 7 has the outline and my reservation. `docs/roadmap.md`, step 1, has what the owner set on 2026-12-19: the step is
 wanted as the instrument for the later work on routing, and it is to be a measurement that can fail — the judge is not given
@@ -1001,3 +1001,235 @@ Part 3:
 11. **Nothing of S5.6 is graded against the database**: its answer is held to the design's own nets, in part 3. The grading
     of S5 is step 2 of the roadmap and waits for the owner's word as before.
 12. **The image is not changed**; if it has to be, the owner hears of it first.
+
+## 22. Decided, and S5.6.0 as built (2026-12-20; the design, its six bitstreams and the host side; nothing of it on a card or a board)
+
+**The owner, 2026-12-20**: all twelve points of section 21 as recommended, and the proposal (`8ab127d`) pushed on the owner's
+word. So: six members and a write for every LUT in each; `s5b` with 64 LUTs at sixteen sites of `s5a`; the kinds of nets as
+listed; the loads read through the design's registers; `ONE`; the die's number stored as read; part 1 before any write, the
+first run of each part alone; one word for the card, one for each part; one round of building; nothing graded; the image
+not changed (`0276edae`).
+
+This section is that round: `pl/s5b`, the twin's model of it, `host/s5_6_states.py`, `host/s5_6_judge.py`,
+`host/s5_6_find.py`, `host/s5_6_chain.py`, `host/s5_6_compare.py`, thirty sets in the run script, and the tests. **No card
+has been written and no run made.** Where what was built is other than section 21 said, it is marked **other**.
+
+### The design
+
+`pl/s5b/make_s5b.py` writes the sites, the nets, the members, the constraints and the design's record from one rule and one
+seed. The seed is 2: the first from 1 on from which the rule can be carried out (from 1 a net of several loads comes to lie
+in one column, and the generator refuses it).
+
+- **64 LUTs at sixteen sites**: sites 5k and 5k + 46 of `s5a` for k from 0 to 7, which are two neighbours in each of eight
+  columns. S5.2's table has all of them, and the address-0 cells of a pair of neighbours lie in one frame.
+- **The nets**: of the 384 inputs, 92 hang on a LUT and 292 on the address register; of those, 34 on a bit that is not of
+  the input's own number (eight LUTs whose inputs are turned round by one to five). No net goes round: the LUTs are put in an
+  order by the seed and a LUT is fed only by LUTs before it.
+
+  | kind | how many |
+  |---|---|
+  | a net of 16 loads | 1 |
+  | of 8 loads | 2 |
+  | of 4 loads | 3 |
+  | of 2 loads | 3 |
+  | three LUTs, the first feeding the second and the third, the second the third | 2 |
+  | a row of three through the same input number | 3 |
+  | a row of three through different input numbers | 3 |
+  | three inputs of one LUT on three LUTs | 2 |
+  | one net on two inputs of one LUT | 3 |
+  | one load: within the site, to the neighbour site, to another column of the same half, to the other half | 3 each |
+  | LUTs that feed nothing | 18, at least one in every pair of sites |
+
+  `pl/s5b/nets.json` is the design's own word of them. It is committed with the build, in the commit that has this section,
+  and so before any run. The build script is given the same nets as `pl/s5b/placed.tcl` and holds every one of the 384
+  inputs to them in the routed design; a test holds the two files alike.
+- **The registers**: `ID` (`0x53354231`), `WORD`, `COUNT`, `LUT_ADDR`, `LUT_DATA`, `ONE` (written with the number of a LUT;
+  read: that number, and in bit 31 what that LUT gives), `DNA_LOW` and `DNA_HIGH` (the 57 bits `DNA_PORT` gave, and in bit 31
+  of the high word that all are in). A run may write three of them, `WORD`, `LUT_ADDR` and `ONE`: the word of what it may
+  write is `0x00101010`.
+- **Other: the register file waits.** The first build stopped at the script's check of the timing: a LUT may be fed through
+  several others across the device, and that way was five nanoseconds longer than the one period it had. The register file
+  now answers no read before four edges have gone by since a write, and the constraints give the way from the address
+  register through the LUTs two periods. The second build has 2.361 ns of setup slack and 0.176 ns of hold slack at a
+  constraint of 10 ns, which is twice the board's clock. The first wrote nothing.
+- **Six bitstreams** of the one placed and routed design, `s5b_p0` to `s5b_p5`, 2,083,859 bytes each, their hashes in
+  `pl/s5b/build.json`, the copies in `evidence/s5_6_build_2026-12-20/`. `host/stage_designs.py` stages them as it does the
+  members of `s5a`. The bench (`pl/s5b/tb_s5b.v`, with Vivado's models of the LUT and of `DNA_PORT`) passes, and ten
+  versions of the design that are broken in one thing each fail it, each at a check that names the thing.
+
+### What a run does
+
+**Part 1, six runs** (`s5_6_p0` to `s5_6_p5`), a member each. **Other, or rather not said in section 21: it is a run of
+stage 10 with no write and no write block**, and not of the stage S5.3 used. So the five registers are read before and
+after as in a run that writes, `STAT` and `COR0` under `s5b` are known before the first write, and part 2 is held to what
+the same stage read.
+
+- before the frames: the die's number; the base readings (the address register at all ones, then at zero, written and read
+  back, and both words of outputs held to all ones and to zero); `ONE` held at each of the 64 numbers at both bases; each
+  bit of the register turned alone from zero **and, other than section 21 said, from all ones too**, both words recorded;
+  the counter twice;
+- the frames: the eight columns in which the table has the cells, whole — 96 reads;
+- after: the base readings, the number, the counter.
+
+361 entries, 360 accesses, 108 records, 52,640 words. The list is the same for all six members: at the two bases every
+member reads the same, and what the other readings are is recorded and held to nothing.
+
+**Part 2, twenty-four runs** (`s5_6r0` to `s5_6r23`): run r is of member `p<r div 4>` and of the sixteen LUTs from
+16 x (r mod 4) on, which are two pairs of neighbouring sites, so two frames. Two states:
+
+- *before*: the number, the base readings, the counter; the frames; the base readings;
+- *the turns*: for each LUT, the register at zero: a write that turns the cell at address 0 over; `ONE` held to one; both
+  words of outputs and the counter recorded; a write that turns it back; `ONE` held to zero and **both words held to zero**
+  (other: section 21 had them recorded; held, the prober itself stops where a turn does not go back). Then the base
+  readings and the counter; the frames; the base readings and the number.
+
+32 writes, 300 entries, 265 accesses, 36 reads a state (the two columns written, whole, which is 24 reads; and the sixteen
+reads that deliver a cell of any of the 64 LUTs, four of which are among the 24), 244 records, 117,730 words. The block names two addresses, eight words and in them just the
+sixteen bits. By the arithmetic of section 21 that is about a quarter of an hour for part 1 and an hour and forty minutes
+for part 2. The driver sets down how long each run took (`times.json`), for the cost of an edge.
+
+**The lists are free of the nets.** Outside the two bases nothing of the outputs is held; what is held is the registers
+read back, the two bases, `ONE` of the LUT that was turned, and zero after its write back — each true of any nets that do
+not go round.
+
+### What the judge holds a run to
+
+What the stage holds, and of the step, from the log and the records again:
+
+- the three lists and the block are the step's own, made again from the design's record, the census and S5.2's table;
+- every register read back; both bases as said; `ONE` of the number written; a LUT that is turned over gives one, in `ONE`
+  and in its word of outputs; after the write back all 64 are zero; the counter goes on; the die's number is in, has no
+  bit above its 57, and reads the same every time;
+- `IDCODE`, `CTL0` and `COR1` as in S3.0 and S4.0, `RBCRC_EN` not set;
+- **part 1**: by S5.2's table, read out of the frames, every one of the 64 LUTs holds the member's digit — the table held
+  under a second design, and which member is on the card taken from the device (a run with another member's file fails
+  and names the member whose contents they are);
+- **part 2**: every frame of both states is the one part 1 read with the same member; the two frames of readings A, B and
+  C of each write are part 1's with the one bit that stands turned over; the bit at the place reads as the table, the
+  member and the writes before say; no edge of `INIT`.
+
+A run of part 2 is given the frames by the run script from where part 1 is stored (`evidence/s5_6a_17A6`), and **cannot be
+made, not even dry, before part 1 is stored**; its chain does not begin before part 1 is complete as stored, judged again
+from its raw words, and committed.
+
+**A verdict says nothing of what hangs on what**, and a test holds that it comes out the same for another device with
+other nets. The table of a run of part 1 has, for each bit of the register from each base, the 64 outputs; of part 2, for
+each LUT, the 64 outputs with it turned over and whether the turn "follows" (both writes whole and the list's, the bit
+read as due all four times, `ONE` one then zero, its own output turned, all zero after).
+
+**Set beside, and a halt though the run passes**: `STAT`, `COR0` and the die's number other than in run 0 of part 1; a bit
+of the status outside the error mask other than bit 5; in part 2, bit 5 other than said.
+
+### Bit 5
+
+Part 1 sets it down and is held to nothing: after which records it showed, and beside that what the map of section 18 says
+of the frames each record read.
+
+**Other, to be decided after part 1**: section 21 has the rule for part 2 said in a section of its own after part 1. The
+judge of part 2 is built with the rule of section 18 as S5.4's was — the map applied to part 1's frames with the bit that
+stands turned over — and a run in which bit 5 is not so is a passing run and a halt. That section has still to be written
+before any write, from what part 1 shows: whether the map has a word for every frame of `s5b` that is read (a record of
+which it can say nothing is a halt), and whether the members read quiet as loaded. If it says something else than section
+18, the judge is changed before the first write, and that is a change of a program with all that follows from one.
+
+### The graph
+
+`host/s5_6_find.py` is given the tables and nothing else. In member `p<j>` a LUT gives what stands at its input j, so
+turning a source — a LUT by its write, a bit of the register through the register — turns every LUT that is reached from
+it through inputs j alone. For LUT y the sources that turn it in `p<j>` are therefore its driver at input j, the driver's
+driver, and so on up to a bit of the register: sets that lie one within another. **The driver is the source whose set is
+the smallest.** An input goes on a list, and has no driver in the graph, when no source turns its LUT, when the sets do not
+lie one within another, or when a bit of the register turned from all ones does not turn it as from zero.
+
+The program then makes every reading again from the graph alone and counts those that come out otherwise
+(`given_back`): with nothing listed there must be none.
+
+Two things it cannot know, found while it was built:
+
+- **A reading that is what a net gives is read as a net.** If a LUT is read turning another when no net joins them — a
+  fault of the device, or of the table — the graph has an edge there. Where that second LUT feeds others, the readings do
+  not come back from the graph and it shows; where it feeds nothing, nothing here can tell, and the comparison of part 3 is
+  what holds it.
+- **An input that hangs on nothing** stops part 1 in its own member, since that LUT gives zero at the base of all ones;
+  the other five members pass. `s5b` has none.
+
+### Part 3, the comparison
+
+`host/s5_6_compare.py` is the one program that reads `pl/s5b/nets.json`. It runs only where `graph.json` and the nets are
+both in the last commit as they stand, and sets down the commit that last changed each and whether the nets were in git
+before the graph. It gives: the nets of the design that the graph does not have (missed), the nets of the graph that the
+design does not have (not there), the inputs on the register that the graph has otherwise; and **the controls**: for each
+member, each source and each LUT, whether the nets say the LUT turns and whether it was read to — 26,496 askings, most of
+which must read nothing. The graph is the design's only if all 384 inputs are alike and no control is otherwise.
+
+**No program of the finding has the nets** — the lists, the judge, the graph, the chains, the run script. A test holds it
+two ways: none of them names a file of `pl/s5b` that has the nets or imports the comparison; and, with every file that is
+opened written down while the plans are made, a run of each part is judged, both chains are taken again and the graph is
+read, the only file of `pl/s5b` that was opened is `design.json`, which has the sites and registers and no net.
+
+### What may come out
+
+As section 21 has it. In short: (1) the graph is the design's, nothing listed, every control as the nets say; (2) inputs
+listed, or readings not given back; (3) a net missed or not there, which part 3 says and nothing before it can; (4) a turn
+the design does not read, or a frame that moves otherwise: the prober stops or the judge fails the run, and after a run
+that wrote the board is switched off and on by hand; (5) a passing run and a halt.
+
+### What the twin showed
+
+The twin has a model of `s5b` whose nets a test gives it, so the device of the tests is made up: the frames S5.3 stored
+with a member in the cells of the 64 LUTs and the check bits fitted, and **nets that are drawn in the test and are not the
+design's**. Whether a write turns a LUT's content is the model's; whether the device answers so is what the runs are for.
+
+- The thirty runs pass on it, all 384 turns following and bit 5 as said; the graph read from their tables is the made-up
+  device's, all 384 inputs, nothing listed, all 26,496 readings given back. The same from tables worked out for six other
+  drawn devices, from none of the inputs on a LUT to nine in ten.
+- With the design's own nets put into the model, the method gives back all 92 and the rest. **That is no result of the
+  device**: the test that does it reads `nets.json`, which it may. It says that the reading can tell apart every kind of
+  net the design was given.
+- Faults put in. A run of part 2: a write the design does not read (`ONE` stops the prober at it, and no further write is
+  sent), a write that changes nothing, one that moves another bit, one that moves the frame after, a cell of another LUT
+  changed, `STAT` changed, an edge of `INIT`, a LUT stuck at one, a register that reads back otherwise, a LUT disturbed
+  while the frames are read, a write that times out — each fails the run. Bit 5 after a record it was not said for, bit 5
+  never, another die's number: passing runs at which the chain halts. A run of part 1: a LUT stuck at one, a number that
+  never comes in, a LUT disturbed, a register that reads back otherwise, a counter that stands, another design — each
+  fails; another member's file fails and is named; bit 5 after one record is set down and holds nothing up.
+
+### Tests and mutants
+
+137 tests in three new files: `tests/test_pl_s5b.py` (25: the bench, the one rule behind the seven files the generator
+writes, the nets, the record of the build), `tests/test_s5_6_host.py` (64: the lists, the judge of both parts on the twin and
+on results that were changed, the graph) and `tests/test_s5_6_chain.py` (48: both chains on the pretend board, what part 2
+takes from the stored part 1, the comparison, and that no program of the finding has the nets). `tests/s5_6_made_up.py` is
+the made-up device. The tests of the staging and of the sets were extended. The whole suite has 2,608; shared out over eight copies of this tree
+they all pass (2026-12-20, 2,389 s, 5 skipped as in every copy).
+
+The mutant list has 5,209, of them 329 new: the lists 81, the judge 105, the graph 25, the chains 75, the comparison 24,
+the run script 6, the staging 2, the generator 11. The twin is not in the list, as before.
+
+In a quick screen of mine, with the nearest tests only (99 minutes, eight copies), 319 of the 331 first written were
+killed, eleven lived and one only kept its module from loading. Of the eleven:
+
+- three asked whether a cell the table says is inverted is read so. **S5.2's table has no inverted cell at any of its 512
+  LUTs**, so no test with the real table could tell; a test now makes up a table that has three;
+- for seven a test was missing or too weak, and was written or made sharper: how many writes the plan says a state makes; a
+  stored result of part 1 that is no whole number of words; a LUT whose bit does not read as due at its place in a write
+  that is whole; the judge's command given a set that is none; the code the graph's command ends with; and the two reasons
+  for which the generator refuses a seed, which the test now names;
+- one changed a condition of the generator that nothing can reach from outside, and was dropped, as was the one that only
+  broke the loading.
+
+Screened again, the ten and the 25 of the file that was changed for one of them were killed. **This is not the tool's
+verdict.** By section 21, point 10: the 329 new ones are to be judged by the tool before part 1 goes on the board, and
+before the first write every mutant of the files changed — with the 269 older ones of `host/s1a_run.py` and the 9 of
+`host/stage_designs.py` that is 607. Where and when is the owner's to say. My estimate: some six hours for the 329 with
+eight jobs on the owner's machine, and about a day for the 607, of which the run script's take most (the 448 of S5.4, with
+the same 269 among them, took twenty and a half hours).
+
+**The one run of the whole suite in one process has not been made** on this tree; it is due before a push of changed
+programs and before they go on the board.
+
+### What is asked of the owner next
+
+Nothing here goes on a card or a board without a word for it. In order: where and when the tool judges the new mutants
+(before part 1); the six bitstreams to the card, in a reader; part 1; the section on bit 5; every mutant of the files
+changed, the run script's among them, before the first write; part 2; the comparison.

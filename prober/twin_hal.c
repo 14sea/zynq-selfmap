@@ -145,7 +145,19 @@
  * is logged as a VIOLATION. Faults of this
  * design:
  *   estuck                           the output of LUT 77 reads one at every address
- *   edisturb@R                       frame read R changes a cell (LUT 5, address 9)
+ *   edisturb@R                       frame read R changes a cell (LUT 5, address 9; under s5b address 0)
+ *
+ * S5.6 (docs/s5_plan.md, sections 21 and 22). SM_DESIGN=s5b puts the sixth probe design behind the eight offsets: 64
+ * LUTs of 64 cells, whose six inputs hang on one another and on the six bits of the address register. 0x04 which 32
+ * of the outputs a read of 0x10 answers for (bit 0); 0x0c the address register; 0x10, read only, the outputs of the
+ * LUTs 32 x word + 31 .. 32 x word; 0x14 the number of a LUT, and read: that LUT's output in bit 31 over the number;
+ * 0x18 and 0x1c, read only, the die's number, low 32 bits and high 25 under a bit that says it is in (SM_DNA=<hex>;
+ * without it a number that is no board's). SM_FNETS=<file> is what the inputs hang on, 384 words, the six inputs of
+ * LUT 0 first: r<i> a bit of the register, l<x> the output of LUT x, z nothing (it reads zero); without the file
+ * input j hangs on bit j. Nets that go round are refused. SM_EINIT is 64 words here, and SM_EMAP and a write are as
+ * under s5a. A write to anything but 0x04, 0x0c and 0x14 is logged as a VIOLATION. Faults of this design:
+ *   fstuck                           the output of LUT 13 is one whatever its inputs
+ *   fdna                             the die's number is never said to be in
  *
  * S4 (docs/s4_plan.md, sections 6 and 14). The engine answers a one-word read of COR1 (SM_CREG=…,cor1:V); its default,
  * F0000000, is bits UG470's table has reserved, so that no result of the twin is taken for a board's by it; RBCRC_EN is
@@ -172,7 +184,7 @@
  *   wstray@K                         the last frame of the data is written too, to the address one below the first: a second
  *                                    frame that went astray (S4.3, docs/s4_plan.md, section 31)
  *   wother@K wnext@K wfar@K          a bit of the frame written / of the frame after it / of the frame two after that changes with it
- *   wram@K wsrl@K wcount@K           a cell of the RAM (s2b: of site 7; s5a: address 9 of LUT 5) / an output of a shift register changes / the design's count of writes moves
+ *   wram@K wsrl@K wcount@K           a cell of the RAM (s2b: of site 7; s5a: address 9 of LUT 5; s5b: address 0 of LUT 5) / an output of a shift register changes / the design's count of writes moves
  *   wstat@K winit@K wbit5@K          STAT reads otherwise afterwards / INT_STS records a falling edge of INIT / bit 5 of INT_STS shows
  *   werr@K wdrop@K wtimeout@K        the transfer ends with an error bit / takes PCFG_DONE away / never completes
  *   wctl0@K                          CTL0 reads otherwise afterwards
@@ -362,6 +374,20 @@ static int e_by_far(const void *x, const void *y)
     const struct eplace *a = x, *b = y;
     return (a->far > b->far) - (a->far < b->far);
 }
+
+/* the sixth probe design, s5b (SM_DESIGN=s5b): 64 LUTs whose inputs hang on one another and on the address register.
+   Its cells are the first 64 x 64 of e_cell, and its places those of SM_EMAP. */
+#define F_ID_WORD  0x53354231u                         /* "S5B1" */
+#define F_LUTS     64u
+#define F_INPUTS   6u
+#define F_NOTHING  6u                                  /* an input that hangs on nothing */
+#define F_ONE      0x14u
+#define F_DNA_LOW  0x18u
+#define F_DNA_HIGH 0x1cu
+static int design_f; static uint32_t f_one;
+static unsigned char f_on[F_LUTS][F_INPUTS];           /* 0 to 5 a bit of the register, F_NOTHING, or F_LUTS + x: the output of LUT x */
+static unsigned char f_order[F_LUTS], f_out[F_LUTS];   /* the LUTs, each after all that feed it; what they give now */
+static uint32_t f_dna_low = 0x4E495754u, f_dna_high = 0x00545749u;            /* "TWIN": no board's number */
 /* faults */
 static const char *fault;
 static int fault_at(const char *name, unsigned index)
@@ -588,7 +614,7 @@ static void engine_write(const uint32_t *d, uint32_t count)
     if (fault_at("wother", n_w)) frame_flip(first, 3u, 16u);
     if (fault_at("wnext", n_w))  frame_flip(succ(first), 3u, 16u);
     if (fault_at("wfar", n_w))   frame_flip(succ(succ(first)), 3u, 16u);
-    if (fault_at("wram", n_w))   { if (design_e) e_cell[RAM_DEPTH * 5u + 9u] ^= 1u; else if (design_b) b_ram[7][9] ^= 0x4u; else pl_ram[9] ^= 0x4u; }
+    if (fault_at("wram", n_w))   { if (design_f) e_cell[RAM_DEPTH * 5u] ^= 1u; else if (design_e) e_cell[RAM_DEPTH * 5u + 9u] ^= 1u; else if (design_b) b_ram[7][9] ^= 0x4u; else pl_ram[9] ^= 0x4u; }
     if (fault_at("wsrl", n_w))   pl_srl[3] ^= 0x1u;
     if (fault_at("wcount", n_w)) pl_ram_writes = (pl_ram_writes + 1u) & 0xFFFFu;
     if (fault_at("wstat", n_w))  creg_stat |= 0x00000001u;
@@ -686,7 +712,7 @@ static void dma_execute(uint32_t dlen)
             n_read_dma++;
             if (fault_at("ramdisturb", n_read_dma)) pl_ram[9] ^= 0x4u;
             if (fault_at("bdisturb", n_read_dma)) b_ram[3][9] ^= 0x2u;
-            if (fault_at("edisturb", n_read_dma)) e_cell[RAM_DEPTH * 5u + 9u] ^= 1u;
+            if (fault_at("edisturb", n_read_dma)) e_cell[RAM_DEPTH * 5u + (design_f ? 0u : 9u)] ^= 1u;
             if (fault_at("bit5", n_read_dma)) reg_sts |= STS_SEU_ERR;
             if (bit5_due) { reg_sts |= STS_SEU_ERR; bit5_due = 0; }           /* SM_BIT5=rule: the frames this transfer delivers raise it */
             if (fault_at("short", n_read_dma)) n = dlen > 150u ? 150u : dlen / 2u;
@@ -837,9 +863,48 @@ static uint32_t e_rd(uint32_t off)
     }
 }
 
+/* s5b: what the 64 LUTs give now, each from the cell its six inputs choose. */
+static void f_settle(void)
+{
+    unsigned n, j, y, at, on;
+    for (n = 0; n < F_LUTS; n++) {
+        y = f_order[n];
+        for (at = 0, j = 0; j < F_INPUTS; j++) {
+            on = f_on[y][j];
+            at |= (on < F_INPUTS ? (pl_ram_addr >> on) & 1u : on == F_NOTHING ? 0u : f_out[on - F_LUTS]) << j;
+        }
+        f_out[y] = (unsigned char)((fault_on("fstuck") && y == 13u) ? 1u : e_cell[RAM_DEPTH * y + at]);
+    }
+}
+
+/* s5b: a read of the register at an offset. */
+static uint32_t f_rd(uint32_t off)
+{
+    uint32_t v = 0u, l;
+    f_settle();
+    switch (off) {
+    case PL_ID:       return fault_on("plid") ? F_ID_WORD + 1u : F_ID_WORD;
+    case PL_SCRATCH:  return e_word;
+    case PL_COUNT:    v = pl_count; if (!fault_on("countstuck")) pl_count += 37u; return v;
+    case PL_RAM_ADDR: return pl_ram_addr;
+    case E_DATA:      for (l = 0; l < 32u; l++) v |= (uint32_t)f_out[32u * e_word + l] << l;
+                      return v;
+    case F_ONE:       return (uint32_t)f_out[f_one] << 31 | f_one;
+    case F_DNA_LOW:   return f_dna_low;
+    default:          return (fault_on("fdna") ? 0u : 0x80000000u) | f_dna_high;      /* F_DNA_HIGH */
+    }
+}
+
 uint32_t hal_rd(uint32_t a)
 {
     uint32_t v;
+    if (design_f && a >= PL_BASE && a < PL_BASE + PL_SPAN && !(a & 3u)) {
+        v = f_rd(a - PL_BASE);
+        if (fault_at("plflip", ++n_pl_rd)) v ^= 0x1u;
+        wait_over();
+        printf("R %08x %08x\n", a, v);
+        return v;
+    }
     if (design_e && a >= PL_BASE && a < PL_BASE + PL_SPAN && !(a & 3u)) {
         v = e_rd(a - PL_BASE);
         if (fault_at("plflip", ++n_pl_rd)) v ^= 0x1u;
@@ -902,6 +967,13 @@ void hal_wr(uint32_t a, uint32_t v)
     printf("W %08x %08x\n", a, v);
     if (design_c && a >= PL_BASE && a < PL_BASE + PL_SPAN) { c_wr(a, v); return; }
     if (design_d && a >= PL_BASE && a < PL_BASE + PL_SPAN) { d_wr(a, v); return; }
+    if (design_f && a >= PL_BASE && a < PL_BASE + PL_SPAN) {
+        if (a == PL_BASE + PL_SCRATCH)       e_word = v & 1u;
+        else if (a == PL_BASE + PL_RAM_ADDR) pl_ram_addr = v & (RAM_DEPTH - 1u);
+        else if (a == PL_BASE + F_ONE)       f_one = v & (F_LUTS - 1u);
+        else { printf("VIOLATION write %08x: no register of s5b that is written\n", a); wild(); }
+        return;
+    }
     if (design_e && a >= PL_BASE && a < PL_BASE + PL_SPAN) {
         if (a == PL_BASE + PL_SCRATCH)       e_word = v & (E_WORDS - 1u);
         else if (a == PL_BASE + PL_RAM_ADDR) pl_ram_addr = v & (RAM_DEPTH - 1u);
@@ -1197,17 +1269,46 @@ int main(int argc, char **argv)
             qsort(d_place, n_dplaces, sizeof d_place[0], d_by_far);
         }
         design_e = getenv("SM_DESIGN") && !strcmp(getenv("SM_DESIGN"), "s5a");
-        if (design_e && getenv("SM_EINIT")) {
-            FILE *m = fopen(getenv("SM_EINIT"), "r"); unsigned long long w; unsigned n = 0, a;
+        design_f = getenv("SM_DESIGN") && !strcmp(getenv("SM_DESIGN"), "s5b");
+        if ((design_e || design_f) && getenv("SM_EINIT")) {
+            FILE *m = fopen(getenv("SM_EINIT"), "r"); unsigned long long w; unsigned n = 0, a, luts = design_f ? F_LUTS : E_LUTS;
             if (!m) return 2;
-            while (n < E_LUTS && fscanf(m, "%llx", &w) == 1) {
+            while (n < luts && fscanf(m, "%llx", &w) == 1) {
                 for (a = 0; a < RAM_DEPTH; a++) e_cell[RAM_DEPTH * n + a] = (unsigned char)((w >> a) & 1u);
                 n++;
             }
             fclose(m);
-            if (n != E_LUTS) return 2;
+            if (n != luts) return 2;
         }
-        if (design_e && getenv("SM_EMAP")) {
+        if (design_f) {                                  /* what the inputs hang on, and the order in which the LUTs settle */
+            unsigned y, j, n = 0, placed[F_LUTS] = {0}, more = 1;
+            for (y = 0; y < F_LUTS; y++) for (j = 0; j < F_INPUTS; j++) f_on[y][j] = (unsigned char)j;
+            if (getenv("SM_FNETS")) {
+                FILE *m = fopen(getenv("SM_FNETS"), "r"); char word[16]; unsigned long x;
+                if (!m) return 2;
+                for (y = 0; y < F_LUTS; y++)
+                    for (j = 0; j < F_INPUTS; j++) {
+                        if (fscanf(m, "%15s", word) != 1) { fclose(m); return 2; }
+                        if (!strcmp(word, "z")) { f_on[y][j] = F_NOTHING; continue; }
+                        x = strtoul(word + 1, NULL, 10);
+                        if ((word[0] != 'r' && word[0] != 'l') || !word[1] || x >= (word[0] == 'r' ? F_INPUTS : F_LUTS)) { fclose(m); return 2; }
+                        f_on[y][j] = (unsigned char)(word[0] == 'r' ? x : F_LUTS + x);
+                    }
+                fclose(m);
+            }
+            while (more)                                 /* a LUT is placed once every LUT it hangs on is */
+                for (more = 0, y = 0; y < F_LUTS; y++) {
+                    for (j = 0; !placed[y] && j < F_INPUTS; j++) if (f_on[y][j] >= F_LUTS && !placed[f_on[y][j] - F_LUTS]) break;
+                    if (!placed[y] && j == F_INPUTS) { placed[y] = 1; f_order[n++] = (unsigned char)y; more = 1; }
+                }
+            if (n != F_LUTS) return 2;                   /* nets that go round */
+            if (getenv("SM_DNA")) {
+                unsigned long long d = strtoull(getenv("SM_DNA"), NULL, 16);
+                if (d >> 57) return 2;
+                f_dna_low = (uint32_t)d; f_dna_high = (uint32_t)(d >> 32);
+            }
+        }
+        if ((design_e || design_f) && getenv("SM_EMAP")) {
             FILE *m = fopen(getenv("SM_EMAP"), "r"); unsigned long c, d, e, g, n, x;
             if (!m) return 2;
             for (;;) {
@@ -1218,7 +1319,7 @@ int main(int argc, char **argv)
                 e_place[n_eplaces].far = (uint32_t)c; e_place[n_eplaces].word = (uint32_t)d; e_place[n_eplaces].bit = (uint32_t)e;
                 e_place[n_eplaces].inv = (uint32_t)g; e_place[n_eplaces].first = n_ecells; e_place[n_eplaces].n = (uint32_t)n; n_eplaces++;
                 while (n--) {
-                    if (fscanf(m, "%lu", &x) != 1 || x >= E_LUTS * RAM_DEPTH) { fclose(m); return 2; }
+                    if (fscanf(m, "%lu", &x) != 1 || x >= (design_f ? F_LUTS : E_LUTS) * RAM_DEPTH) { fclose(m); return 2; }
                     e_of[n_ecells++] = (uint16_t)x;
                 }
             }

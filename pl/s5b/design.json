@@ -1,0 +1,359 @@
+{
+ "schema": "probe_design",
+ "schema_version": 1,
+ "name": "s5b",
+ "what": "the probe design of S5.6 (docs/s5_plan.md, section 21): 64 ordinary LUTs at 16 of the sites of s5a, each input on a bit of the address register or on another of the LUTs, read by the design itself through eight registers on M_AXI_GP0; a family of six members that differ in what the LUTs hold. What hangs on what is not said here",
+ "base": "0x40000000",
+ "id": "0x53354231",
+ "registers": {
+  "ID": {
+   "offset": "0x00",
+   "read": "the fixed word",
+   "write": "ignored"
+  },
+  "WORD": {
+   "offset": "0x04",
+   "read": "the number of a word, one bit",
+   "write": "which 32 LUTs a read of LUT_DATA answers for: LUT number 32 x WORD + bit"
+  },
+  "COUNT": {
+   "offset": "0x08",
+   "read": "a counter of FCLK0, free running",
+   "write": "ignored"
+  },
+  "LUT_ADDR": {
+   "offset": "0x0c",
+   "read": "the address, six bits",
+   "write": "the six bits the inputs of the LUTs hang on, where they hang on no LUT"
+  },
+  "LUT_DATA": {
+   "offset": "0x10",
+   "read": "the outputs of the 32 LUTs WORD names",
+   "write": "ignored"
+  },
+  "ONE": {
+   "offset": "0x14",
+   "read": "bits 5 to 0 the number of a LUT, bit 31 what that LUT gives",
+   "write": "the number of the LUT, six bits"
+  },
+  "DNA_LOW": {
+   "offset": "0x18",
+   "read": "bits 31 to 0 of the 57 bits DNA_PORT gave, the first out the highest",
+   "write": "ignored"
+  },
+  "DNA_HIGH": {
+   "offset": "0x1c",
+   "read": "bits 24 to 0: bits 56 to 32 of the 57; bit 31: all 57 are in",
+   "write": "ignored"
+  }
+ },
+ "lut": {
+  "primitive": "LUT6",
+  "cells": 64,
+  "luts_a_site": 4,
+  "pins": {
+   "I0": "A1",
+   "I1": "A2",
+   "I2": "A3",
+   "I3": "A4",
+   "I4": "A5",
+   "I5": "A6"
+  },
+  "lut_number": "4 site + position",
+  "sites": [
+   {
+    "site": 0,
+    "name": "SLICE_X11Y7",
+    "s5a_site": 0,
+    "cells": [
+     "regs/luts/lut0",
+     "regs/luts/lut1",
+     "regs/luts/lut2",
+     "regs/luts/lut3"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 1,
+    "name": "SLICE_X11Y9",
+    "s5a_site": 46,
+    "cells": [
+     "regs/luts/lut4",
+     "regs/luts/lut5",
+     "regs/luts/lut6",
+     "regs/luts/lut7"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 2,
+    "name": "SLICE_X18Y92",
+    "s5a_site": 5,
+    "cells": [
+     "regs/luts/lut8",
+     "regs/luts/lut9",
+     "regs/luts/lut10",
+     "regs/luts/lut11"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 3,
+    "name": "SLICE_X18Y94",
+    "s5a_site": 51,
+    "cells": [
+     "regs/luts/lut12",
+     "regs/luts/lut13",
+     "regs/luts/lut14",
+     "regs/luts/lut15"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 4,
+    "name": "SLICE_X25Y77",
+    "s5a_site": 10,
+    "cells": [
+     "regs/luts/lut16",
+     "regs/luts/lut17",
+     "regs/luts/lut18",
+     "regs/luts/lut19"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 5,
+    "name": "SLICE_X25Y79",
+    "s5a_site": 56,
+    "cells": [
+     "regs/luts/lut20",
+     "regs/luts/lut21",
+     "regs/luts/lut22",
+     "regs/luts/lut23"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 6,
+    "name": "SLICE_X33Y62",
+    "s5a_site": 15,
+    "cells": [
+     "regs/luts/lut24",
+     "regs/luts/lut25",
+     "regs/luts/lut26",
+     "regs/luts/lut27"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 7,
+    "name": "SLICE_X33Y64",
+    "s5a_site": 61,
+    "cells": [
+     "regs/luts/lut28",
+     "regs/luts/lut29",
+     "regs/luts/lut30",
+     "regs/luts/lut31"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 8,
+    "name": "SLICE_X40Y47",
+    "s5a_site": 20,
+    "cells": [
+     "regs/luts/lut32",
+     "regs/luts/lut33",
+     "regs/luts/lut34",
+     "regs/luts/lut35"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 9,
+    "name": "SLICE_X40Y49",
+    "s5a_site": 66,
+    "cells": [
+     "regs/luts/lut36",
+     "regs/luts/lut37",
+     "regs/luts/lut38",
+     "regs/luts/lut39"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 10,
+    "name": "SLICE_X14Y32",
+    "s5a_site": 25,
+    "cells": [
+     "regs/luts/lut40",
+     "regs/luts/lut41",
+     "regs/luts/lut42",
+     "regs/luts/lut43"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 11,
+    "name": "SLICE_X14Y34",
+    "s5a_site": 71,
+    "cells": [
+     "regs/luts/lut44",
+     "regs/luts/lut45",
+     "regs/luts/lut46",
+     "regs/luts/lut47"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 12,
+    "name": "SLICE_X21Y17",
+    "s5a_site": 30,
+    "cells": [
+     "regs/luts/lut48",
+     "regs/luts/lut49",
+     "regs/luts/lut50",
+     "regs/luts/lut51"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 13,
+    "name": "SLICE_X21Y19",
+    "s5a_site": 76,
+    "cells": [
+     "regs/luts/lut52",
+     "regs/luts/lut53",
+     "regs/luts/lut54",
+     "regs/luts/lut55"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 14,
+    "name": "SLICE_X27Y2",
+    "s5a_site": 35,
+    "cells": [
+     "regs/luts/lut56",
+     "regs/luts/lut57",
+     "regs/luts/lut58",
+     "regs/luts/lut59"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   },
+   {
+    "site": 15,
+    "name": "SLICE_X27Y4",
+    "s5a_site": 81,
+    "cells": [
+     "regs/luts/lut60",
+     "regs/luts/lut61",
+     "regs/luts/lut62",
+     "regs/luts/lut63"
+    ],
+    "positions": [
+     "A6LUT",
+     "B6LUT",
+     "C6LUT",
+     "D6LUT"
+    ]
+   }
+  ]
+ },
+ "members": {
+  "names": [
+   "p0",
+   "p1",
+   "p2",
+   "p3",
+   "p4",
+   "p5"
+  ],
+  "rule": {
+   "p<j>": "every LUT holds binary digit j of the address: bit a of its word is bit j of a"
+  },
+  "routed_with": "a word of its own in every LUT, init_of(2^20 + l) of pl/s5b/make_s5b.py, which is no member",
+  "words_file": "pl/s5b/members.tcl",
+  "words_sha256": "f9435f38ea4ee44f4b542682fb2aba298d7207909f4c668e4f15b6ccfde3ba4d"
+ },
+ "sites_chosen": "site 2k is site 5k of s5a and site 2k + 1 its site 5k + 46, k from 0 to 7: two neighbours in each of eight columns (docs/s5_plan.md, section 21), fixed before anything was built",
+ "clock": {
+  "source": "FCLK0 as the boot loader leaves it (50 MHz on 17A6), through a BUFG",
+  "constrained_period_ns": 10.0
+ }
+}

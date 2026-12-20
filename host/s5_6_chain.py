@@ -497,7 +497,7 @@ def main() -> int:
     print(json.dumps({k: v for k, v in brief(state).items() if k != "runs"}, indent=1))
     if state.get("held"):
         print(f"HELD: {state['held']}")
-    if state.get("held_by_part_1"):
+    elif state.get("held_by_part_1"):
         print(f"HELD: no run of part 2 before part 1 stands: {state['held_by_part_1']}")
     if state["state"] == "halted":
         print(f"HALTED — {AFTER_A_HALT}")

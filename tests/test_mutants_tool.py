@@ -225,6 +225,24 @@ class NoSuiteOfTheToolReachesABoard(unittest.TestCase):
                 self.assertFalse(re.search(r"serial\.Serial\(|open\(DEV|/dev/", text), f.name)
 
 
+class TheListAsItStands(unittest.TestCase):
+    """A mutant whose place in its file is gone judges nothing: the tool says STALE and the batch is not clean. A change
+    to a file can move the place of a mutant written long before (2026-12-20: thirty sets more at the end of a dictionary
+    of the run script, and one mutant of S5.4 stood on the two braces that had closed it)."""
+
+    def test_every_mutant_has_its_place_in_its_file_as_the_tool_takes_it(self) -> None:
+        m, texts, gone = tool(), {}, []
+        for path, name, old, new, *which in m.MUTANTS:
+            if path not in texts:
+                f = m.ROOT / path
+                texts[path] = f.read_text() if f.is_file() else None
+            n = -1 if texts[path] is None else texts[path].count(old)
+            if n < (which[0] + 1 if which else 1) or (not which and n != 1):                 # the tool's own rule, in its `one`
+                gone.append((path, name, n))
+        self.assertEqual(gone, [], "(file, mutant, how often its anchor occurs; -1: no such file)")
+        self.assertEqual(len({(path, name) for path, name, *_ in m.MUTANTS}), len(m.MUTANTS), "no two mutants of a file have one name")
+
+
 class TheTestsNearestToAMutant(unittest.TestCase):
     """Section 37 of the S3 plan: a mutant is given the tests nearest to it first, and the whole suite only if those
     let it live."""

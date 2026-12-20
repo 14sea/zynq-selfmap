@@ -307,6 +307,26 @@ class ChainOfPartOne(Chain):
         self.assertEqual((done.returncode, done.stdout.splitlines()[-1], empty.exists()), (0, "part 1: 0 run(s) stored of 6; the chain: go on", False))
         self.assertEqual(subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s5_6_chain.py")], capture_output=True, text=True).returncode, 2)
 
+    def test_the_command_asked_to_go_on_says_what_held_it(self) -> None:
+        import contextlib
+        import io
+        root = Path(scratch_dirs.mkdtemp(prefix="smheld56_")) / "part1"
+
+        def no_board(root: Path, part: int):
+            def run(k: int, out: Path) -> None:
+                raise RuntimeError(f"before {out.name}: no fresh prompt; nothing was run")
+            return run
+        real, argv = C.board_runner, sys.argv
+        C.board_runner, sys.argv = no_board, ["s5_6_chain.py", "--part", "1", "--go", "--dir", str(root)]
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = C.main()
+        finally:
+            C.board_runner, sys.argv = real, argv
+        self.assertEqual((code, out.getvalue().splitlines()[-2:], (root / "run00").exists()),
+                         (1, ["HELD: before run00: no fresh prompt; nothing was run", "part 1: 0 run(s) stored of 6; the chain: go on"], False))
+
     def test_the_command_at_a_halt(self) -> None:
         self.root.mkdir(parents=True)
         (self.root / "run00").write_text("no directory\n")
@@ -617,6 +637,25 @@ class ChainOfPartTwo(Chain):
                          (0, ["HELD: no run of part 2 before part 1 stands: its chain is go on, 0 of 6 runs stored", "part 2: 0 run(s) stored of 24; the chain: go on"], False))
         done = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s5_6_find.py")], capture_output=True, text=True)
         self.assertEqual((done.returncode, done.stdout.strip()), (2, "REFUSED: part 1 does not stand: its chain is go on, 0 of 6 runs stored"))
+
+    def test_the_command_asked_to_go_on_says_once_why_it_is_held_and_asks_for_no_run(self) -> None:
+        if (J.PART_1 / C.FOUND[1]).exists():
+            self.skipTest("part 1 is stored")
+        import contextlib
+        import io
+        empty = Path(scratch_dirs.mkdtemp(prefix="smempty56_")) / "none"
+        asked: list = []
+        real, argv = C.board_runner, sys.argv
+        C.board_runner = lambda root, part: lambda k, out: asked.append(k)                   # no board here: the runner only notes that it was asked
+        sys.argv = ["s5_6_chain.py", "--part", "2", "--go", "--dir", str(empty)]
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = C.main()
+        finally:
+            C.board_runner, sys.argv = real, argv
+        self.assertEqual((code, [line for line in out.getvalue().splitlines() if line.startswith("HELD")], out.getvalue().splitlines()[-1], asked),
+                         (0, ["HELD: no run of part 2 before part 1 stands: its chain is go on, 0 of 6 runs stored"], "part 2: 0 run(s) stored of 24; the chain: go on", []))
 
 
 class TheComparison(unittest.TestCase):

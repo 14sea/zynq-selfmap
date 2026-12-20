@@ -766,9 +766,22 @@ class TheGraph(unittest.TestCase):
         listed = F.graph(*M.model_tables(pins))
         short = F.graph(*tampered(tables, "p3", lambda a, b: b.pop(7)))
         self.assertEqual((whole["whole"], whole["listed"], listed["whole"], bool(listed["listed"]), short["whole"], short["listed"]), (True, [], True, True, False, []))
+        feeds_at_2 = {p[1] for six in NETS for p in [six[2]] if p[0] == "l"}
+        z = next(z for z in sorted(F.reaches(M.as_graph(NETS), 2)[("register", 2)]) if z not in feeds_at_2 and NETS[z][2] == ("r", 2))
+        y2 = next(q for q in sorted(feeds_at_2) if q != z and NETS[q][2] == ("r", 2))
+
+        def looks_like_a_net(a, b):                                                          # LUT z is read turning y2 and nothing of what y2 turns
+            b[z]["outputs_turned_over"] = f"{int(b[z]['outputs_turned_over'], 16) | 1 << y2:016x}"
+        not_back = F.graph(*tampered(tables, "p2", looks_like_a_net))
+        self.assertEqual((not_back["whole"], not_back["listed"], len(not_back["given_back"]["not_given_back"]), whole["given_back"]["not_given_back"]), (True, [], 1, []),
+                         "every input has its one driver, and the graph does not give the readings back")
+        feeds = {p[1] for six in NETS for p in six if p[0] == "l"}
+        pins = [list(six) for six in NETS]; pins[next(y for y in range(64) if y not in feeds)][0] = ("z",)
+        only_listed = F.graph(*M.model_tables(pins))                                         # an input on nothing, of a LUT that feeds nothing: listed, and no reading is otherwise
+        self.assertEqual((only_listed["whole"], len(only_listed["listed"]), only_listed["given_back"]["not_given_back"]), (True, 1, []))
         real = s5_6_chain.found
         try:
-            for found, code in ((whole, 0), (listed, 1), (short, 1)):
+            for found, code in ((whole, 0), (listed, 1), (short, 1), (not_back, 1), (only_listed, 1)):
                 asked: list = []
                 s5_6_chain.found = lambda first, second, found=found: asked.append((first, second)) or found
                 out = io.StringIO()

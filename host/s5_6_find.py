@@ -178,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as e:
         print(f"REFUSED: {e}"); return 2
     print(json.dumps(found, indent=1))
-    return 0 if found["whole"] and not found["listed"] else 1
+    return 0 if found["whole"] and not found["listed"] and not found["given_back"]["not_given_back"] else 1
 
 
 if __name__ == "__main__":

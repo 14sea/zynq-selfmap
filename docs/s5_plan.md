@@ -1228,8 +1228,53 @@ the same 269 among them, took twenty and a half hours).
 **The one run of the whole suite in one process has not been made** on this tree; it is due before a push of changed
 programs and before they go on the board.
 
+### What a review of `5a715ef` found (2026-12-20)
+
+A reviewer read the commit of this section. Four things were wrong, and all four are put right in the commit that adds
+this part; the figures of "Tests and mutants" above are those of `5a715ef` and are left as they were.
+
+- **One mutant of S5.4 had lost its place.** The thirty sets were added at the end of a dictionary of the run script, and
+  the mutant "run s5.4: every run is judged as run 0" stood on the two braces that had closed it. The tool would have said
+  STALE of it and the batch of the run script's mutants would not have come out clean. I had held only the mutants I wrote
+  to their files, not the list. The mutant has its place again, and `tests/test_mutants_tool.py` now holds every mutant of
+  the list to its file by the tool's own rule (a second); on the list as it was committed that test fails.
+- **The graph's command ended with 0 on a graph that does not give the readings back**, where every input had its one
+  driver. "With nothing listed there must be none", this section says above, and the code of the command did not ask.
+  It asks now. `graph.json` had the readings not given back in either case, and the comparison does not go by that code.
+- **The chain of part 2, asked to go on before part 1 stands, said why it is held twice.** Once now.
+- **The README** had the date of the day before and the count of tests of S5.4.
+
+Three tests are new and one was extended; the suite has 2,611, and shared out over eight copies of this tree they all
+pass (2026-12-20, 2,505 s). The mutant list has 5,214: three more of the graph's
+command (28 of the graph) and two more of the chain's (77 of the chains), 334 of S5.6 in all, and 612 of the files changed.
+In a quick screen of mine, as before, of the 105 mutants of the two programs changed, 103 were killed and two of the
+five new ones lived: the tests did not have a graph with an input listed and every reading given back, nor a chain held by
+anything but part 1. Both tests were added and the five were killed. This is not the tool's verdict either, and the one
+run of the whole suite in one process is still to be made.
+
+### The counter over the frames of part 1: a margin, said beforehand
+
+The same reviewer raised this, and it is set down here before any run.
+
+The judge takes a step of the design's counter of more than 16,777,216 (2^24) from one reading to the next as the design
+having begun again, and the run fails. In a run of part 1 the counter is read just before the frames and again just after
+them, so one step spans the reading of all 288 frames (96 reads). No run so far read so many in one state: the most was
+228 (S5.5, run 1), and its largest step was 10,599,965.
+
+Over the 17 stored runs of S5.4 and S5.5 the largest step lies near a line in the frames of a state: 702,216 and 44,196 a
+frame, and no run is further from it than 356,365. Carried on to 288 frames that is 13.43 million, 80% of the limit; with
+the largest distance added, 13.79 million, 82%. (The reviewer, with a line through zero, had 13.1 million and 78%.) For a
+run of part 2, 108 frames a state, it is about 5.5 million, a third of the limit.
+
+**This is a line carried beyond what was measured, and not a measurement.** Nothing was changed for it, neither the list
+nor the limit. Run 0 of part 1 is made alone; its verdict has the figure (`pl.counter_largest_step`), and it is to be set
+beside 13.4 million before the other five are made. A step over the limit would fail that run with "the design began
+again, or its clock is not the one it had" and halt the chain. That would be a false alarm of the judge and not a finding
+about the device; what is done then is the owner's to say, and no run is made again without that word.
+
 ### What is asked of the owner next
 
 Nothing here goes on a card or a board without a word for it. In order: where and when the tool judges the new mutants
-(before part 1); the six bitstreams to the card, in a reader; part 1; the section on bit 5; every mutant of the files
-changed, the run script's among them, before the first write; part 2; the comparison.
+(before part 1); the six bitstreams to the card, in a reader; part 1, run 0 alone and the counter's step read from it; the
+section on bit 5; every mutant of the files changed, the run script's among them, before the first write; part 2; the
+comparison.

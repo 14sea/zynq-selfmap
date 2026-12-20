@@ -1,9 +1,10 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, are not begun**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, are proposed in section 21 and not decided**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
 review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs,
-section 18 the rule for bit 5, section 19 the host side of S5.4 as built, section 20 its runs. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+section 18 the rule for bit 5, section 19 the host side of S5.4 as built, section 20 its runs, section 21 the proposal for
+the pins (S5.6), as it is put to the owner. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -748,3 +749,255 @@ record; the whole suite in one process is due before the stage is closed.
 
 **What is left of S5**: the pins (section 7, S5.6), which are a proposal of their own and not begun; and the grading at the end of the
 stage, which the owner calls for.
+
+## 21. S5.6, the pins: the proposal (2026-12-20; nothing of it is decided, built or on a board)
+
+Section 7 has the outline and my reservation. `docs/roadmap.md`, step 1, has what the owner set on 2026-12-19: the step is
+wanted as the instrument for the later work on routing, and it is to be a measurement that can fail — the judge is not given
+the netlist, what the design holds is committed beforehand and opened for the comparison only, there are controls that must
+come out empty, the result has the cost of an edge, and the design names its die. This section is the proposal for it, as it
+is put to the owner. What is decided comes in a section after it.
+
+### What it is to deliver
+
+1. **A graph found by the device**: for every pin of every probe LUT, what drives it — the output of another probe LUT, or a
+   bit of a register of the design.
+2. **Two counts**, after the graph is committed and held to what the design holds: edges missed, and edges that are not
+   there.
+3. **What an edge costs**, in writes and in board time. A plan for routing needs that number first.
+4. **A design that names its die**: every run record has what `DNA_PORT` read.
+
+### The measurement
+
+**Six members, and in each a LUT tells one of its pins.** In member `p<j>` every probe LUT holds binary digit j of the
+address: its output is what stands at its pin j, whatever stands at the other five. These are the contents of `d0` to `d5`
+of `s5a`.
+
+**The base: the address register at zero.** Then every pin that hangs on the register is zero, so every LUT gives zero, so
+every pin that hangs on a LUT is zero: all pins and all outputs are zero in every member, **whatever the nets are**. The same
+with all six bits at one. Nothing of the netlist is needed to say it, and it is held before anything is written. What it
+rests on is that every pin of a probe LUT hangs on the register or on a probe LUT, and that no net goes round; the design is
+made so, and where it is not so the base readings show it.
+
+**Turning a source.** At the base every LUT stands at address 0. The cell at address 0 of LUT x is turned over by one write:
+x gives one. In member `p<j>` the LUTs that then read otherwise are those whose pin j the net of x reaches — and those whose
+pin j *they* reach, and so on. A second write turns the cell back. A bit of the register is turned by a write to the
+register, without a write to the device.
+
+**Reading the graph.** For pin j of LUT y, take every source — LUT or register bit — whose turning turned y in member
+`p<j>`. Each pin has one driver, so these lie in a row, each turning what the next turns and more; the last of the row is the
+driver. The programs ask for exactly that: the sets one within another, and for each of the pins one driver. A pin with no
+driver found, or with two, or with sets that do not lie so, is in no graph and is listed.
+
+**The same cell in every member.** A LUT is turned at address 0 in all six, so 64 bits of the device are ever written, each
+twelve times.
+
+**Why six members and not fewer.** With one bit of output a LUT answers one question a member. Six digits read the whole
+address the load goes to, so a net on two pins of one LUT reads as those two pins. Four members with a code for each pin
+would save a third of the runs; a net on two pins would then read as "more than one" and not as which. One member alone
+would need the load's cell found by writes, some hundreds for each load.
+
+### The design
+
+`s5b`: **64 probe LUTs at 16 sites of `s5a`**, the sites 5k and 5k + 46 of its rule for k from 0 to 7:
+
+| k | sites | column |
+|---|---|---|
+| 0 | `SLICE_X11Y7`, `SLICE_X11Y9` | odd, beside a column of SLICEM sites |
+| 1 | `SLICE_X18Y92`, `SLICE_X18Y94` | even, in a pair of SLICEL columns |
+| 2 | `SLICE_X25Y77`, `SLICE_X25Y79` | odd, beside SLICEM |
+| 3 | `SLICE_X33Y62`, `SLICE_X33Y64` | odd, beside SLICEM |
+| 4 | `SLICE_X40Y47`, `SLICE_X40Y49` | even, in a pair of SLICEL columns |
+| 5 | `SLICE_X14Y32`, `SLICE_X14Y34` | even, in a pair of SLICEL columns |
+| 6 | `SLICE_X21Y17`, `SLICE_X21Y19` | odd, beside SLICEM |
+| 7 | `SLICE_X27Y2`, `SLICE_X27Y4` | odd, in a pair of SLICEL columns |
+
+- **Why sites of `s5a`**: the same sites, positions and locked pins, so the cells are the ones S5.2 located and S5.3
+  confirmed. A turn that does not follow is then a fault of this step and not of a rule carried to sites it was not measured
+  at. `SLICE_X11Y7` was written whole in S5.4 and four of the others at one cell a LUT; eleven have been read only.
+- **Why two neighbours a column**: by the table the cells at address 0 of the four LUTs of a site lie in one frame and two
+  words, and the two sites of a pair in the same frame. The image lets a run write four addresses and eight words, which is
+  four sites: a run has two of the pairs. Three pairs lie in the upper half of the device and five in the lower.
+- **All 64 LUTs are turned, and all 64 are read.** So every LUT is asked both ways: what it reaches, and what reaches it.
+
+**What the nets are to have**, so that the sample can tell apart what it is asked about. The rule that makes them is in the
+generator, with a seed; about a quarter of the 384 pins hang on LUTs and the others on the register.
+
+- LUTs that feed nothing: at least one in each pair of sites.
+- Nets of one load: within the site; to the neighbour site; to another column of the same half; to the other half.
+- Nets of two, four and eight loads, and one of sixteen, with loads in several columns.
+- A net on two pins of one LUT. A LUT with three of its pins on three LUTs.
+- Rows of three LUTs, one feeding the next: through the same pin number, where the third turns with the second and the
+  reading has to part them; and through different pin numbers, where it must not turn.
+- Three LUTs of which the first feeds the second and the third, and the second the third.
+- Pins on a bit of the register that is not of their own number.
+
+Every pair of LUTs with no net between them is a control that must come out empty: of the 64 × 384 askings some hundred are
+edges, and the others must show nothing.
+
+**The registers**, within the eight offsets of the designs before, so that the image runs it:
+
+| offset | | |
+|---|---|---|
+| 0x00 | `ID` | a word of its own |
+| 0x04 | `WORD` | which 32 of the 64 outputs `LUT_DATA` answers for |
+| 0x08 | `COUNT` | as before |
+| 0x0c | `LUT_ADDR` | the six bits the pins hang on |
+| 0x10 | `LUT_DATA` | 32 outputs |
+| 0x14 | `ONE` | written: the number of a LUT; read: that LUT's output alone |
+| 0x18, 0x1c | `DNA` | the 57 bits `DNA_PORT` gives, shifted out once after the design is loaded, and a bit that says it is done |
+
+`ONE` is there for the prober's sake. What `LUT_DATA` reads after a turn cannot be said beforehand without the nets, so the
+list can only have it recorded. What the turned LUT itself reads can be said: one after the write over, zero after the write
+back. Through `ONE` the list holds that, and **the prober stops at the first write the design does not read**, as it did in
+S5.4. `CHECK` of `s5a` is left out: two words of `LUT_DATA` are all 64.
+
+**The family** as in `s5a`: one placed and routed design, then only the contents of the 64 LUTs are changed, once for each
+member. The build script holds site, position and pins of every LUT, that no LUT was made twice, and that every net is
+routed alike in all six.
+
+**Not proposed: seeing the loads through capture.** A flip-flop behind each LUT, `CAPTUREE2` and readback would see a load
+that has no register to read it, which routing may want one day. It is a step of S3's kind on top of the writes, and the
+flip-flops of these sites are located at the sites of `s3b` only. It is noted for the proposal of the routing project.
+
+### What no program of the finding is given
+
+The nets are in one file of the design, `pl/s5b/nets.json`, written by the generator and committed with the build. It is read
+by the build script, by the bench, by the twin where a test lets the twin stand for this very design, and by the program that
+compares. **The lists, the judge, the program that reads the graph and the chain do not read it**: a test holds that, as tests
+hold the database's names out of the programs. They are given the design's registers, its sites, the members' contents, S5.2's
+table and the census.
+
+In the tests the made-up devices have other nets than `s5b`, drawn anew, and with faults put in: an edge the device does
+not have, an edge that goes elsewhere, a pin that hangs on nothing. The finding is held to each of those.
+
+The comparison is a program of its own and the chain's last part. It runs only where the graph found is in git.
+
+**On what the author knows**, as in section 4: the nets are the author's own, and no claim of ignorance is made. What is
+kept is that no program which finds the graph has them, and that the graph is committed before it is held to them.
+
+### The steps
+
+| part | what | writes | runs | board time, about |
+|---|---|---|---|---|
+| S5.6.0 | host side, design, build, the nets committed; six bitstreams to the card | no | – | the card in a reader |
+| 1 | each member as loaded: the frames of the eight columns whole, the base readings, each bit of the register turned | no | 6 | 15 min |
+| 2 | every LUT turned over and back, in every member | 768 | 24 | 1 h 45 min |
+| 3 | the graph held to the nets | no | – | no board |
+
+Where the numbers come from: a write is five records of 480 words, 2,400 words of the result; the stored runs come back at
+about 615 words a second with about a minute a run beside (run 13 of S5.4: 130,202 words, four and a half minutes). A run of
+part 1 has 96 reads and some 52,000 words; a run of part 2 has 32 writes and 36 reads in each of two states, some 119,000
+words. These are estimates made before anything is built; the as-built section has the numbers of the lists.
+
+**Part 1** reads and writes nothing to the device. It gives: through S5.2's table, what each of the 64 LUTs holds, which must
+be the member's digit — **the table held under a second design**, and which member is loaded taken from the device; that the
+base readings are all zero and all one; which pins follow which bit of the register; the frames as loaded, to which part 2 is
+held; `DNA`. Its first run is made alone, committed and read.
+
+**Part 2**, a run: one member, two pairs of sites, sixteen LUTs. Before: the base readings and the frames. Then LUT after LUT:
+a write over, `ONE` held to one and all 64 outputs recorded; a write back, `ONE` held to zero and all 64 recorded. After: the
+base readings and the frames. Never two cells stand turned over. The frames are the two columns written, whole, and every
+read that delivers a cell of the other LUTs. The judge holds every frame of both states and of the readings A, B and C to
+part 1's, with the one bit that stands turned over; `IDCODE`, `CTL0`, `COR1` as before; `STAT`, `COR0` and `DNA` to run 0 of
+part 1. **A verdict says nothing of edges**: a run passes when every turn was read by the design and nothing else moved in
+the frames. Its first run is made alone, committed and read.
+
+**The writes are of S5.4's kind**: to a cell this project located, of a LUT of the probe design, one bit a write, turned back
+by the next. **The image is not changed** (`0276edae`).
+
+### Bit 5
+
+Part 1 records it. The members of `s5a` read quiet as loaded, and the rule of section 18 says the same of any frame the
+device was loaded with; whether the map can speak for every frame of `s5b` is known when part 1 is in. For part 2 it is
+said beforehand, in a section of its own after part 1 and before any write, as section 18 was: after every read that
+delivers a frame in which a cell stands turned over, and after no other. Other than said is a passing run and a halt.
+
+### What may come out
+
+Part 1:
+
+1. In each member every LUT holds the member's digit by the table, and the base readings are as said. Part 2 can be put to
+   the owner.
+2. A LUT holds otherwise: the table does not hold under this design, or the build is not what was asked for. A halt, and no
+   write.
+3. A base reading is not all zero or all one: a pin hangs on something the method does not turn. A halt, and no write.
+
+Part 2:
+
+4. All 384 turns are read — 64 LUTs in six members —, nothing else moves, and each of the 384 pins has one driver: the
+   graph, label half-open.
+5. A turned LUT does not read turned: the prober stops there.
+6. Reading C is not what was sent, or another frame moved: the prober stops, or the judge fails the run.
+7. The turns are read, and a pin has no driver, or two, or the sets do not lie one within another: no halt; the pin is
+   listed, and the graph is without it.
+8. Bit 5 other than said, or `STAT`, `COR0` or `DNA` other than in run 0 of part 1: a passing run and a halt; going on is
+   the owner's to say.
+
+After 5 or 6 the board is switched off and on by hand, and nothing is run again.
+
+Part 3:
+
+9. The graph is the design's: none missed, none that is not there.
+10. It is not: each difference is listed with the readings it comes from. Whether the instrument or the build is at fault
+    is then looked into; nothing is changed afterwards to make the two agree, and no run is made again for it.
+
+### What it will cost, and what an edge costs
+
+- **768 writes in 24 runs, two hours of board time with part 1**, and six bitstreams of two megabytes on the card.
+- **For one net, where it ends at all 64 LUTs and all their pins: twelve writes**, two in each member, about fifty seconds of
+  results. **For one net at one pin number: two writes** under one member, about eight seconds. Loading a member and the
+  frames around the writes come to it, some two minutes a run.
+- The result will give these as measured, for each run.
+
+### What S5.6 will not show
+
+- A routing bit, or anything of the fabric that the design did not put there: the graph is the netlist of our own design,
+  read back from the device. My reservation of section 7 stands. What the step is for is that the instrument is tried,
+  against a graph it was not given, before routing needs it.
+- A load that is no probe LUT with a register behind it; the second output of a LUT; a net driven by anything but a probe
+  LUT or the register.
+- A pin at any state but the base: every edge is seen with all other pins at zero.
+- Sites other than sixteen of those S5.2 measured; a second die.
+
+### What has to be built
+
+1. `pl/s5b`: the generator (sites, nets, members, constraints, description, `nets.json`), the register file with `ONE` and
+   `DNA`, the bench, the build script with its checks. The bench needs Vivado's model of `DNA_PORT`, which the server and a
+   Colab machine do not have yet.
+2. The twin: a design of 64 LUTs whose nets a test chooses, `ONE`, `DNA`, and the faults named above.
+3. `host/s5_6_states.py` (the lists of both parts), `host/s5_6_judge.py`, `host/s5_6_find.py` (the graph, from the stored
+   runs alone), `host/s5_6_chain.py`, `host/s5_6_compare.py`; a schema for the graph; thirty sets in the run script.
+4. Tests and mutants of all of it. The run script is changed again, so its 269 older mutants are judged again with the new
+   ones: the last such batch, 448, took twenty and a half hours with eight jobs on the owner's machine.
+
+### For the owner
+
+1. **Six members, one pin a member; every LUT turned at address 0 by a write, every register bit by the register.**
+   *(Recommended.)* *The other ways:* four members with a code for each pin — sixteen runs for twenty-four, and a net on two
+   pins of one LUT is no longer read as which two; or at the base of all ones as well — twice the writes, for the other
+   direction of every turn.
+2. **`s5b`: 64 LUTs at sixteen sites of `s5a`, two neighbours in each of eight columns.** *(Recommended.)* *The other ways:*
+   32 LUTs, an hour, and few of each kind of net; 128 LUTs, four hours; or sites `s5a` does not have, by the rule of S5.2 —
+   that would try the rule where it was not measured, and a turn that does not follow would then have two causes. The rule
+   is held to all sites in S6.
+3. **The kinds of nets as listed**, about a quarter of the pins on LUTs, the rule and its seed in the generator, `nets.json`
+   committed with the build and before any run.
+4. **The loads are read through the design's registers**, and not through capture. *(Recommended; capture is noted for the
+   routing project.)*
+5. **`ONE`**, so that the prober itself stops at a write the design does not read. *(Recommended.)* *The other way:* the
+   register file of `s5a` as it is, and the judge alone sees it after the run.
+6. **`DNA_PORT` in two registers, and its 57 bits stored as read.** The repository is public, and the number is the die's
+   own. *(Recommended: as read — a second board is told from this one by it, and a reader can see that.)* *The other way:*
+   only a hash of it in the records.
+7. **Part 1, which only reads, before any write**; the first run of each part alone, committed, then read.
+8. **Words for the board, one a part**: the card (in a reader, *recommended*); part 1; part 2. The rule for bit 5 in part 2
+   is set down between the two.
+9. **One round of building**, both parts and the comparison together, then one review by the owner's reader if the owner
+   wants one. *(Recommended: the two parts share nearly all of the host side.)*
+10. **Mutants**: the new ones before part 1 goes on the board; every one of the files changed, the run script's 269 among
+    them, before the first write — as in section 11. Where they run, and whether the machine will be moved meanwhile, is
+    asked when the list is known; it is about a day.
+11. **Nothing of S5.6 is graded against the database**: its answer is held to the design's own nets, in part 3. The grading
+    of S5 is step 2 of the roadmap and waits for the owner's word as before.
+12. **The image is not changed**; if it has to be, the owner hears of it first.

@@ -9,7 +9,7 @@ the author's and not a decision, it says so.
 
 | | step | what it is for | state |
 |---|---|---|---|
-| 1 | S5.6, the pins | the connections between LUTs, seen through their pins; the instrument for the later work on routing | the proposal is the next thing to write |
+| 1 | S5.6, the pins | the connections between LUTs, seen through their pins; the instrument for the later work on routing | proposed on 2026-12-20 (`docs/s5_plan.md`, section 21); not decided |
 | 2 | Grading of S5 | the table and the rule of S5 against prjxray-db | when the owner calls for it |
 | 3 | Block RAM | the last of the memory-like bits of the proposal, section 2 | not planned in detail |
 | 4 | A second EBAZ4203 | whether what `17A6` gave holds on another die | not planned in detail |

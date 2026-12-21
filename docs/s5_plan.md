@@ -1,4 +1,4 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21); part 2 has not been run**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
@@ -1402,7 +1402,81 @@ it, by the run script and by the chain, and two of the chain's command — **and
 they kill would now live. They are to be given a directory of their own instead of the stored one. That is a change of
 tests, and it is not made while the board waits.
 
-### What is asked of the owner next
+### Part 2 on the board: twenty-four of twenty-four (2026-12-21)
 
-Nothing here goes on a board without a word for it. In order: the word for part 2 (24 runs, 32 writes each, about an
-hour and forty minutes; its run 0 alone); the comparison.
+On the owner's word of the same day for part 2, with the serial adapter alone attached to the host.
+
+**Run 0 alone**, 08:40:46Z to 08:44:50Z: the run script says PASS and the chain "go on". It was committed as stored
+(`575bc7a`) before its verdict was read. Then runs 1 to 23, 08:50:28Z to 10:24:53Z, with no halt; they and the graph the
+chain wrote at its end were committed as stored (`2c4de1f`) when nothing of them had been read but the chain's own lines.
+A run took 243 to 252 seconds from before its reset until its result was back; all 24 took 5,865 seconds.
+
+**All 24**: PASS, with no problem listed. **768 writes; each of the 64 LUTs was turned over at address 0 and turned back
+under each of the six members, 384 turns, and the design read every one of them** at the LUT that was written. Each
+write's stream is the plan's, and what was read back after it is what was sent. Of the frames the runs read
+— 108 a state, two states a run — no bit is other than it must be: nothing moved but the cell written. The die's
+number read `160b5c163258854` at every reading, `STAT` `0x46107ffc` (and after each of the 768 writes) and `COR0` `0x02003fe5`, as in part 1
+and under `s2a`. No edge of `INIT` was seen.
+
+**Bit 5.** The rule of section 18, as the judge has it, said for each run the 48 records after which the bit would show.
+It showed after those 48 and after no other, in all 24 runs: 1,152 said, 1,152 shown, none shown where it was said not to,
+none missing, none of which nothing was said. It was cleared each time and never stood after the clearing. The map
+applied to the frames as the records read them (168 records a run, 4,032 in all) says the same of every one.
+
+**The counter.** Its largest step lies from 5,583,102 to 5,622,663, which is 33.5% of the limit. Said beforehand: about
+5.5 million. It never stood.
+
+### The graph, and the comparison: the graph is the design's (2026-12-21)
+
+**What was found**, from the tables of both parts and nothing else (`evidence/s5_6b_17A6/graph.json`): the graph is whole.
+All 384 inputs have a driver: **92 hang on the output of another of the LUTs and 292 on a bit of the register; none is
+listed.** The program made all 26,496 readings again from the graph alone — for each member, each source and each LUT,
+whether the LUT turns — and none came out otherwise; 503 of them are turns.
+
+Of the graph as found, counted from it and from the sites of the LUTs: 46 of the 64 LUTs drive another and 18 drive
+none; 32 of the 46 have one load, 8 have two, 3 have four, 2 have eight and one has sixteen. Of the 92 edges, 5 stay in
+their site, 9 go to another site of the same column, and 78 go to another of the eight columns; 34 cross between the
+lower and the upper half of the device (rows below 50 and from 50). An input was seen through at most three LUTs before a bit of the register (5 of
+them; 17 through two, 70 through one). Of the 292 inputs on the register, 34 hang on a bit of another number than their
+own.
+
+**The comparison** (`host/s5_6_compare.py`, run once, after the graph was in git; `evidence/s5_6b_17A6/comparison.json`).
+The nets were last changed in `5a715ef` (2026-12-20), the graph in `2c4de1f`; the program finds the nets in git before
+the graph.
+
+| | |
+|---|---|
+| inputs alike | 384 of 384 |
+| nets of the design the graph does not have (missed) | 0 |
+| nets of the graph the design does not have (not there) | 0 |
+| inputs on the register that the graph has otherwise | 0 |
+| controls: askings | 26,496 |
+| of them the nets say nothing turns | 25,993, and none read anything |
+| of them the nets say a turn | 503, and none read nothing |
+
+**So the first of the five outcomes of "What may come out": the graph is the design's, nothing listed, every control as
+the nets say.**
+
+**What an edge cost, as measured.** For one net, where it ends at every input of every one of the 64 LUTs: twelve writes,
+two under each member, as said. For one net at one input number: two writes. A write with everything around it — the
+reset, the member loaded, the frames read before and after, the result brought back — came to 7.64 seconds, so twelve
+writes to 92 seconds of board time where the runs are made as here, 32 writes to a run. Section 21 said two hours of
+board time with part 1; it was 6,628 seconds, an hour and fifty minutes (763 for part 1, 5,865 for part 2).
+
+**What this shows, and what it does not.** On this die and in this design, turning a LUT over through the configuration
+port and reading the other LUTs through the design's own registers finds where its output ends, at all 64 LUTs and all
+six of their inputs, with no edge missed and none that is not there, across sites, columns and the two halves of the
+device. It does not show by what wires a net goes: nothing of the routing is read. It says nothing of a load that is no
+probe LUT, of the second output of a LUT, or of an input at a state other than the base. The author wrote the design and
+its nets, as section 21 says; what is kept is that no program of the finding has them and that the graph was committed
+before it was held to them. One die, one design.
+
+### What is still to do for S5.6, and what is asked of the owner
+
+Nothing of S5.6 remains for the board. On the host, by the owner's word ("the tests are mended afterwards"): the four
+tests that do not run where part 1 is stored are given a directory of their own; a `RESULT.md` for each of the two
+directories of evidence and a test that takes the stored chains and the graph again (`tests/test_board_evidence.py`),
+as S5.4 has; then the mutants those changes touch, by the rules above. The whole suite in one process is not due for
+this: no program has changed since `5d43105`.
+
+Asked of the owner: the push of what is committed since `c3131a4`.

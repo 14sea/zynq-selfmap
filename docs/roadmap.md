@@ -9,7 +9,7 @@ the author's and not a decision, it says so.
 
 | | step | what it is for | state |
 |---|---|---|---|
-| 1 | S5.6, the pins | the connections between LUTs, seen through their pins; the instrument for the later work on routing | agreed on 2026-12-20 as proposed (`docs/s5_plan.md`, section 21); the design and the host side are built (section 22); part 1 on the board on 2026-12-21, six of six; part 2 not run |
+| 1 | S5.6, the pins | the connections between LUTs, seen through their pins; the instrument for the later work on routing | agreed on 2026-12-20 as proposed (`docs/s5_plan.md`, section 21); the design and the host side are built (section 22); both parts on the board on 2026-12-21 (6 and 24 runs, all passing, 768 writes); the graph found is the design's: 384 of 384 inputs alike, no edge missed, none that is not there; one net costs twelve writes, 92 seconds of board time; the closing of its tests and records is still to do |
 | 2 | Grading of S5 | the table and the rule of S5 against prjxray-db | when the owner calls for it |
 | 3 | Block RAM | the last of the memory-like bits of the proposal, section 2 | not planned in detail |
 | 4 | A second EBAZ4203 | whether what `17A6` gave holds on another die | not planned in detail |

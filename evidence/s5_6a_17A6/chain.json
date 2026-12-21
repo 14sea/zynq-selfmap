@@ -1,0 +1,41 @@
+{
+ "step": "s5_6",
+ "part": 1,
+ "runs_planned": 6,
+ "runs": [
+  {
+   "dir": "run00",
+   "run": 0,
+   "set": "s5_6_p0",
+   "problems": [
+    "the run record does not show one load of the declared design and, after it, one start of the prober",
+    "the prober was not started",
+    "the run script stopped: 'md.l f800700c 1': bit 2 (PCFG_DONE) set (read a802000a)",
+    "the run script's verdict is FAIL: [\"'md.l f800700c 1': bit 2 (PCFG_DONE) set (read a802000a)\"]",
+    "the card copy was not verified",
+    "there is no stored result"
+   ],
+   "decision": "halt"
+  }
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_bytes": 23940,
+  "image_crc32": "2f3c6224",
+  "image_sha256": "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "2cd496a8",
+  "design_sha256": "47afea9a8a8b166dcba477722244f10f04b17297e32394e1d7896f6cc7da5b3a"
+ },
+ "state": "halted",
+ "why": [
+  "run00: the run record does not show one load of the declared design and, after it, one start of the prober",
+  "run00: the prober was not started",
+  "run00: the run script stopped: 'md.l f800700c 1': bit 2 (PCFG_DONE) set (read a802000a)",
+  "run00: the run script's verdict is FAIL: [\"'md.l f800700c 1': bit 2 (PCFG_DONE) set (read a802000a)\"]",
+  "run00: the card copy was not verified",
+  "run00: there is no stored result"
+ ],
+ "after_a_halt": "if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)"
+}

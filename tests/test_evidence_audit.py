@@ -28,7 +28,8 @@ EVIDENCE = ROOT / "evidence"
 # adapter dropped off the host; each of those results was taken from the card afterwards and is kept beside the run.
 # The fifth was set aside when the console lost characters before anything could be pulled: there is no result.
 RECOVERED = {"fifo_rate_17A6_2026-11-14/rate1_run01", "fifo_rate_17A6_2026-11-14/ratep_run03", "s1b1_17A6_2026-11-14/run1", "s1b1_17A6_2026-11-14/run2"}
-NEVER_PULLED = {"s1b3_17A6_2026-11-17/halted_at_run51/run51", "s2_2_17A6_2026-11-22/halted_at_run01/run01"}
+# The run of S5.6 stopped before the prober was started: U-Boot did not configure the PL (2026-12-21). There was nothing to pull.
+NEVER_PULLED = {"s1b3_17A6_2026-11-17/halted_at_run51/run51", "s2_2_17A6_2026-11-22/halted_at_run01/run01", "s5_6a_17A6/run00"}
 # Stored verdicts that are the judges' words of their day: the judges were given more to say afterwards (where the
 # polling variable lay and what the polling loop was, 2026-11-15; the words of a record, 2026-11-14) and the stored
 # files were left as they were. Directory: how many of its runs. PASS or FAIL is the same in every one of them.
@@ -141,7 +142,7 @@ class TheParametersARunWasGiven(unittest.TestCase):
 class EveryStoredRun(unittest.TestCase):
     def test_how_many_there_are_and_which_have_no_result(self) -> None:
         a = audit()
-        self.assertEqual(len(a), 409)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a; the two runs of S3.1, under s3a; the nineteen runs of S3.2; the run of S3.3; the nineteen runs of S3.4, part 1, and the two of part 2; the first run of S4.4c made again with the image of round 2 of S4.4e (2026-12-14); the run on the second frame (2026-12-14); the first run of round 2's six for the places (2026-12-14), and the five after it (2026-12-14); the sixteen runs of S5.1, the thirty of S5.2 and the eight of S5.3 (2026-12-16); the three of S5.5 (2026-12-17); the fourteen of S5.4 (2026-12-19)
+        self.assertEqual(len(a), 410)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a; the two runs of S3.1, under s3a; the nineteen runs of S3.2; the run of S3.3; the nineteen runs of S3.4, part 1, and the two of part 2; the first run of S4.4c made again with the image of round 2 of S4.4e (2026-12-14); the run on the second frame (2026-12-14); the first run of round 2's six for the places (2026-12-14), and the five after it (2026-12-14); the sixteen runs of S5.1, the thirty of S5.2 and the eight of S5.3 (2026-12-16); the three of S5.5 (2026-12-17); the fourteen of S5.4 (2026-12-19); and run 0 of S5.6, part 1, of 2026-12-21, which stopped at the load and has no result
         self.assertEqual({k for k, v in a.items() if v["result"] is None}, NEVER_PULLED)
         self.assertEqual({k for k, v in a.items() if v["result"] is not None and not v["own_result"]}, RECOVERED)
         for k in RECOVERED | NEVER_PULLED:

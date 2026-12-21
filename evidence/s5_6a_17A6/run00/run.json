@@ -1,0 +1,78 @@
+{
+ "stage": "s5_6_p0",
+ "steps": [
+  {
+   "n": 1,
+   "what": "prompt",
+   "cmd": "version",
+   "reply": "version\r\nU-Boot 2026.04-rc5-dirty (Aug 01 2026 - 15:00:50 +0100)\r\n\r\narm-linux-gnueabihf-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\r\nGNU ld (GNU Binutils for Ubuntu) 2.42\r\nZynq> "
+  },
+  {
+   "n": 2,
+   "what": "cache off (the verified run had it off; the prober refuses otherwise)",
+   "cmd": "dcache off",
+   "reply": "dcache off\r\nZynq> "
+  },
+  {
+   "n": 3,
+   "what": "cache state",
+   "cmd": "dcache",
+   "reply": "dcache\r\nData (writethrough) Cache is OFF\r\nZynq> "
+  },
+  {
+   "n": 4,
+   "what": "status before the PL load",
+   "cmd": "md.l f800700c 1",
+   "reply": "md.l f800700c 1\r\nf800700c: a802000a                             ....\r\nZynq> "
+  },
+  {
+   "n": 5,
+   "what": "clear the sticky PCFG_DONE bit so that the load is seen as an edge (as the verified run did)",
+   "cmd": "mw.l f800700c 00000004 1",
+   "reply": "mw.l f800700c 00000004 1\r\nZynq> "
+  },
+  {
+   "n": 6,
+   "what": "status after the clear",
+   "cmd": "md.l f800700c 1",
+   "reply": "md.l f800700c 1\r\nf800700c: a802000a                             ....\r\nZynq> "
+  },
+  {
+   "n": 7,
+   "what": "the PL design (2083859 bytes, sha256 47afea9a\u2026) from the card; by YMODEM if the card does not have it",
+   "cmd": "fatload mmc 0:1 04000000 s5b_p0.bit",
+   "reply": "fatload mmc 0:1 04000000 s5b_p0.bit\r\n2083859 bytes read in 458 ms (4.3 MiB/s)\r\nZynq> "
+  },
+  {
+   "n": 8,
+   "what": "the design in RAM is the file, whichever way it came",
+   "cmd": "crc32 04000000 1fcc13",
+   "reply": "crc32 04000000 1fcc13\r\ncrc32 for 04000000 ... 041fcc12 ==> 2cd496a8\r\nZynq> "
+  },
+  {
+   "n": 9,
+   "what": "configure the PL",
+   "cmd": "fpga loadb 0 04000000 1fcc13",
+   "reply": "fpga loadb 0 04000000 1fcc13\r\n  design filename = \"s5b_top;UserID=0XFFFFFFFF;Version=2025.2;SW_CRC=4451f44a\"\r\n  part number = \"7z010clg400\"\r\n  date = \"2026/12/20\"\r\n  time = \"08:53:54\"\r\n  bytes in bitstream = 2083740\r\nzynq_dma_xfer_init: Timeout wait for INIT to clear\r\nCommand 'loadb' failed: Error 1\r\nZynq> "
+  },
+  {
+   "n": 10,
+   "what": "status after the load",
+   "cmd": "md.l f800700c 1",
+   "reply": "md.l f800700c 1\r\nf800700c: a802000a                             ....\r\nZynq> "
+  }
+ ],
+ "problems": [
+  "'md.l f800700c 1': bit 2 (PCFG_DONE) set (read a802000a)"
+ ],
+ "replies_not_whole": [],
+ "card_file": "sb28dba1.bin",
+ "started": "2026-12-21T07:56:17+0000",
+ "cor1": {
+  "word": "00000000",
+  "from": "evidence/s4_0_17A6/run/verdict.json"
+ },
+ "pl_source": "card",
+ "stop": "'md.l f800700c 1': bit 2 (PCFG_DONE) set (read a802000a)",
+ "verdict": "FAIL"
+}

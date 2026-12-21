@@ -1,0 +1,51 @@
+
+<<TX b'\x03'>>
+<INTERRUPT>
+Zynq> 
+<<TX b'version\r'>>
+version
+U-Boot 2026.04-rc5-dirty (Aug 01 2026 - 15:00:50 +0100)
+
+arm-linux-gnueabihf-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Zynq> 
+<<TX b'dcache off\r'>>
+dcache off
+Zynq> 
+<<TX b'dcache\r'>>
+dcache
+Data (writethrough) Cache is OFF
+Zynq> 
+<<TX b'md.l f800700c 1\r'>>
+md.l f800700c 1
+f800700c: a802000a                             ....
+Zynq> 
+<<TX b'mw.l f800700c 00000004 1\r'>>
+mw.l f800700c 00000004 1
+Zynq> 
+<<TX b'md.l f800700c 1\r'>>
+md.l f800700c 1
+f800700c: a802000a                             ....
+Zynq> 
+<<TX b'fatload mmc 0:1 04000000 s5b_p0.bit\r'>>
+fatload mmc 0:1 04000000 s5b_p0.bit
+2083859 bytes read in 458 ms (4.3 MiB/s)
+Zynq> 
+<<TX b'crc32 04000000 1fcc13\r'>>
+crc32 04000000 1fcc13
+crc32 for 04000000 ... 041fcc12 ==> 2cd496a8
+Zynq> 
+<<TX b'fpga loadb 0 04000000 1fcc13\r'>>
+fpga loadb 0 04000000 1fcc13
+  design filename = "s5b_top;UserID=0XFFFFFFFF;Version=2025.2;SW_CRC=4451f44a"
+  part number = "7z010clg400"
+  date = "2026/12/20"
+  time = "08:53:54"
+  bytes in bitstream = 2083740
+zynq_dma_xfer_init: Timeout wait for INIT to clear
+Command 'loadb' failed: Error 1
+Zynq> 
+<<TX b'md.l f800700c 1\r'>>
+md.l f800700c 1
+f800700c: a802000a                             ....
+Zynq> 

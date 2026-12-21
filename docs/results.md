@@ -3,7 +3,7 @@
 This file contains the results of each stage in more detail than `README.md`.
 Until 2026-12-14, this text was in `README.md`. It is here without change, but for the headings of the part about S4, the division of that part into paragraphs, and the notes that have a date.
 The record of each step, with all its numbers, is in the plan of its stage (`docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`).
-This file does not contain the results of the steps of S5. They are in `docs/s5_plan.md`. The grading of S5 is below.
+The results of S5 and its grading were added on 2026-12-21. The record of S5 is `docs/s5_plan.md`.
 
 ## Results of S1b
 
@@ -138,3 +138,43 @@ S4.4e — every place of the shift registers, from the write side — was propos
 ### The write streams
 
 Until S4.1 (2026-12-05), no program of this project wrote to the configuration memory; S4.1 to round 1 of S4.4e sent 1,547 write streams (3, 4 and 1,024 in S4.1 to S4.3; 36 in S4.4a — 32 in the eight runs of the pass and 4 in a first run that was set aside — 8 in S4.4b, 6 in S4.4c, of which the 2 to inverted places of the shift registers left the frame as it was, 2 in S4.4d, and 464 in round 1 of S4.4e), each to a frame in which S2 found cells; a stream of S4.3, S4.4a or S4.4e for the last frame of its column carries the first frame of the next column too, unchanged. *2026-12-14:* round 2 of S4.4e sent 286 more, 1,833 in all: 2 in the run of S4.4c made again, 4 in the run on the second frame, and 280 in the six runs for the places, of which the 256 to inverted places left the frame as it was. Of those 4, two carried their second frame with one bit turned over — the only streams of the project whose second frame was not sent as read — and the device did not write it (`docs/s4_plan.md`, section 74). In S3, a capture in the design (`CAPTUREE2`) caused the device to write the state of the flip-flops into configuration memory cells. The prober sent no frame and no write command for this (`docs/s3_plan.md`, section 3).
+
+## Results of S5
+
+S5 was closed on 2026-12-21. The record of each step is in `docs/s5_plan.md`, and each directory `evidence/s5_*` has a file `RESULT.md`.
+
+### S5.1 to S5.3: the position of each cell
+
+The contents of an ordinary LUT are in the bitstream, and the design cannot change them. The design `s5a` has 512 LUTs at 128 SLICEL sites and 33 members. The members are different only in the contents of the LUTs.
+
+- Each of the 32,768 cells has one position (`evidence/s5_2_17A6/table.json`).
+- One rule gives the positions at all 128 sites (`evidence/s5_2_17A6/rule.json`).
+- A member that was not used to make the table confirmed all the positions (S5.3).
+- The prediction made before the runs was correct in six parts and incorrect in one: the sequence of the four frames of a LUT.
+- In each frame with cells, bits 0 to 12 of word 50 change with the cells. They are not cells.
+
+### S5.5 and S5.4: writes
+
+- S5.5 (2026-12-17): 44 cells of LUT RAM at 11 sites, 88 writes. Each time, the design read the change at that cell, and no other bit that the prober read changed.
+- S5.4 (2026-12-19): 344 cells of SLICEL LUTs at 23 sites, 688 writes. One site was written at all its 256 cells. Each time, the design read the change at that cell, and no other bit that the prober read changed.
+
+### Bit 5 of the status
+
+- The thirteen bits of word 50 are a check of the contents of a frame. The project calculated the relation from the frames that the device gave (`docs/s5_plan.md`, section 18).
+- The bit shows after a read of a frame in which the thirteen bits are not correct for the contents.
+- The bit was predicted for each read before the runs of S5.4. The prediction was correct at all 5,231 records: the bit showed after 1,062 of them and after no other.
+- In the part of S5.6 that writes, the prediction was correct at all 4,032 records. The bit showed after 1,152 of them and after no other.
+- This is known for block type 0 only.
+
+### S5.6: the connections between LUTs
+
+The design `s5b` has 64 LUTs at 16 sites in eight columns. Each of the 384 inputs is connected to the output of another LUT or to a bit of a register. In member `p0` each LUT gives the value at its first input, in `p1` the value at its second input, and so on to `p5`.
+
+- Part 1, six runs without a write: each LUT contains what its member loaded.
+- Part 2, 24 runs: 768 writes. Each LUT was changed and restored in each member. The design read each of the 384 changes.
+- A program found the driver of each input from these readings alone: 92 inputs are connected to LUTs and 292 to the register. No program that finds the graph reads the nets of the design.
+- The graph was committed. Then it was compared with the nets of the design, which were committed before the runs. All 384 inputs agree. No net was missed, and no net was found that the design does not have.
+- 26,496 control readings: 25,993 where the nets say that no LUT changes, and none changed; 503 where the nets say that a LUT changes, and each changed.
+- For one net, 12 writes show where it ends at all the LUTs. They take approximately 92 seconds on the board. The full step took 1 hour and 50 minutes on the board.
+- The first start of part 1 stopped when U-Boot loaded the design. Nothing was written. The record of that run is kept (`evidence/s5_6a_17A6/halted_at_run00/`).
+- The method does not show the wires of a net. It was done on one board and with one design that the author made.

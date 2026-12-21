@@ -1,10 +1,10 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured; the owner closed S5 on 2026-12-21, section 27**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
 review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs,
 section 18 the rule for bit 5, section 19 the host side of S5.4 as built, section 20 its runs, section 21 the proposal for
-the pins (S5.6), as it was put to the owner, section 22 the decision and S5.6.0 as built. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+the pins (S5.6), as it was put to the owner, section 22 the decision, S5.6.0 as built and its runs, section 23 the proposal for the grading, section 24 what the owner decided of it, section 25 the grader as built, section 26 the grade, and section 27 the close. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -1736,3 +1736,43 @@ measured of them from here on says so, the second die's part "from nothing" firs
 **S5 is the owner's to close.** Its steps are all on the board and stored, its descriptions are graded, the mutants of
 every program of it are judged, and the whole suite has passed in one process on its programs as they stand. What S5
 did not show is in section 9, and of the pins in section 22: no site beyond the 128 but by a rule, no routing, one die.
+
+## 27. S5 closed (the owner, 2026-12-21)
+
+**The owner, 2026-12-21**: S5 may be closed. The documents were to be read through once more and brought up to date
+before the push, and block RAM is next, in a proposal of its own.
+
+**What S5 leaves**, each with its record:
+
+| | | where |
+|---|---|---|
+| the cells of ordinary LUTs | 32,768 cells of 512 LUTs at 128 SLICEL sites, one place each | `evidence/s5_2_17A6/table.json`; sections 13 to 15 |
+| the rule | one rule gives the place at all 128 sites; it speaks of 2,772 sites that were not measured, and is not graded there | `evidence/s5_2_17A6/rule.json`; section 14 |
+| the cells take a write | 44 cells of LUT RAM at 11 sites and 344 cells of SLICEL LUTs at 23 sites, 776 writes, each read by the design | sections 17 and 20 |
+| bit 5 of the status | shows after a read of a frame whose thirteen check bits are not what its content gives; said beforehand for the 9,263 records of S5.4 and of the writing part of S5.6, and right at each | sections 18, 20 and 22 |
+| the pins | the connections of 64 LUTs of a second design, found through 768 writes: 384 of 384 inputs as the design's nets have them | `evidence/s5_6b_17A6/graph.json`, `comparison.json`; section 22 |
+| the grade | nothing differs at the 32,768 cells | `evidence/s5_grade_2026-12-21/`; section 26 |
+| the count | 62,960 of 16,625,408 bits located by measurement | `host/located.py`; section 25 |
+
+**What S5 did not show** stands as sections 9 and 22 have it, and with the grading: the rule is not held to the database
+at a site that was not measured (S6); the map of the check bits is not held to any published formula, and what the
+device computes is not said; the graph is that of one design the author made, on one die; the wires of a net are not
+found, only its ends; nothing of block type 1 is located.
+
+**Handed on.**
+
+- To the step for block RAM: no proposal is written, and nothing of it is agreed. `proposal.md`, section 10, has the
+  risk as the documents give it: reading the content of block RAM is said to disturb a design that uses it. The 1,280
+  frames of block type 1 have been read whole (S1b); no design of this project has a block RAM in it. Bit 5 is known
+  for block type 0 only.
+- To the second board: what the author has seen of the database by now — the frame addresses, the places of LUT RAM,
+  of shift registers, of flip-flops, and since this grading of the LUTs of SLICEL sites — is said where that board's
+  part "from nothing" is written.
+- To S6: the rule of S5 at the 2,772 sites not measured, held to the database; the count of what is located, made again.
+
+**The documents, read through for the close.** Brought up to date: `README.md` (the row of S5, a summary of S5 like
+that of S4, the six designs, how long the tests take now), `proposal.md` (where the work stands; the *Status* of S5 in
+the table of stages, of the measure of coverage, and of bit 5 at the risks), `docs/results.md` (the results of S5, which
+it did not have), `docs/roadmap.md`. Nothing of a program or a test was changed for the close, and the whole suite was
+not run again: the tool's run of section 26 is on the programs as they stand.
+

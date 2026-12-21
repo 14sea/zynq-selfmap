@@ -7,16 +7,19 @@ section 11. On 2026-12-14 those notes were moved to `docs/proposal_notes.md`, ea
 Where a note stood, a line marked *Status* is left; it says where the matter stands now and
 is no part of the proposal.
 
-**Where the work stands (2026-12-19).** S0 to S3 are done: the census of the frame addresses
+**Where the work stands (2026-12-21).** S0 to S3 are done: the census of the frame addresses
 (S1b), the places of LUT RAM and of shift registers (S2) and of flip-flop state (S3). Each was
 graded against prjxray-db at its end: nothing that was measured differs; one rule of S3 is wrong
 at 700 sites that were not measured. S4, the first writes, ran from 2026-12-05 and was closed on
 2026-12-14: 1,833 write streams, each read back, each changing one located bit or none. S4 is
-not graded, because it finds no new position. S5, the LUTs of SLICEL sites, is under way
-(`docs/s5_plan.md`). The three steps that only read are done on the board: each of the 32,768
-cells of 512 LUTs has one position, and one rule gives the positions at all 128 sites. The first
-step that writes (S5.5) is done on the board, at 44 cells of LUT RAM, and so is the second (S5.4),
-at 344 cells of SLICEL LUTs. The step for the pins (S5.6) and S6 have not been begun; `docs/roadmap.md` has the order of what is left. `README.md` has the status
+not graded, because it finds no new position. S5, the LUTs of SLICEL sites, ran from 2026-12-15
+and was closed by the owner on 2026-12-21 (`docs/s5_plan.md`): each of the 32,768 cells of 512
+LUTs has one position, and one rule gives the positions at all 128 sites; 44 cells of LUT RAM and
+344 cells of SLICEL LUTs were written, each read by the design; the connections between 64 LUTs of
+a second design were found through their pins, all 384 inputs as the design has them. S5 was
+graded on 2026-12-21: nothing that was measured differs; its rule is held to the sites that were
+not measured in S6. By measurement 62,960 of the 16,625,408 bits of block types 0 and 1 are
+located. Block RAM, a second board and S6 are left; `docs/roadmap.md` has their order. `README.md` has the status
 table and a summary of the results, `docs/results.md` the results in detail, and the plan of
 each stage (`docs/`) its record.
 
@@ -196,7 +199,7 @@ it takes no anomaly budget and stops at the first anomaly.
 | S2 | LUT RAM location: the probe circuit writes known patterns into LUT RAM through user logic; read back; find where the patterns land. Also settles the readback mask (GLUTMASK) and the bit order of shift registers | no (only user logic writes) | bit table for SLICEM LUTs (closed-book) — *Status: done in six steps and graded on 2026-11-26: nothing differs* |
 | S3 | Flip-flop state through GCAPTURE | no | flip-flop bit table (closed-book); optional — *Status: done in five steps, graded, and closed by the owner on 2026-12-04; the capture is made by `CAPTUREE2` in the design, not by GCAPTURE; no measured place differs, and the rule is wrong at 700 sites that were not measured* |
 | S4 | LUT-level read-modify-write with read-after-write, **writing only bits that S2 located** | yes | the first configuration write; confirms the located bits are LUT content — *Status: done, 2026-12-05 to 2026-12-14, and closed (`docs/s4_plan.md`, section 77); a device takes whole frames, so only located bits are changed and every other bit of a frame is sent as it was read a moment before* |
-| S5 | Ordinary LUTs (SLICEL): known INIT values with locked pins in our design, searched for in readback; then pin-connectivity probing | yes | bit table for SLICEL LUTs (half-open); a connectivity graph |
+| S5 | Ordinary LUTs (SLICEL): known INIT values with locked pins in our design, searched for in readback; then pin-connectivity probing | yes | bit table for SLICEL LUTs (half-open); a connectivity graph — *Status: done in six steps on the board, 2026-12-16 to 2026-12-21, graded, and closed by the owner on 2026-12-21 (`docs/s5_plan.md`, section 27); nothing that was measured differs from the database; the rule's places at sites that were not measured are held to it in S6; the graph is that of the project's own probe design, held to the design's nets* |
 | S6 | Grading against prjxray-db; the report | no | a list of differences |
 
 S1–S3 never write configuration memory. They are finished and reviewed before S4 is decided.
@@ -254,6 +257,11 @@ This project is engineering and measurement. It makes no claim of a new mechanis
 So the statement is now "not found in a search as of 2026-12", for the same combination and
 with the same limits.
 
+*Status, 2026-12-21:* the measure of coverage has a first number. By measurement this project has
+located 62,960 of the 16,625,408 bits of the frames of block types 0 and 1, 0.38 %; its rules give
+places for 825,296 more that were not measured (`docs/s5_plan.md`, section 25; `host/located.py`).
+The count is made again in S6.
+
 ## 10. Risks
 
 - S1–S3 do not write configuration memory; the risk is in readback itself. UG470 says reading
@@ -266,6 +274,11 @@ with the same limits.
   `devcfg.INT_STS`. Nothing stopped; the prober records the bit and clears it alone. What raises
   it is not established (`docs/s4_plan.md`, sections 41 to 48, took the question further), and
   nothing rests on it.
+  *Status (2026-12-21):* since S5 a rule says beforehand after which reads the bit shows: after a
+  read of a frame whose thirteen check bits are not what its content gives, by a map solved from
+  frames the device gave (`docs/s5_plan.md`, section 18). It was said beforehand for the 5,231
+  records of S5.4 and the 4,032 of the writing part of S5.6, and came so at each. It is held for
+  block type 0 only; of block type 1 nothing is known.
 - From S4 on configuration memory is written, and only at LUT bits that the project located
   itself and that belong to the probe circuit.
 - If the PL-side AXI clock is not running, a PS read of the PL never returns and only a power

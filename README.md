@@ -36,8 +36,10 @@ The commit of the prediction is earlier than the run on the board.
 | S2 | Position of the bits of LUT RAM and of shift registers | Complete. Grading: no difference. The owner closed S2 on 2026-11-26. |
 | S3 | State of flip-flops (not mandatory) | Complete. Grading: no measured place differs. The rule is incorrect at 700 sites that were not measured. The owner closed S3 on 2026-12-04. |
 | S4 | First write to the configuration memory | Done and closed on 2026-12-14. 1,833 write streams on the board, each read back. The cells of LUT RAM and 128 of the 256 places of the shift registers take a write, and the design reads it. The other 128 places do not keep a write. S4 has no grading. |
-| S5 | LUTs of SLICEL sites | The plan is agreed (`docs/s5_plan.md`). The three steps that only read are done on the board. Each of the 32,768 cells of 512 LUTs has one position, and one rule gives the positions at all 128 sites. The prediction made before the runs was correct in six parts and incorrect in one: the sequence of the four frames of a LUT. New contents confirmed all the positions. The first step that writes (S5.5) is done on the board: 44 cells of LUT RAM at 11 sites, 88 writes. Each time, the design read the change at that cell, and no other bit that the prober read changed. The second step that writes (S5.4) is done on the board: 344 cells of SLICEL LUTs at 23 sites, 688 writes. One site was written at all its 256 cells. Each time, the design read the change at that cell, and no other bit that the prober read changed. The status bit 5 was predicted for each read before the runs, and the prediction was correct at all 5,231 records. The step for the pins (S5.6) is agreed, and its design and host side are built. Its first part is done on the board: six runs that write nothing, in which each of the 64 LUTs of the new design holds what it was loaded with. Its second part is done on the board: 24 runs, 768 writes. Each of the 64 LUTs was changed and restored under six contents of the design, and the design read each change. From these readings alone, a program found the driver of each of the 384 LUT inputs: 92 are outputs of other LUTs, and 292 are bits of a register. This graph was committed and then compared with the nets of the design, which were committed before the runs. All 384 inputs agree. No net was missed, and no net was found that the design does not have. Grading on 2026-12-21: no difference. All 32,768 measured cells are in the position that prjxray-db gives. The rule was not compared at the sites that were not measured. The stage is not closed. |
+| S5 | LUTs of SLICEL sites, and the connections between LUTs | Complete. Grading: no measured cell differs. The rule is not yet compared at the sites that were not measured; that comparison is for S6. The owner closed S5 on 2026-12-21. |
 | S6 | Grading and report | Not started |
+
+The work that remains is in `docs/roadmap.md`: block RAM, a second board, and S6.
 
 ## Results
 
@@ -89,6 +91,21 @@ S4 has no grading, because it finds no new position.
 Until S4.1 (2026-12-05), no program of this project wrote to the configuration memory. S4.1 to round 2 of S4.4e sent 1,833 write streams, each to a frame in which S2 found cells. Each stream also carries the frame after that frame. A stream for the last frame of its column thus carries the first frame of the next column. In 1,831 streams the second frame was sent without change. In two streams of 2026-12-14 it was sent with one bit changed, and the device did not write it.
 In S3, the capture caused the device to write into configuration memory cells. The prober sent no frame and no write command for this (`docs/s3_plan.md`, section 3).
 
+### S5: the LUTs of SLICEL sites (closed on 2026-12-21)
+
+The contents of an ordinary LUT are in the bitstream. The design cannot change them.
+Thus each state is a member of one family of designs, and the board loads the members one after the other.
+
+- **Position of the cells** (S5.1 to S5.3; 2026-12-16). Each of the 32,768 cells of 512 LUTs has one position. One rule gives the positions at all 128 sites. New contents confirmed all the positions.
+- **The prediction.** The prediction made before the runs was correct in six parts and incorrect in one: the sequence of the four frames of a LUT.
+- **Writes to LUT RAM at more sites** (S5.5; 2026-12-17). 44 cells at 11 sites, 88 writes. Each time, the design read the change at that cell, and no other bit that the prober read changed.
+- **Writes to the LUTs of SLICEL sites** (S5.4; 2026-12-19). 344 cells at 23 sites, 688 writes. One site was written at all its 256 cells. Each time, the design read the change at that cell, and no other bit that the prober read changed.
+- **Bit 5 of the status.** Thirteen bits of each frame are a check of the contents of the frame. The project calculated the relation between the contents and these bits from the frames that the device gave. With this relation, the bit was predicted for each read before the runs of S5.4. The prediction was correct at all the 5,231 records of S5.4: the bit showed after 1,062 of them and after no other. It was correct again at all the 4,032 records of the part of S5.6 that writes.
+- **The connections between LUTs** (S5.6; 2026-12-21). A second design has 64 LUTs at 16 sites. 30 runs, of which 24 write: 768 writes. Each LUT was changed and restored under six contents of the design, and the design read each change. From these readings alone, a program found the driver of each of the 384 LUT inputs: 92 are outputs of other LUTs, and 292 are bits of a register. This graph was committed and then compared with the nets of the design, which were committed before the runs. All 384 inputs agree. No net was missed, and no net was found that the design does not have.
+- To find where one net ends, 12 writes are necessary. They take approximately 92 seconds on the board. The method does not show the wires of a net. It shows only where the net ends.
+- **Grading** (2026-12-21): no difference. All the 32,768 measured cells are in the position that prjxray-db gives. The grading did not compare the rule at the 2,772 SLICEL sites that were not measured.
+- **A count.** By measurement, the project has located 62,960 of the 16,625,408 bits of block types 0 and 1. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured.
+
 ## Equipment
 
 - An EBAZ4203 board with an XC7Z010 device. In this project, the name of the board is `17A6`.
@@ -103,7 +120,7 @@ The runs use only the serial console. JTAG is not necessary.
 |---|---|
 | `prober/` | The prober in C: the program for the board, and a twin for the host computer |
 | `probes/` | A small program that showed that a program can return to U-Boot |
-| `pl/` | The five PL designs, `s2a`, `s2b`, `s3a`, `s3b` and `s5a`, with their test benches and build records |
+| `pl/` | The six PL designs, `s2a`, `s2b`, `s3a`, `s3b`, `s5a` and `s5b`, with their test benches and build records |
 | `host/` | The host programs: run scripts, judges, chains, tables, census and grading |
 | `tests/` | The tests and the list of mutants |
 | `evidence/` | The records of each step on the board |
@@ -121,9 +138,9 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 2,661 tests. They take approximately 40 minutes.
+There are 2,661 tests. They take approximately 90 minutes.
 
-This command does the same tests in approximately 14 minutes. It uses eight copies of the repository, 10 GB of disk space and eight processor cores:
+This command does the same tests in approximately 40 minutes. It uses eight copies of the repository, 10 GB of disk space and eight processor cores:
 
     python3 -B tests/suite_in_copies.py
 
@@ -166,7 +183,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/s2_plan.md` is the record of S2. The first paragraphs tell you the status. `docs/s2_review.md` is the review of S2 as a whole.
 - `docs/s3_plan.md` is the plan for S3 and the record of its steps. The owner agreed the plan on 2026-11-26. Section 54 tells how S3 closed.
 - `docs/s4_plan.md` is the plan for S4, the first write to the configuration memory. The owner agreed the plan on 2026-12-05. The first paragraphs tell you the status.
-- `docs/s5_plan.md` is the plan for S5, the ordinary LUTs. The owner agreed the plan on 2026-12-15. Section 11 gives the decision and tells what is built. Section 17 gives the result of the first step that writes. Section 20 gives the result of the second.
+- `docs/s5_plan.md` is the plan for S5, the ordinary LUTs. The owner agreed the plan on 2026-12-15. Section 11 gives the decision and tells what is built. Section 17 gives the result of the first step that writes. Section 20 gives the result of the second. Section 22 is the record of the step for the pins. Section 26 gives the grading. Section 27 tells how S5 closed.
 - `docs/roadmap.md` gives the sequence of the work that remains. The owner set it on 2026-12-19.
 - `census/README.md` describes the census.
 

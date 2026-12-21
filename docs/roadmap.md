@@ -5,6 +5,9 @@ S5.4 was on the board on 2026-12-19 (`docs/s5_plan.md`, section 20). The same da
 decision on each point of it, and the owner's word before anything of it goes on a board. Where a line below is a proposal of
 the author's and not a decision, it says so.
 
+**2026-12-21**: steps 1 and 2 are done, and the owner closed S5 the same day (`docs/s5_plan.md`, section 27). Step 5 was
+made for that close. Step 3, block RAM, is next: it has no proposal yet, and nothing of it is agreed.
+
 ## The order
 
 | | step | what it is for | state |

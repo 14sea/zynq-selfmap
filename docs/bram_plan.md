@@ -439,5 +439,7 @@ new, and the 14 of `host/s2_2_shares.py` to be judged again; the list has 5,468.
 when the tool judges them is put to the owner. What was done is a screen and not the tool's judging — each new mutant in
 a scratch copy with its nearest test file alone: 25 of them lived at first; 23 of those were tests that did not ask
 enough, which now do, and 2 were checks of the judge that nothing could reach (the stage's judge holds the same before
-them), which are taken out of the judge and of the list. All 198 are killed in the screen as the list stands. Nothing of
-this section is a word for the card or for a board.
+them), which are taken out of the judge and of the list. All 198 are killed in the screen as the list stands. **The
+whole suite** at the tree of this section (`9e0010e`), no board: 2,740 tests in 91 files passed in eight copies, and
+the one run in one process gave `Ran 2740 tests in 5658.402s`, `OK (skipped=2)` (2026-12-21). Nothing of this section is
+a word for the card or for a board.

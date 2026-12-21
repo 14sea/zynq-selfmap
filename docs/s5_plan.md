@@ -1496,9 +1496,20 @@ The suite has 2,612 tests. Run for this: the two files of S5.6's own tests and t
 one process is not due**: no program has changed since `5d43105`, on which it passed.
 
 **The mutants.** No mutant is new and no program changed, so by the third decision of 2026-12-20 none is judged again for
-the list's sake. But four tests were written anew, and the mutants that only they killed were judged, on `c9ceb3b`,
-against the tests as they were: whether the new form kills them is not shown until the tool says so. That is a run of
-the tool over those mutants, and where and when is the owner's to say.
+the list's sake. But four tests were written anew, and the mutants that only they killed had been judged, on `c9ceb3b`,
+against the tests as they were. **Thirty were judged again, on `3be995f`: all thirty killed**
+(`evidence/host_checks/mutants_2026-12-21_s5_6_tests_mended.txt`, 2026-12-21T11:02:05Z to 11:21:46Z). They are the
+mutants of what those tests ask: the seven of the reader of the stored part 1, the four of the graph program's command,
+the six of the run script, and thirteen of the chain — whether part 1 stands, what holds part 2, the run script's refusal,
+the command. Three of them were killed by one of the four tests and by no other in their file: that the command says twice
+why part 2 is held, that a refusal of the run script is not seen, and (with one test more) that a graph is read though
+part 1 does not stand.
 
-Asked of the owner: the push of what is committed since `c3131a4`; and the word for that run of the tool, or that it is
-left to the next run of the tool over these files.
+**This was not a run of the tool**, and the owner said so beforehand ("the whole suite need not be run again"):
+`tests/mutants.py` runs the whole suite in a copy before it begins and in every copy when it ends, whatever it is asked
+to judge. A driver kept beside the record takes the tool's own functions — its copies, its way of running test files in
+them, its reading of what unittest said — and does what the tool does first for a mutant: its nearest test files, without
+it for their count and then with it. Killed is the tool's killed. A mutant that its nearest tests let live would have
+been said to have lived, and not to have survived, since only the whole suite says that; there was none.
+
+Asked of the owner: the push of what is committed since `c3131a4`.

@@ -1,0 +1,39 @@
+# Not a run of tests/mutants.py: thirty mutants of S5.6 judged again by their nearest tests alone, with the tool's own
+# functions, after four tests were written anew (docs/s5_plan.md, section 22). The whole suite was not run, by the
+# owner's word: no program has changed since it passed on 5d43105. The driver is beside this file. 2026-12-21T11:02:05Z to 2026-12-21T11:21:46Z.
+tree: 3be995ff43598b9dc3c16993e46e0b5e8c42a0db, nothing changed; the list has 5214 mutants; 30 taken, by their numbers in it
+unmutated, test_s5_6_chain.py: Ran 50 OK; 0 test(s): 
+unmutated, test_s5_6_host.py: Ran 64 OK; 0 test(s): 
+unmutated, test_s5_6_host.py test_s5_6_chain.py: Ran 114 OK; 0 test(s): 
+KILLED   4980 judge s5.6 stored: the run of every member is run 0            Ran 50 FAILED (failures=1, errors=6); 7 test(s): a_run_given_frames_of_part_1_that_are_not_t, a_run_that_stops_is_stored_and_failed [test_s5_6_chain.py]
+KILLED   4981 judge s5.6 stored: a stored run that did not pass is taken     Ran 50 FAILED (failures=1); 1 test(s): a_stored_run_that_is_not_a_passing_run_of_t [test_s5_6_chain.py]
+KILLED   4982 judge s5.6 stored: a stored run of another member is taken     Ran 50 FAILED (failures=1); 1 test(s): a_stored_run_that_is_not_a_passing_run_of_t [test_s5_6_chain.py]
+KILLED   4983 judge s5.6 stored: a stored result need not be the board's     Ran 50 FAILED (failures=1); 1 test(s): a_stored_run_that_is_not_a_passing_run_of_t [test_s5_6_chain.py]
+KILLED   4984 judge s5.6 stored: a stored result that is no whole number of words is taken Ran 50 FAILED (errors=1); 1 test(s): a_stored_run_that_is_not_a_passing_run_of_t [test_s5_6_chain.py]
+KILLED   4985 judge s5.6 stored: what part 1 wrote need not say what its run 0 read Ran 50 FAILED (failures=1, errors=3); 1 test(s): what_its_chain_wrote [test_s5_6_chain.py]
+KILLED   4986 judge s5.6 stored: what part 1 wrote need not be a record      Ran 50 FAILED (errors=1); 1 test(s): what_its_chain_wrote [test_s5_6_chain.py]
+KILLED   5090 find s5.6: the command says a graph that is not whole is       Ran 64 FAILED (failures=1); 1 test(s): the_command_says_with_its_code_whether_the_ [test_s5_6_host.py]
+KILLED   5091 find s5.6: the command ends well on a graph that does not give the readings back Ran 64 FAILED (failures=1); 1 test(s): the_command_says_with_its_code_whether_the_ [test_s5_6_host.py]
+KILLED   5092 find s5.6: the command ends well on a graph with inputs listed Ran 64 FAILED (failures=1); 1 test(s): the_command_says_with_its_code_whether_the_ [test_s5_6_host.py]
+KILLED   5093 find s5.6: the command ends well on a graph of tables that are not whole Ran 64 FAILED (failures=1); 1 test(s): the_command_says_with_its_code_whether_the_ [test_s5_6_host.py]
+KILLED   5131 chain s5.6: part 2 does not ask whether part 1 stands          Ran 50 FAILED (failures=2, errors=2); 4 test(s): no_run_before_part_1_stands, runs_are_stored_and_part_1_no_longer_stands [test_s5_6_chain.py]
+KILLED   5132 chain s5.6: runs of part 2 on a part 1 that no longer stands are no halt Ran 50 FAILED (errors=1); 1 test(s): runs_are_stored_and_part_1_no_longer_stands [test_s5_6_chain.py]
+KILLED   5145 chain s5.6: what part 1 wrote need not be what its runs give   Ran 50 FAILED (errors=1); 1 test(s): no_run_before_part_1_stands [test_s5_6_chain.py]
+KILLED   5146 chain s5.6: part 1 need not be committed                       Ran 50 FAILED (errors=1); 1 test(s): no_run_before_part_1_stands [test_s5_6_chain.py]
+KILLED   5153 chain s5.6: a graph is read though part 1 does not stand       Ran 50 FAILED (failures=2); 2 test(s): the_command_with_nothing_stored, the_last_run_and_the_graph [test_s5_6_chain.py]
+KILLED   5154 chain s5.6: a graph is read from a chain of part 2 that is not complete Ran 50 FAILED (failures=1, errors=1); 2 test(s): the_command_gives_the_graph_of_what_is_stor, the_last_run_and_the_graph [test_s5_6_chain.py]
+KILLED   5158 chain s5.6: the command says twice why part 2 is held          Ran 50 FAILED (failures=1); 1 test(s): the_command_asked_to_go_on_says_once_why_it [test_s5_6_chain.py]
+KILLED   5159 chain s5.6: the command asked to go on does not say what held the chain Ran 50 FAILED (failures=1); 1 test(s): the_command_asked_to_go_on_says_what_held_i [test_s5_6_chain.py]
+KILLED   5160 chain s5.6: a run of part 2 is made though part 1 does not stand Ran 50 FAILED (failures=1, errors=1); 2 test(s): no_run_before_part_1_stands, the_command_asked_to_go_on_says_once_why_it [test_s5_6_chain.py]
+KILLED   5161 chain s5.6: run 1 is made before run 0 is committed            Ran 50 FAILED (errors=2); 1 test(s): run_0_alone_then_the_others [test_s5_6_chain.py]
+KILLED   5162 chain s5.6: the run script's refusal is not asked              Ran 50 FAILED (errors=1); 1 test(s): a_run_that_cannot_begin_and_a_run_that_leav [test_s5_6_chain.py]
+KILLED   5167 chain s5.6: a refusal of the run script is not seen            Ran 50 FAILED (failures=1); 1 test(s): what_the_run_script_would_refuse [test_s5_6_chain.py]
+KILLED   5170 chain s5.6: the command returns 0 at a halt                    Ran 50 FAILED (failures=2); 2 test(s): the_command_asked_to_go_on_says_what_held_i, the_command_at_a_halt [test_s5_6_chain.py]
+KILLED   5195 run s5.6: the judge is given nothing of S5.2 and the registers Ran 114 FAILED (failures=1, errors=47); 64 test(s): a_cell_the_table_says_is_inverted, a_complete_chain_makes_no_run [test_s5_6_host.py test_s5_6_chain.py]
+KILLED   5196 run s5.6: a run of part 2 is given nothing of part 1           Ran 114 FAILED (failures=1); 3 test(s): a_dry_run_of_part_1_and_none_of_part_2_befo, what_a_run_of_part_2_is_given_is_what_the_r [test_s5_6_host.py test_s5_6_chain.py]
+KILLED   5197 run s5.6: every run of part 2 is given the frames of p0        Ran 114 FAILED (failures=1); 1 test(s): what_a_run_of_part_2_is_given_is_what_the_r [test_s5_6_host.py test_s5_6_chain.py]
+KILLED   5198 run s5.6: every set is judged as that of p0                    Ran 114 FAILED (failures=2); 27 test(s): a_complete_chain_makes_no_run, a_dry_run_of_part_1_and_none_of_part_2_befo [test_s5_6_host.py test_s5_6_chain.py]
+KILLED   5199 run s5.6: the design's record is s2a's                         Ran 114 FAILED (failures=23, errors=25); 56 test(s): a_complete_chain_makes_no_run, a_frame_changed_in_the_result_at_a_cell [test_s5_6_host.py test_s5_6_chain.py]
+KILLED   5200 run s5.6: a set of part 1 waits for part 1 to be stored        Ran 114 FAILED (failures=1, errors=47); 64 test(s): a_cell_the_table_says_is_inverted, a_complete_chain_makes_no_run [test_s5_6_host.py test_s5_6_chain.py]
+30 mutants, 30 killed by their nearest tests, 0 not
+exit=0

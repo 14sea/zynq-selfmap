@@ -1,0 +1,280 @@
+# BRAM — block RAM: plan (a proposal of 2026-12-21; **nothing of it is agreed, nothing is built, nothing has been on a card or a board**)
+
+The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
+S5, before the second board and before S6. Sections 1 to 9 are the proposal as it is put to the owner. Each point of section 9
+is the owner's to decide; until then nothing here is a plan, and no line of it is a go-ahead for a card or a board.
+
+## 1. What the stage is to deliver
+
+The proposal, section 2: "Locating the memory-like bits: LUT RAM, shift registers, flip-flop state. Block RAM last." Its table
+of stages has no row for it; a note with a date adds one when this plan is agreed (`docs/roadmap.md`, step 3).
+
+Three questions, in this order:
+
+1. **Can the content of a block RAM be read back at all, and does the reading leave the memory as it was?** The proposal,
+   section 10, has this as the risk of the stage, and section 11, question 5, as not shown.
+2. **Where is each cell of a block RAM** in the frames of block type 1?
+3. On the way: **does the rule for bit 5 of the status hold in block type 1?** It is held for block type 0 only
+   (`docs/s5_plan.md`, section 18).
+
+A fourth, whether a located cell takes a write through PCAP, is not in this proposal: section 7.
+
+## 2. What is known going in, and what is not
+
+| fact | source |
+|---|---|
+| Block type 1 has 1,280 frames: a top half and a bottom half, one row each, five columns of 128 frames | S1b.4; `census/frame_census_17A6.json` |
+| Under the carrier design, which has no block RAM, the 512 frames of columns 0 and 1 are all zero. The 768 frames of columns 2, 3 and 4 all hold one content: `0x00020000` in ten words, every tenth from word 4, the middle word passed over | `docs/s1b_plan.md`, section 52 |
+| In every run of S1b.4, bit 5 of the status showed from the first read of a frame of columns 2 to 4 on, and in no run that stayed in columns 0 and 1 | the same |
+| A readback "reads all configuration memory cells, including the current values on all user memory elements (LUT RAM, SRL, and block RAM)" | UG470, chapter 6 |
+| The device's own background check passes block RAM by: "Block RAM content is skipped during readback to avoid interfering with user functions" | UG470, chapter 8 |
+| "Users can sample block RAM outputs, and CLB and IOB registers by instantiating the CAPTUREE2 primitive" | UG470, chapter 6 |
+| LUT RAM that is not being written is read back as the design holds it, with the design's clock running, and is left as it was | S2.2 |
+| Control register 0 reads `0x00000501` on this board in every run since S2.0: bit 8 (`GLUTMASK_B`) set, and LUT RAM is seen | S2.0 and every chain since |
+| A list of accesses to the design, of up to 80 states in a run, with writes, reads and reads that must give a named value; a list of 178 reads of up to three frames; 538 records in a result | the image of S4 (`prober/sm.h`, stages 9 and 10), sha256 `0276edae…` |
+| Jozwik et al.: their way of taking a hardware task off the device and putting it back "supports preemption of BRAMs", but they "encountered problems in the final system" and used LUT RAM in its place. On a Virtex-4; what failed is not said | the paper (IJRC 2013); the proposal, sections 9 and 10 |
+
+Not known:
+
+- **Whether what a readback delivers in block type 1 is what the memory holds.** `docs/s1b_plan.md` says so in as many
+  words: nothing in S1b tests it. No design of this project has had a block RAM in it.
+- Whether a read disturbs a memory that is held still, one that is being read by its design, or its output.
+- What the ten words of `0x00020000` are, and why reads of those frames raise bit 5.
+- Whether a frame of block type 1 carries check bits as a frame of block type 0 does.
+- How many block RAMs the part has and where: the list of sites is taken from Vivado for the part, as
+  `pl/s2a/list_sites.tcl` took the SLICEM sites. The planning figure below is 60 of 36 Kb, from the part's data sheet as I
+  remember it; the list replaces it.
+
+**A reckoning of mine, which goes into no program.** A half of a column is 128 frames of 100 words without the middle one:
+409,600 bits. Ten block RAMs of 36,864 bits are 368,640, nine tenths of it — and the pattern S1b saw has ten words of a
+hundred, in three columns of five. So I expect: three columns of block RAMs, ten in each half, each in ten words of each
+of the 128 frames of its half column; columns 0 and 1 hold none. It is written down before anything is built so that it can
+be wrong (section 4, the prediction). **The finding uses none of it.**
+
+**What the author has seen of the database** (the closed-book rule; the proposal, section 3): the frame addresses of block
+type 1, when S1b.4 was graded, and nothing else of block RAM. Not its lines for block-RAM content, not whether it has any.
+They are not opened before the grader of this stage is built and its mutants are judged, and the grading is the owner's to call.
+
+## 3. The method
+
+### One design, and the design writes the states
+
+A block RAM is a memory the design can write, as LUT RAM is. So this is S2's method and not S5's: **one design, `bram_a`,
+loaded once a run; the states are written by the design itself**, and no family of bitstreams is needed.
+
+- **Every block RAM of the part**, as `RAMB36E1`, each on a named site, 1,024 words of 36 bits: 32 of data and the 4 that the
+  primitive calls parity, which are cells like the others. With 60 sites that is **2,211,840 cells**. No sample of
+  sites, so no rule has to speak for a site that was not measured — where rules of this project went wrong three times.
+- **A state is filled by the design**: a command names a content, and a small machine writes it to all memories at once,
+  1,024 clock edges. A host cannot do it through the list of accesses: 61,440 words a state, and the list holds 32,768
+  entries.
+- **Held still while it is read**: both enables low and no write enable from the end of the fill to the end of the
+  frames. The design's clock runs on, as in S2.2. The design also has a bit that stops the clock of the memories alone;
+  it is used only if the first step says a still memory is disturbed, and then on the owner's word.
+- **As loaded**: the bitstream gives every memory a content of its own through the primitive's `INIT` values, one of the
+  word contents below. The first state of the first step is that content, before the design has written anything.
+- It names its die (`DNA_PORT`, as `s5b` does), for the second board.
+- At the eight register offsets of `s2b`, so that **the image of S4 runs it unchanged** — to be confirmed in building,
+  on the twin. If a new image is needed, the owner hears of it first.
+
+### How the judge knows what the memory holds
+
+In S5 the prober read every cell through the design, 32,768 of them. Here there are 2.2 million, and they cannot all be
+asked through registers. So the design checks itself, and **what holds the checker up is said here, since the judge has to
+lean on it**:
+
+1. **A signature of the whole content**: after a fill, and again after the frames are read, the design reads every word
+   of every memory and gives a sum over all of them that the host computes for itself from the state's rule. Two
+   signatures a state: the second is the answer to question 1, at every state of the stage.
+2. **Words asked at places the host chooses**: through a plain port — an address in, the 36 bits out — some hundreds of
+   words a state, by a rule set down in building. The judge holds each to the content it computes itself.
+3. **A control that must not come out clean**: in one state the checker is told to hold the memory to another content
+   than the one filled. It must count a known number of words that differ. A checker that always says "alike" fails there.
+4. The bench (`iverilog`, the model of the primitive from Vivado's install), as for the other designs.
+
+The image has no wait. Whether a fill or a check is over is asked by a read that must say so; if it comes too early the
+run ends there and says that.
+
+### Finding the cells: a number for each cell
+
+As in S5, and for the same reason. Cell n (n = 36,864 × site + 36 × address + bit) has **22 binary digits**.
+
+| states | content | what they tell |
+|---|---|---|
+| as loaded, `zero`, `one` | the bitstream's content; every cell 0; every cell 1 | whether a read leaves the memory alone; which bits of block type 1 follow the content at all: the candidates; which read inverted |
+| `d0` … `d21` | every cell holds digit k of its number | a candidate read in the 22 spells the number of its cell |
+| `w1` … `w18` | words by an arithmetic with carries, in which no state follows from others by addition | which of the claimants of a number is the cell |
+| `w19` | one more such | that the table is right: committed first, then held to this |
+
+Forty-four states. **Nothing of a layout goes into the finding** — not my reckoning above, not that the cells of a memory
+lie together, not that a frame of block type 1 has check bits or where.
+
+**Why the words, and why eighteen.** `docs/s5_plan.md`, section 4: a bit that is a sum of cells without carry spells, in
+the digits, a number that is some cell's, and the digits can never tell it from that cell. Each state of words halves such
+claimants. If frames of block type 1 carry thirteen check bits each, as those of block type 0 do, 768 frames give about
+10,000 of them; after eighteen states of words the expectation is 0.04 of one, the figure S5 worked to. If more are left
+than that, there is no table for the cells concerned and the chain halts: the count is not trusted, it is checked.
+
+### Bit 5
+
+Recorded at every read, as always. Before anything goes on a board, on the host alone: **the stored runs of S1b.4 held to
+the rule of S5** — the map of the check bits was solved from frames of block type 0, and whether it says anything of the
+ten words of `0x00020000` is not known; "it says nothing" is an answer. A prediction for the reads of this stage is set
+down from what the first step stores, in a section of its own, before the second step is run — as S5 did before S5.4.
+
+## 4. The steps
+
+| step | what | writes configuration memory | runs | board time, about |
+|---|---|---|---|---|
+| BRAM.0 | host side, design, build, bench, twin; the prediction; the runs of S1b.4 held to the rule for bit 5; `bram_a.bit` to the card | no | – | the card in a reader |
+| BRAM.1 | does a read leave a still memory alone, and which bits follow: all of block type 1 as loaded, under `zero` and under `one` | no | 3 | 20 min |
+| BRAM.2 | which is which: the frames with candidates under `d0` to `d21` and `w1` to `w18` | no | about 20 | two and a half hours, unattended |
+| BRAM.3 | confirmed: all of block type 1 under `w19`, held to the committed table; the frames BRAM.1 stored as loaded held to it too | no | 3 | 15 min |
+| BRAM.4 | a memory in use while it is read: section 5 | no | 1 or 2 | 15 min |
+| later, each on a proposal of its own | the two halves of a site (`RAMB18E1`) and other widths: section 6. The write side: section 7. The grading | | | |
+
+Where the numbers come from. A row of block type 1 is 640 frames whose addresses follow one another, 214 reads of three;
+both rows are 428 reads, three lists. A run of three states and a full list fills the result: 534 records, which took seven
+to seven and a half minutes in S4. If the candidates lie in the 768 frames of columns 2 to 4, a state of them is 256 reads,
+so a run holds four states of one row, and forty states are twenty runs. **If BRAM.1 finds the candidates elsewhere or in
+more frames, BRAM.2 has other numbers and says so before it begins.**
+
+**The prediction**, stored before the bitstream goes to the card (`evidence/bram_prediction_<date>/`): my reckoning of
+section 2, made exact — which columns, how many words of a frame a memory has, which words. Held to the table when
+BRAM.2 is in, as the predictions of S2.4, S2.5 and S5 were. S2.5's was wrong at 8 of 440 and S5's at all 512 orders; this
+one rests on less than either.
+
+**What may come out, said beforehand.**
+
+- BRAM.1, the signatures: (1) in every state the second is the first, the words asked are the state's, and no output
+  moved while the enables were low. Reading leaves a still memory alone. (2) **They differ**: reading disturbs it. That
+  is a finding and no fault of a program; the chain halts, the owner is told, and what follows (the bit that stops the
+  memories' clock) is a new word of the owner's. No damage is possible here: the memory is the probe design's own, and the
+  design is loaded anew for every run.
+- BRAM.1, the frames: (3) as many bits follow `zero` and `one` as there are cells, and a number more in the same frames.
+  (4) **None, or fewer**: the content is not delivered, or not all of it. With the signatures clean that is the result
+  of the stage for those cells — "cannot be read back through PCAP on this board" — and BRAM.2 is not run for them.
+  (5) A part inverted: noted cell by cell; no fault. (6) Bits that follow in columns 0 or 1, or in block type 0 (not
+  read here): listed; a halt before BRAM.2.
+- The ten words of `0x00020000`: whether they stand under `bram_a` as under the carrier, and whether any state moves
+  them. Reported; nothing waits on it.
+- BRAM.2: (7) one claimant for each cell after the words. (8) None, or more than one: no table for those cells; a halt.
+- BRAM.3: (9) every located bit is what the table says under `w19`, and the frames stored as loaded are what the table
+  gives for the bitstream's content. Anything else is a contradiction at those cells and a halt.
+
+## 5. A memory in use while it is read (BRAM.4)
+
+UG470's sentence is about this, not about a still memory: the device's own check skips block RAM "to avoid interfering with
+user functions". One state: the content is a word content; **the design reads its memories over and over, every word held
+to the content, while the prober reads the frames**; it counts what differs. Afterwards the signature, and the frames held to
+the table.
+
+Either answer is a result: nothing differs — a design that reads its block RAM is not disturbed by this readback, on this
+board, at this clock; or the count is not zero — the interference UG470 speaks of, seen, with its size. Neither halts.
+
+Not proposed: a memory that is *written* while it is read. Its frames are by nature neither state, and the judge would have
+nothing to hold them to.
+
+## 6. The two halves of a site, and other widths
+
+A site of 36 Kb can be two memories of 18 Kb (`RAMB18E1`), and a memory can be addressed at other widths. Which word of
+which width is which cell of the 36-bit view is the primitive's own matter, and a design sees it through two ports
+without any readback. Which of the located cells belong to which half is a question for the frames: a second design, all
+sites as two halves, and the digits alone at the cells already located — no words, since the places are known. About a
+dozen runs.
+
+I propose to decide it when BRAM.3 is in, as the pins were decided when S5.4 was in.
+
+## 7. The write side: not in this proposal
+
+S4 and S5 confirmed their tables from the write side: a located bit turned over through PCAP, and the design read it so.
+The same could be asked here, one cell of each memory. **It is kept out of this proposal for three reasons**:
+
+- The proposal, section 10: "only at LUT bits that the project located itself and that belong to the probe circuit". A
+  cell of a block RAM is no LUT bit. The sentence would have to be widened, and that is the owner's.
+- The one write stream this project has was sent to frames of block type 0 only. Nothing says a frame of block type 1
+  takes it.
+- What reading does to a block RAM is not known yet; BRAM.1 and BRAM.4 answer that first.
+
+So: a proposal of its own after BRAM.3, if the owner wants it.
+
+## 8. What has to be built, what it costs, and what the stage will not show
+
+**To be built.**
+
+1. `pl/bram_a`: the generator (sites, the `INIT` content, constraints, the description, from one rule), the register
+   file with the machine that fills and the one that checks, the bench, the build script. One build of a few minutes.
+2. The twin: block RAMs whose cells lie at places a test chooses, check bits that hang on many cells, and the faults
+   the judges must catch — a read that changes a cell, a read that moves an output, content that is not delivered, a
+   checker that lies.
+3. The states and lists; the judge; the decoding, on S5's (`host/s5_decode.py`) with 22 digits; the chains, each keeping
+   its sets and its image beside its runs; the prediction; a schema for the table.
+4. Tests and mutants of all of it. The image is meant to stay; `host/s1a_run.py` gets sets added and no line changed.
+
+**Costs I can name now.**
+
+- Board time: about three and a half hours for BRAM.1 to BRAM.4, most of it one unattended chain.
+- **The repository grows.** A full run is a megabyte of result and four of console log; S5.1's sixteen runs are 32 MB in the
+  tree. Some twenty-seven runs here are about 150 MB in the tree, and — since words do not compress as zeros do — perhaps
+  60 MB more in git, which holds 73 MB now. A rough figure.
+- **The table has 2.2 million places.** Written as S5's is, it would be some 50 MB. It needs a compact form, with a schema
+  of its own; the owner hears its size before anything is committed.
+- Mutants: the new ones, judged by the tool before a part goes on the board. How many, where and how long is put to the
+  owner when the list is known.
+- The card has 211 MB free; the design is one file of 2 MB.
+
+**What the stage will not show.**
+
+- The block RAM's own configuration — widths, modes, the values of its outputs at reset. Those are bits of block type 0
+  and of the kind the proposal keeps out of scope.
+- The outputs of a block RAM after a capture (UG470 says `CAPTUREE2` samples them). S3 asked that of flip-flops; it is
+  not asked here.
+- FIFO primitives, the primitive's own error correction, a cascade of two memories.
+- Any cell from the write side (section 7); a second die.
+- What a check bit of a frame of block type 1 is, beyond whether the rule of S5 holds there.
+
+**In numbers**: block types 0 and 1 have 16,625,408 bits; 62,960 are located by measurement, 0.38 %. With 60 sites this
+stage would add 2,211,840, and the figure would be 13.7 % — all of it measured, none by a rule.
+
+## 9. For the owner
+
+1. **One design in which the design writes the states** (S2's way). *(Recommended.)* *The other way:* a family of some
+   forty bitstreams that differ in `INIT` alone (S5's way): the memories never see a clock edge, which is the most
+   careful answer to question 1 — but forty loads, 85 MB on the card, and it would not say whether a memory the design
+   has written is read back.
+2. **All block RAMs of the part, not a sample.** *(Recommended.)* If a memory lies in every frame of its half column, as
+   I reckon, a sample saves no read.
+3. **The 36-bit view, the four parity bits among the cells.** *(Recommended.)*
+4. **Find by digits and words — 22 and 18 — with no layout assumed; the prediction is only held against the result.**
+   *(Recommended.)* *The other way:* search for a word content at the places my reckoning gives: three runs instead of
+   twenty; it finds only what lies as I reckon, and if it finds nothing it says nothing.
+5. **As loaded, `zero`, `one` and `w19` read all of block type 1; the other forty only the frames with candidates.**
+   *(Recommended.)*
+6. **The judge leans on the design's own checker**, held up by the signature computed on the host, words asked at places
+   the host chooses, the control that must not come out clean, and the bench (section 3). *(Recommended; I see no way
+   to ask 2.2 million cells one by one with this image.)*
+7. **A still memory first, with the clock running; the bit that stops the memories' clock only if BRAM.1 says a still
+   memory is disturbed, and then on a new word.** *(Recommended.)*
+8. **BRAM.4, the memory in use, is in**, as the last step that reads. *(Recommended: it is the question the documents
+   raise, and it costs one or two runs.)*
+9. **The two halves and other widths: decided when BRAM.3 is in** (section 6). *(Recommended.)*
+10. **The write side: not now; a proposal of its own after BRAM.3 if the owner wants it**, with the sentence of the
+    proposal's section 10 to be widened by the owner or not (section 7). *(Recommended.)*
+11. **Bit 5**: the runs of S1b.4 held to the rule on the host in BRAM.0; a prediction set down after BRAM.1 and before
+    BRAM.2. *(Recommended.)*
+12. **The image is not changed**; if it has to be, the owner hears of it first. *(Recommended.)*
+13. **The raw runs are stored as they are, as in every stage**, with the growth of the repository named in section 8.
+    *(Recommended.)* *The other way* is not proposed by me: what is kept of a run has never been thinned.
+14. **Words for the board, one a part**: the card (in a reader); BRAM.1, its first run alone, committed and read, then
+    the rest; BRAM.2; BRAM.3; BRAM.4.
+15. **Mutants** as in S5 (`docs/s5_plan.md`, section 10, point 11, and section 22): the new ones and every one of a
+    changed file, except the older ones of a file that was only added to; judged by the tool before the part goes on the
+    board. Where, and at what cost, when the list is known.
+16. **Grading once, at the end of the stage, on the owner's word**, on a proposal of its own. The author has not seen
+    the database's lines for block-RAM content and does not open them before the grader is built and judged.
+17. **One more document**: UG473, the vendor's guide to these memories, for the ports and modes of the primitive and for
+    what it says of readback. The closed-book rule names UG470 and UG585 as the official documents; this would be a
+    third. It is not among the papers held. *(Recommended, if the owner agrees; should it turn out to hold places of
+    bits, I stop reading and say so.)*
+18. **The row in the proposal's table of stages**: added by a note with a date when this plan is agreed, the stages not
+    numbered again (`docs/roadmap.md`).

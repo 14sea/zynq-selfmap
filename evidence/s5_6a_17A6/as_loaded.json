@@ -1,0 +1,975 @@
+{
+ "schema": "s5_6_as_loaded",
+ "schema_version": 1,
+ "label": "half-open",
+ "design": "s5b",
+ "what": "each member of the family s5b as the device has it loaded: what each of the 64 LUTs holds, read out of the frames by S5.2's table, which is the member's digit in every one; the outputs with each bit of the address register turned alone, from zero and from all ones; and what STAT, COR0 and the die's number read in run 0",
+ "not_said": "anything of what hangs on what: that is read from these tables and part 2's together",
+ "in_run_0": {
+  "STAT": "0x46107ffc",
+  "COR0": "0x02003fe5",
+  "DNA": "160b5c163258854"
+ },
+ "members": [
+  {
+   "member": "p0",
+   "dir": "run00",
+   "result_sha256": "a48e88863a632493dd8140d61dec6aa1033c913bf9ffd1b0d59ce27b3ac73726",
+   "the_luts_hold": [
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa"
+   ],
+   "bit_5": {
+    "as_said": null,
+    "shown_after": 0,
+    "said_after": 0,
+    "nothing_said_of": 0,
+    "shown_where_nothing_was_said": 0,
+    "shown_where_it_was_said_not_to": null,
+    "not_shown_where_it_was_said": null,
+    "still_set_after_clearing": [],
+    "by_the_frames_read": {
+     "records": 96,
+     "not_as_they_say": 0,
+     "nothing_said_of": 0
+    }
+   },
+   "register": [
+    {
+     "register_bit": 0,
+     "from": "zero",
+     "address": 1,
+     "outputs": "ffeef7fdfbdfbbff"
+    },
+    {
+     "register_bit": 1,
+     "from": "zero",
+     "address": 2,
+     "outputs": "0001000000000000"
+    },
+    {
+     "register_bit": 2,
+     "from": "zero",
+     "address": 4,
+     "outputs": "0000080004200000"
+    },
+    {
+     "register_bit": 3,
+     "from": "zero",
+     "address": 8,
+     "outputs": "0000000000000400"
+    },
+    {
+     "register_bit": 4,
+     "from": "zero",
+     "address": 16,
+     "outputs": "0010000000004000"
+    },
+    {
+     "register_bit": 5,
+     "from": "zero",
+     "address": 32,
+     "outputs": "0000000200000000"
+    },
+    {
+     "register_bit": 0,
+     "from": "all ones",
+     "address": 62,
+     "outputs": "0011080204204400"
+    },
+    {
+     "register_bit": 1,
+     "from": "all ones",
+     "address": 61,
+     "outputs": "fffeffffffffffff"
+    },
+    {
+     "register_bit": 2,
+     "from": "all ones",
+     "address": 59,
+     "outputs": "fffff7fffbdfffff"
+    },
+    {
+     "register_bit": 3,
+     "from": "all ones",
+     "address": 55,
+     "outputs": "fffffffffffffbff"
+    },
+    {
+     "register_bit": 4,
+     "from": "all ones",
+     "address": 47,
+     "outputs": "ffefffffffffbfff"
+    },
+    {
+     "register_bit": 5,
+     "from": "all ones",
+     "address": 31,
+     "outputs": "fffffffdffffffff"
+    }
+   ]
+  },
+  {
+   "member": "p1",
+   "dir": "run01",
+   "result_sha256": "e4e688b5d3c6ded95f2687e4347814aa5ba94ab9dca204ac374808c9274408c7",
+   "the_luts_hold": [
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc",
+    "cccccccccccccccc"
+   ],
+   "bit_5": {
+    "as_said": null,
+    "shown_after": 0,
+    "said_after": 0,
+    "nothing_said_of": 0,
+    "shown_where_nothing_was_said": 0,
+    "shown_where_it_was_said_not_to": null,
+    "not_shown_where_it_was_said": null,
+    "still_set_after_clearing": [],
+    "by_the_frames_read": {
+     "records": 96,
+     "not_as_they_say": 0,
+     "nothing_said_of": 0
+    }
+   },
+   "register": [
+    {
+     "register_bit": 0,
+     "from": "zero",
+     "address": 1,
+     "outputs": "0000000000000000"
+    },
+    {
+     "register_bit": 1,
+     "from": "zero",
+     "address": 2,
+     "outputs": "ffeeffeffbffbbff"
+    },
+    {
+     "register_bit": 2,
+     "from": "zero",
+     "address": 4,
+     "outputs": "0000000000000000"
+    },
+    {
+     "register_bit": 3,
+     "from": "zero",
+     "address": 8,
+     "outputs": "0000000004000000"
+    },
+    {
+     "register_bit": 4,
+     "from": "zero",
+     "address": 16,
+     "outputs": "0000000000000400"
+    },
+    {
+     "register_bit": 5,
+     "from": "zero",
+     "address": 32,
+     "outputs": "0011001000004000"
+    },
+    {
+     "register_bit": 0,
+     "from": "all ones",
+     "address": 62,
+     "outputs": "ffffffffffffffff"
+    },
+    {
+     "register_bit": 1,
+     "from": "all ones",
+     "address": 61,
+     "outputs": "0011001004004400"
+    },
+    {
+     "register_bit": 2,
+     "from": "all ones",
+     "address": 59,
+     "outputs": "ffffffffffffffff"
+    },
+    {
+     "register_bit": 3,
+     "from": "all ones",
+     "address": 55,
+     "outputs": "fffffffffbffffff"
+    },
+    {
+     "register_bit": 4,
+     "from": "all ones",
+     "address": 47,
+     "outputs": "fffffffffffffbff"
+    },
+    {
+     "register_bit": 5,
+     "from": "all ones",
+     "address": 31,
+     "outputs": "ffeeffefffffbfff"
+    }
+   ]
+  },
+  {
+   "member": "p2",
+   "dir": "run02",
+   "result_sha256": "1bec8936a190b428a6fc4dcbbb4757fd2b35d0870903680ec1d6a34db1fb6d49",
+   "the_luts_hold": [
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0",
+    "f0f0f0f0f0f0f0f0"
+   ],
+   "bit_5": {
+    "as_said": null,
+    "shown_after": 0,
+    "said_after": 0,
+    "nothing_said_of": 0,
+    "shown_where_nothing_was_said": 0,
+    "shown_where_it_was_said_not_to": null,
+    "not_shown_where_it_was_said": null,
+    "still_set_after_clearing": [],
+    "by_the_frames_read": {
+     "records": 96,
+     "not_as_they_say": 0,
+     "nothing_said_of": 0
+    }
+   },
+   "register": [
+    {
+     "register_bit": 0,
+     "from": "zero",
+     "address": 1,
+     "outputs": "0010000000004000"
+    },
+    {
+     "register_bit": 1,
+     "from": "zero",
+     "address": 2,
+     "outputs": "0000000200000000"
+    },
+    {
+     "register_bit": 2,
+     "from": "zero",
+     "address": 4,
+     "outputs": "ffeedffdfbdfbbff"
+    },
+    {
+     "register_bit": 3,
+     "from": "zero",
+     "address": 8,
+     "outputs": "0001000000000000"
+    },
+    {
+     "register_bit": 4,
+     "from": "zero",
+     "address": 16,
+     "outputs": "0000200004200000"
+    },
+    {
+     "register_bit": 5,
+     "from": "zero",
+     "address": 32,
+     "outputs": "0000000000000400"
+    },
+    {
+     "register_bit": 0,
+     "from": "all ones",
+     "address": 62,
+     "outputs": "ffefffffffffbfff"
+    },
+    {
+     "register_bit": 1,
+     "from": "all ones",
+     "address": 61,
+     "outputs": "fffffffdffffffff"
+    },
+    {
+     "register_bit": 2,
+     "from": "all ones",
+     "address": 59,
+     "outputs": "0011200204204400"
+    },
+    {
+     "register_bit": 3,
+     "from": "all ones",
+     "address": 55,
+     "outputs": "fffeffffffffffff"
+    },
+    {
+     "register_bit": 4,
+     "from": "all ones",
+     "address": 47,
+     "outputs": "ffffdffffbdfffff"
+    },
+    {
+     "register_bit": 5,
+     "from": "all ones",
+     "address": 31,
+     "outputs": "fffffffffffffbff"
+    }
+   ]
+  },
+  {
+   "member": "p3",
+   "dir": "run03",
+   "result_sha256": "4d5d3c8773431eebd39b95265d4f7376362473f162215963600e7779bb7ec672",
+   "the_luts_hold": [
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00",
+    "ff00ff00ff00ff00"
+   ],
+   "bit_5": {
+    "as_said": null,
+    "shown_after": 0,
+    "said_after": 0,
+    "nothing_said_of": 0,
+    "shown_where_nothing_was_said": 0,
+    "shown_where_it_was_said_not_to": null,
+    "not_shown_where_it_was_said": null,
+    "still_set_after_clearing": [],
+    "by_the_frames_read": {
+     "records": 96,
+     "not_as_they_say": 0,
+     "nothing_said_of": 0
+    }
+   },
+   "register": [
+    {
+     "register_bit": 0,
+     "from": "zero",
+     "address": 1,
+     "outputs": "0000000000000400"
+    },
+    {
+     "register_bit": 1,
+     "from": "zero",
+     "address": 2,
+     "outputs": "0010000000000000"
+    },
+    {
+     "register_bit": 2,
+     "from": "zero",
+     "address": 4,
+     "outputs": "0000000200000000"
+    },
+    {
+     "register_bit": 3,
+     "from": "zero",
+     "address": 8,
+     "outputs": "ffeefffdfffffbff"
+    },
+    {
+     "register_bit": 4,
+     "from": "zero",
+     "address": 16,
+     "outputs": "0001000000000000"
+    },
+    {
+     "register_bit": 5,
+     "from": "zero",
+     "address": 32,
+     "outputs": "0000000000000000"
+    },
+    {
+     "register_bit": 0,
+     "from": "all ones",
+     "address": 62,
+     "outputs": "fffffffffffffbff"
+    },
+    {
+     "register_bit": 1,
+     "from": "all ones",
+     "address": 61,
+     "outputs": "ffefffffffffffff"
+    },
+    {
+     "register_bit": 2,
+     "from": "all ones",
+     "address": 59,
+     "outputs": "fffffffdffffffff"
+    },
+    {
+     "register_bit": 3,
+     "from": "all ones",
+     "address": 55,
+     "outputs": "0011000200000400"
+    },
+    {
+     "register_bit": 4,
+     "from": "all ones",
+     "address": 47,
+     "outputs": "fffeffffffffffff"
+    },
+    {
+     "register_bit": 5,
+     "from": "all ones",
+     "address": 31,
+     "outputs": "ffffffffffffffff"
+    }
+   ]
+  },
+  {
+   "member": "p4",
+   "dir": "run04",
+   "result_sha256": "3387bf7ec23cb33c810e544e047607020018db804993f3f8e73eebd35a4510f6",
+   "the_luts_hold": [
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000",
+    "ffff0000ffff0000"
+   ],
+   "bit_5": {
+    "as_said": null,
+    "shown_after": 0,
+    "said_after": 0,
+    "nothing_said_of": 0,
+    "shown_where_nothing_was_said": 0,
+    "shown_where_it_was_said_not_to": null,
+    "not_shown_where_it_was_said": null,
+    "still_set_after_clearing": [],
+    "by_the_frames_read": {
+     "records": 96,
+     "not_as_they_say": 0,
+     "nothing_said_of": 0
+    }
+   },
+   "register": [
+    {
+     "register_bit": 0,
+     "from": "zero",
+     "address": 1,
+     "outputs": "0000080004000000"
+    },
+    {
+     "register_bit": 1,
+     "from": "zero",
+     "address": 2,
+     "outputs": "0800000000001c00"
+    },
+    {
+     "register_bit": 2,
+     "from": "zero",
+     "address": 4,
+     "outputs": "0010000000004000"
+    },
+    {
+     "register_bit": 3,
+     "from": "zero",
+     "address": 8,
+     "outputs": "0008000200000000"
+    },
+    {
+     "register_bit": 4,
+     "from": "zero",
+     "address": 16,
+     "outputs": "f7e7f7fdfbffa3ff"
+    },
+    {
+     "register_bit": 5,
+     "from": "zero",
+     "address": 32,
+     "outputs": "0000000000000000"
+    },
+    {
+     "register_bit": 0,
+     "from": "all ones",
+     "address": 62,
+     "outputs": "fffff7fffbffffff"
+    },
+    {
+     "register_bit": 1,
+     "from": "all ones",
+     "address": 61,
+     "outputs": "f7ffffffffffe3ff"
+    },
+    {
+     "register_bit": 2,
+     "from": "all ones",
+     "address": 59,
+     "outputs": "ffefffffffffbfff"
+    },
+    {
+     "register_bit": 3,
+     "from": "all ones",
+     "address": 55,
+     "outputs": "fff7fffdffffffff"
+    },
+    {
+     "register_bit": 4,
+     "from": "all ones",
+     "address": 47,
+     "outputs": "0818080204005c00"
+    },
+    {
+     "register_bit": 5,
+     "from": "all ones",
+     "address": 31,
+     "outputs": "ffffffffffffffff"
+    }
+   ]
+  },
+  {
+   "member": "p5",
+   "dir": "run05",
+   "result_sha256": "8b41c805417b098f89186a66290be1cb56eaaafe8bc4fd6f372fb0faa651948a",
+   "the_luts_hold": [
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000",
+    "ffffffff00000000"
+   ],
+   "bit_5": {
+    "as_said": null,
+    "shown_after": 0,
+    "said_after": 0,
+    "nothing_said_of": 0,
+    "shown_where_nothing_was_said": 0,
+    "shown_where_it_was_said_not_to": null,
+    "not_shown_where_it_was_said": null,
+    "still_set_after_clearing": [],
+    "by_the_frames_read": {
+     "records": 96,
+     "not_as_they_say": 0,
+     "nothing_said_of": 0
+    }
+   },
+   "register": [
+    {
+     "register_bit": 0,
+     "from": "zero",
+     "address": 1,
+     "outputs": "0000000000000000"
+    },
+    {
+     "register_bit": 1,
+     "from": "zero",
+     "address": 2,
+     "outputs": "0000000004000000"
+    },
+    {
+     "register_bit": 2,
+     "from": "zero",
+     "address": 4,
+     "outputs": "0000000000000400"
+    },
+    {
+     "register_bit": 3,
+     "from": "zero",
+     "address": 8,
+     "outputs": "0013004020004000"
+    },
+    {
+     "register_bit": 4,
+     "from": "zero",
+     "address": 16,
+     "outputs": "0000000200000000"
+    },
+    {
+     "register_bit": 5,
+     "from": "zero",
+     "address": 32,
+     "outputs": "ffecffbddbffbbff"
+    },
+    {
+     "register_bit": 0,
+     "from": "all ones",
+     "address": 62,
+     "outputs": "ffffffffffffffff"
+    },
+    {
+     "register_bit": 1,
+     "from": "all ones",
+     "address": 61,
+     "outputs": "fffffffffbffffff"
+    },
+    {
+     "register_bit": 2,
+     "from": "all ones",
+     "address": 59,
+     "outputs": "fffffffffffffbff"
+    },
+    {
+     "register_bit": 3,
+     "from": "all ones",
+     "address": 55,
+     "outputs": "ffecffbfdfffbfff"
+    },
+    {
+     "register_bit": 4,
+     "from": "all ones",
+     "address": 47,
+     "outputs": "fffffffdffffffff"
+    },
+    {
+     "register_bit": 5,
+     "from": "all ones",
+     "address": 31,
+     "outputs": "0013004224004400"
+    }
+   ]
+  }
+ ]
+}

@@ -1328,8 +1328,15 @@ heard; the nets committed before any run; the comparison; that every push is ask
 the run before part 1 goes on the board, as long as no program is changed until then.
 
 **The tool**: the owner said the same evening that it is to be started at once after this is committed — on the
-development machine, eight jobs, overnight. Its record goes to `evidence/host_checks/` when it has ended, and what it
-judged is set down here then.
+development machine, eight jobs, overnight.
+
+**What the tool said (2026-12-21).** On `c9ceb3b`, nothing changed in the tree, mutants 4880 to the end of the list:
+**334 judged, 334 killed**, each by its nearest tests alone; none survived, none had lost its place. The eight copies
+restored, and the whole suite passing in each (2,611). It ran from 2026-12-20T21:16:20Z to 2026-12-21T06:26:15Z, exit 0:
+three hours and twenty minutes for the mutants, and close to six for the whole suite in eight copies at once at the end,
+which is more than I had said (four to six hours in all). The record is
+`evidence/host_checks/mutants_2026-12-20_s5_6.txt`. The older mutants of the run script and of the staging were not
+judged, as decided above.
 
 ### What is asked of the owner next
 

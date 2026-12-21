@@ -1513,3 +1513,110 @@ it for their count and then with it. Killed is the tool's killed. A mutant that 
 been said to have lived, and not to have survived, since only the whole suite says that; there was none.
 
 Asked of the owner: the push of what is committed since `c3131a4`.
+
+## 23. The grading of S5: a proposal (2026-12-21; the owner has not called for it — nothing is built, and the database is not opened)
+
+`docs/roadmap.md` has the grading of S5 as the step after the pins, "when the owner calls for it". This section is what
+I would do when it is called for, put so that the owner can decide its points first. It is written before any grader
+and before the database's lines for LUTs are looked at. What the author has seen of the database so far is in
+`docs/s2_plan.md`, section 58, and `docs/s3_plan.md`, section 54: `tilegrid.json`, and the `segbits` files of the tiles
+with SLICEM sites, in which lines for LUTs stand beside those that were graded; no number of them was kept. No claim of
+ignorance is made. What is said below of the files is what I expect of them; where it is otherwise the results say so
+and this section is not edited. The database is the checkout of S2's and S3's grading, prjxray-db at `0a0adde`.
+
+### What is graded
+
+Two descriptions as they are stored, and no run of the board:
+
+- `evidence/s5_2_17A6/table.json` — the place of each of the 32,768 cells of 512 LUTs at 128 SLICEL sites (design
+  `s5a`): for a site, a position (`A6LUT` to `D6LUT`) and an address, a frame, a word and a bit;
+- `evidence/s5_2_17A6/rule.json` — the rule, part by part: the moves, the position, the half, the column, the word,
+  and the frames by the place of a site in its pair.
+
+Nothing in them is changed, whatever is found. The grade goes beside them in a directory of its own
+(`evidence/s5_grade_<date>/`: `grade.json` as the grader writes it, and `RESULT.md`), as S2's and S3's did.
+
+### What the database is asked, and how its numbers are read
+
+As in S3's grading (`docs/s3_plan.md`, section 53), whose reading of tiles and lines the grader takes from
+`host/grade_s2.py`: for a site the tile, its first frame address and first word; for a cell the line of the tile's type
+that I expect to be named for the site, the LUT and `INIT` with the number of the cell. The frame is the tile's first
+frame address plus the line's frame; the bit counts from the tile's first word, 32 to a word, bit 0 the least
+significant. A comparison that differs under this reading and agrees under another is reported as that, with the counts
+under each reading named. It is not taken as agreement.
+
+**The address.** The table's address is the one the design put on the LUT's six inputs, with the pins locked. The
+database numbers the cells of a LUT by its `INIT`. I expect the two to be the same number. If the places agree as a set
+at a LUT and not cell by cell, the grader says by which exchange of address lines they would, if by one; that is a
+difference of the numbering and is reported as one.
+
+### The comparisons
+
+1. **The cells** — 32,768 entries, each against the database's place for that cell. Counted: those that agree; those
+   that differ, by position, by column of sites and by the kind of pair.
+2. **The sense.** The table has no cell inverted: a cell that holds one reads one. Held against the sense of the
+   database's lines.
+3. **The rule at the sites measured**, part by part, as a check of the grader against comparison 1: the rule gives the
+   table back, so the two must count alike.
+4. **The rule at every SLICEL site that was not measured** — 2,772 of the 2,900. This is what `docs/roadmap.md` puts
+   in S6; I propose it here, with the stage it belongs to. Counted apart: sites in the 23 columns that were sampled;
+   sites in the six columns that were not, those numbered below 10, where the rule has no frame of the
+   column and only the parts that need none are held (the moves, the position, the half, the word); and each kind of
+   tile and each place in a pair for itself. **Three times a rule of this project was wrong where no site of a kind had
+   been sampled** (S2.5, S3, S5.2). A difference here is a difference of the rule, which said more than was measured.
+
+### What is not compared, and why
+
+- **The 44 cells of S5.5** are cells of LUT RAM from S2.5's table, graded in S2. Listed, not counted again.
+- **The 344 cells of S5.4** are entries of `table.json`: comparison 1 has them. That they take a write is the device's
+  behaviour, of which the database says nothing.
+- **The graph of S5.6**: the owner's decision of 2026-12-20, point 11. It was held to the design's nets.
+- **The map of the check bits** (section 18) and bit 5: the device's behaviour. The database has no lines for them.
+  The author expects the thirteen bits to be the frame's error-correcting code, for which published programs have a
+  formula. Holding the map to such a formula would be a comparison with a source other than the database; it is not
+  proposed for this grading, and whether it is made at all is the owner's (point 4 below).
+- The candidates of S5.1 and the prediction of S5.2: steps on the way, already held to what the device showed.
+
+### A figure that is not a grade: what part of the bits is located
+
+The proposal, section 9, says this number is still missing, and the roadmap puts it in S6. It needs no database. I
+propose to fix **the way of counting** now and to give the number with it, and again in S6 when block RAM is done:
+
+- over the 16,625,408 bits of the 5,144 frames of block types 0 and 1;
+- **located by measurement**: a bit this project found on the device and confirmed there — the cells of S2 and S5, the
+  places of S3; each bit once;
+- **said by a rule, not measured**: counted apart, and after comparison 4 parted into what the database bears out and
+  what it does not;
+- the check bits apart: their map is solved, and they are no bits of the design.
+
+### What it costs
+
+- **One program**, `host/grade_s5.py`, of the size of `host/grade_s3.py` (429 lines), its tests, and its mutants — S3's
+  grader has about twenty. It names the database and is added to the tests that hold which programs may.
+- **The tool for the grader's mutants** before the grade is committed. The tool runs the whole suite once before and
+  in each copy after: with two copies about three hours beside the judging. By `docs/s2_plan.md`, section 55, every
+  mutant never judged is run before a stage is graded: there is none now.
+- **The whole suite in one process**, once, before S5 is closed: a program is new. About an hour and a half. The run
+  of the tool's first copy may count as it if the owner says so; the tool's run is a run in a copy.
+- No board, no card.
+
+### What the grading ends
+
+After it the author has seen where the database puts the cells of every LUT. **The roadmap's step 4 proposes that the
+second die finds a small part again from nothing** (the two members of S5.1). That would then be done by programs that
+still have no database, written by an author who has seen it; it would have to say so. It cannot be made before the grading
+without the second board, so the order of the two is the owner's to decide (point 5).
+
+With the grade committed, and the whole suite passed once in one process, S5 can be closed by the owner.
+
+### For the owner
+
+1. **Is the grading called for now**, before block RAM, as the roadmap has it?
+2. **Comparison 4 here, or in S6** as the roadmap says? I propose here: it is the same grader and the same day's work,
+   and S5's rule is then closed with its stage.
+3. **The figure of what is located**: the way of counting as above, the number now and again in S6?
+4. **The map of the check bits held to a published formula**: not now (proposed), in S6, or never?
+5. **The second die's part "from nothing"** after the author has seen the database's lines for LUTs: accepted with a
+   note saying so (proposed), or the grading of S5 put after the second die?
+6. **Where the tool runs for the grader's mutants**, and whether its first copy's run of the suite counts as the one
+   in one process.

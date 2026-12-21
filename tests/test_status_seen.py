@@ -154,7 +154,7 @@ class TheStatusReadAfterARecord(unittest.TestCase):
                 self.assertEqual(b["after_records"], v["bit_5"]["shown_after_records"], f)
             if not a["bits"]:
                 self.assertEqual((v.get("bit_5") or {}).get("shown_after_records", []), [], f)
-        self.assertEqual((have, with_bit_5), (225, 116))
+        self.assertEqual((have, with_bit_5), (248, 139))
 
 
 class OverTheStoredRuns(unittest.TestCase):
@@ -184,7 +184,7 @@ class OverTheStoredRuns(unittest.TestCase):
     S4_B5 = ["s4_b5_17A6/run"]                                                  # and the run of the fours (2026-12-08): the run that asks where it shows
     S5_5 = [f"s5_5_17A6/run{k:02d}" for k in range(3)]                          # and the three runs of S5.5 (2026-12-17): cells of s2b turned over by a write and turned back, after the records said beforehand and after those of which nothing was said
     S5_4 = [f"s5_4_17A6/run{k:02d}" for k in range(14)]                         # and the fourteen runs of S5.4 (2026-12-19): cells of ordinary LUTs turned over by a write and turned back, after the records the rule for the bit said beforehand and after no other
-    S5_6B = [f"s5_6b_17A6/run{k:02d}" for k in range(1)]                         # and the runs of S5.6, part 2 (2026-12-21): address 0 of a LUT turned over by a write and turned back, after the records the rule of S5.4 says
+    S5_6B = [f"s5_6b_17A6/run{k:02d}" for k in range(24)]                         # and the runs of S5.6, part 2 (2026-12-21): address 0 of a LUT turned over by a write and turned back, after the records the rule of S5.4 says
 
     def test_no_other_stored_run_has_such_a_bit(self) -> None:
         files = sorted(p for p in (ROOT / "evidence").rglob("verdict.json") if not set(self.READ_COLUMNS_2_TO_4) & set(p.parts))

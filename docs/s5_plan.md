@@ -1338,8 +1338,40 @@ which is more than I had said (four to six hours in all). The record is
 `evidence/host_checks/mutants_2026-12-20_s5_6.txt`. The older mutants of the run script and of the staging were not
 judged, as decided above.
 
+### The card, and a halt at the first load (2026-12-21)
+
+**The owner, 2026-12-21**: the card and part 1; and `c9ceb3b` and `d742687` pushed.
+
+**The card.** The six files were copied to the first partition of the board's card in a card reader. After the partition
+had been unmounted and mounted again, read only, each was read back and has the sha256 of `pl/s5b/build.json`; the 451
+files that were there before are unchanged, every one read and compared with what it was before the copy; 211 MB are free.
+
+**Run 0 of part 1 halted, 07:56Z, after 7.6 s, before anything was run.** U-Boot came up from its reset as in every run
+before; the status before the load was as in the runs of S5.4 (`a802000a`); `s5b_p0.bit` came from the card whole (crc32
+`2cd496a8`, the record's); and `fpga loadb` answered
+
+    zynq_dma_xfer_init: Timeout wait for INIT to clear
+    Command 'loadb' failed: Error 1
+
+The PL was not configured, the run script stopped at its check of the status after the load, the prober was not started,
+**nothing was written** and there is no result. The chain halted and nothing more was done. It is stored as it was in
+`6c8da07` and set aside, moved and not changed, in `evidence/s5_6a_17A6/halted_at_run00/`, as the halted runs of S2.2
+and S4.4 were; the chain lists the directory as set aside and stands at "go on", next run 0, with nothing stored.
+
+**What was other than in the runs before.** A cable with an FT4232 (USB `0403:6011`) was attached to the host's Linux
+beside the serial adapter, and Linux had made four serial ports of it. In the sessions before, the serial adapter alone was
+attached. Whether that cable, so held, is what kept the PL from answering was not tried by itself.
+
+**The check by hand**, on the owner's word, after the board had been switched off and on and with the cable no longer
+attached to the host's Linux: the run script's steps up to the load, with `s5a_d0.bit` (a member that ran on 2026-12-19)
+and then with `s5b_p0.bit`. Both loads configured the PL (status `50021004`, PCFG_DONE set). No prober, no write. The
+console is `evidence/s5_6_load_check_2026-12-21/console.log`.
+
+So the bitstream loads and the board is sound; what failed went away with two things changed together, and one load each
+is all there is. **From here on the devices attached to the host are looked at before a run**, and a run is not begun with
+anything but the serial adapter attached. The owner: part 1 is begun again, run 0 alone.
+
 ### What is asked of the owner next
 
-Nothing here goes on a card or a board without a word for it. In order: what the tool says of the 334; the word for the
-card and part 1 (run 0 alone, and the counter's step read from it); what part 1 shows of bit 5; the word for part 2; the
-comparison.
+Nothing here goes on a card or a board without a word for it. In order: what part 1 shows (run 0 alone, and the counter's
+step read from it), and of bit 5; the word for part 2; the comparison.

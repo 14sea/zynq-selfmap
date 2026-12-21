@@ -29,7 +29,7 @@ EVIDENCE = ROOT / "evidence"
 # The fifth was set aside when the console lost characters before anything could be pulled: there is no result.
 RECOVERED = {"fifo_rate_17A6_2026-11-14/rate1_run01", "fifo_rate_17A6_2026-11-14/ratep_run03", "s1b1_17A6_2026-11-14/run1", "s1b1_17A6_2026-11-14/run2"}
 # The run of S5.6 stopped before the prober was started: U-Boot did not configure the PL (2026-12-21). There was nothing to pull.
-NEVER_PULLED = {"s1b3_17A6_2026-11-17/halted_at_run51/run51", "s2_2_17A6_2026-11-22/halted_at_run01/run01", "s5_6a_17A6/run00"}
+NEVER_PULLED = {"s1b3_17A6_2026-11-17/halted_at_run51/run51", "s2_2_17A6_2026-11-22/halted_at_run01/run01", "s5_6a_17A6/halted_at_run00/run00"}
 # Stored verdicts that are the judges' words of their day: the judges were given more to say afterwards (where the
 # polling variable lay and what the polling loop was, 2026-11-15; the words of a record, 2026-11-14) and the stored
 # files were left as they were. Directory: how many of its runs. PASS or FAIL is the same in every one of them.

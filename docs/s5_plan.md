@@ -1,4 +1,4 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on — nothing of S5.6 on a card or a board**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21); part 2 has not been run**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
@@ -1371,7 +1371,38 @@ So the bitstream loads and the board is sound; what failed went away with two th
 is all there is. **From here on the devices attached to the host are looked at before a run**, and a run is not begun with
 anything but the serial adapter attached. The owner: part 1 is begun again, run 0 alone.
 
+### Part 1 on the board: six of six (2026-12-21)
+
+On the owner's word of the same day ("begun again"), with the serial adapter alone attached to the host.
+
+**Run 0 alone**, 08:09:12Z to 08:11:26Z: the run script says PASS and the chain "go on". It was committed as stored
+(`5e5112d`) before its verdict was read. **The counter's largest step is 13,199,118, which is 78.7% of the limit.** Said
+beforehand: 13.43 million by my line, 13.1 million by the reviewer's, which was the nearer. Then runs 1 to 5, 08:14:36Z to
+08:25:55Z, committed as stored in `f7ef7dc`. A run took 125 to 132 seconds from before its reset until its result was back.
+
+**All six**: PASS, with no problem listed. In each, every one of the 64 LUTs holds the member's digit, read out of the
+frames by S5.2's table; the twelve turns of the address register were made and read (each of the six bits alone, from zero
+and from all ones); `ONE` said the LUT of its number at all 64 numbers at both bases. The die's number read
+`160b5c163258854` at every reading of all six runs. In run 0, `STAT` read `0x46107ffc` and `COR0` `0x02003fe5`, and no later
+run read them otherwise. The largest steps of the counter lie from 13,108,519 to 13,199,118 (78.1% to 78.7%).
+`evidence/s5_6a_17A6/as_loaded.json` is what the chain wrote of the six for part 2.
+
+**Bit 5.** It showed after no record of any run. The map of section 18, applied to the frames as each record read them,
+says the same of all 96 records of a run (576 in all): none is other than the map says, and there is none of which the map
+says nothing. So, by the fourth of the five decisions above, **the rule of section 18 stands for part 2 as its judge has
+it**, and no section of its own is written: after every read that delivers a frame in which a cell stands turned over, and
+after no other.
+
+**What part 1 does not say**: anything of what hangs on what. Its tables are read together with part 2's.
+
+The tests count six stored runs more, and one that has no result (the halted one). `tests/test_evidence_audit.py` and
+`tests/test_status_seen.py` pass on what is stored; the tests of S5.6 itself were run with part 1 stored (114 run and
+passing, 4 skipped). **Those four need a tree in which part 1 is not stored** — that a run of part 2 is refused for want of
+it, by the run script and by the chain, and two of the chain's command — **and no longer run here**; the mutants that only
+they kill would now live. They are to be given a directory of their own instead of the stored one. That is a change of
+tests, and it is not made while the board waits.
+
 ### What is asked of the owner next
 
-Nothing here goes on a card or a board without a word for it. In order: what part 1 shows (run 0 alone, and the counter's
-step read from it), and of bit 5; the word for part 2; the comparison.
+Nothing here goes on a board without a word for it. In order: the word for part 2 (24 runs, 32 writes each, about an
+hour and forty minutes; its run 0 alone); the comparison.

@@ -1644,3 +1644,44 @@ message.
 
 So the order is: this section; the grader, its tests and its mutants, with made-up files in the database's form; the
 tool; then the database is opened and the grade made, once; the results in a section of their own.
+
+## 25. The grader and the count, as built (2026-12-21; the database not opened, nothing graded)
+
+**`host/grade_s5.py`** makes comparisons 1 to 3 of section 23 and no other. It takes the database's reading of tiles and
+lines from `host/grade_s2.py` and `host/grade_s3.py`, the site and the position of a LUT from the build's record
+(`pl/s5a/build.json`) and not from the table, and says where the two name a LUT otherwise. Of a LUT whose places are the
+database's as a set and not cell by cell it tries the 720 exchanges of the six address lines and names the one that
+would make it agree, if there is one; that is a difference. It reads the rule in its own way and uses nothing of S5's
+judges: **held to the stored table without any database, its reading of the rule gives all 32,768 places back.** It
+writes nothing; the grade is what it prints.
+
+**`host/located.py`** is the count of section 24, point 3, and needs no database. From what is stored now:
+
+| | bits | of a million |
+|---|---|---|
+| the frames of block types 0 and 1: 5,144 frames of 101 words | 16,625,408 | |
+| **located by measurement**, each bit once | **62,960** | **3,787** |
+| cells of LUT RAM (S2.3, S2.5) | 28,160 | |
+| places of the shift registers (S2.4) | 256 | |
+| places of flip-flops (S3.3, S3.4) | 1,776 | |
+| cells of ordinary LUTs (S5.2) | 32,768 | |
+| **said by a rule and not measured** | 825,296 | 49,641 |
+| LUT RAM, 11 columns of sites, 990 sites not measured | 253,440 | |
+| flip-flops, 22 columns of sites, 1,978 sites not measured | 15,824 | |
+| ordinary LUTs, 23 columns of sites, 2,172 sites not measured | 556,032 | |
+| the check bits of the frames of block type 0, counted apart | 50,232 | |
+
+So **0.38 % of the bits are located by measurement**, and rules speak for 4.96 % more. The one site of S2.3 and the one
+of S3.3 are among the sites of S2.5 and S3.4, and their 264 places are counted once. What a rule says of a place not
+measured is not said to be right by this count: S2's rule was borne out by its grading, S3's was wrong at 700 sites
+that lie in columns this count does not take in, and S5's is held to the database in S6. Block RAM, a quarter of these
+bits, is not begun.
+
+**Tests**: `tests/test_grade_s5.py` (33) on a made-up device and a made-up database — that of `tests/test_grade_s3.py`,
+with cells of LUTs put into it — and `tests/test_located.py` (13). The suite has 2,658. Two older tests list by name
+the programs that may name the database (`tests/test_grade_s1b1.py`, `tests/test_s1b2.py`); the new grader is added to
+both lists, and nothing else of them is changed.
+
+**Mutants**: 56 new, 42 of the grader and 14 of the count; the list has 5,270. They are judged by the tool before the
+database is opened, on the owner's machine, from 5,214 on. The tool's first run of the whole suite counts as the run in
+one process (section 24, point 6).

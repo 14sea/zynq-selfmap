@@ -1,4 +1,4 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured**)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
@@ -1685,3 +1685,54 @@ both lists, and nothing else of them is changed.
 **Mutants**: 56 new, 42 of the grader and 14 of the count; the list has 5,270. They are judged by the tool before the
 database is opened, on the owner's machine, from 5,214 on. The tool's first run of the whole suite counts as the run in
 one process (section 24, point 6).
+
+## 26. S5 graded (2026-12-21): nothing differs
+
+**The tool first.** `tests/mutants.py` on `a9f171a`, from 5,214, one copy, 2026-12-21T11:56:23Z to 15:19:53Z, exit 0:
+**56 mutants, 56 killed by their nearest tests, none survived**
+(`evidence/host_checks/mutants_2026-12-21_s5_grade.txt`). Its first run of the whole suite, in its copy and in one
+process, is **2,658 tests passing, 5 skipped**, and the copy restored passes the same. By the owner's decision (section
+24, point 6) that is the run in one process before the stage is closed. Of the five skipped, two are skipped in the tree
+as well. The other three do not run in a copy and were run in the tree beside it: the stored grades of S2 and of S3 held
+to the database, which a copy does not have beside it, and one test of `tests/test_stage_designs.py` that asks git —
+the three files, 68 tests, pass with none skipped. (I had told the owner all three need git; one does, and two need the
+database.)
+
+**Then the database was opened and the grade made, once** (15:20:51Z, exit 0;
+`evidence/s5_grade_2026-12-21/grade.json` as the grader printed it, and `RESULT.md`). The database is prjxray-db at
+`0a0adde`, the checkout of S2's and S3's grading, with nothing changed in it.
+
+| comparison | | |
+|---|---|---|
+| 1. the cells | 32,768 of 32,768 lie where the database puts that cell of that LUT | 512 LUTs at 128 sites, each at every one of its 64 places |
+| 2. the sense | 32,768 of 32,768 | no cell inverted, no line of the database marked |
+| 3. the rule at the sites measured | 32,768 of 32,768 | the grader's reading of the rule gives the table, and the table is the database's |
+
+**Nothing differs**, and under no other reading of the database's numbers would any entry agree. The table names no
+site or position otherwise than the build's record.
+
+- **The numbering of the cells is the database's**: the cell of address a, with the pins locked in the order of the
+  address, is its `INIT[a]`. No LUT has the places in another order.
+- **Every kind of place was sampled.** The database has SLICEL sites at six places in its tiles — both sites of the two
+  types of tile with two SLICEL sites, and the second site of the two types with a SLICEM — and the 128 sites take in
+  all six, 4,096 to 8,192 cells each. In S3 the rule went wrong at the one kind no probe had stood at; section 4 chose
+  the sites of S5 for that reason, and here no kind is left for the rule to be wrong at unseen. **That is not the
+  rule graded at the sites not measured**: by the owner's decision that is S6's, and nothing here says it.
+- **What was wrong in S5 was found by the device and not by the database**: the order of the four frames of a LUT,
+  which the prediction of S5.2 had taken from the memories of SLICEM sites. The table was made without the prediction,
+  and it is the table that agrees.
+
+**The count of what is located** (`evidence/s5_grade_2026-12-21/located.json`; section 25 has the table): 62,960 of
+16,625,408 bits by measurement, 0.38 %, and rules speak for 825,296 more. With this grading, every bit located by
+measurement has been held to the database, in the gradings of S2, S3 and S5, and none differs.
+
+**Tests**: three more, of what is stored — the grade is what the grader says of the stored descriptions where the
+database lies beside the tree, what the stored grade says, and the stored count. The suite has 2,661. No program has
+changed since the tool's run.
+
+**What the grading ends.** The author has seen where the database puts the cells of the LUTs of SLICEL sites. What is
+measured of them from here on says so, the second die's part "from nothing" first (section 24, point 5).
+
+**S5 is the owner's to close.** Its steps are all on the board and stored, its descriptions are graded, the mutants of
+every program of it are judged, and the whole suite has passed in one process on its programs as they stand. What S5
+did not show is in section 9, and of the pins in section 22: no site beyond the 128 but by a rule, no routing, one die.

@@ -10,10 +10,10 @@ the author's and not a decision, it says so.
 | | step | what it is for | state |
 |---|---|---|---|
 | 1 | S5.6, the pins | the connections between LUTs, seen through their pins; the instrument for the later work on routing | agreed on 2026-12-20 as proposed (`docs/s5_plan.md`, section 21); the design and the host side are built (section 22); both parts on the board on 2026-12-21 (6 and 24 runs, all passing, 768 writes); the graph found is the design's: 384 of 384 inputs alike, no edge missed, none that is not there; one net costs twelve writes, 92 seconds of board time; its records are closed (`evidence/s5_6a_17A6/RESULT.md`, `evidence/s5_6b_17A6/RESULT.md`) |
-| 2 | Grading of S5 | the table and the rule of S5 against prjxray-db | when the owner calls for it; what would be held against the database, and how, is proposed in `docs/s5_plan.md`, section 23 (2026-12-21), with six points for the owner; nothing is built and the database is not opened |
+| 2 | Grading of S5 | the table and the rule of S5 against prjxray-db | done on 2026-12-21 (`docs/s5_plan.md`, sections 23 to 26; `evidence/s5_grade_2026-12-21/`): nothing differs at the 32,768 cells measured; the rule at the sites not measured is left to S6 by the owner; 0.38 % of the bits of block types 0 and 1 are located by measurement. The stage is the owner's to close |
 | 3 | Block RAM | the last of the memory-like bits of the proposal, section 2 | not planned in detail |
 | 4 | A second EBAZ4203 | whether what `17A6` gave holds on another die | not planned in detail |
-| 5 | The whole suite in one process | due before a stage is closed, if a program was changed since the last | passed on `5d43105` (2026-12-20, 2,611 tests) |
+| 5 | The whole suite in one process | due before a stage is closed, if a program was changed since the last | passed on `a9f171a` (2026-12-21, 2,658 tests, as the first run of the mutant tool in its copy, which the owner let count; the three tests a copy skips were run in the tree) |
 | 6 | S6 | grading, the report, and the end of this project | not begun |
 
 ### 1. S5.6, the pins

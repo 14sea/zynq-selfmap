@@ -143,6 +143,12 @@ class TheProgram(unittest.TestCase):
                          [(11, 110, 253440), (22, 222, 15824), (23, 128, 556032)])
         self.assertEqual((s["places"], s["of_a_million"], d["the_check_bits"]["bits"]), (825296, 49641, 50232))
 
+    def test_the_count_stored_with_the_grade_of_s5_is_what_the_command_said_then(self) -> None:
+        stored = json.loads((ROOT / "evidence" / "s5_grade_2026-12-21" / "located.json").read_text())
+        self.assertEqual((stored["located_by_measurement"]["bits"], stored["said_by_a_rule_and_not_measured"]["places"], stored["over"]["bits"], stored["the_check_bits"]["bits"]),
+                         (62960, 825296, 16625408, 50232))
+        self.assertEqual([r["counted_here"] for r in stored["located_by_measurement"]["by_description"]], [256, 27904, 256, 8, 1768, 32768])
+
 
 if __name__ == "__main__":
     unittest.main()

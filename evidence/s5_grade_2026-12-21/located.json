@@ -1,0 +1,99 @@
+{
+ "schema": "located",
+ "schema_version": 1,
+ "what": "what part of the bits of the frames of block types 0 and 1 this project has located (docs/s5_plan.md, sections 23 and 24); a count, no grade, made without any database",
+ "over": {
+  "block_types": [
+   0,
+   1
+  ],
+  "frames": 5144,
+  "words_a_frame": 101,
+  "bits": 16625408
+ },
+ "located_by_measurement": {
+  "bits": 62960,
+  "of_a_million": 3787,
+  "by_description": [
+   {
+    "what": "cells of LUT RAM, one site (S2.3)",
+    "label": "closed-book",
+    "places": 256,
+    "counted_here": 256,
+    "already_counted_or_twice_in_it": 0
+   },
+   {
+    "what": "cells of LUT RAM, 110 sites (S2.5)",
+    "label": "closed-book",
+    "places": 28160,
+    "counted_here": 27904,
+    "already_counted_or_twice_in_it": 256
+   },
+   {
+    "what": "places of the shift registers (S2.4)",
+    "label": "closed-book",
+    "places": 256,
+    "counted_here": 256,
+    "already_counted_or_twice_in_it": 0
+   },
+   {
+    "what": "places of flip-flops, one site (S3.3)",
+    "label": "closed-book in its programs",
+    "places": 8,
+    "counted_here": 8,
+    "already_counted_or_twice_in_it": 0
+   },
+   {
+    "what": "places of flip-flops, 222 sites (S3.4)",
+    "label": "closed-book in its programs",
+    "places": 1776,
+    "counted_here": 1768,
+    "already_counted_or_twice_in_it": 8
+   },
+   {
+    "what": "cells of ordinary LUTs (S5.2)",
+    "label": "half-open",
+    "places": 32768,
+    "counted_here": 32768,
+    "already_counted_or_twice_in_it": 0
+   }
+  ]
+ },
+ "said_by_a_rule_and_not_measured": {
+  "places": 825296,
+  "of_a_million": 49641,
+  "by_rule": [
+   {
+    "what": "LUT RAM at SLICEM sites (S2.5)",
+    "columns_of_sites_the_rule_was_measured_in": 11,
+    "sites_in_them": 1100,
+    "of_those_measured": 110,
+    "bits_a_site": 256,
+    "places_said_and_not_measured": 253440
+   },
+   {
+    "what": "flip-flops at sites of both kinds (S3.4)",
+    "columns_of_sites_the_rule_was_measured_in": 22,
+    "sites_in_them": 2200,
+    "of_those_measured": 222,
+    "bits_a_site": 8,
+    "places_said_and_not_measured": 15824
+   },
+   {
+    "what": "ordinary LUTs at SLICEL sites (S5.2)",
+    "columns_of_sites_the_rule_was_measured_in": 23,
+    "sites_in_them": 2300,
+    "of_those_measured": 128,
+    "bits_a_site": 256,
+    "places_said_and_not_measured": 556032
+   }
+  ],
+  "what": "places a rule gives at sites of the columns it was measured in that were not measured themselves; whether they are right is not said here"
+ },
+ "the_check_bits": {
+  "bits_a_frame": 13,
+  "frames_of_block_type_0": 3864,
+  "bits": 50232,
+  "what": "bits 0 to 12 of word 50 of a frame; their map is solved from the frames of block type 0 the device gave. Counted apart: no bits of a design. Of block type 1 nothing is said"
+ }
+}

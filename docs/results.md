@@ -3,7 +3,7 @@
 This file contains the results of each stage in more detail than `README.md`.
 Until 2026-12-14, this text was in `README.md`. It is here without change, but for the headings of the part about S4, the division of that part into paragraphs, and the notes that have a date.
 The record of each step, with all its numbers, is in the plan of its stage (`docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`).
-This file does not contain results of S5, which is not complete. They are in `docs/s5_plan.md`.
+This file does not contain the results of the steps of S5. They are in `docs/s5_plan.md`. The grading of S5 is below.
 
 ## Results of S1b
 
@@ -88,6 +88,17 @@ The grading was on 2026-12-04. Before the grading, a document gave the compariso
 - For the 1,978 sites that are not measured but are in measured columns, the rule gives the same positions as the database: 15,824 flip-flops.
 - One difference. The rule gives one set of eight bits for each type of site. But in the database the bits depend on the position of the site in its tile: the first site or the second site. Each measured SLICEM site was the first site of its tile, and each measured SLICEL site was the second. Thus the measurement could not show the difference. At the 700 SLICEL sites that are the first site of a tile with two SLICEL sites, the rule is incorrect by one bit at each position. These sites were not measured.
 - The grading does not show that a write to these bits changes a flip-flop. *(2026-12-05: S4 does not write these bits. UG470 says that GRESTORE gives the flip-flops their initial state, and this project does not send GRESTORE. See `docs/s4_plan.md`, section 9.)*
+
+## Grading of S5
+
+The grading was on 2026-12-21. Before the grading, a document gave the comparisons (`docs/s5_plan.md`, sections 23 and 24). The result is in `evidence/s5_grade_2026-12-21/`.
+
+- All the measured cells agree with prjxray-db: the 32,768 cells of 512 LUTs at 128 SLICEL sites.
+- The number of a cell is the same as in the database. No LUT has its cells in a different sequence.
+- A cell that contains one reads one. The database gives the same sense.
+- The database has SLICEL sites in six positions in its tiles. The 128 measured sites include all six positions.
+- The grading did not examine the rule at the 2,772 SLICEL sites that were not measured. That comparison is for S6.
+- A count without the database: the project has located 62,960 of the 16,625,408 bits of block types 0 and 1 by measurement. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured.
 
 ## S4, step by step
 

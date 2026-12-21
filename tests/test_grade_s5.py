@@ -365,5 +365,33 @@ class TheCommand(unittest.TestCase):
         self.assertEqual((rc, g["cells"]["entries"], g["rule"]["cells"]), (0, 512, 512))
 
 
+class TheGradeThatIsStored(unittest.TestCase):
+    """The grade stored with the evidence is what this grader says of the stored descriptions. Held only where the
+    database lies beside the repository: it is no part of it."""
+
+    STORED = ROOT / "evidence" / "s5_grade_2026-12-21" / "grade.json"
+
+    def test_it_is_what_the_grader_says(self) -> None:
+        if not (grade_s5.DEFAULT_DB / "xc7z010" / "tilegrid.json").is_file():
+            self.skipTest("no checkout of the database beside the repository")
+        load = lambda p: json.loads(Path(p).read_text())    # noqa: E731
+        g = grade_s5.grade(grade_s5.Database.read(grade_s5.DEFAULT_DB), load(grade_s5.TABLE), load(grade_s5.DESIGN), load(grade_s5.BUILD), load(grade_s5.RULE), load(grade_s5.CENSUS))
+        self.assertEqual(json.loads(json.dumps(g)), load(self.STORED))
+
+    def test_what_the_stored_grade_says(self) -> None:
+        g = json.loads(self.STORED.read_text())
+        self.assertEqual(sorted(g["database_files"]), ["segbits_clbll_l.db", "segbits_clbll_r.db", "segbits_clblm_l.db", "segbits_clblm_r.db", "xc7z010/tilegrid.json"])
+        self.assertTrue(all(len(v) == 64 for v in g["database_files"].values()))
+        c = g["cells"]
+        self.assertEqual((c["entries"], c["luts"], c["sites"], c["agree"], c["differ"], c["luts_compared"]["every place agrees"]), (32768, 512, 128, 32768, 0, 512))
+        self.assertEqual(set(c["entries_that_would_agree_under_another_reading_of_the_database"].values()), {0})
+        self.assertEqual({k: v["cells"] for k, v in c["by_type_of_tile_and_site"].items()},
+                         {"CLBLL_L.SLICEL_X0": 4096, "CLBLL_L.SLICEL_X1": 4096, "CLBLL_R.SLICEL_X0": 4608, "CLBLL_R.SLICEL_X1": 4608, "CLBLM_L.SLICEL_X1": 7168, "CLBLM_R.SLICEL_X1": 8192})
+        self.assertTrue(all(v["cells"] == v["agree"] for v in c["by_type_of_tile_and_site"].values()))
+        self.assertEqual((g["sense"]["compared"], g["sense"]["agree"], g["sense"]["lines_marked"]), (32768, 32768, 0))
+        self.assertEqual((g["rule"]["cells"], g["rule"]["the_rule_gives_the_table_s_place"], g["rule"]["agree"]), (32768, 32768, 32768))
+        self.assertEqual((g["differs"], len(g["agrees"]), g["names_that_do_not_fit_the_build"], g["the_address"]["in_the_order_of_the_address"]), ([], 4, [], True))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,101 @@
+{
+ "step": "s5_6",
+ "part": 2,
+ "runs_planned": 24,
+ "runs": [
+  {
+   "dir": "run00",
+   "run": 0,
+   "set": "s5_6r0",
+   "problems": [],
+   "result_sha256": "f694f72889ad20ef52cd05c75258a074ab8174e9ac290a084a87f730217153c6",
+   "result_words": 117730,
+   "judge": "PASS",
+   "member": "p0",
+   "dna": "160b5c163258854",
+   "writes": 32,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "status_bits_other_than_bit_5": [],
+   "bit_5": {
+    "as_said": true,
+    "shown_after": 48,
+    "said_after": 48,
+    "nothing_said_of": 0,
+    "shown_where_nothing_was_said": 0,
+    "shown_where_it_was_said_not_to": [],
+    "not_shown_where_it_was_said": [],
+    "still_set_after_clearing": [],
+    "by_the_frames_read": {
+     "records": 168,
+     "not_as_they_say": 0,
+     "nothing_said_of": 0
+    }
+   },
+   "sites": [
+    "SLICE_X11Y7",
+    "SLICE_X11Y9",
+    "SLICE_X18Y92",
+    "SLICE_X18Y94"
+   ],
+   "written": [
+    {
+     "address": "0x00400d1a",
+     "address_after": "0x00400d1b",
+     "in_another_column": false
+    },
+    {
+     "address": "0x000012a0",
+     "address_after": "0x000012a1",
+     "in_another_column": false
+    }
+   ],
+   "luts": 16,
+   "luts_that_follow": 16,
+   "beside_run_0_of_part_1": {
+    "STAT": {
+     "in_run_0_of_part_1": "0x46107ffc",
+     "here": [
+      "0x46107ffc"
+     ],
+     "alike": true
+    },
+    "COR0": {
+     "in_run_0_of_part_1": "0x02003fe5",
+     "here": [
+      "0x02003fe5"
+     ],
+     "alike": true
+    },
+    "DNA": {
+     "in_run_0_of_part_1": "160b5c163258854",
+     "here": "160b5c163258854",
+     "alike": true
+    }
+   },
+   "decision": "go on"
+  }
+ ],
+ "set_aside": [],
+ "part_1": {
+  "dir": "evidence/s5_6a_17A6",
+  "why": "",
+  "state": "complete"
+ },
+ "made_with": {
+  "image_bytes": 23940,
+  "image_crc32": "2f3c6224",
+  "image_sha256": "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083859,
+  "design_crc32": "2cd496a8",
+  "design_sha256": "47afea9a8a8b166dcba477722244f10f04b17297e32394e1d7896f6cc7da5b3a"
+ },
+ "state": "go on",
+ "next_run": 1
+}

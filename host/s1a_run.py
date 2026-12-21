@@ -105,6 +105,8 @@ import s5_5_judge  # noqa: E402
 import s5_5_states  # noqa: E402
 import s5_judge  # noqa: E402
 import s5_states  # noqa: E402
+import bram_judge  # noqa: E402
+import bram_states  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 # S4: what earlier steps stored and a run of S4 is held to (docs/s4_plan.md, section 14)
@@ -374,6 +376,15 @@ STAGES = {"s1a": {"judge": s1a_judge, "expected": EXPECTED},
                          "census": s2_2_shares.CENSUS, "s5_6": layout.RUN, "s4_0": S4_0_VERDICT},
                         **({"s5_6_part_1": s5_6_judge.PART_1} if layout.KIND == s5_6_states.TURNS else {}))
              for name, layout in s5_6_judge.SETS.items()}}
+# BRAM (docs/bram_plan.md, sections 4 and 11): stage 9 and the image as it is, under the design bram_a — a set for each
+# run of each step (bram_1_0, ..., bram_2_00, ...): the same parameters and the same file, another plan. A step has
+# sets for more runs than it may need; a set whose run the plan does not have has no run. BRAM.2 and BRAM.4 read over
+# the frames BRAM.1 found candidates in, as its chain writes them — until BRAM.1 is stored there is no such run. All are
+# told what CTL0 read in the runs of S2.2, to which their chain holds them.
+STAGES.update({name: dict({"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": bram_states.DESIGN,
+                           "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2, "bram": layout.KIND},
+                          **({"candidates": bram_states.CANDIDATES} if layout.step in (2, 4) else {}))
+               for name, layout in bram_judge.SETS.items()})
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -415,6 +426,9 @@ ONE_OF_SEVERAL = {"find": "a run of part 1 is of one share of the census's addre
                   s5_states.WHOLE: "a run of a member that is read whole is of one share of the census's addresses (--share)"}
 ONE_RUN = {"code": "the code run is one run", "pairs": "the run of the pairs is one run", s3_3_states.KIND: "the run of S3.3 is one run",
            s4_b5_states.KIND: "the run of the fours is one run", s5_states.OVER: "the run of a member over the candidates is one run"}
+PLANS_AT_RUN_TIME.update({name: layout.KIND for name, layout in bram_judge.SETS.items()})   # BRAM: every run is a set of its own, and one run
+PLANNED_BY.update({name: bram_states for name in bram_judge.SETS})
+ONE_RUN.update({layout.KIND: f"{layout.KIND} is one run" for layout in bram_judge.SETS.values()})
 P_ACC_N, P_PL_WRITE = 18, 19                         # stage 9: how many entries the list of accesses has; which registers the run may write
 P_STATES_N, P_LIST_N = 7, 16                         # stage 8: how many states, how many reads the list has
 SLCR_GATES = ((0xF8000900, "LVL_SHFTR_EN"), (0xF8000240, "FPGA_RST_CTRL"), (0xF8000170, "FPGA0_CLK_CTRL"), (0xF800010C, "PLL_STATUS"))
@@ -448,6 +462,8 @@ def known_for(stage: str) -> dict:
         known = dict(known, member=STAGES[stage]["member"])
     if "candidates" in STAGES[stage]:                # S2.3: what S2.2 found, as its chain wrote it
         known = dict(known, candidates=part_1["candidates"] if part_1 else json.loads(STAGES[stage]["candidates"].read_text()))
+    if "bram" in STAGES[stage]:                      # BRAM: which run of which step the set is
+        known = dict(known, bram_run=STAGES[stage]["bram"])
     if "chain_before" in STAGES[stage]:              # and what CTL0 read in the runs that found it: the chain of S2.3 holds its code run to it
         known = dict(known, ctl0_in_s2_2=s2_3_states.ctl0_in_s2_2(json.loads(STAGES[stage]["chain_before"].read_text())))
     if "chain_of_part_1" in STAGES[stage]:           # S2.4, part 2: what CTL0 read in the runs of part 1, to which its chain holds the code run

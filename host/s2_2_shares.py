@@ -29,7 +29,8 @@ FRAMES_A_READ = 3
 
 def layout(census: dict) -> dict:
     """`shows`: what the register reads at each place, in order. `place`: where an address is. `column`: which column
-    of the census an address lies in — (block type, half, row, column). `block0`: the addresses of block type 0."""
+    of the census an address lies in — (block type, half, row, column). `block0`: the addresses of block type 0.
+    `block_type`: the block type a list made from this census reads — 0, unless the census says another."""
     still = {int(r["last"], 16) for r in census["rows"] if r["ended_by"] == "the register stood still"}
     shows: list[int] = []
     place: dict[int, int] = {}
@@ -42,7 +43,8 @@ def layout(census: dict) -> dict:
         if far in still:
             shows.append(far)                           # the place after a row's last frame: the register has not moved
     return {"shows": shows, "place": place, "column": column,
-            "block0": [int(e["far"], 16) for e in census["entries"] if e["block_type"] == 0]}
+            "block0": [int(e["far"], 16) for e in census["entries"] if e["block_type"] == 0],
+            "block_type": census.get("block_type_read", 0)}
 
 
 def register_after(lay: dict, far: int, frames: int) -> int | None:
@@ -92,15 +94,17 @@ def list_words(reads: list[tuple[int, int]]) -> list[int]:
 
 def list_problems(lay: dict, reads: list[tuple[int, int]]) -> list[str]:
     """Why a list is not one made from the census: every address it reads must be one the device named in block type
-    0, every read must lie in one column, and no address may be read twice."""
+    0, every read must lie in one column, and no address may be read twice. Block type 0, unless the census was given
+    with another under "block_type_read": the stage on block RAM reads block type 1, and says so there (BRAM)."""
+    kind = lay.get("block_type", 0)
     problems: list[str] = []
     seen: set[int] = set()
     for k, (far, n) in enumerate(reads):
         fars = [far + j for j in range(n)]
         if not 1 <= n <= FRAMES_A_READ:
             problems.append(f"read {k}: {n} frames"); continue
-        if any(f not in lay["column"] or lay["column"][f][0] != 0 for f in fars):
-            problems.append(f"read {k}: {far:#010x} x{n} reads an address the census does not have in block type 0"); continue
+        if any(f not in lay["column"] or lay["column"][f][0] != kind for f in fars):
+            problems.append(f"read {k}: {far:#010x} x{n} reads an address the census does not have in block type {kind}"); continue
         if len({lay["column"][f] for f in fars}) != 1 or any(lay["place"][f] != lay["place"][far] + j for j, f in enumerate(fars)):
             problems.append(f"read {k}: {far:#010x} x{n} does not lie in one column"); continue
         if seen & set(fars):

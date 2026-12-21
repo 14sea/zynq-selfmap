@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **nothing is built yet, nothing has been on a card or a board**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11. Nothing has been on a card or a board**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -312,3 +312,132 @@ The owner asked what the widening costs. What I answered:
 (`proposal.md`, section 3).
 
 **To point 18**: the row is in the proposal's table of stages, by a note of this date.
+
+## 11. BRAM.0 as built (2026-12-21) — the host side; no card, no board
+
+Built under section 10 and held to sections 3 to 8. Where what was built is not what those sections say, it is said here;
+they are left as they were put.
+
+**The design `bram_a`** (`pl/bram_a`; the bitstream and the record of its build in `evidence/bram_0_build_2026-12-21`).
+
+- **Sixty `RAMB36E1`**, every site of the part by Vivado's own list for it (`list_sites.tcl`, `ramb36_sites.txt`): three
+  columns of twenty. The planning figure of section 2 stands. True dual port, port A alone used, 36 bits wide, `NO_CHANGE` —
+  as section 3 has it. UG473 says of readback through the configuration port that it is "supported in simple dual-port
+  block RAM mode"; whether the mode matters is not known and the plan's choice was kept. If BRAM.1 delivers nothing
+  (outcome 4), this is the first thing to put to the owner.
+- **A cell's number has 22 digits, in fields**: `site << 16 | address << 6 | bit` — 6 digits of the bit (0 to 35: 32 of
+  data, 4 of parity), 10 of the address, 6 of the site. Section 3 has "twenty-two digits"; that they are fields and not a
+  count from 0 to 2,211,839 is the build's: a digit content is then one word everywhere (the bit's digits) or one bit of
+  an address or of a site's number, which the design makes without a table. Numbers no cell has can be spelled; a
+  candidate that spells one is a false claimant by that alone.
+- **44 contents**: zero, one, `d0` to `d21`, `w0` to `w19`. `w0` is what the bitstream loads (`INIT`, `INITP`); the others
+  are written by the design. A word content is arithmetic on (which content, site, address): four rounds of turn, shift
+  and add in 36 bits, the same in the generator, the register file and `host/bram_states.py`.
+- **The machine is sequential**: one memory at a time, four edges of the clock a word, about 5 ms a pass over all sixty at
+  50 MHz. A fill or a check **stalls the bus** until it is done, so a list of accesses needs no entry that waits. A check
+  reads every word and gives a count of words unlike the content named and a signature over all words in order — a turn
+  by five and an add of the 32 data bits and of the 4 parity bits, so that two words exchanged are seen.
+- **Bit 15 of COMMAND stops the memories' clock** (section 4, outcome 2, names it as what would follow). It is in the
+  design and in the bench; no list of this stage sets it.
+- The bench: 89 checks on the design as it is, and **31 designs broken on purpose**, each of which it fails
+  (`tests/test_pl_bram_a.py`). The build: Vivado 2025.2, timing met at 10 ns with 1.186 ns to spare; all sixty memories on
+  the sites the constraints name, by the placed design's own report.
+
+**The image did not change**: sha256 `0276edae19fe4f4b…86d3`, as in S4 and S5. `host/s1a_run.py` gained lines and lost none.
+
+**The runs.** Stage 9, as S2.3 to S5.3.
+
+- **Every run is a set of its own** — `bram_1_0` to `bram_1_2`, `bram_2_00` to `bram_2_39`, `bram_3_0` to `bram_3_2`,
+  `bram_4_0` to `bram_4_2`: 49 sets, all with the same parameters and the same file, parted by the plan alone. So no run
+  takes a share, and the run script's own words for runs did not have to change. A step has sets for more runs than it
+  may need; a set whose run the plan does not have has no run.
+- **The prober compares nothing.** Section 3 has the judge know what the memory holds; the image's lists could also hold a
+  reading to a value on the board (the entry S2.3 called `expect`), and stop there. These lists do not use it: every
+  reading is a plain read, logged, and held by the judge on the host. A run in which a memory is not what it was thus
+  runs to its end and stores every frame, which is what one wants to look at.
+- **What a state asks**, before its frames and again after: a check against the state's content (the count must be 0, the
+  signature the content's), a check against another content (the count must be what the two differ in: the checker is
+  shown to see a difference), the signature again, and 120 words read one by one, data and parity — two of each site on
+  the device. Between them: the design is told to forget that an output moved, and after the frames must say that none
+  did. A counter is read on both sides and must have gone on. The die's number is read in the first state of a run.
+- **Step 1**: three runs, the lists 172, 129 and 129 reads (whole columns, about alike), three states each — as loaded,
+  zero, one. Results of 254,122, 192,202 and 192,202 words. Section 4 reckoned 214 reads a row; a list holds whole columns
+  of 43 reads, and three states of 172 are what a result holds beside the log of 2,221 accesses.
+- **Step 2**: four contents a run. With candidates in the 768 frames the prediction names: two lists of 129 reads, ten
+  groups of four contents, **twenty runs**, each 255,602 words. Elsewhere or in more frames it has other numbers, and the
+  chain of step 1 says how many when it closes; more than forty is a halt there.
+- **Step 3**: three runs, one content. **Step 4**: one content over the frames with candidates — two runs.
+- No result is larger than the largest before this stage (262,110 words), so nothing of the run script's pulling changed.
+- The envelope of addresses goes from the first of block type 0 to the last of block type 1 (`0x00c0027f`); the reference
+  frame stays `0x00000b99`, in block type 0, which no state of this design moves. The image holds a list's reads to the
+  envelope alone; that they are addresses of block type 1 in the census, whole reads within one column, is the judge's.
+- **One line of an older program changed in more than added lines**: `host/s2_2_shares.py`, whose check of a list said
+  "block type 0" as a constant, now takes the block type from the census it is given (`block_type_read`; 0 where the
+  census says nothing, so every earlier set is judged as before). Three mutants of that file had their place in the changed
+  lines and have the new text; all of that file's mutants are judged again.
+
+**The judge** (`host/bram_judge.py`): the judge of S2.3 for everything of the interface, and beside it the design's side.
+A reading unlike the plan before the frames fails the run and says nothing of the device. **A reading unlike the plan
+after the frames, where all were as planned before them, is named an answer of the device** (section 4, outcome 2) — and
+fails the run all the same, so that the chain halts and nothing is built on it. In step 4 what the design counts and what
+it holds afterwards are findings and fail nothing (section 5); a sweep that made no pass does.
+
+**The decoding** (`host/bram_decode.py`), S5's three questions. A frame is one number there and the table one number a
+cell, so that 2.2 million cells are a matter of a minute. Two things it says that S5's did not have to: a candidate may
+spell a number no cell has, and **a bit that hangs on exactly one cell and is not the cell cannot be told from it** — it
+reads as the cell does under every content. Such a cell has two claimants and no place; it is counted and named, and
+step 2 halts on it.
+
+**The chains** (`host/bram_chain.py`), as S5's: the state of a chain is its stored runs; each is judged again from its raw
+words; the first run of step 1 is made alone and committed before a second; a step is run only where every step before
+it is complete when taken again, its product what its runs give, and its directory in git — the table before `w19` is
+read. Every run of a step, and of the steps it is made over, must name one die. What they write:
+
+| step | file | what |
+|---|---|---|
+| 1 | `candidates.json` | the bits that follow, a frame two numbers (which, and which of them inverted); by column; what else the frames hold; how many runs step 2 will be |
+| 2 | `table.json`, `table.bin` | the place of every cell: four bytes a cell in the order of the design's cells — which frame of a list in the JSON, the bit of the frame, the sense |
+| 3 | `confirmed.json` | the table under `w19`, and the frames step 1 stored as loaded held to it under `w0` |
+| 4 | `in_use.json` | what the design counted, and the frames of that time held to the table |
+
+**The size of the table, for the owner before anything is committed (section 8): `table.bin` will be 8,847,360 bytes** —
+four bytes for each of 2,211,840 cells — and `table.json` a few tens of kilobytes; `candidates.json` about 1.3 MB. Written
+as S5's table is, it would have been some 50 MB. The results of the 28 runs are about 24 MB together, their console logs
+several times that, as section 8 reckoned.
+
+**Step 1 halts on a bit that follows in column 0 or 1** (outcome 6). Those two numbers are in the chain as a constant:
+they are what S1b.4 measured under the carrier — the columns that read all zero — and not something the decoding uses.
+
+**The twin** has the design: memories whose cells show where a test's map says, a place showing the sum of several
+cells; and the faults — content other than the bitstream's, a fill that does nothing, a checker that always says "alike",
+a read of frames that changes a cell, one that moves an output, a sweep that finds words unlike, content that is not
+delivered. The made-up device of the tests has a block type 1 of two rows, five columns, seven frames; six memories of
+eight words; thirteen made-up check bits a frame; and the ten words of `0x00020000`.
+
+**Bit 5, on the host alone** (`host/bram_bit5.py`; `evidence/bram_bit5_s1b4_2026-12-21`): the 21 stored runs of S1b.4
+held to the map of the check bits that S5 solved from block type 0. **21 of 21 are as the map says.** Of the 3,941 frames
+delivered, the map says something of every one: the 1,574 all-zero frames carry the check their content gives, the 2,367
+frames of the ten words do not, and in each of the 14 runs with such a frame the bit showed from the read the map names.
+So the second "not known" of section 2 has half an answer: reads of those frames raise bit 5 because, by the rule of S5,
+their check is not their content's. What the ten words are is still not known. It is one content, 2,367 times: whether
+the map holds for others in block type 1 is for the reads of this stage, each of which is a question of its own.
+
+**The prediction** is stored (`evidence/bram_prediction_2026-12-21`), made before the bitstream has been on a card; no
+program that finds the cells reads it.
+
+**From UG473** (read under point 17), beside the sentence on simple dual-port mode: a block of 18 Kb that a design does
+not use is powered down, "not initialized during configuration", and "cannot be read back". The design uses every site
+whole, so this touches nothing here; it is noted for the stage on the two halves of a site (section 6).
+
+**Not built, and why not yet.** The grader of this stage: section 4 has it on a proposal of its own, and the database's
+lines for block RAM stay unopened until it is built and its mutants judged. The section on bit 5 for the reads of
+step 2: it is to be set down from what step 1 stores.
+
+**Tests**: `tests/test_pl_bram_a.py` (21), `tests/test_bram_predict.py` (5), `tests/test_bram_host.py` (32),
+`tests/test_bram_chain.py` (21), and those of the image, the staging and the list of mutants as extended. **Mutants**: 198
+new, and the 14 of `host/s2_2_shares.py` to be judged again; the list has 5,468. **They are not judged yet**: where and
+when the tool judges them is put to the owner. What was done is a screen and not the tool's judging — each new mutant in
+a scratch copy with its nearest test file alone: 25 of them lived at first; 23 of those were tests that did not ask
+enough, which now do, and 2 were checks of the judge that nothing could reach (the stage's judge holds the same before
+them), which are taken out of the judge and of the list. All 198 are killed in the screen as the list stands. Nothing of
+this section is a word for the card or for a board.

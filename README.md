@@ -138,7 +138,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 2,661 tests. They take approximately 90 minutes.
+There are 2,740 tests. They take approximately 90 minutes.
 
 This command does the same tests in approximately 40 minutes. It uses eight copies of the repository, 10 GB of disk space and eight processor cores:
 
@@ -185,7 +185,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/s4_plan.md` is the plan for S4, the first write to the configuration memory. The owner agreed the plan on 2026-12-05. The first paragraphs tell you the status.
 - `docs/s5_plan.md` is the plan for S5, the ordinary LUTs. The owner agreed the plan on 2026-12-15. Section 11 gives the decision and tells what is built. Section 17 gives the result of the first step that writes. Section 20 gives the result of the second. Section 22 is the record of the step for the pins. Section 26 gives the grading. Section 27 tells how S5 closed.
 - `docs/roadmap.md` gives the sequence of the work that remains. The owner set it on 2026-12-19.
-- `docs/bram_plan.md` is the plan for the stage on block RAM, "BRAM". The owner agreed the plan on 2026-12-21. Section 10 gives the decision.
+- `docs/bram_plan.md` is the plan for the stage on block RAM, "BRAM". The owner agreed the plan on 2026-12-21. Section 10 gives the decision. Section 11 gives what is built: the host side (BRAM.0). Nothing of this stage has been on a card or a board.
 - `census/README.md` describes the census.
 
 The plans are in time sequence. A later section can correct an earlier section.

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import shutil
 import struct
 import subprocess
 import sys
@@ -252,3 +253,24 @@ def good_run(name: str) -> Path:
         assert (rec["verdict"], rec["problems"]) == ("PASS", []), rec["problems"]
         return out
     return once(("stored", name), make)
+
+
+STORED = ("s5_6a_17A6", "s5_6b_17A6")                     # where the board's runs of S5.6 are stored, by name
+
+
+def tree_without_s5_6() -> Path:
+    """A tree like this one in which no run of S5.6 is stored, made once. The programs are copied, since each finds the
+    repository from where it lies; everything else is there by links, but the directories of S5.6's stored runs, which are
+    left out. It is no git checkout. What part 2 says for want of part 1 is asked there, now that part 1 is stored here."""
+    def make():
+        tree = Path(scratch_dirs.mkdtemp(prefix="smtree56_"))
+        shutil.copytree(ROOT / "host", tree / "host", ignore=shutil.ignore_patterns("__pycache__"))
+        for q in sorted(ROOT.iterdir()):
+            if q.name not in ("host", "evidence", ".git"):
+                os.symlink(q, tree / q.name)
+        (tree / "evidence").mkdir()
+        for q in sorted((ROOT / "evidence").iterdir()):
+            if q.name not in STORED:
+                os.symlink(q, tree / "evidence" / q.name)
+        return tree
+    return once("tree without s5.6", make)

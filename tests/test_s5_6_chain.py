@@ -31,6 +31,14 @@ from s5_6_made_up import NETS, good_run, run56  # noqa: E402
 ALWAYS = lambda path: ""                                 # noqa: E731 — the directories here are in no repository: said to be committed, unless a test asks
 
 
+def in_the_tree_without(code: str, *args: str) -> subprocess.CompletedProcess:
+    """A line of Python run with the chain of the tree in which no run of S5.6 is stored (part 1 is stored here since
+    2026-12-21, and what part 2 says for want of it is asked there)."""
+    tree = M.tree_without_s5_6()
+    head = f"import sys; from pathlib import Path; sys.path.insert(0, {str(tree / 'host')!r}); import s5_6_chain as C; assert C.ROOT == Path({str(tree)!r}), C.ROOT; "
+    return subprocess.run([sys.executable, "-B", "-c", head + code, *args], capture_output=True, text=True)
+
+
 def runner_1(calls: list, faults: dict | None = None, envs: dict | None = None, **more):
     def run(k: int, out: Path) -> None:
         calls.append(k)
@@ -439,10 +447,11 @@ class ChainOfPartOne(Chain):
         out = self.root / "run00"
         self.assertEqual(C.refusal(1, 0, out), "", "a dry run of the first set of part 1 is not refused")
         self.assertFalse(out.exists())
-        if (J.PART_1 / C.FOUND[1]).exists():
-            self.skipTest("part 1 is stored: a run of part 2 is no longer refused for want of it")
-        why = C.refusal(2, 0, out)
-        self.assertTrue(why.startswith("the run script refuses the run (") and "the run of part 1 with p0 is not stored" in why, why)
+        self.assertEqual(C.refusal(2, 0, out), "", "nor one of part 2, where part 1 is stored")
+        self.assertFalse(out.exists())
+        there = in_the_tree_without("print(C.refusal(2, 0, Path(sys.argv[1])))", str(out))
+        why = there.stdout.strip()
+        self.assertTrue(why.startswith("the run script refuses the run (") and "the run of part 1 with p0 is not stored" in why, why + there.stderr[-300:])
 
 
 class ChainOfPartTwo(Chain):
@@ -629,33 +638,22 @@ class ChainOfPartTwo(Chain):
         self.assertEqual(a["why"], ["run04: the verdict stored beside the result is not what the judge says of the stored result"])
 
     def test_the_command_with_nothing_stored(self) -> None:
-        if (J.PART_1 / C.FOUND[1]).exists():
-            self.skipTest("part 1 is stored")
+        tree = M.tree_without_s5_6()                        # part 1 is stored here since 2026-12-21: asked where it is not
         empty = Path(scratch_dirs.mkdtemp(prefix="smempty56_")) / "none"
-        done = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s5_6_chain.py"), "--part", "2", "--dir", str(empty)], capture_output=True, text=True)
+        done = subprocess.run([sys.executable, "-B", str(tree / "host" / "s5_6_chain.py"), "--part", "2", "--dir", str(empty)], capture_output=True, text=True)
         self.assertEqual((done.returncode, done.stdout.splitlines()[-2:], empty.exists()),
                          (0, ["HELD: no run of part 2 before part 1 stands: its chain is go on, 0 of 6 runs stored", "part 2: 0 run(s) stored of 24; the chain: go on"], False))
-        done = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s5_6_find.py")], capture_output=True, text=True)
+        done = subprocess.run([sys.executable, "-B", str(tree / "host" / "s5_6_find.py")], capture_output=True, text=True)
         self.assertEqual((done.returncode, done.stdout.strip()), (2, "REFUSED: part 1 does not stand: its chain is go on, 0 of 6 runs stored"))
 
     def test_the_command_asked_to_go_on_says_once_why_it_is_held_and_asks_for_no_run(self) -> None:
-        if (J.PART_1 / C.FOUND[1]).exists():
-            self.skipTest("part 1 is stored")
-        import contextlib
-        import io
         empty = Path(scratch_dirs.mkdtemp(prefix="smempty56_")) / "none"
-        asked: list = []
-        real, argv = C.board_runner, sys.argv
-        C.board_runner = lambda root, part: lambda k, out: asked.append(k)                   # no board here: the runner only notes that it was asked
-        sys.argv = ["s5_6_chain.py", "--part", "2", "--go", "--dir", str(empty)]
-        try:
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                code = C.main()
-        finally:
-            C.board_runner, sys.argv = real, argv
-        self.assertEqual((code, [line for line in out.getvalue().splitlines() if line.startswith("HELD")], out.getvalue().splitlines()[-1], asked),
-                         (0, ["HELD: no run of part 2 before part 1 stands: its chain is go on, 0 of 6 runs stored"], "part 2: 0 run(s) stored of 24; the chain: go on", []))
+        code = ("asked = []; C.board_runner = lambda root, part: lambda k, out: asked.append(k); "      # no board here: the runner only notes that it was asked
+                "sys.argv = ['s5_6_chain.py', '--part', '2', '--go', '--dir', sys.argv[1]]; code = C.main(); print('ASKED', asked, 'CODE', code)")
+        done = in_the_tree_without(code, str(empty))
+        lines = done.stdout.splitlines()
+        self.assertEqual(([line for line in lines if line.startswith("HELD")], lines[-2:]),
+                         (["HELD: no run of part 2 before part 1 stands: its chain is go on, 0 of 6 runs stored"], ["part 2: 0 run(s) stored of 24; the chain: go on", "ASKED [] CODE 0"]), done.stderr[-400:])
 
 
 class TheComparison(unittest.TestCase):

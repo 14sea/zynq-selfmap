@@ -2711,6 +2711,72 @@ class StoredBoardResults(unittest.TestCase):
         listed = json.loads((d / "status_seen.json").read_text())
         self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (14, [5], [5]))
 
+    def test_the_thirty_runs_of_the_pins_and_the_graph_they_give(self) -> None:
+        """S5.6 (2026-12-21; docs/s5_plan.md, section 22): both chains taken again from the raw words, and the graph they give
+        is the one stored. Beside the program that reads the graph, by another way: what the stored graph says must turn —
+        in a member, a LUT turns with every source its input of that number leads back to — is what the tables of both
+        parts have, at every write and at every turn of a bit of the register. The comparison made again is the one stored.
+        Bit 5 after the records it was said for beforehand, and no other."""
+        import s5_6_chain, s5_6_compare
+        d1, d2 = s5_6_chain.DIRS[1], s5_6_chain.DIRS[2]
+        one = s5_6_chain.part_1_stands(d1, committed=lambda _: "")
+        a1 = one["_assessed"]
+        self.assertEqual((one["why"], a1["state"], a1["closing"], a1["set_aside"]), ("", "complete", {"problems": [], "members": 6, "turns_of_a_bit_of_the_register": 72}, ["halted_at_run00"]))
+        self.assertEqual(json.loads(json.dumps(s5_6_chain.as_loaded(a1))), json.loads((d1 / "as_loaded.json").read_text()))
+        self.assertFalse((d1 / "halted_at_run00" / "run00" / "result.bin").exists(), "the run that halted at its load brought nothing back")
+        graph = json.loads((d2 / "graph.json").read_text())
+        self.assertEqual(json.loads(json.dumps(s5_6_chain.found(d1, d2))), graph)
+        self.assertEqual((graph["whole"], graph["label"], graph["counts"], graph["listed"], graph["not_turned"], graph["given_back"], graph["dna"]),
+                         (True, "half-open", {"inputs": 384, "with_a_driver": 384, "on_a_lut": 92, "on_the_register": 292, "listed": 0}, [], {},
+                          {"readings": 26496, "turned": 503, "not_given_back": []}, "160b5c163258854"))
+        self.assertEqual((graph["cost"]["runs"], graph["cost"]["writes"], graph["cost"]["writes_for_one_net_at_every_input_of_every_lut"], graph["cost"]["seconds_on_the_board"]), (24, 768, 12, 5865.0))
+        pins = graph["pins"]
+        self.assertEqual(([len(x) for x in pins], sorted({len(d) for x in pins for d in x}), [y for y, x in enumerate(pins) for d in x if d.get("lut") == y]), ([6] * 64, [1], []))
+
+        def root(y: int, j: int) -> int:                    # the bit of the register that input j of LUT y leads back to, through inputs j
+            for _ in range(65):
+                if "register" in pins[y][j]:
+                    return pins[y][j]["register"]
+                y = pins[y][j]["lut"]
+            self.fail("a ring in the graph")
+
+        def below(x: int, j: int) -> int:                   # the LUTs that turn with LUT x in member j, itself among them
+            reach = {x}
+            while True:
+                more = {y for y in range(64) if y not in reach and pins[y][j].get("lut") in reach}
+                if not more:
+                    return sum(1 << y for y in reach)
+                reach |= more
+        for j in range(6):                                  # part 1: a bit of the register turned alone, from zero and from all ones
+            v = json.loads((d1 / f"run{j:02d}" / "verdict.json").read_text())
+            self.assertEqual((v["verdict"], v["problems"], v["run"]["member"], len(v["table"]), v["bit_5"]["shown_after_records"]), ("PASS", [], f"p{j}", 12, []))
+            for e in v["table"]:
+                with_it = sum(1 << y for y in range(64) if root(y, j) == e["register_bit"])
+                self.assertEqual(int(e["outputs"], 16), with_it if e["from"] == "zero" else with_it ^ (1 << 64) - 1, (j, e))
+        turned, said, shown, steps, luts = 0, 0, 0, [], []
+        for k in range(24):                                 # part 2: a LUT turned over at address 0 and turned back
+            v = json.loads((d2 / f"run{k:02d}" / "verdict.json").read_text())
+            j = k // 4
+            self.assertEqual((v["verdict"], v["problems"], v["run"]["member"], len(v["table"]), len(v["writes"]), v["frames"]["other_than_they_must_be"]), ("PASS", [], f"p{j}", 16, 32, []))
+            for e in v["table"]:
+                self.assertEqual((int(e["outputs_turned_over"], 16), int(e["outputs_turned_back"], 16), e["follows"]), (below(e["lut"], j), 0, True), (k, e["lut"]))
+                turned += bin(below(e["lut"], j)).count("1") - 1
+                luts.append((j, e["lut"]))
+            bit5 = v["bit_5"]
+            self.assertEqual((bit5["shown_after_records"], bit5["nothing_said_of_records"], bit5["still_set_after_clearing"], bit5["as_said"]), (bit5["said_to_show_after_records"], [], [], True))
+            said, shown = said + len(bit5["said_to_show_after_records"]), shown + len(bit5["shown_after_records"])
+            steps.append(v["pl"]["counter_largest_step"])
+        self.assertEqual((sorted(luts), turned, said, shown), ([(j, x) for j in range(6) for x in range(64)], 119, 1152, 1152))
+        self.assertEqual((min(steps), max(steps)), (5583102, 5622663))
+        stored = json.loads((d2 / "comparison.json").read_text())
+        again = s5_6_compare.compare(graph, json.loads(s5_6_compare.NETS.read_text()))
+        self.assertEqual({key: stored[key] for key in again}, json.loads(json.dumps(again)))
+        self.assertEqual((stored["the_graph_is_the_design_s"], stored["counts"]["alike"], stored["missed"], stored["not_there"], stored["register_inputs_other"], stored["nets"]["in_git_before_the_graph"],
+                          stored["controls"]["askings"], stored["controls"]["of_those_read_something"], stored["controls"]["of_those_read_nothing"]), (True, 384, [], [], [], True, 26496, [], []))
+        for d, runs, bits in ((d1, 6, []), (d2, 24, [5])):
+            listed = json.loads((d / "status_seen.json").read_text())
+            self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (runs, bits, bits))
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

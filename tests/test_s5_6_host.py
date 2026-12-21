@@ -320,9 +320,11 @@ class TheSets(unittest.TestCase):
         self.assertIn("stage s5_6_p5, the word for COR1 00000000", done.stdout)
         self.assertIn("s5b_p5.bit", done.stdout)
         self.assertNotIn("write block", done.stdout)
-        if (J.PART_1 / J.FOUND_BY_PART_1).exists():
-            self.skipTest("part 1 is stored: a run of part 2 is no longer refused for want of it")
-        done = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "s1a_run.py"), "--stage", "s5_6r0", "--dry-run"], capture_output=True, text=True)
+        tree = M.tree_without_s5_6()                        # part 1 is stored here since 2026-12-21: asked where it is not
+        self.assertEqual(sorted(q.name for q in (tree / "evidence").iterdir() if q.name.startswith("s5_6") and "_17A6" in q.name), [])
+        done = subprocess.run([sys.executable, "-B", str(tree / "host" / "s1a_run.py"), "--stage", "s5_6_p5", "--dry-run"], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, "the tree is whole for the run script: " + done.stdout[-300:] + done.stderr[-300:])
+        done = subprocess.run([sys.executable, "-B", str(tree / "host" / "s1a_run.py"), "--stage", "s5_6r0", "--dry-run"], capture_output=True, text=True)
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("the run of part 1 with p0 is not stored", done.stdout + done.stderr)
 

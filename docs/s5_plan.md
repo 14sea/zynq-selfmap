@@ -1471,12 +1471,34 @@ probe LUT, of the second output of a LUT, or of an input at a state other than t
 its nets, as section 21 says; what is kept is that no program of the finding has them and that the graph was committed
 before it was held to them. One die, one design.
 
-### What is still to do for S5.6, and what is asked of the owner
+### The closing on the host (2026-12-21), and what is asked of the owner
 
-Nothing of S5.6 remains for the board. On the host, by the owner's word ("the tests are mended afterwards"): the four
-tests that do not run where part 1 is stored are given a directory of their own; a `RESULT.md` for each of the two
-directories of evidence and a test that takes the stored chains and the graph again (`tests/test_board_evidence.py`),
-as S5.4 has; then the mutants those changes touch, by the rules above. The whole suite in one process is not due for
-this: no program has changed since `5d43105`.
+Nothing of S5.6 remains for the board. Done on the host after the comparison, by the owner's word ("the tests are mended
+afterwards"); no program was changed:
 
-Asked of the owner: the push of what is committed since `c3131a4`.
+- **The four tests that did not run where part 1 is stored run again.** `tests/s5_6_made_up.py` makes, once, a tree like
+  this one in which no run of S5.6 is stored — the programs copied, since each finds the repository from where it lies,
+  everything else by links, the two directories of S5.6's runs left out — and what the run script, the chain and the
+  program of the graph say for want of part 1 is asked there. One of the four also holds now that a run of part 2 is not
+  refused here, where part 1 is stored. `tests/test_s5_6_host.py` and `tests/test_s5_6_chain.py`: 114 run, none skipped.
+- **`RESULT.md`** in each of the two directories of evidence, and `status_seen.json` as the earlier steps have it (part 1:
+  no bit; part 2: bit 5 in all 24 runs, and no other).
+- **A test that takes the stored runs again** (`tests/test_board_evidence.py`): both chains from the raw words, and the
+  graph they give is the one stored; the comparison made again is the one stored. Beside the program that reads the
+  graph, by another way: from the stored graph the test works out, for each member, which LUTs must turn with each LUT
+  written and with each bit of the register, and holds that to the tables of all 30 runs — 384 writes turned over, 72
+  turns of a bit of the register. All are as the graph says.
+- **Pieces of a result that came short over the console**, seen by their checksum and asked for again, as the run script
+  does: one in run 4 and one in run 5 of part 1, two in run 6 of part 2 (one of them twice). No other run had one.
+
+The suite has 2,612 tests. Run for this: the two files of S5.6's own tests and the three that read the stored runs
+(`test_evidence_audit.py`, `test_status_seen.py`, `test_board_evidence.py`, 77 tests), all passing. **The whole suite in
+one process is not due**: no program has changed since `5d43105`, on which it passed.
+
+**The mutants.** No mutant is new and no program changed, so by the third decision of 2026-12-20 none is judged again for
+the list's sake. But four tests were written anew, and the mutants that only they killed were judged, on `c9ceb3b`,
+against the tests as they were: whether the new form kills them is not shown until the tool says so. That is a run of
+the tool over those mutants, and where and when is the owner's to say.
+
+Asked of the owner: the push of what is committed since `c3131a4`; and the word for that run of the tool, or that it is
+left to the next run of the tool over these files.

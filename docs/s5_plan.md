@@ -1620,3 +1620,27 @@ With the grade committed, and the whole suite passed once in one process, S5 can
    note saying so (proposed), or the grading of S5 put after the second die?
 6. **Where the tool runs for the grader's mutants**, and whether its first copy's run of the suite counts as the one
    in one process.
+
+## 24. The grading of S5: decided (the owner, 2026-12-21)
+
+The owner took the six points of section 23 the same day. This section is committed before the grader is written and
+before the database's lines for LUTs are looked at.
+
+1. **The grading is called for now**, before block RAM.
+2. **The rule at the SLICEL sites that were not measured is left to S6**, as the roadmap has it, and not made here
+   (other than I proposed). So this grading has comparisons 1 to 3 of section 23 and not comparison 4.
+3. **The figure of what is located**: the way of counting is fixed now, as section 23 has it, and the number is given
+   with this grading; it is worked out again in S6 when block RAM is done. Since comparison 4 is not made, what a rule
+   says of places not measured is counted apart and is not parted by what the database bears out.
+4. **The map of the check bits is not held to a published formula** in this grading.
+5. **The second die's part "from nothing"** (roadmap, step 4) will be made after the author has seen the database's
+   lines for LUTs. That is accepted, and that step is to say so in a note.
+6. **The grader's mutants are judged by the tool on the owner's own machine. The tool's first run of the whole suite,
+   in its copy, counts as the run in one process before the stage is closed.** A copy is no git checkout, so the tests
+   that need one are skipped there; those are run in the tree beside it, and the record says which.
+
+**The push**: what is committed since `c3131a4` is pushed together with the grade, on the owner's word of the same
+message.
+
+So the order is: this section; the grader, its tests and its mutants, with made-up files in the database's form; the
+tool; then the database is opened and the grade made, once; the results in a section of their own.

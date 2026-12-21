@@ -1,8 +1,8 @@
-# BRAM — block RAM: plan (a proposal of 2026-12-21; **nothing of it is agreed, nothing is built, nothing has been on a card or a board**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **nothing is built yet, nothing has been on a card or a board**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
-S5, before the second board and before S6. Sections 1 to 9 are the proposal as it is put to the owner. Each point of section 9
-is the owner's to decide; until then nothing here is a plan, and no line of it is a go-ahead for a card or a board.
+S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
+has the decision. No line of either is a go-ahead for a card or a board: each part still has a word of its own (point 14).
 
 ## 1. What the stage is to deliver
 
@@ -278,3 +278,37 @@ stage would add 2,211,840, and the figure would be 13.7 % — all of it measured
     bits, I stop reading and say so.)*
 18. **The row in the proposal's table of stages**: added by a note with a date when this plan is agreed, the stages not
     numbered again (`docs/roadmap.md`).
+
+## 10. Decided (the owner, 2026-12-21)
+
+**All eighteen points of section 9 as recommended.** So this is the plan: BRAM.0 is built; the card and each of BRAM.1 to
+BRAM.4 wait for a word of their own; the two halves, the write side and the grading each wait for a proposal of their own.
+The push of this plan and of what is built under it waits, on the owner's word, until the work has gone through.
+
+**To point 10, the owner went further than the recommendation: the sentence of the proposal's section 10 may be widened to
+the cells of a block RAM.** Taken here as narrowly as it can be said: a write may go to *a content cell of a block RAM that
+this project located itself and that belongs to the probe design*, as it may go to such a bit of a LUT. Nothing else is
+widened — no bit of block type 1 that is not a located cell, no bit of a block RAM's own configuration, no routing. **It is
+a bound moved, not a write agreed**: the write side is still a proposal of its own after BRAM.3, with its points and its
+word, as point 10 has it. `proposal.md`, section 10, has a line of status that says so.
+
+The owner asked what the widening costs. What I answered:
+
+- **A write sends frames, not a bit.** The one stream this project has sends the frame at the address and the one after it,
+  every other bit "as read a moment before". By my reckoning a frame of block type 1 holds cells of ten memories, and bits
+  whose meaning is not known (the ten words S1b saw). If what a readback delivers there is not faithful, sending it back
+  changes what was not meant. So a write waits until BRAM.1 to BRAM.3 have shown that the reading can be trusted.
+- **The stream has only ever been sent to block type 0.** Whether a frame of block type 1 takes it, and what the
+  configuration interface does if not, is untried. At worst the interface is wedged and the board is switched off and
+  on — no damage by the proposal's own words (section 10), but a halt.
+- **The image may have to change** if block type 1 wants another stream; then every mutant of the prober is judged again,
+  about a day.
+- **A bound that is easy to check becomes a wider one.** "Only LUT bits" could be held by anyone; the new sentence has to
+  be held as narrowly as it is written above.
+- Not among the costs: damage. A content cell is a memory cell and no switch; a wrong write changes data of the probe
+  design, which is loaded anew for every run, and cannot connect two drivers.
+
+**To point 17**: UG473 may be read. The closed-book rule's list of official documents has a line of status for it
+(`proposal.md`, section 3).
+
+**To point 18**: the row is in the proposal's table of stages, by a note of this date.

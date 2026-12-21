@@ -19,7 +19,8 @@ LUTs has one position, and one rule gives the positions at all 128 sites; 44 cel
 a second design were found through their pins, all 384 inputs as the design has them. S5 was
 graded on 2026-12-21: nothing that was measured differs; its rule is held to the sites that were
 not measured in S6. By measurement 62,960 of the 16,625,408 bits of block types 0 and 1 are
-located. Block RAM, a second board and S6 are left; `docs/roadmap.md` has their order. `README.md` has the status
+located. Block RAM, a second board and S6 are left; `docs/roadmap.md` has their order. The plan for block RAM, the stage
+"BRAM", was agreed on 2026-12-21 (`docs/bram_plan.md`); nothing of it is built. `README.md` has the status
 table and a summary of the results, `docs/results.md` the results in detail, and the plan of
 each stage (`docs/`) its record.
 
@@ -67,6 +68,9 @@ During probing they **may not use**:
 - prjxray-db or any third-party bit database.
 - Vivado's logic location file (`.ll`), essential-bits files, mask files.
 - Differencing of bitstream files.
+
+*Status (2026-12-21):* for the stage on block RAM the owner added UG473, the vendor's guide to these memories, to the
+official documents that may be used (`docs/bram_plan.md`, sections 9 and 10, point 17).
 
 Used **afterwards, for grading only**: what prjxray-db (zynq7) already contains. Grading results
 are recorded separately and never edited back into the probed description. No bitstream is
@@ -200,6 +204,7 @@ it takes no anomaly budget and stops at the first anomaly.
 | S3 | Flip-flop state through GCAPTURE | no | flip-flop bit table (closed-book); optional — *Status: done in five steps, graded, and closed by the owner on 2026-12-04; the capture is made by `CAPTUREE2` in the design, not by GCAPTURE; no measured place differs, and the rule is wrong at 700 sites that were not measured* |
 | S4 | LUT-level read-modify-write with read-after-write, **writing only bits that S2 located** | yes | the first configuration write; confirms the located bits are LUT content — *Status: done, 2026-12-05 to 2026-12-14, and closed (`docs/s4_plan.md`, section 77); a device takes whole frames, so only located bits are changed and every other bit of a frame is sent as it was read a moment before* |
 | S5 | Ordinary LUTs (SLICEL): known INIT values with locked pins in our design, searched for in readback; then pin-connectivity probing | yes | bit table for SLICEL LUTs (half-open); a connectivity graph — *Status: done in six steps on the board, 2026-12-16 to 2026-12-21, graded, and closed by the owner on 2026-12-21 (`docs/s5_plan.md`, section 27); nothing that was measured differs from the database; the rule's places at sites that were not measured are held to it in S6; the graph is that of the project's own probe design, held to the design's nets* |
+| BRAM | *(a row added by a note of 2026-12-21; the scope, section 2, has "Block RAM last", and this table had no row for it. The stages are not numbered again: it comes after S5 and before S6.)* Block RAM: a probe design writes known contents into its block RAMs; read back; whether the reading leaves the memory as it was, and where the contents land | no (only user logic writes); a write to a located cell would be a proposal of its own | bit table for block RAM (half-open) — *Status: plan agreed by the owner on 2026-12-21 (`docs/bram_plan.md`); nothing built* |
 | S6 | Grading against prjxray-db; the report | no | a list of differences |
 
 S1–S3 never write configuration memory. They are finished and reviewed before S4 is decided.
@@ -281,6 +286,9 @@ The count is made again in S6.
   block type 0 only; of block type 1 nothing is known.
 - From S4 on configuration memory is written, and only at LUT bits that the project located
   itself and that belong to the probe circuit.
+  *Status (2026-12-21):* the owner widened this to the content cells of a block RAM that the project located itself
+  and that belong to the probe circuit, and to nothing else (`docs/bram_plan.md`, section 10). No such write is planned
+  yet; it would be a proposal of its own.
 - If the PL-side AXI clock is not running, a PS read of the PL never returns and only a power
   cycle recovers. The prober confirms the clock before its first PL access.
 - A wedged configuration interface or a hung PS is not damage: power-cycle and continue. Only

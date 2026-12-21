@@ -1,0 +1,453 @@
+{
+ "schema": "probe_design",
+ "schema_version": 1,
+ "name": "bram_a",
+ "what": "the probe design of the stage BRAM (docs/bram_plan.md, sections 3 and 11): a block RAM of 36 Kb at every site the part has for one, behind eight registers on M_AXI_GP0, with a machine that fills them with a named content and checks them against one",
+ "base": "0x40000000",
+ "id": "0x42524131",
+ "registers": {
+  "ID": {
+   "offset": "0x00",
+   "read": "the fixed word",
+   "write": "ignored"
+  },
+  "COMMAND": {
+   "offset": "0x04",
+   "read": "bits 15..0 as last written; bit 16: the sweep is going",
+   "write": "bits 5..0 a content; bits 11..8: 1 fill every memory with it, 2 check every memory against it, 3 begin the sweep against it, 4 end the sweep at the end of its pass, 5 forget that an output moved; bits 14..12 what OTHER shows; bit 15: the clock of the memories is stopped. While a fill or a check goes on no transfer is taken"
+  },
+  "COUNT": {
+   "offset": "0x08",
+   "read": "a counter of FCLK0, free running",
+   "write": "ignored"
+  },
+  "WORD": {
+   "offset": "0x0c",
+   "read": "as last written",
+   "write": "bits 9..0 an address, bits 21..16 a site: that word of that memory is read once"
+  },
+  "DATA": {
+   "offset": "0x10",
+   "read": "the 32 data bits of the word last read through WORD",
+   "write": "ignored"
+  },
+  "PARITY": {
+   "offset": "0x14",
+   "read": "the 4 parity bits of that word",
+   "write": "ignored"
+  },
+  "SIGNATURE": {
+   "offset": "0x18",
+   "read": "of the last check, or of the last whole pass of the sweep: over every word read, site 0 address 0 first, s <- rotl(s, 5) + data + parity, from 0",
+   "write": "ignored"
+  },
+  "OTHER": {
+   "offset": "0x1c",
+   "read": "by bits 14..12 of COMMAND: 0 the words that differed; 1 the whole passes of the sweep; 2 bit 0 an output moved while no memory was enabled, bit 1 the memories' clock is stopped, bit 2 the 57 bits of DNA_PORT are in; 3 bits 31..0 of those 57; 4 bits 56..32 of them",
+   "write": "ignored"
+  }
+ },
+ "do": {
+  "fill": 1,
+  "check": 2,
+  "sweep": 3,
+  "end": 4,
+  "forget": 5
+ },
+ "show": {
+  "differed": 0,
+  "passes": 1,
+  "state": 2,
+  "dna_low": 3,
+  "dna_high": 4
+ },
+ "ram": {
+  "primitive": "RAMB36E1",
+  "port": "A alone, 36 bits wide; port B is never enabled",
+  "words": 1024,
+  "width": 36,
+  "data_bits": 32,
+  "cell_number": "site << 16 | address << 6 | bit: 22 binary digits",
+  "contents": {
+   "zero": 0,
+   "one": 1,
+   "d0": 2,
+   "d1": 3,
+   "d2": 4,
+   "d3": 5,
+   "d4": 6,
+   "d5": 7,
+   "d6": 8,
+   "d7": 9,
+   "d8": 10,
+   "d9": 11,
+   "d10": 12,
+   "d11": 13,
+   "d12": 14,
+   "d13": 15,
+   "d14": 16,
+   "d15": 17,
+   "d16": 18,
+   "d17": 19,
+   "d18": 20,
+   "d19": 21,
+   "d20": 22,
+   "d21": 23,
+   "w0": 24,
+   "w1": 25,
+   "w2": 26,
+   "w3": 27,
+   "w4": 28,
+   "w5": 29,
+   "w6": 30,
+   "w7": 31,
+   "w8": 32,
+   "w9": 33,
+   "w10": 34,
+   "w11": 35,
+   "w12": 36,
+   "w13": 37,
+   "w14": 38,
+   "w15": 39,
+   "w16": 40,
+   "w17": 41,
+   "w18": 42,
+   "w19": 43
+  },
+  "arithmetic": {
+   "what": "word_of(m, site, address) of pl/bram_a/bram_a_regs.v and of pl/bram_a/make_bram_a.py: content 24 + m",
+   "seed": "0x9e3779b97",
+   "rounds": [
+    {
+     "turn": 7,
+     "down": 11,
+     "add": "0x7f4a7c159"
+    },
+    {
+     "turn": 13,
+     "down": 17,
+     "add": "0xbf58476d1"
+    },
+    {
+     "turn": 19,
+     "down": 9,
+     "add": "0x1ce4e5b94"
+    },
+    {
+     "turn": 5,
+     "down": 15,
+     "add": "0x94d049bb1"
+    }
+   ]
+  },
+  "loaded_with": "w0, content 24, through the primitive's INIT and INITP values",
+  "edges_a_word": 4,
+  "sites": [
+   {
+    "site": 0,
+    "name": "RAMB36_X0Y0",
+    "cell": "regs/at[0].there.ram"
+   },
+   {
+    "site": 1,
+    "name": "RAMB36_X0Y1",
+    "cell": "regs/at[1].there.ram"
+   },
+   {
+    "site": 2,
+    "name": "RAMB36_X0Y2",
+    "cell": "regs/at[2].there.ram"
+   },
+   {
+    "site": 3,
+    "name": "RAMB36_X0Y3",
+    "cell": "regs/at[3].there.ram"
+   },
+   {
+    "site": 4,
+    "name": "RAMB36_X0Y4",
+    "cell": "regs/at[4].there.ram"
+   },
+   {
+    "site": 5,
+    "name": "RAMB36_X0Y5",
+    "cell": "regs/at[5].there.ram"
+   },
+   {
+    "site": 6,
+    "name": "RAMB36_X0Y6",
+    "cell": "regs/at[6].there.ram"
+   },
+   {
+    "site": 7,
+    "name": "RAMB36_X0Y7",
+    "cell": "regs/at[7].there.ram"
+   },
+   {
+    "site": 8,
+    "name": "RAMB36_X0Y8",
+    "cell": "regs/at[8].there.ram"
+   },
+   {
+    "site": 9,
+    "name": "RAMB36_X0Y9",
+    "cell": "regs/at[9].there.ram"
+   },
+   {
+    "site": 10,
+    "name": "RAMB36_X0Y10",
+    "cell": "regs/at[10].there.ram"
+   },
+   {
+    "site": 11,
+    "name": "RAMB36_X0Y11",
+    "cell": "regs/at[11].there.ram"
+   },
+   {
+    "site": 12,
+    "name": "RAMB36_X0Y12",
+    "cell": "regs/at[12].there.ram"
+   },
+   {
+    "site": 13,
+    "name": "RAMB36_X0Y13",
+    "cell": "regs/at[13].there.ram"
+   },
+   {
+    "site": 14,
+    "name": "RAMB36_X0Y14",
+    "cell": "regs/at[14].there.ram"
+   },
+   {
+    "site": 15,
+    "name": "RAMB36_X0Y15",
+    "cell": "regs/at[15].there.ram"
+   },
+   {
+    "site": 16,
+    "name": "RAMB36_X0Y16",
+    "cell": "regs/at[16].there.ram"
+   },
+   {
+    "site": 17,
+    "name": "RAMB36_X0Y17",
+    "cell": "regs/at[17].there.ram"
+   },
+   {
+    "site": 18,
+    "name": "RAMB36_X0Y18",
+    "cell": "regs/at[18].there.ram"
+   },
+   {
+    "site": 19,
+    "name": "RAMB36_X0Y19",
+    "cell": "regs/at[19].there.ram"
+   },
+   {
+    "site": 20,
+    "name": "RAMB36_X1Y0",
+    "cell": "regs/at[20].there.ram"
+   },
+   {
+    "site": 21,
+    "name": "RAMB36_X1Y1",
+    "cell": "regs/at[21].there.ram"
+   },
+   {
+    "site": 22,
+    "name": "RAMB36_X1Y2",
+    "cell": "regs/at[22].there.ram"
+   },
+   {
+    "site": 23,
+    "name": "RAMB36_X1Y3",
+    "cell": "regs/at[23].there.ram"
+   },
+   {
+    "site": 24,
+    "name": "RAMB36_X1Y4",
+    "cell": "regs/at[24].there.ram"
+   },
+   {
+    "site": 25,
+    "name": "RAMB36_X1Y5",
+    "cell": "regs/at[25].there.ram"
+   },
+   {
+    "site": 26,
+    "name": "RAMB36_X1Y6",
+    "cell": "regs/at[26].there.ram"
+   },
+   {
+    "site": 27,
+    "name": "RAMB36_X1Y7",
+    "cell": "regs/at[27].there.ram"
+   },
+   {
+    "site": 28,
+    "name": "RAMB36_X1Y8",
+    "cell": "regs/at[28].there.ram"
+   },
+   {
+    "site": 29,
+    "name": "RAMB36_X1Y9",
+    "cell": "regs/at[29].there.ram"
+   },
+   {
+    "site": 30,
+    "name": "RAMB36_X1Y10",
+    "cell": "regs/at[30].there.ram"
+   },
+   {
+    "site": 31,
+    "name": "RAMB36_X1Y11",
+    "cell": "regs/at[31].there.ram"
+   },
+   {
+    "site": 32,
+    "name": "RAMB36_X1Y12",
+    "cell": "regs/at[32].there.ram"
+   },
+   {
+    "site": 33,
+    "name": "RAMB36_X1Y13",
+    "cell": "regs/at[33].there.ram"
+   },
+   {
+    "site": 34,
+    "name": "RAMB36_X1Y14",
+    "cell": "regs/at[34].there.ram"
+   },
+   {
+    "site": 35,
+    "name": "RAMB36_X1Y15",
+    "cell": "regs/at[35].there.ram"
+   },
+   {
+    "site": 36,
+    "name": "RAMB36_X1Y16",
+    "cell": "regs/at[36].there.ram"
+   },
+   {
+    "site": 37,
+    "name": "RAMB36_X1Y17",
+    "cell": "regs/at[37].there.ram"
+   },
+   {
+    "site": 38,
+    "name": "RAMB36_X1Y18",
+    "cell": "regs/at[38].there.ram"
+   },
+   {
+    "site": 39,
+    "name": "RAMB36_X1Y19",
+    "cell": "regs/at[39].there.ram"
+   },
+   {
+    "site": 40,
+    "name": "RAMB36_X2Y0",
+    "cell": "regs/at[40].there.ram"
+   },
+   {
+    "site": 41,
+    "name": "RAMB36_X2Y1",
+    "cell": "regs/at[41].there.ram"
+   },
+   {
+    "site": 42,
+    "name": "RAMB36_X2Y2",
+    "cell": "regs/at[42].there.ram"
+   },
+   {
+    "site": 43,
+    "name": "RAMB36_X2Y3",
+    "cell": "regs/at[43].there.ram"
+   },
+   {
+    "site": 44,
+    "name": "RAMB36_X2Y4",
+    "cell": "regs/at[44].there.ram"
+   },
+   {
+    "site": 45,
+    "name": "RAMB36_X2Y5",
+    "cell": "regs/at[45].there.ram"
+   },
+   {
+    "site": 46,
+    "name": "RAMB36_X2Y6",
+    "cell": "regs/at[46].there.ram"
+   },
+   {
+    "site": 47,
+    "name": "RAMB36_X2Y7",
+    "cell": "regs/at[47].there.ram"
+   },
+   {
+    "site": 48,
+    "name": "RAMB36_X2Y8",
+    "cell": "regs/at[48].there.ram"
+   },
+   {
+    "site": 49,
+    "name": "RAMB36_X2Y9",
+    "cell": "regs/at[49].there.ram"
+   },
+   {
+    "site": 50,
+    "name": "RAMB36_X2Y10",
+    "cell": "regs/at[50].there.ram"
+   },
+   {
+    "site": 51,
+    "name": "RAMB36_X2Y11",
+    "cell": "regs/at[51].there.ram"
+   },
+   {
+    "site": 52,
+    "name": "RAMB36_X2Y12",
+    "cell": "regs/at[52].there.ram"
+   },
+   {
+    "site": 53,
+    "name": "RAMB36_X2Y13",
+    "cell": "regs/at[53].there.ram"
+   },
+   {
+    "site": 54,
+    "name": "RAMB36_X2Y14",
+    "cell": "regs/at[54].there.ram"
+   },
+   {
+    "site": 55,
+    "name": "RAMB36_X2Y15",
+    "cell": "regs/at[55].there.ram"
+   },
+   {
+    "site": 56,
+    "name": "RAMB36_X2Y16",
+    "cell": "regs/at[56].there.ram"
+   },
+   {
+    "site": 57,
+    "name": "RAMB36_X2Y17",
+    "cell": "regs/at[57].there.ram"
+   },
+   {
+    "site": 58,
+    "name": "RAMB36_X2Y18",
+    "cell": "regs/at[58].there.ram"
+   },
+   {
+    "site": 59,
+    "name": "RAMB36_X2Y19",
+    "cell": "regs/at[59].there.ram"
+   }
+  ]
+ },
+ "sites_chosen": "every site of pl/bram_a/ramb36_sites.txt, in its order: the stage measures every block RAM of the part and no sample (docs/bram_plan.md, section 9, point 2)",
+ "clock": {
+  "source": "FCLK0 as the boot loader leaves it (50 MHz on 17A6), through a BUFG; the memories through a BUFGCE of their own",
+  "constrained_period_ns": 10.0
+ }
+}

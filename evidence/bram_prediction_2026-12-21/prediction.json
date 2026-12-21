@@ -1,0 +1,1222 @@
+{
+ "schema": "bram_prediction",
+ "schema_version": 1,
+ "label": "closed-book in its programs",
+ "design": "bram_a",
+ "what": "where the cells of each block RAM of the design are expected among the frames of block type 1, said before any of it was read with a block RAM in the design; no program that finds the cells reads this",
+ "forms": {
+  "the half": "the memories 0 to 9 of a column in the half the census calls bottom, 10 to 19 in the one it calls top",
+  "the words": "memory y of its half: the ten words 10 y to 10 y + 9 up to y = 4, 10 y + 1 to 10 y + 10 above",
+  "the frames": "every frame of one column of block type 1 of that half",
+  "the column": "the sites' column X in the census's column 2 + X",
+  "the sense": "as it is, not inverted"
+ },
+ "not_said": [
+  "which cell of a memory is at which of its places",
+  "which of a memory's 40,960 places are no cells"
+ ],
+ "places_a_memory": 40960,
+ "cells_a_memory": 36864,
+ "sites": [
+  {
+   "site": 0,
+   "name": "RAMB36_X0Y0",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "site": 1,
+   "name": "RAMB36_X0Y1",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  {
+   "site": 2,
+   "name": "RAMB36_X0Y2",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ]
+  },
+  {
+   "site": 3,
+   "name": "RAMB36_X0Y3",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ]
+  },
+  {
+   "site": 4,
+   "name": "RAMB36_X0Y4",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ]
+  },
+  {
+   "site": 5,
+   "name": "RAMB36_X0Y5",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ]
+  },
+  {
+   "site": 6,
+   "name": "RAMB36_X0Y6",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+   ]
+  },
+  {
+   "site": 7,
+   "name": "RAMB36_X0Y7",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ]
+  },
+  {
+   "site": 8,
+   "name": "RAMB36_X0Y8",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+   ]
+  },
+  {
+   "site": 9,
+   "name": "RAMB36_X0Y9",
+   "half": "bottom",
+   "column": 2,
+   "first_frame": "0x00c00100",
+   "frames": 128,
+   "words": [
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ]
+  },
+  {
+   "site": 10,
+   "name": "RAMB36_X0Y10",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "site": 11,
+   "name": "RAMB36_X0Y11",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  {
+   "site": 12,
+   "name": "RAMB36_X0Y12",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ]
+  },
+  {
+   "site": 13,
+   "name": "RAMB36_X0Y13",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ]
+  },
+  {
+   "site": 14,
+   "name": "RAMB36_X0Y14",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ]
+  },
+  {
+   "site": 15,
+   "name": "RAMB36_X0Y15",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ]
+  },
+  {
+   "site": 16,
+   "name": "RAMB36_X0Y16",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+   ]
+  },
+  {
+   "site": 17,
+   "name": "RAMB36_X0Y17",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ]
+  },
+  {
+   "site": 18,
+   "name": "RAMB36_X0Y18",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+   ]
+  },
+  {
+   "site": 19,
+   "name": "RAMB36_X0Y19",
+   "half": "top",
+   "column": 2,
+   "first_frame": "0x00800100",
+   "frames": 128,
+   "words": [
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ]
+  },
+  {
+   "site": 20,
+   "name": "RAMB36_X1Y0",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "site": 21,
+   "name": "RAMB36_X1Y1",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  {
+   "site": 22,
+   "name": "RAMB36_X1Y2",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ]
+  },
+  {
+   "site": 23,
+   "name": "RAMB36_X1Y3",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ]
+  },
+  {
+   "site": 24,
+   "name": "RAMB36_X1Y4",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ]
+  },
+  {
+   "site": 25,
+   "name": "RAMB36_X1Y5",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ]
+  },
+  {
+   "site": 26,
+   "name": "RAMB36_X1Y6",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+   ]
+  },
+  {
+   "site": 27,
+   "name": "RAMB36_X1Y7",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ]
+  },
+  {
+   "site": 28,
+   "name": "RAMB36_X1Y8",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+   ]
+  },
+  {
+   "site": 29,
+   "name": "RAMB36_X1Y9",
+   "half": "bottom",
+   "column": 3,
+   "first_frame": "0x00c00180",
+   "frames": 128,
+   "words": [
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ]
+  },
+  {
+   "site": 30,
+   "name": "RAMB36_X1Y10",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "site": 31,
+   "name": "RAMB36_X1Y11",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  {
+   "site": 32,
+   "name": "RAMB36_X1Y12",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ]
+  },
+  {
+   "site": 33,
+   "name": "RAMB36_X1Y13",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ]
+  },
+  {
+   "site": 34,
+   "name": "RAMB36_X1Y14",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ]
+  },
+  {
+   "site": 35,
+   "name": "RAMB36_X1Y15",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ]
+  },
+  {
+   "site": 36,
+   "name": "RAMB36_X1Y16",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+   ]
+  },
+  {
+   "site": 37,
+   "name": "RAMB36_X1Y17",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ]
+  },
+  {
+   "site": 38,
+   "name": "RAMB36_X1Y18",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+   ]
+  },
+  {
+   "site": 39,
+   "name": "RAMB36_X1Y19",
+   "half": "top",
+   "column": 3,
+   "first_frame": "0x00800180",
+   "frames": 128,
+   "words": [
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ]
+  },
+  {
+   "site": 40,
+   "name": "RAMB36_X2Y0",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "site": 41,
+   "name": "RAMB36_X2Y1",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  {
+   "site": 42,
+   "name": "RAMB36_X2Y2",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ]
+  },
+  {
+   "site": 43,
+   "name": "RAMB36_X2Y3",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ]
+  },
+  {
+   "site": 44,
+   "name": "RAMB36_X2Y4",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ]
+  },
+  {
+   "site": 45,
+   "name": "RAMB36_X2Y5",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ]
+  },
+  {
+   "site": 46,
+   "name": "RAMB36_X2Y6",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+   ]
+  },
+  {
+   "site": 47,
+   "name": "RAMB36_X2Y7",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ]
+  },
+  {
+   "site": 48,
+   "name": "RAMB36_X2Y8",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+   ]
+  },
+  {
+   "site": 49,
+   "name": "RAMB36_X2Y9",
+   "half": "bottom",
+   "column": 4,
+   "first_frame": "0x00c00200",
+   "frames": 128,
+   "words": [
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ]
+  },
+  {
+   "site": 50,
+   "name": "RAMB36_X2Y10",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "site": 51,
+   "name": "RAMB36_X2Y11",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ]
+  },
+  {
+   "site": 52,
+   "name": "RAMB36_X2Y12",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ]
+  },
+  {
+   "site": 53,
+   "name": "RAMB36_X2Y13",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ]
+  },
+  {
+   "site": 54,
+   "name": "RAMB36_X2Y14",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ]
+  },
+  {
+   "site": 55,
+   "name": "RAMB36_X2Y15",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ]
+  },
+  {
+   "site": 56,
+   "name": "RAMB36_X2Y16",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+   ]
+  },
+  {
+   "site": 57,
+   "name": "RAMB36_X2Y17",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ]
+  },
+  {
+   "site": 58,
+   "name": "RAMB36_X2Y18",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+   ]
+  },
+  {
+   "site": 59,
+   "name": "RAMB36_X2Y19",
+   "half": "top",
+   "column": 4,
+   "first_frame": "0x00800200",
+   "frames": 128,
+   "words": [
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ]
+  }
+ ]
+}

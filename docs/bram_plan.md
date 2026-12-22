@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, and a review of it: section 12. Nothing has been on a card or a board**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, and its mutants judged by the tool: section 13. Nothing has been on a card or a board**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -481,3 +481,72 @@ this section differs, this section is the later one.
 and 4 of section 11's anchored again in the changed lines; the new ones of BRAM are 208 and the list has 5,478. The 14
 new or anchored again are killed in the screen of section 11. The image is the one it was. The whole suite is to be
 run again in one process before a board is asked, since programs of the chain changed after the run of section 11.
+
+## 13. The mutants of BRAM.0 judged by the tool, and the tool changed on the way (2026-12-22)
+
+The owner, 2026-12-22, on the review of section 12 and on where the tool runs: "no problem, the tool on this machine";
+then, during the run: the tool to be changed in the three ways put to the owner, the first run's whole suite to count
+as the one run in one process, and the second batch to be made by the changed tool.
+
+**What was judged: 222 mutants, 222 killed, each by its nearest tests alone.** None survived, none was BROKEN, none
+STALE.
+
+| batch | mutants | tree | the tool | said | record in `evidence/host_checks/` |
+|---|---|---|---|---|---|
+| A, `SM_MUTANT_FROM=5270` | the 208 of BRAM | `4528171` | as it was, 2 jobs | 208 killed; the two copies restored, `Ran 2742 OK (skipped=6)` in each | `mutants_2026-12-22_bram_0.txt` |
+| B, `SM_MUTANT_RANGES=961:975` | the 14 of `host/s2_2_shares.py`, a file changed and not only added to | `ebe398b` | as changed, 2 jobs | 11 killed, and then cut short: see below | `mutants_2026-12-22_bram_0_shares_cut_short.txt` |
+| B again, `SM_MUTANT_RANGES=972:975` | the last 3 of the 14 | `ebe398b` | as changed, 3 jobs | 3 killed; the three copies restored: every file of each (4,819) what it was, the nearest tests passing in each; exit 0 | `mutants_2026-12-22_bram_0_shares_rest.txt` |
+
+Batch A ran from 05:44:12Z to 10:07:51Z, 4 h 24 min: about 1 h 36 min for the whole suite without a mutant, 45 minutes
+for the 208 mutants, and close to two hours for the whole suite in the two copies at the end. I had told the owner
+"30 to 45 minutes" for both batches: I had counted the mutants and left out what the tool does before and after them.
+
+**Batch B was cut short by me.** I had put a time limit on the command for a run of ten minutes; the nearest test file
+of these mutants, `tests/test_s2_2_host.py`, alone takes about ten. The tool was stopped while it judged the twelfth
+and the thirteenth mutant: eleven lines of the record, no closing check, two copies left behind. The eleven are
+killed as their lines say (98 tests ran, as many as without a mutant, and failed). In place of the closing check the
+two copies were held to the tree file by file before they were removed: each differs from it in
+`host/s2_2_shares.py` alone, and there by the one mutant it held when the tool was stopped (the twelfth in one, the
+thirteenth in the other). So every mutant judged before was taken out again. The last three were then judged in a run
+of their own, which closed as the table says. The line "exit 0" I wrote under the first run of B was the exit of
+`date` and not of the tool; nothing is taken from it.
+
+**The whole suite in one process.** The first step of batch A was the whole suite, in one process, in a copy of
+`4528171` with nothing changed: `Ran 2742 OK (skipped=6)`. The owner lets it count as the one run of the whole suite on
+that tree, as on 2026-12-21. A copy skips four tests that the tree does not (three ask for the database beside the
+repository, one for git); they were run in the tree — `tests/test_grade_s2.py`, `tests/test_grade_s3.py`,
+`tests/test_grade_s5.py` and `tests/test_stage_designs.py`, 103 tests, none skipped, all passing. Since `4528171`
+only the tool and its tests were changed (`ebe398b`); no program that plans, judges or runs anything on a board was.
+
+### The tool, changed in three ways (`ebe398b`)
+
+Of the 4 h 24 min of batch A, 45 minutes judged mutants. What the rest was for, and what is in its place:
+
+1. **Several batches in one run**: `SM_MUTANT_RANGES=961:975,5270:`. The tool took one slice of the list, so the two
+   batches here were two runs, each with all that a run does before and after. Each batch is a slice as
+   `SM_MUTANT_FROM` and `SM_MUTANT_TO` give one; they are in the list's order and none reaches into the next.
+2. **The whole suite without a mutant is run when it is needed, and not before every run.** Its count of tests is
+   used only where a mutant is given the whole suite — where its nearest tests let it live, or it has none. The
+   nearest tests are run without a mutant before any mutant, as before, each set of them; a mutant is killed only by
+   as many tests as that. Where the first mutant is given the whole suite, the suite is run once without a mutant, in
+   that mutant's copy with the mutant taken out for it. If it does not pass there, what the nearest tests killed stands,
+   the mutants given the whole suite are `UNJUDGED`, and the tool gives 2. **What this takes away**: a run in which
+   every mutant is killed by its nearest tests no longer shows that the whole suite passes. That is shown by the one
+   run in one process, which is made before a board is asked and before a push, as it was.
+3. **At the end a copy is held to what it was, file by file**, and is given its nearest tests again. Before, each copy
+   was given the whole suite: two hours for two copies, close to six for eight. That check passes with a mutant left in
+   a copy if no test kills the mutant, which is the case it was there for. Now every file of a copy is held to the
+   SHA-256 it had when the copy was made, after what the runs built in it is taken out. Copies that were not made
+   alike — the tree changed while the tool ran — stop the run before any mutant.
+
+What is said of a mutant — KILLED, SURVIVED, BROKEN, STALE — is decided as it was. `tests/test_mutants_tool.py` has 40
+tests, 7 of them new: several batches; the whole suite without a mutant run once and with the mutant out; a whole
+suite that does not pass; a copy in which a file was written over though every test passes; copies not made alike.
+The tool is not in its own list of mutants. The suite has 2,749 tests.
+
+**What a run costs now**, for the next time it is said to the owner: the nearest tests without a mutant, once; each
+mutant's nearest tests, shared over the jobs; the nearest tests once more in every copy. For a mutant its nearest
+tests let live, the whole suite twice, about 95 minutes each. How long a test file takes is in the record of
+`tests/suite_in_copies.py`, and is to be looked up before a time is named.
+
+**Still open, each for the owner's word**: the card; BRAM.1's first run. Nothing here is a word for either.

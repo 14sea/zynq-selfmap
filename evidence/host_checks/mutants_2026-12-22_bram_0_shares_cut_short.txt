@@ -1,0 +1,13 @@
+from mutant 961 up to 975 of the 5478 in the list (14 taken); the first is: shares: no place where the register stands still; the last is: shares: an address read twice passes in a list
+unmutated, test_s2_2_host.py: Ran 98 OK; 0 test(s): 
+KILLED   shares: no place where the register stands still               Ran 98 FAILED (failures=44, errors=2); 29 test(s): a_bit_that_flips_once_in_the_all_one_state_, a_clean_run_passes_and_the_candidates_are_t [test_s2_2_host.py]
+KILLED   shares: rows that ended otherwise are given such a place too   Ran 98 FAILED (failures=1); 1 test(s): only_a_row_that_ended_with_a_standstill_has [test_s2_2_host.py]
+KILLED   shares: the register is one place short after a read           Ran 98 FAILED (failures=62, errors=47); 66 test(s): a_bit_that_flips_once_in_the_all_one_state_, a_census_in_which_the_register_goes_another [test_s2_2_host.py]
+KILLED   shares: every address of the census is taken for block type 0  Ran 98 FAILED (failures=93, errors=24); 62 test(s): a_bit_that_comes_on_with_the_all_one_state_, a_bit_that_flips_once_in_the_all_one_state_ [test_s2_2_host.py]
+KILLED   shares: the whole of a row is one column                       Ran 98 FAILED (failures=77, errors=57); 80 test(s): a_bit_that_flips_once_in_the_all_one_state_, a_census_in_which_the_register_goes_another [test_s2_2_host.py]
+KILLED   shares: a column is read a frame at a time                     Ran 98 FAILED (failures=21, errors=50); 62 test(s): a_bit_that_comes_on_with_the_all_one_state_, a_bit_that_reads_differently_in_the_two_all [test_s2_2_host.py]
+KILLED   shares: a share may be one read longer than a list             Ran 98 FAILED (failures=1); 1 test(s): a_share_takes_columns_up_to_the_limit_and_n [test_s2_2_host.py]
+KILLED   shares: a column too long for a list is cut                    Ran 98 FAILED (failures=1); 1 test(s): a_column_too_long_for_a_list_is_refused_not [test_s2_2_host.py]
+KILLED   shares: the number of frames is not in the list's word         Ran 98 FAILED (failures=94, errors=31); 62 test(s): a_bit_that_comes_on_with_the_all_one_state_, a_bit_that_flips_once_in_the_all_one_state_ [test_s2_2_host.py]
+KILLED   shares: a read the list cannot hold is put into it             Ran 98 FAILED (failures=1); 1 test(s): the_list_as_the_prober_takes_it [test_s2_2_host.py]
+KILLED   shares: an address the census does not have passes in a list   Ran 98 FAILED (failures=1, errors=3); 2 test(s): a_list_that_is_not_made_from_the_census_is_, a_list_that_was_not_made_from_the_census_fa [test_s2_2_host.py]

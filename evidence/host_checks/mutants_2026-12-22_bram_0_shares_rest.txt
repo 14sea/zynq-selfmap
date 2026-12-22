@@ -1,0 +1,8 @@
+from mutant 972 up to 975 of the 5478 in the list (3 taken); the first is: shares: an address of another block type passes in a list; the last is: shares: an address read twice passes in a list
+unmutated, test_s2_2_host.py: Ran 98 OK; 0 test(s): 
+KILLED   shares: an address of another block type passes in a list      Ran 98 FAILED (failures=1); 1 test(s): a_list_that_is_not_made_from_the_census_is_ [test_s2_2_host.py]
+KILLED   shares: a read across the end of a column passes in a list     Ran 98 FAILED (failures=1); 1 test(s): a_read_must_lie_in_one_column_even_where_tw [test_s2_2_host.py]
+KILLED   shares: an address read twice passes in a list                 Ran 98 FAILED (failures=2); 2 test(s): a_list_that_is_not_made_from_the_census_is_, another_list_than_the_one_the_prober_read [test_s2_2_host.py]
+restored: 3 cop(ies), every file of each (4819) what it was when the copy was made; the nearest tests pass in each (1 set(s))
+judged by their nearest tests alone: 3; by the whole suite: 0
+3 mutants, 0 survived

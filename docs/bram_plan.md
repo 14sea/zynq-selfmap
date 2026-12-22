@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, and its mutants judged by the tool: section 13. Nothing has been on a card or a board**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, and `bram_a.bit` on the card: section 14. Nothing has been on a board**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -550,3 +550,25 @@ tests let live, the whole suite twice, about 95 minutes each. How long a test fi
 `tests/suite_in_copies.py`, and is to be looked up before a time is named.
 
 **Still open, each for the owner's word**: the card; BRAM.1's first run. Nothing here is a word for either.
+
+## 14. The card (2026-12-22)
+
+**The owner, 2026-12-22**, with the card in a reader: check it, and write if nothing is wrong.
+
+**The check, before anything was written**, the first partition mounted read only. It held 487 files. The 457 that
+were there after the copy of 2026-12-21 are all there and every one has the SHA-256 it had then. The 30 others are the
+results of S5.6, six of part 1 and twenty-four of part 2, as the board saved them, and each is, byte for byte, the
+result stored in `evidence/s5_6a_17A6` and `evidence/s5_6b_17A6`. The 43 bitstreams that a `build.json` records have
+the hash recorded, and `carrier.bit` is `build/pl/carrier.bit`. There was no `bram_a.bit`. 208 MB were free.
+
+Five older result files, all of November, are not the copy the repository has, and were not looked into further: three
+of 2026-11-14 belong to runs whose pulled copies were not whole, and the card's file has the crc32 the board gave for
+the result; two, of 2026-11-14 and 2026-11-21, are named by no stored record. All five are in the list of 2026-12-21
+with the hashes they have now.
+
+**The copy.** The partition was unmounted, mounted for writing, `build/pl/bram_a.bit` copied to it as `bram_a.bit`,
+the partition unmounted and mounted again, read only. Read back, the file has 2,083,862 bytes and the SHA-256 of
+`pl/bram_a/build.json` (`95b93a94…`), and is the built file byte for byte. The 487 files that were there before are
+unchanged, every one read and compared with what it was before the copy. The card holds 488 files; 206 MB are free.
+
+**Nothing has been on a board.** BRAM.1's first run waits for a word of its own; the word for the card is not one.

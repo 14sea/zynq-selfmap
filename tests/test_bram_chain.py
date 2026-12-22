@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -389,16 +390,25 @@ class Chains(unittest.TestCase):
 
     # ------------------------------------------------------------------------------------------ the program at the prompt
     def test_looking_writes_nothing_and_touches_no_board(self) -> None:
+        """Run 0 of BRAM.1 is stored (2026-12-22) and its chain halted on it: looking says so and leaves every file
+        of the steps as it is."""
         M.prepared()
-        self.assertFalse(any(d.exists() for d in C.DIRS.values()), "no step has been run: this test is for the time before")
+        def held() -> dict:
+            return {str(p): (p.read_bytes() if p.is_file() else None) for d in C.DIRS.values() if d.exists() for p in sorted(d.rglob("*"))}
+        was = held()
+        self.assertEqual([d.exists() for d in C.DIRS.values()], [True, False, False, False])
         env = dict(os.environ, SELFMAP_NO_BOARD="1")
-        for step, last in ((1, "0 run(s) stored of 3; the chain: go on"), (2, "0 run(s) stored of None; the chain: waits"), (4, "0 run(s) stored of None; the chain: waits")):
+        for step, last in ((1, "1 run(s) stored of 3; the chain: halted"), (2, "0 run(s) stored of None; the chain: waits"), (4, "0 run(s) stored of None; the chain: waits")):
             r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), str(step)], capture_output=True, text=True, env=env)
-            self.assertEqual((r.stdout.strip().splitlines()[-1], r.returncode), (last, 0 if step == 1 else 1), r.stderr[-300:])
-        self.assertFalse(any(d.exists() for d in C.DIRS.values()))
+            self.assertEqual((r.stdout.strip().splitlines()[-1], r.returncode), (last, 1), r.stderr[-300:])
+        self.assertEqual(held(), was)
+        with tempfile.TemporaryDirectory() as tmp:           # and of a directory with no run, as the step's own was before its first: "go on", and nothing made in it
+            r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), "1", "--dir", str(Path(tmp) / "none")], capture_output=True, text=True, env=env)
+            self.assertEqual((r.stdout.strip().splitlines()[-1], r.returncode), ("0 run(s) stored of 3; the chain: go on", 0), r.stderr[-300:])
+            self.assertEqual(os.listdir(tmp), [])
         r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), "2", "--go"], capture_output=True, text=True, env=env)
         self.assertEqual((r.returncode, r.stdout.strip().splitlines()[-1][:22]), (1, "HELD: no run of step 2"))
-        self.assertFalse(any(d.exists() for d in C.DIRS.values()))
+        self.assertEqual(held(), was)
         self.assertEqual(C.arguments("bram_1_0", Path("x")), ["--stage", "bram_1_0", "--out", "x"])
         self.assertEqual(C.refusal("bram_1_0", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"), "")
         self.assertIn("the run script refuses the run (REFUSED: bram_2_00 is run over what the part before it found",

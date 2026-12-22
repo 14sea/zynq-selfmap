@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, and `bram_a.bit` on the card: section 14. Nothing has been on a board**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, and BRAM.1's first run, on which the chain halted: section 15**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -572,3 +572,72 @@ the partition unmounted and mounted again, read only. Read back, the file has 2,
 unchanged, every one read and compared with what it was before the copy. The card holds 488 files; 206 MB are free.
 
 **Nothing has been on a board.** BRAM.1's first run waits for a word of its own; the word for the card is not one.
+
+## 15. BRAM.1, run 0: the chain halted (2026-12-22)
+
+**The owner, 2026-12-22**: look at the device; if nothing is wrong, the first run; if nothing is wrong with it, go on.
+
+**Before the run.** The serial adapter alone was attached to the host. The chain stood at "go on", next run 0, nothing
+stored; the run script's dry run refused nothing. One session at the prompt, read only, nothing loaded, written or
+reset: the U-Boot of every run before answered, the status read `a802000b`, and the card gave the sizes of
+`carrier.bit` and of `bram_a.bit` (`1fcc16`, 2,083,862 bytes).
+
+**Run 0 alone**, 19:46:07Z to 19:53:47Z. It was committed as stored (`dcacca5`) before anything of it was read beyond
+the chain's own lines. **The chain halted on it, and nothing was done on the board after it**: no second run, nothing
+run again.
+
+**The run is whole.** The bitstream came from the card; the prober ran to its end (`SM9 end status=00000001`, 520
+records, no anomaly, return code 0); the result of 254,122 words has the board's crc32 (`916fb938`) on the card and as
+pulled, no piece pulled twice; the status afterwards and the image afterwards are as planned. The run script lists no
+problem of its own. The die read `160b5c163258854`, as in S5.6. CTL0 read `0x00000501` at every reading.
+
+**What the judge found**: one reading of 2,221 is not the plan's. **In the state as loaded, after the frames were
+read, the design's state word read `0x5`; the plan has `0x4`.** Bit 0 of that word is the design's "an output of a
+memory moved while none was enabled", cleared by the list just before the frames. Under `zero` and under `one` the
+word read `0x4` on both sides.
+
+**Everything else the design was asked after the frames is as before them, in all three states**: the signature over
+all 61,440 words, the count of words unlike the state's content (0), the count against the other content, the
+signature again, and the 120 words read one by one with their parity bits. So by every check the list makes **the
+cells held what they held; what moved is an output.** This is the first of the things section 4 named under outcome
+(1) that did not hold, and section 4 sends it to outcome (2): the chain halts, the owner is told, what follows is a
+new word of the owner's. The judge's line for it — "a memory is not what it was after its frames were read" — says
+more than was found: no check found a cell changed.
+
+**What can and cannot be said of it.**
+
+- The design gives one bit for all sixty outputs. Which output moved, how many, when among the 172 reads, and to
+  what, the run does not say.
+- Under `zero` and `one` every word of a memory is the same word. An output that came to show another word of its own
+  memory would not have moved there. So the three states are what one would see if reading the frames makes an output
+  show another word; they do not show that this is what happens.
+- If it is so, every state of BRAM.2 and BRAM.3 — digits and words, no two words of a memory alike throughout — will
+  read `0x5`, and the chain as built halts on each.
+- Whether the bit that stops the memories' clock (bit 15 of COMMAND, in the design and in the bench, set by no list)
+  changes it has not been tried.
+
+**A look at the frames of the run. Not the chain's product: nothing is built on a halted run, and `candidates.json`
+is not written.** The run read columns 0 to 3 of row 0 of the top half, 512 frames a state.
+
+- Columns 0 and 1: all 256 frames are all zero in all three states, as under the carrier.
+- Columns 2 and 3: under `zero` every frame holds the ten words of `0x00020000`, every tenth from word 4, and nothing
+  else — as under the carrier. Under `one` every frame holds those and 2,880 bits more. So **2,880 bits of each of
+  the 256 frames follow the content: 368,640 in a column, which is ten memories of 36,864 cells**; none is inverted;
+  none is in columns 0 or 1. As loaded the 256 frames are 256 different frames. No state moves the ten words.
+- Bit 5 showed after every read of columns 2 and 3 and after no read of columns 0 and 1, in each of the three states:
+  86 of 172 reads a state.
+
+**Open, for the owner.** The run stays where it is until the owner has it set aside. What is to be decided:
+
+1. *Whether an output that moves is to halt a chain.* The halt is the plan's, and the plan's reason was that a memory
+   disturbed by a read is no ground for a table. What was found is narrower: the cells hold by signature, count and
+   words, before and after, in every state. One way on is for the judge to name a moved output a finding where every
+   other reading after the frames is the plan's, and to fail the run only where a cell is found changed. That is a
+   change to the judge and the chain: tests, mutants, the suite, a review if the owner wants one, and then run 0 made
+   again with the first set aside.
+2. *Whether the clock-stop bit is tried first*, as section 4 named it: the same three states with bit 15 set over the
+   frames. It needs sets of its own (lists that set the bit), so the same host work, and it answers a question —
+   does the output still move — and does not by itself let the chain go on.
+3. *Or both in one*: the judge changed as in 1, and step 1 given a fourth state, as loaded with the clock stopped.
+
+Nothing here is a word for the board.

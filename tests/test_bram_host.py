@@ -211,7 +211,14 @@ class States(unittest.TestCase):
         self.assertEqual([len(x) for x in st.lists_of(cols[:6], 129)], [129, 129])
         self.assertEqual(st.lists_of([[], col(0, 2), []], 5), [col(0, 2)])
         self.assertEqual([len(x) for x in st.lists_of([col(k, 3) for k in range(3)], 5)], [3, 3, 3], "two lists would be as few as hold nine reads, and one of them too long")
-        for bad, why in (([col(0, 6)], "a column needs more"), ([[]], "nothing to read")):
+        # Where the lists cannot be alike they are as they were filled: a long column after short ones (the rule
+        # alone put all of it into the first list and refused: the review of 93dff83, docs/bram_plan.md, section 12).
+        long_last = [col(0, 1), col(1, 1), col(2, 43)]
+        self.assertEqual(st.lists_of(long_last, 44), [col(0, 1) + col(1, 1), col(2, 43)])
+        self.assertEqual([len(x) for x in st.lists_of([col(k, n) for k, n in enumerate((3, 3, 1, 1, 1, 1))], 5)], [3, 5, 2], "alike they would be 6, 1 and 3")
+        self.assertEqual([len(x) for x in st.lists_of([col(k, n) for k, n in enumerate((2, 2, 1))], 3)], [2, 3], "as few as hold them, and not three")
+        self.assertEqual([len(x) for x in st.lists_of([col(k, 5) for k in range(4)], 5)], [5, 5, 5, 5])
+        for bad, why in (([col(0, 6)], "a column needs more"), ([col(0, 1), col(1, 6), col(2, 1)], "a column needs more than the 5 reads a list holds"), ([[]], "nothing to read")):
             with self.assertRaises(ValueError) as e:
                 st.lists_of(bad, 5)
             self.assertIn(why, str(e.exception))
@@ -613,6 +620,13 @@ class Bit5(unittest.TestCase):
         self.assertEqual({r["dir"]: r["at"] for r in got["by_run"] if r["dir"] in ("run04", "run14")}, {"run04": "0x00800100", "run14": "0x00c00100"})
         stored = json.loads((ROOT / "evidence" / "bram_bit5_s1b4_2026-12-21" / "held.json").read_text())
         self.assertEqual(stored, json.loads(json.dumps(got)), "what is stored is what the program gives of the stored runs")
+
+    def test_a_result_that_is_not_whole_is_refused(self) -> None:
+        for short in ([], [0] * 10, [0] * 63):
+            for read in (B5.walk_reads, B5.list_reads):
+                with self.assertRaises(ValueError, msg=(len(short), read.__name__)) as e:
+                    list(read(short))
+                self.assertEqual(str(e.exception), "the result is not whole")
 
     def test_a_walk_held_to_a_map(self) -> None:
         check = small({33: 1})

@@ -330,6 +330,9 @@ def assess(step: int, root: Path, built: dict[str, dict], known: dict, before: d
         except ValueError as e:
             return halted(f"no plan can be made for {names[k]}: {e}")
         r = read_run(root / names[k], name, exp, its, held[name])
+        dies = {str(x["die"]) for s in range(1, step) for x in before[s]["runs"]} | {str(x["die"]) for x in out["runs"]}
+        if not r["problems"] and dies - {str(r["die"])}:   # of the runs before it, and of the steps this one is made over
+            r["problems"].append(f"the runs do not name one die: {sorted(dies | {str(r['die'])})}")
         out["runs"].append(r)
         if r["problems"]:
             r["decision"] = "halt"
@@ -338,9 +341,6 @@ def assess(step: int, root: Path, built: dict[str, dict], known: dict, before: d
             return halted(*[f"{names[k]}: {p}" for p in r["problems"]])
         r["decision"] = "go on" if k + 1 < len(planned) else "complete"
     out["made_with"] = {"image_sha256": held[planned[0]]["image_sha256"], "image_from": held[planned[0]]["image_from"], "design_sha256": held[planned[0]]["design_sha256"]}
-    dies = {str(r["die"]) for r in out["runs"]} | {str(r["die"]) for s in range(1, step) for r in before[s]["runs"]}
-    if len(dies) > 1:                                       # of this step and of the steps it is made over
-        return halted(f"the runs do not name one die: {sorted(dies)}")
     if len(names) < len(planned):
         name = planned[len(names)]
         try:                                                # "go on" is said only where the next run can be planned
@@ -543,15 +543,20 @@ def main() -> int:
     ap.add_argument("--go", action="store_true")
     ap.add_argument("--max-new", type=int, help="add at most this many runs, then stop where the chain stands")
     a = ap.parse_args()
-    root, known = a.dir or DIRS[a.step], known_of_the_device()
-    before, why = up_to(a.step, DIRS, known)
+    root = a.dir or DIRS[a.step]
+    try:
+        known = known_of_the_device()
+        built = built_sets(a.step)
+        before, why = up_to(a.step, DIRS, known)
+    except (OSError, ValueError) as e:
+        print(f"REFUSED: the sets of the steps cannot be had: {e}"); return 2
     if not a.go:
-        state = assess(a.step, root, built_sets(a.step), known, before)
+        state = assess(a.step, root, built, known, before)
     elif why:
         print(f"HELD: no run of step {a.step}: {why}")
         return 1
     else:
-        state = drive(a.step, root, built_sets(a.step), known, board_runner(root), before, max_new=a.max_new, say=lambda line: print(line, flush=True), refuses=refusal)
+        state = drive(a.step, root, built, known, board_runner(root), before, max_new=a.max_new, say=lambda line: print(line, flush=True), refuses=refusal)
     print(json.dumps({k: v for k, v in brief(state).items() if k not in ("runs", "made_with")}, indent=1))
     if state.get("held"):
         print(f"HELD: {state['held']}")

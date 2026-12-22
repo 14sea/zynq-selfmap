@@ -299,21 +299,29 @@ def columns(census: dict) -> list[list[int]]:
 
 
 def lists_of(reads_by_column: list[list[tuple[int, int]]], limit: int) -> list[list[tuple[int, int]]]:
-    """The reads cut into as few lists as hold them, whole columns in their order, the lists about alike in length: a
-    column goes to the list in which the reads before it and its own first lie."""
+    """The reads cut into as few lists as hold them, whole columns in their order. How few: the lists filled one after
+    another, a column to the next list where it no longer fits. With that many lists they are made about alike in
+    length — a column goes to the list in which the reads before it and its own first lie — and where that rule makes a
+    list too long (a long column after short ones), they stay as they were filled. (A list left empty by the rule makes
+    another too long: fewer lists would hold the reads otherwise, and these are as few as do.)"""
     reads_by_column = [c for c in reads_by_column if c]
     total = sum(len(c) for c in reads_by_column)
     if not total:
         raise ValueError("there is nothing to read")
-    for n in range(-(-total // limit), len(reads_by_column) + 1):
-        out: list[list[tuple[int, int]]] = [[] for _ in range(n)]
-        done = 0
-        for c in reads_by_column:
-            out[min(n - 1, done * n // total)] += c
-            done += len(c)
-        if all(out) and max(len(x) for x in out) <= limit:
-            return out
-    raise ValueError(f"a column needs more than the {limit} reads a list holds")
+    if max(len(c) for c in reads_by_column) > limit:
+        raise ValueError(f"a column needs more than the {limit} reads a list holds")
+    filled: list[list[tuple[int, int]]] = [[]]
+    for c in reads_by_column:
+        if len(filled[-1]) + len(c) > limit:
+            filled.append([])
+        filled[-1] = filled[-1] + c
+    n = len(filled)
+    alike: list[list[tuple[int, int]]] = [[] for _ in range(n)]
+    done = 0
+    for c in reads_by_column:
+        alike[min(n - 1, done * n // total)] += c
+        done += len(c)
+    return alike if max(len(x) for x in alike) <= limit else filled
 
 
 def every_read(census: dict) -> list[list[tuple[int, int]]]:

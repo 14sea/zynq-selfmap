@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11. Nothing has been on a card or a board**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, and a review of it: section 12. Nothing has been on a card or a board**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -443,3 +443,41 @@ them), which are taken out of the judge and of the list. All 198 are killed in t
 whole suite** at the tree of this section (`9e0010e`), no board: 2,740 tests in 91 files passed in eight copies, and
 the one run in one process gave `Ran 2740 tests in 5658.402s`, `OK (skipped=2)` (2026-12-21). Nothing of this section is
 a word for the card or for a board.
+
+## 12. A review of BRAM.0 (2026-12-22), and what was changed for it
+
+The owner brought a review of the tree at `93dff83` on 2026-12-22. It has five points, none of them above "low". Each
+was held to the programs before anything was changed. All five are right. Section 11 is left as it was written: where
+this section differs, this section is the later one.
+
+1. **`host/bram_states.py`, `lists_of`: a long column after short ones was refused.** The rule that makes the lists
+   alike in length put the whole of such a column into the first list, found that list too long, and said "a column
+   needs more than the N reads a list holds" of columns that two lists hold. The review's case is columns of 1, 1 and 43
+   reads with 44 a list. It also took more lists than were needed in other cases (columns of 2, 2 and 1 with 3 a list:
+   three lists, where two hold them). Held to every case of one to six columns with 3 to 6 reads a list: the rule
+   refused 43,908 that can be cut, gave more lists than needed or lists otherwise cut in 11,024, and was right in
+   27,136. **Changed**: a column longer than a list is refused first, and is the only thing refused. The lists are
+   filled one after another, which gives as few as hold the columns in their order. With that many lists the rule of
+   alike lengths is tried, and where it makes a list too long the lists stay as they were filled. What the stage
+   plans did not change: the 49 sets the build writes are the same bytes before and after, and so are the lists of the
+   made-up device.
+2. **`host/bram_chain.py`, `assess`: a run of another die was given "go on".** The check that every run names one die
+   stood after the loop over the runs, so the run that was of another die had the decision "go on" or "complete" in
+   `chain.json` under a chain that was halted, and the directories after it were looked at. **Changed**: the die is
+   asked run by run. The first run that is not of the die of the runs before it, or of the steps its step is made
+   over, has the decision "halt", the chain halts there, and what lies after it is not looked at. A run that failed is
+   said to have failed and no more is made of its die.
+3. **`host/bram_bit5.py`: a result cut short gave an `IndexError`.** `walk_reads` and `list_reads` read word 34 before
+   anything asked how long the result is. **Changed**: both refuse a result of fewer than 64 words as "not whole".
+4. **`host/bram_chain.py`, `main`: sets that are not built gave a traceback.** In a clone in which the image's test has
+   not run there is no `expected_bram_*.json`. **Changed**: as the chains of S5 do, the program says `REFUSED: the sets
+   of the steps cannot be had` and gives 2.
+5. **`pl/bram_a/bram_a_regs.v` has a register nothing reads** (`differs_r`: declared and reset, and no more). **Not
+   changed**: the design is built, its bitstream and its sources are in the build's record by their sums, and a
+   register without a reader is no part of what was built. It is to go the next time the design is changed for
+   another reason.
+
+**Tests**: `tests/test_bram_host.py` has 33 and `tests/test_bram_chain.py` 22; the suite has 2,742. **Mutants**: 10 more,
+and 4 of section 11's anchored again in the changed lines; the new ones of BRAM are 208 and the list has 5,478. The 14
+new or anchored again are killed in the screen of section 11. The image is the one it was. The whole suite is to be
+run again in one process before a board is asked, since programs of the chain changed after the run of section 11.

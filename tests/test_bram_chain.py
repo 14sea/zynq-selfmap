@@ -200,11 +200,24 @@ class Chains(unittest.TestCase):
         at = Path(scratch_dirs.mkdtemp(prefix="smchainbram_"))
         a = self.drive(at, 1, per_run={"run01": {"dna": "123456789abcde"}})
         self.assertEqual(a["state"], "halted")
-        self.assertEqual(a["why"], ["the runs do not name one die: ['0x0123456789abcde', '0x05457494e495754']"])
+        self.assertEqual(a["why"], ["run01: the runs do not name one die: ['0x0123456789abcde', '0x05457494e495754']"])
+        self.assertEqual([r["decision"] for r in a["runs"]], ["go on", "halt"], "the run that is of another die is the one the chain halts at")
+        self.assertFalse((at / "1" / "run02").exists(), "nothing is run after a halt")
+        self.assertEqual(json.loads((at / "1" / "chain.json").read_text())["runs"][1]["decision"], "halt")
+        shutil.copytree(at / "1" / "run00", at / "1" / "run02")       # a directory after the one that halts is not looked at
+        a = self.look(at, 1)
+        self.assertEqual(a["why"], ["run01: the runs do not name one die: ['0x0123456789abcde', '0x05457494e495754']",
+                                    "run01: the run directories after it were not looked at: ['run02']"])
+        self.assertEqual(len(a["runs"]), 2)
         at = self.copy(2)
         a = self.drive(at, 3, per_run={f"run{k:02d}": {"dna": "123456789abcde"} for k in range(3)})   # every run of the step on a die that is not the one the table is of
-        self.assertEqual((a["state"], a["why"]), ("halted", ["the runs do not name one die: ['0x0123456789abcde', '0x05457494e495754']"]))
+        self.assertEqual((a["state"], a["why"]), ("halted", ["run00: the runs do not name one die: ['0x0123456789abcde', '0x05457494e495754']"]))
+        self.assertEqual([r["decision"] for r in a["runs"]], ["halt"])
         self.assertFalse((at / "3" / "confirmed.json").exists())
+        at = Path(scratch_dirs.mkdtemp(prefix="smchainbram_"))         # a run that failed is said to have failed, and no more is made of its die
+        a = self.drive(at, 1, per_run={"run01": {"dna": "123456789abcde", "fault": "gdisturb@4"}})
+        self.assertEqual((a["state"], a["runs"][1]["decision"]), ("halted", "halt"))
+        self.assertFalse(any("do not name one die" in w for w in a["why"]), a["why"])
 
     def test_nothing_that_follows_and_what_follows_where_no_memory_is(self) -> None:
         M.prepared()
@@ -392,6 +405,16 @@ class Chains(unittest.TestCase):
                       C.refusal("bram_2_00", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"))
         k = C.known_of_the_device()
         self.assertEqual((k["name"], "bram_run" in k, k["ctl0_in_s2_2"], "census" in k), ("bram_a", False, "0x00000501", True))
+
+    def test_sets_that_cannot_be_had_are_a_refusal_and_no_traceback(self) -> None:
+        import contextlib
+        import io
+        from unittest import mock
+        for what, error in (("built_sets", FileNotFoundError("no expected_bram_1_0.json")), ("known_of_the_device", ValueError("the census is not whole"))):
+            said = io.StringIO()
+            with mock.patch.object(C, what, side_effect=error), mock.patch.object(sys, "argv", ["bram_chain.py", "1"]), contextlib.redirect_stdout(said):
+                self.assertEqual(C.main(), 2, what)
+            self.assertEqual(said.getvalue().strip(), f"REFUSED: the sets of the steps cannot be had: {error}")
 
 
 if __name__ == "__main__":

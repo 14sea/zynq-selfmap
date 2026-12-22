@@ -47,6 +47,8 @@ def walk_reads(words: list[int]):
     """The reads of a stored run of the walk, in order: (the address, the frames delivered, the status as the transfer
     of frames ended). A record that delivered none — the reference frame's is not one of the walk; the pad alone; a
     read that failed — has no frames and is given all the same: its status is one the bit can be seen in."""
+    if len(words) < 64:
+        raise ValueError("the result is not whole")
     if words[34] != WALK_STAGE:
         raise ValueError(f"the result is of stage {words[34]}, not of the walk")
     for r in records(words):
@@ -94,6 +96,8 @@ def hold_walk(check: check_word.Check, root: Path = S1B4) -> dict:
 def list_reads(words: list[int], block_type: int = 1):
     """The reads of a list in a stored result of stage 9 that deliver frames of the block type: (the frames, whether
     bit 5 showed after the read)."""
+    if len(words) < 64:
+        raise ValueError("the result is not whole")
     if words[34] < check_word.FIRST_STAGE:
         raise ValueError(f"a result of stage {words[34]} has no status after its reads")
     for r in records(words):

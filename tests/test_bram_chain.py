@@ -7,7 +7,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -76,13 +75,18 @@ class Chains(unittest.TestCase):
         self.assertEqual([(a["state"], len(a["runs"]), a["runs_planned"]) for a in (one, two, three, four)],
                          [("complete", 3, 3), ("complete", 10, 10), ("complete", 3, 3), ("complete", 1, 1)])
         self.assertEqual([r["set"] for r in two["runs"]], [f"bram_2_{k:02d}" for k in range(10)])
-        self.assertEqual([r["states"] for r in one["runs"]], [["as loaded", "zero", "one"]] * 3)
+        self.assertEqual([r["states"] for r in one["runs"]], [["as loaded", "as loaded, the clock stopped", "zero", "one"]] * 3)
         c = one["closing"]
         self.assertEqual((c["outcome"], c["candidates"], c["cells_in_the_design"], c["frames_read"], c["runs_of_step_2"]),
                          ("3: as many candidates as the design has cells (2160), or more: 432 more", 2160, 1728, 70, 10))
         self.assertEqual([(x["half"], x["column"], x["candidates"]) for x in c["columns"]], [(h, col, 360) for h in ("bottom", "top") for col in (2, 3, 4)])
         self.assertEqual(c["what_else_the_frames_hold"]["in_how_many_frames_by_place"], {f"word {w}, bit 17": 42 for w in M.TEN_WORDS})
-        self.assertEqual((c["the_reads_left_the_memories_alone"], c["bit_5_shown_after_reads"]), (True, {"as loaded": 0, "zero": 0, "one": 0}))
+        self.assertEqual((c["the_reads_left_the_memories_alone"], c["bit_5_shown_after_reads"]),
+                         (True, {"as loaded": 0, "as loaded, the clock stopped": 0, "zero": 0, "one": 0}))
+        self.assertEqual(c["an_output_moved"], {m: {"runs": 0, "of": 3} for m in ("as loaded", "as loaded, the clock stopped", "zero", "one")})
+        self.assertEqual(c["as_loaded_with_the_clock_stopped"], {"frames": 70, "frames_unlike_those_read_with_the_clock_going": 0, "the_first": []})
+        self.assertEqual([a["closing"]["an_output_moved"] for a in (two, three)],
+                         [{m: {"runs": 0, "of": 1} for m in st.DIGIT + st.HASHED}, {"w19": {"runs": 0, "of": 3}}])
         c = two["closing"]
         self.assertEqual((c["outcome"], c["cells_with_one_place"], c["false_claimants"], c["without"], c["several"]), ("7: one place for each of the 1728 cells", 1728, 432, 0, 0))
         d = M.design()
@@ -107,7 +111,11 @@ class Chains(unittest.TestCase):
         self.assertEqual(D.count(found), (2160, 0))
         far, w, b = M.at(M.numbers()[0])
         self.assertTrue(found[far][0] >> (32 * w + b) & 1)
-        self.assertEqual([r["set"] for r in cand["runs"]], ["bram_1_0", "bram_1_1", "bram_1_2"])
+        self.assertEqual([r["set"] for r in cand["runs"]], ["bram_1b_0", "bram_1b_1", "bram_1b_2"])
+        self.assertEqual((cand["an_output_moved"]["as loaded"], cand["the_reads_left_the_memories_alone"], cand["as_loaded_with_the_clock_stopped"]["frames"]),
+                         ({"runs": 0, "of": 3}, True, 70))
+        self.assertEqual(list(cand)[:9], ["schema", "schema_version", "label", "design", "runs", "outcome", "the_reads_left_the_memories_alone", "an_output_moved",
+                                          "bit_5_shown_after_reads"])
         table = json.loads((at / "2" / "table.json").read_text())
         raw = (at / "2" / "table.bin").read_bytes()
         import hashlib
@@ -131,7 +139,9 @@ class Chains(unittest.TestCase):
     def test_the_runs_of_the_device_itself(self) -> None:
         import s2_2_shares
         k = dict(json.loads(st.DESIGN.read_text()), census=json.loads(s2_2_shares.CENSUS.read_text()))
-        self.assertEqual((C.runs_of(1, k), C.runs_of(3, k)), (["bram_1_0", "bram_1_1", "bram_1_2"], ["bram_3_0", "bram_3_1", "bram_3_2"]))
+        self.assertEqual((C.runs_of(1, k), C.runs_of(3, k)), (["bram_1b_0", "bram_1b_1", "bram_1b_2", "bram_1b_3"], ["bram_3_0", "bram_3_1", "bram_3_2"]))
+        self.assertEqual((set(C.built_sets(1)), C.DIRS[1].name, st.CANDIDATES.parent.name), ({f"bram_1b_{i}" for i in range(4)}, "bram_1b_17A6", "bram_1b_17A6"),
+                         "the sets of the first plan are no sets of the chain, and its directory is not the chain's")
         with self.assertRaises(ValueError):
             C.runs_of(2, k)
         where = {"frames_with_candidates": [e["far"] for e in k["census"]["entries"] if e["block_type"] == 1 and e["column"] >= 2]}
@@ -181,7 +191,7 @@ class Chains(unittest.TestCase):
         M.prepared()
         at = Path(scratch_dirs.mkdtemp(prefix="smchainbram_"))
         a = self.drive(at, 1, refuses=lambda name, out: f"no {name} into {out.name}")
-        self.assertEqual((a["held"], a["blocked"], len(a["runs"])), ("nothing was sent: no bram_1_0 into run00", True, 0))
+        self.assertEqual((a["held"], a["blocked"], len(a["runs"])), ("nothing was sent: no bram_1b_0 into run00", True, 0))
         self.assertFalse((at / "1" / "run00").exists())
 
     # ------------------------------------------------------------------------------------------ what halts
@@ -195,6 +205,23 @@ class Chains(unittest.TestCase):
         self.assertFalse((at / "1" / "candidates.json").exists())
         self.assertEqual(self.drive(at, 1)["state"], "halted", "and nothing is run again")
         self.assertEqual(self.look(at, 2)["state"], "waits")
+
+    def test_an_output_that_moved_halts_nothing_and_is_written_out(self) -> None:
+        """Section 16: what the first run on the board showed — under the content as loaded an output moved while the
+        frames were read, and every check of the cells held."""
+        M.prepared()
+        at = Path(scratch_dirs.mkdtemp(prefix="smchainbram_"))
+        a = self.drive(at, 1, per_run={"run00": {"fault": "gmoved@5"}, "run01": {"fault": "gmoved@5"}, "run02": {"fault": "gmoved@14"}})
+        self.assertEqual((a["state"], len(a["runs"]), [r["decision"] for r in a["runs"]]), ("complete", 3, ["go on", "go on", "complete"]))
+        self.assertEqual([r["memory"]["an_output_moved_in"] for r in a["runs"]], [["as loaded"], ["as loaded"], ["as loaded, the clock stopped"]])
+        moved = {"as loaded": {"runs": 2, "of": 3}, "as loaded, the clock stopped": {"runs": 1, "of": 3}, "zero": {"runs": 0, "of": 3}, "one": {"runs": 0, "of": 3}}
+        self.assertEqual((a["closing"]["an_output_moved"], a["closing"]["the_reads_left_the_memories_alone"]), (moved, True))
+        cand = json.loads((at / "1" / "candidates.json").read_text())
+        self.assertEqual((cand["an_output_moved"], cand["candidates"], cand["as_loaded_with_the_clock_stopped"]["frames_unlike_those_read_with_the_clock_going"]), (moved, 2160, 0))
+        self.assertEqual(json.loads((at / "1" / "chain.json").read_text())["closing"]["an_output_moved"], moved)
+        self.assertEqual(C.stands(1, at / "1", self.look(at, 1), self.KNOWN, FREE), "")
+        b = self.drive(at, 2, max_new=2, per_run={"run00": {"fault": "gmoved@2"}})   # and the steps after it go on over it, and tell their own
+        self.assertEqual((b["state"], [r["memory"]["an_output_moved_in"] for r in b["runs"]]), ("go on", [["d0"], []]))
 
     def test_runs_of_another_die_halt_the_chain(self) -> None:
         M.prepared()
@@ -290,7 +317,7 @@ class Chains(unittest.TestCase):
             (d / "run00" / "verdict.json").write_text(json.dumps(v))
 
         def record(d: Path) -> None:
-            r = json.loads((d / "run02" / "run.json").read_text()); r["stage"] = "bram_1_1"
+            r = json.loads((d / "run02" / "run.json").read_text()); r["stage"] = "bram_1b_1"
             (d / "run02" / "run.json").write_text(json.dumps(r))
 
         def accesses(d: Path) -> None:
@@ -298,8 +325,8 @@ class Chains(unittest.TestCase):
             (d / "run00" / "acc.bin").write_bytes(raw[:4] + bytes([raw[4] ^ 1]) + raw[5:])
 
         def kept_set(d: Path) -> None:
-            s = json.loads((d / "expected_bram_1_1.json").read_text()); s["params"][9] = "00200001"
-            (d / "expected_bram_1_1.json").write_text(json.dumps(s))
+            s = json.loads((d / "expected_bram_1b_1.json").read_text()); s["params"][9] = "00200001"
+            (d / "expected_bram_1b_1.json").write_text(json.dumps(s))
 
         def failing(d: Path) -> None:                                   # a result the board gave and the run script passed, which the judge fails now
             import struct
@@ -313,18 +340,18 @@ class Chains(unittest.TestCase):
             assert struct.unpack_from("<I", raw, 8)[0] == 1
 
         def another_image(d: Path) -> None:
-            s = json.loads((d / "expected_bram_1_2.json").read_text()); s["image_sha256"] = "0" * 64
-            (d / "expected_bram_1_2.json").write_text(json.dumps(s))
+            s = json.loads((d / "expected_bram_1b_2.json").read_text()); s["image_sha256"] = "0" * 64
+            (d / "expected_bram_1b_2.json").write_text(json.dumps(s))
 
         for name, change, why in (("the result", result, "run01: the stored result is not the one whose checksum the board gave"),
                                   ("the verdict", verdict, "run00: the verdict stored beside the result is not what the judge says of the stored result"),
-                                  ("the record", record, "run02: the run record is of stage bram_1_1, not bram_1_2"),
+                                  ("the record", record, "run02: the run record is of stage bram_1b_1, not bram_1b_2"),
                                   ("the list of accesses", accesses, "run00: the list of accesses kept beside the run is not the list planned for it"),
-                                  ("a set", kept_set, "the set kept with the runs (expected_bram_1_1.json) is not the set the build writes now, in more than which image it is"),
+                                  ("a set", kept_set, "the set kept with the runs (expected_bram_1b_1.json) is not the set the build writes now, in more than which image it is"),
                                   ("the image of a set", another_image, "the sets of the step do not name one image"),
                                   ("no set", lambda d: [x.unlink() for x in d.glob("expected_*.json")], "runs are stored and the sets they were made with are not kept beside them"),
                                   ("a result the judge fails", failing, "run00: the judge says FAIL"),
-                                  ("a set missing", lambda d: (d / "expected_bram_1_0.json").unlink(), "the sets of 2 of the step's 3 runs are kept with the runs, not of all"),
+                                  ("a set missing", lambda d: (d / "expected_bram_1b_0.json").unlink(), "the sets of 2 of the step's 3 runs are kept with the runs, not of all"),
                                   ("a gap", lambda d: shutil.move(d / "run01", d / "run07"), "the run directories are not run00, run01, ... without a gap"),
                                   ("a file for a run", lambda d: (shutil.rmtree(d / "run02"), (d / "run02").write_text("")), "what has the name of a run and is not a directory"),
                                   ("a run too many", lambda d: shutil.copytree(d / "run02", d / "run03"), "4 run directories for 3 runs")):
@@ -332,7 +359,7 @@ class Chains(unittest.TestCase):
             self.assertEqual(a["state"], "halted", name)
             self.assertTrue(any(why in w for w in a["why"]), (name, a["why"]))
         a = changed("set aside", lambda d: shutil.move(d / "run02", d / "run02_set_aside"))
-        self.assertEqual((a["state"], a["next_set"], a["set_aside"]), ("go on", "bram_1_2", ["run02_set_aside"]))
+        self.assertEqual((a["state"], a["next_set"], a["set_aside"]), ("go on", "bram_1b_2", ["run02_set_aside"]))
 
     def test_a_product_of_an_earlier_look_is_taken_away(self) -> None:
         at = self.copy(1)
@@ -348,7 +375,7 @@ class Chains(unittest.TestCase):
     def test_the_runs_put_together(self) -> None:
         runs = self.look(self.made(1), 1)["runs"]
         frames = C.together(runs)
-        self.assertEqual({m: len(f) for m, f in frames.items()}, {"as loaded": 70, "zero": 70, "one": 70})
+        self.assertEqual({m: len(f) for m, f in frames.items()}, {"as loaded": 70, "as loaded, the clock stopped": 70, "zero": 70, "one": 70})
         with self.assertRaises(ValueError) as e:
             C.together(runs + [runs[1]])
         self.assertEqual(str(e.exception), "two runs read one frame under as loaded")
@@ -356,6 +383,18 @@ class Chains(unittest.TestCase):
         c = C.close_1(fewer, self.KNOWN)
         self.assertEqual(c, {"problems": ["under zero 69 addresses were read; block type 1 has 70 in the census"]})
         self.assertEqual(C.close_1({m: f for m, f in frames.items() if m != "one"}, self.KNOWN)["problems"], ["under one 0 addresses were read; block type 1 has 70 in the census"])
+        self.assertEqual(C.close_1({m: f for m, f in frames.items() if m != st.STOPPED}, self.KNOWN),
+                         {"problems": ["under as loaded, the clock stopped 0 addresses were read; block type 1 has 70 in the census"]})
+        # frames that read otherwise with the clock stopped are told, and halt nothing: the candidates are of zero and one
+        far = sorted(frames[st.STOPPED])[40]
+        turned = dict(frames[st.STOPPED]); turned[far] = [w ^ 1 for w in turned[far]]
+        other = dict(frames, **{st.STOPPED: turned})
+        c, whole = C.close_1(other, self.KNOWN), C.close_1(frames, self.KNOWN)
+        self.assertEqual(c["as_loaded_with_the_clock_stopped"], {"frames": 70, "frames_unlike_those_read_with_the_clock_going": 1, "the_first": [f"{far:#010x}"]})
+        self.assertEqual((c["problems"], c["candidates"], c["_found"] == whole["_found"], c["_as_loaded"] == frames["as loaded"]), ([], 2160, True, True))
+        self.assertEqual(whole["as_loaded_with_the_clock_stopped"]["frames_unlike_those_read_with_the_clock_going"], 0)
+        many = dict(frames, **{st.STOPPED: {f: [1] * 101 for f in frames[st.STOPPED]}})
+        self.assertEqual(len(C.close_1(many, self.KNOWN)["as_loaded_with_the_clock_stopped"]["the_first"]), C.LISTED)
 
     def test_what_step_3_is_closed_over(self) -> None:
         at = self.made()
@@ -390,27 +429,23 @@ class Chains(unittest.TestCase):
 
     # ------------------------------------------------------------------------------------------ the program at the prompt
     def test_looking_writes_nothing_and_touches_no_board(self) -> None:
-        """Run 0 of BRAM.1 is stored (2026-12-22) and its chain halted on it: looking says so and leaves every file
-        of the steps as it is."""
         M.prepared()
-        def held() -> dict:
-            return {str(p): (p.read_bytes() if p.is_file() else None) for d in C.DIRS.values() if d.exists() for p in sorted(d.rglob("*"))}
-        was = held()
-        self.assertEqual([d.exists() for d in C.DIRS.values()], [True, False, False, False])
+        self.assertFalse(any(d.exists() for d in C.DIRS.values()), "no run of the steps as they are run now is stored: this test is for the time before")
+        first = ROOT / "evidence" / "bram_1_17A6"                       # the run of 2026-12-22, of BRAM.1 as it was first planned: stored, and no directory of a chain
+        self.assertTrue((first / "run00" / "result.bin").is_file() and first not in C.DIRS.values())
         env = dict(os.environ, SELFMAP_NO_BOARD="1")
-        for step, last in ((1, "1 run(s) stored of 3; the chain: halted"), (2, "0 run(s) stored of None; the chain: waits"), (4, "0 run(s) stored of None; the chain: waits")):
+        for step, last in ((1, "0 run(s) stored of 4; the chain: go on"), (2, "0 run(s) stored of None; the chain: waits"), (4, "0 run(s) stored of None; the chain: waits")):
             r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), str(step)], capture_output=True, text=True, env=env)
-            self.assertEqual((r.stdout.strip().splitlines()[-1], r.returncode), (last, 1), r.stderr[-300:])
-        self.assertEqual(held(), was)
-        with tempfile.TemporaryDirectory() as tmp:           # and of a directory with no run, as the step's own was before its first: "go on", and nothing made in it
-            r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), "1", "--dir", str(Path(tmp) / "none")], capture_output=True, text=True, env=env)
-            self.assertEqual((r.stdout.strip().splitlines()[-1], r.returncode), ("0 run(s) stored of 3; the chain: go on", 0), r.stderr[-300:])
-            self.assertEqual(os.listdir(tmp), [])
+            self.assertEqual((r.stdout.strip().splitlines()[-1], r.returncode), (last, 0 if step == 1 else 1), r.stderr[-300:])
+        self.assertFalse(any(d.exists() for d in C.DIRS.values()))
         r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), "2", "--go"], capture_output=True, text=True, env=env)
         self.assertEqual((r.returncode, r.stdout.strip().splitlines()[-1][:22]), (1, "HELD: no run of step 2"))
-        self.assertEqual(held(), was)
-        self.assertEqual(C.arguments("bram_1_0", Path("x")), ["--stage", "bram_1_0", "--out", "x"])
-        self.assertEqual(C.refusal("bram_1_0", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"), "")
+        self.assertFalse(any(d.exists() for d in C.DIRS.values()))
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), "1", "--dir", str(first)], capture_output=True, text=True, env=env)
+        self.assertEqual((r.returncode, r.stdout.strip().splitlines()[-1]), (1, "0 run(s) stored of 4; the chain: halted"), "the first plan's directory is none a chain can go on in")
+        self.assertIn("runs are stored and the sets they were made with are not kept beside them", r.stdout)
+        self.assertEqual(C.arguments("bram_1b_0", Path("x")), ["--stage", "bram_1b_0", "--out", "x"])
+        self.assertEqual(C.refusal("bram_1b_0", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"), "")
         self.assertIn("the run script refuses the run (REFUSED: bram_2_00 is run over what the part before it found",
                       C.refusal("bram_2_00", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"))
         k = C.known_of_the_device()

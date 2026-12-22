@@ -93,21 +93,30 @@ class States(unittest.TestCase):
 
     def test_the_states_of_the_steps(self) -> None:
         names = lambda step: [s["name"] for s in st.states_of(step, DESIGN)]   # noqa: E731
-        self.assertEqual(names(1), ["as loaded", "zero", "one"])
+        self.assertEqual(names(1), ["as loaded", "as loaded, the clock stopped", "zero", "one"])
+        self.assertEqual(names(st.FIRST), ["as loaded", "zero", "one"], "BRAM.1 as it was first planned, of which a run is stored")
         self.assertEqual(names(2), [f"d{j}" for j in range(22)] + [f"w{m}" for m in range(1, 19)])
         self.assertEqual((names(3), names(4)), (["w19"], ["w1, in use"]))
-        first = st.states_of(1, DESIGN)[0]
-        self.assertEqual((first["content"], first["filled"]), ("w0", False), "the first state is what the bitstream loaded: nothing is filled")
-        self.assertTrue(all(s["filled"] for step in st.STEPS for s in st.states_of(step, DESIGN)[1 if step == 1 else 0:]))
+        self.assertEqual((st.PLANS, st.STEPS, st.STEP_OF), ((0, 1, 2, 3, 4), (1, 2, 3, 4), {0: 1, 1: 1, 2: 2, 3: 3, 4: 4}))
+        for step in (st.FIRST, 1):
+            first = st.states_of(step, DESIGN)[0]
+            self.assertEqual((first["content"], first["filled"], first["stopped"]), ("w0", False, False), "the first state is what the bitstream loaded: nothing is filled")
+        second = st.states_of(1, DESIGN)[1]
+        self.assertEqual((second["content"], second["filled"], second["stopped"], second["kind"]), ("w0", False, True, "as loaded"), "the same content, and nothing filled")
+        self.assertTrue(all(s["filled"] for step in st.PLANS for s in st.states_of(step, DESIGN)[{st.FIRST: 1, 1: 2}.get(step, 0):]))
         self.assertEqual([s["in_use"] for step in st.STEPS for s in st.states_of(step, DESIGN)].count(True), 1)
-        for step in st.STEPS:
+        self.assertEqual([(step, s["name"]) for step in st.PLANS for s in st.states_of(step, DESIGN) if s["stopped"]], [(1, st.STOPPED)])
+        self.assertEqual({step: {s["moves_told"] for s in st.states_of(step, DESIGN)} for step in st.PLANS}, {0: {False}, 1: {True}, 2: {True}, 3: {True}, 4: {True}},
+                         "an output that moves fails a run of the first plan and of no other")
+        for step in st.PLANS:
             self.assertEqual(len(st.states_of(step, DESIGN)) % st.STATES_A_RUN[step], 0)
-        with self.assertRaises(ValueError):
-            st.states_of(5, DESIGN)
+        for none in (5, -1):
+            with self.assertRaises(ValueError):
+                st.states_of(none, DESIGN)
 
     def test_the_list_of_accesses_asks_and_compares_nothing_on_the_board(self) -> None:
         reg = st9.registers(DESIGN)
-        for step in st.STEPS:
+        for step in st.PLANS:
             entries, held = st.accesses(st.states_of(step, DESIGN)[:st.STATES_A_RUN[step]], DESIGN)
             self.assertEqual({kind for kind, _, _ in entries}, {st.A_READ, st.A_WRITE, st.A_MARK}, "the prober compares nothing: the judge holds every reading")
             self.assertEqual({a for kind, a, _ in entries if kind == st.A_WRITE}, {reg["COMMAND"], reg["WORD"]})
@@ -128,7 +137,7 @@ class States(unittest.TestCase):
         known = [h for h in held if h is not None and h["wanted"] is not None]
         unknown = {h["what"] for h in held if h is not None and h["wanted"] is None}
         self.assertEqual(unknown, {"the counter", "the die's number, low", "the die's number, high"})
-        self.assertEqual(sum(1 for h in known if h["what"] == "a word"), 3 * 2 * st.PROBES)
+        self.assertEqual(sum(1 for h in known if h["what"] == "a word"), 4 * 2 * st.PROBES)
         in_use, held_4 = st.accesses(st.states_of(4, DESIGN), DESIGN)
         sweeps = [v >> 8 & 0xF for kind, a, v in in_use if kind == st.A_WRITE and a == reg["COMMAND"]]
         self.assertIn(DESIGN["do"]["sweep"], sweeps)
@@ -140,26 +149,69 @@ class States(unittest.TestCase):
         self.assertEqual({h["what"] for h in held_4 if h is not None and h["wanted"] is None} - unknown,
                          {"the passes of the sweep", "the words the sweep found unlike", "the signature of the sweep's last pass", "the state"})
 
+    def test_the_clock_is_stopped_over_the_frames_of_one_state_and_a_moved_output_has_its_reading(self) -> None:
+        """Section 16: the second state of BRAM.1 has the memories' clock stopped from before its frames until after
+        them, nothing is begun meanwhile, and the readings that would say "an output moved" are named in every plan
+        but the first."""
+        reg, do = st9.registers(DESIGN), DESIGN["do"]
+        entries, held = st.accesses(st.states_of(1, DESIGN), DESIGN)
+        writes = [(k, v) for k, (kind, a, v) in enumerate(entries) if kind == st.A_WRITE and a == reg["COMMAND"]]
+        stops = [k for k, v in writes if v & st.STOP]
+        self.assertEqual((st.STOP, len(stops)), (0x8000, 1), "one write stops the clock")
+        marks = [k for k, (kind, _, v) in enumerate(entries) if kind == st.A_MARK]
+        self.assertTrue(marks[1] < stops[0] < marks[2] - 1, "in the second state, before its frames")
+        self.assertEqual(entries[stops[0]][2], st.STOP | DESIGN["show"]["state"] << 12, "and does nothing else: no fill, no check, no content")
+        goes = [k for k, v in writes if k > stops[0]][0]               # the next write of COMMAND lets it go again
+        self.assertEqual(entries[goes][2], DESIGN["show"]["state"] << 12)
+        frames = [k for k, (kind, _, v) in enumerate(entries) if kind == st.A_MARK and v == st.MARK_FRAMES][1]
+        self.assertTrue(stops[0] < frames < goes < marks[3])
+        between = entries[stops[0] + 1:goes]
+        self.assertEqual([(kind, a) for kind, a, _ in between],
+                         [(st.A_READ, reg["OTHER"]), (st.A_READ, reg["COUNT"]), (st.A_MARK, 0), (st.A_READ, reg["COUNT"]), (st.A_READ, reg["OTHER"])],
+                         "while the clock is stopped the state and the counter are read, and nothing is written")
+        tell = lambda hs: [(h["state"], h["side"], h["what"], h["wanted"], h["moved"]) for h in hs if h is not None and "moved" in h]   # noqa: E731
+        self.assertEqual(tell(held), [(0, 1, "the state", 4, 5), (1, 1, "the state, the clock stopped", 6, 7), (1, 1, "the state", 4, 5), (2, 1, "the state", 4, 5), (3, 1, "the state", 4, 5)])
+        self.assertEqual([(h["state"], h["side"], h["wanted"]) for h in held if h is not None and h["what"] == "the state, the clock stopped" and "moved" not in h], [(1, 0, 6)])
+        self.assertEqual([(h["state"], h["wanted"]) for h in held if h is not None and h["what"] == "the state" and h["side"] == 0], [(0, 4), (1, 4), (2, 4), (3, 4)])
+        for step, n in ((2, 4), (3, 1)):
+            _, its = st.accesses(st.states_of(step, DESIGN)[:n], DESIGN)
+            self.assertEqual(tell(its), [(k, 1, "the state", 4, 5) for k in range(n)], step)
+        for step in (st.FIRST, 4):                                      # the first plan holds the reading to the plan; a memory in use is held to nothing there
+            first, its = st.accesses(st.states_of(step, DESIGN), DESIGN)
+            self.assertEqual(tell(its), [], step)
+            self.assertFalse(any(kind == st.A_WRITE and v & st.STOP for kind, _, v in first))
+        old, _ = st.accesses(st.states_of(st.FIRST, DESIGN), DESIGN)
+        self.assertEqual([h["wanted"] for h in st.accesses(st.states_of(st.FIRST, DESIGN), DESIGN)[1] if h is not None and h["what"] == "the state"], [4] * 6)
+        import struct
+        words = st9.acc_words(old, DESIGN)
+        self.assertEqual(struct.pack("<%dI" % len(words), *words), (ROOT / "evidence" / "bram_1_17A6" / "run00" / "acc.bin").read_bytes(),
+                         "the first plan's list is the list the stored run was given, word for word")
+
     def test_where_the_records_of_a_result_begin_is_what_the_lists_give(self) -> None:
         for d in (DESIGN, M.design()):
-            for step in st.STEPS:
+            for step in st.PLANS:
                 entries, _ = st.accesses(st.states_of(step, d)[:st.STATES_A_RUN[step]], d)
                 self.assertEqual(64 + st9.FIXED_BLOCK + 2 * len(st9.planned_log(entries, d)), st.HDR[step], step)
-        self.assertEqual(st.HDR, {1: 4522, 2: 6002, 3: 1568, 4: 1582})
-        self.assertEqual(st.READS_A_LIST, {1: 172, 2: 129, 3: 178, 4: 178})
-        for step in st.STEPS:
+        self.assertEqual(st.HDR, {0: 4522, 1: 6004, 2: 6002, 3: 1568, 4: 1582})
+        self.assertEqual(st.READS_A_LIST, {0: 172, 1: 129, 2: 129, 3: 178, 4: 178})
+        self.assertEqual((st.STATES_A_RUN, st.RUNS_MAX), ({0: 3, 1: 4, 2: 4, 3: 1, 4: 1}, {0: 3, 1: 4, 2: 40, 3: 3, 4: 3}))
+        for step in st.PLANS:
             self.assertLessEqual(st.HDR[step] + (4 + st.STATES_A_RUN[step] * st.READS_A_LIST[step]) * st.REC, st.MAX_WORDS)
 
     def test_the_runs_over_the_device(self) -> None:
-        for step in (1, 3):
+        for step, lists in ((st.FIRST, [172, 129, 129]), (1, [129, 86, 129, 86]), (3, [172, 129, 129])):
             runs = st.runs(step, DESIGN, CENSUS)
-            self.assertEqual([len(r["reads"]) for r in runs], [172, 129, 129])
+            self.assertEqual([len(r["reads"]) for r in runs], lists)
             self.assertEqual(sorted(far + j for r in runs for far, n in r["reads"] for j in range(n)),
                              sorted(int(e["far"], 16) for e in CENSUS["entries"] if e["block_type"] == 1), "every address of block type 1, once")
-            self.assertEqual([len(r["states"]) for r in runs], [st.STATES_A_RUN[step]] * 3)
+            self.assertEqual([len(r["states"]) for r in runs], [st.STATES_A_RUN[step]] * len(lists))
         p = st.plan("run 0 of BRAM.1", None, DESIGN, CENSUS)
         self.assertEqual((p["step"], p["index"], p["of"], len(p["entries"]), p["result_words"], p["may_write"]), (1, 0, 3, 2226, 254122, 0x1010))
         self.assertEqual((p["reads"][0], p["reads"][-1]), ((0x00800000, 3), (0x008001FE, 2)))
+        p = st.plan("run 0 of BRAM.1b", None, DESIGN, CENSUS)
+        self.assertEqual((p["step"], p["index"], p["of"], len(p["entries"]), p["result_words"], p["may_write"]), (1, 0, 4, 2969, 255604, 0x1010))
+        self.assertEqual((p["reads"][0], p["reads"][-1]), ((0x00800000, 3), (0x0080017E, 2)))
+        self.assertEqual(st.plan("run 3 of BRAM.1b", None, DESIGN, CENSUS)["result_words"], 6004 + (4 + 4 * 86) * 480)
         two = st.runs(2, DESIGN, CENSUS, in_columns_2_to_4())
         self.assertEqual((len(two), {len(r["reads"]) for r in two}, {len(r["states"]) for r in two}), (20, {129}, {4}))
         self.assertEqual([s["name"] for r in two[:10] for s in r["states"]], list(st.DIGIT + st.HASHED), "the first list under every content, then the second")
@@ -171,6 +223,7 @@ class States(unittest.TestCase):
     def test_what_no_plan_is_made_for(self) -> None:
         cand = in_columns_2_to_4()
         for kind, share, candidates, why in (("run 0 of BRAM.1", 0, None, "is one run"), ("run 3 of BRAM.1", None, None, "no run of the kind"),
+                                             ("run 0 of BRAM.1b", 0, None, "is one run"), ("run 4 of BRAM.1b", None, None, "no run of the kind"),
                                              ("run 0 of BRAM.9", None, None, "no run of the kind"), ("run 0 of BRAM.2", None, None, "what BRAM.1 found is not given"),
                                              ("run 20 of BRAM.2", None, cand, "BRAM.2 has 20 runs"), ("run 2 of BRAM.4", None, cand, "BRAM.4 has 2 runs"),
                                              ("run 0 of BRAM.2", None, {"frames_with_candidates": []}, "no candidate"),
@@ -182,13 +235,19 @@ class States(unittest.TestCase):
             st.plan("run 0 of BRAM.2", None, dict(DESIGN, reads_a_run=43), CENSUS, cand)
         self.assertIn("the run script has sets for 40", str(e.exception))
         from unittest import mock
-        with mock.patch.dict(st.HDR, {1: 4524}), self.assertRaises(ValueError) as e:      # a list that is not the one the layout was written for
+        with mock.patch.dict(st.HDR, {st.FIRST: 4524}), self.assertRaises(ValueError) as e:   # a list that is not the one the layout was written for
             st.plan("run 0 of BRAM.1", None, DESIGN, CENSUS)
         self.assertIn("the records of this run would begin at word 4522; those of BRAM.1 begin at 4524", str(e.exception))
         with mock.patch.object(st, "MAX_WORDS", 254121), self.assertRaises(ValueError) as e:
             st.plan("run 0 of BRAM.1", None, DESIGN, CENSUS)
         self.assertIn("the result would have 254122 words", str(e.exception))
-        for step, index in ((1, 3), (2, 40), (0, 0), (5, 0), (1, -1)):
+        with mock.patch.dict(st.HDR, {1: 6002}), self.assertRaises(ValueError) as e:
+            st.plan("run 0 of BRAM.1b", None, DESIGN, CENSUS)
+        self.assertIn("the records of this run would begin at word 6004; those of BRAM.1b begin at 6002", str(e.exception))
+        with mock.patch.dict(st.RUNS_MAX, {1: 3}), self.assertRaises(ValueError) as e:
+            st.plan("run 0 of BRAM.1b", None, DESIGN, CENSUS)
+        self.assertIn("BRAM.1b needs 4 runs; the run script has sets for 3", str(e.exception))
+        for step, index in ((1, 4), (2, 40), (0, 3), (5, 0), (1, -1), (-1, 0)):
             with self.assertRaises(ValueError, msg=(step, index)):
                 st.kind_of(step, index)
             with self.assertRaises(ValueError, msg=(step, index)):
@@ -225,7 +284,9 @@ class States(unittest.TestCase):
 
     def test_the_sets_and_what_the_run_script_has_of_them(self) -> None:
         self.assertEqual(len(st.SETS), sum(st.RUNS_MAX.values()))
-        self.assertEqual((st.set_of(1, 0), st.set_of(2, 7), st.set_of(2, 39), st.kind_of(2, 7)), ("bram_1_0", "bram_2_07", "bram_2_39", "run 7 of BRAM.2"))
+        self.assertEqual((st.set_of(1, 0), st.set_of(2, 7), st.set_of(2, 39), st.kind_of(2, 7)), ("bram_1b_0", "bram_2_07", "bram_2_39", "run 7 of BRAM.2"))
+        self.assertEqual((st.set_of(st.FIRST, 0), st.kind_of(st.FIRST, 2), st.set_of(1, 3), st.kind_of(1, 3)), ("bram_1_0", "run 2 of BRAM.1", "bram_1b_3", "run 3 of BRAM.1b"))
+        self.assertEqual((len(st.SETS), len(st.KINDS), list(st.SETS)[:8]), (53, 53, ["bram_1_0", "bram_1_1", "bram_1_2", "bram_1b_0", "bram_1b_1", "bram_1b_2", "bram_1b_3", "bram_2_00"]))
         self.assertEqual({n for n, m in s1a_run.STAGES.items() if "bram" in m}, set(st.SETS))
         self.assertEqual(set(J.SETS), set(st.SETS))
         before = max(m["judge"].HDR + m["judge"].MAX_RECORDS * m["judge"].REC for n, m in s1a_run.STAGES.items() if n not in st.SETS)
@@ -252,10 +313,19 @@ class States(unittest.TestCase):
         with self.assertRaises(ValueError) as e:
             s1a_run.with_plan("bram_1_1", exp, 0)
         self.assertEqual(str(e.exception), "run 1 of BRAM.1 is one run")
+        again = json.loads(s1a_run.STAGES["bram_1b_1"]["expected"].read_text())   # and as the step is run since: the same set in all but its name
+        self.assertEqual({k: v for k, v in again.items() if k != "stage"}, {k: v for k, v in exp.items() if k != "stage"})
+        self.assertEqual((exp["stage"], again["stage"]), ("BRAM.1, block RAM — run 1, under the design bram_a", "BRAM.1b, block RAM — run 1, under the design bram_a"))
+        planned = s1a_run.with_plan("bram_1b_1", again, None)
+        self.assertEqual((planned["plan"]["kind"], planned["plan"]["states"], planned["plan"]["reads"], planned["result_words"]), ("run 1 of BRAM.1b", 4, 86, 173044))
+        self.assertEqual([int(planned["params"][i], 16) for i in (7, 16, 18, 19)], [4, 86, 2969, 0x1010])
+        with self.assertRaises(ValueError) as e:
+            s1a_run.with_plan("bram_1b_1", again, 0)
+        self.assertEqual(str(e.exception), "run 1 of BRAM.1b is one run")
         self.assertFalse(st.CANDIDATES.exists(), "BRAM.1 has not been run: this test is for the time before it")
         with self.assertRaises(ValueError) as e:
             s1a_run.known_for("bram_2_00")
-        self.assertIn("that is not stored (evidence/bram_1_17A6/candidates.json)", str(e.exception))
+        self.assertIn("that is not stored (evidence/bram_1b_17A6/candidates.json)", str(e.exception))
         self.assertEqual(s1a_run.known_for("bram_3_2")["bram_run"], "run 2 of BRAM.3")
 
 
@@ -278,7 +348,7 @@ class Judge(unittest.TestCase):
 
     def test_a_run_of_every_step_on_the_twin(self) -> None:
         reg = st9.registers(M.design())
-        for step in st.STEPS:
+        for step in st.PLANS:
             p, r, k = self.clean(step)
             v = M.judged(p, r, k)
             self.assertEqual((v["verdict"], v["problems"], r.rc, r.status, r.violations), ("PASS", [], 0, 1, []), step)
@@ -286,25 +356,76 @@ class Judge(unittest.TestCase):
             self.assertEqual((len(r.words), r.words[7], r.words[6]), (p["result_words"], layout.HDR, layout.REC))
             self.assertLessEqual(r.words[3], layout.MAX_RECORDS)
             self.assertEqual({a for a, wrote, _ in r.pl_accesses() if wrote}, {reg["COMMAND"], reg["WORD"]}, "the design is written at two registers and nowhere else")
-            self.assertEqual(v["run"], {"kind": st.kind_of(step, 0), "step": step, "index": 0, "states": [s["name"] for s in p["states"]]})
+            self.assertEqual(v["run"], {"kind": st.kind_of(step, 0), "step": st.STEP_OF[step], "index": 0, "states": [s["name"] for s in p["states"]]})
+            self.assertEqual(v["memory"].get("an_output_moved_in"), None if step in (st.FIRST, 4) else [], step)
+            self.assertEqual([s.get("an_output_moved") for s in v["memory"]["states"]],
+                             [None if step in (st.FIRST, 4) else dict({"the state": False}, **({"the state, the clock stopped": False} if s["stopped"] else {})) for s in p["states"]])
             self.assertEqual((v["pl"]["id"], v["pl"]["die"]), ("0x42524131", "0x05457494e495754"))
             self.assertEqual(v["frames_read"], len(p["states"]) * sum(n for _, n in p["reads"]))
             self.assertEqual(layout.judge(r.words, k, r.params and __import__("s2_3_judge").planned_words(r.params, p["reads"], p["entries"], k))["verdict"], "PASS")
         v = M.judged(*self.clean(1))
         self.assertEqual((v["memory"]["left_alone_by_the_reads"], v["memory"]["in_use"]), (True, None))
         self.assertEqual([(s["name"], s["content"], s["before"], s["after"]) for s in v["memory"]["states"]],
-                         [(n, c, {"held": True, "unlike": []}, {"held": True, "unlike": []}) for n, c in (("as loaded", "w0"), ("zero", "zero"), ("one", "one"))])
+                         [(n, c, {"held": True, "unlike": []}, {"held": True, "unlike": []})
+                          for n, c in (("as loaded", "w0"), ("as loaded, the clock stopped", "w0"), ("zero", "zero"), ("one", "one"))])
         self.assertTrue(all(int(s["counter"][0], 16) < int(s["counter"][1], 16) for s in v["memory"]["states"]))
+        old = M.judged(*self.clean(st.FIRST))                           # the first plan: its verdict has the words the stored run's has, and no others
+        self.assertEqual([sorted(s) for s in old["memory"]["states"]], [["after", "before", "content", "counter", "in_use", "name"]] * 3)
+        self.assertEqual(sorted(old["memory"]), ["in_use", "left_alone_by_the_reads", "states"])
 
     def test_what_the_twin_does_wrong_is_named(self) -> None:
+        """Under the first plan, in which an output that moves is a reading unlike the plan: as the stored run was judged."""
         for fault, said, left_alone in FAULTS:
-            p, r, k = M.twin(1, 0, fault=fault)
+            p, r, k = M.twin(st.FIRST, 0, fault=fault)
             v = M.judged(p, r, k)
             self.assertEqual(v["verdict"], "FAIL", fault)
             self.assertTrue(any(said in x for x in v["problems"]), (fault, v["problems"][:3]))
             self.assertEqual(v["memory"]["left_alone_by_the_reads"], left_alone, fault)
             disturbed = any("that is no fault of a program — it is an answer of the device" in x for x in v["problems"])
             self.assertEqual(disturbed, left_alone is False, fault)
+
+    def test_an_output_that_moved_is_told_and_fails_nothing(self) -> None:
+        """Section 16. The made-up device reads twelve times a state: reads 1 to 12 as loaded, 13 to 24 with the
+        clock stopped, 25 to 36 under zero, 37 to 48 under one."""
+        for at, name in ((5, "as loaded"), (15, "as loaded, the clock stopped"), (30, "zero"), (48, "one")):
+            p, r, k = M.twin(1, 0, fault=f"gmoved@{at}")
+            v = M.judged(p, r, k)
+            self.assertEqual((v["verdict"], v["problems"]), ("PASS", []), at)
+            self.assertEqual((v["memory"]["an_output_moved_in"], v["memory"]["left_alone_by_the_reads"]), ([name], True), at)
+            for s in v["memory"]["states"]:
+                self.assertEqual(s["an_output_moved"], dict({"the state": s["name"] == name}, **({"the state, the clock stopped": s["name"] == name} if "stopped" in s["name"] else {})))
+                self.assertEqual((s["before"], s["after"]), ({"held": True, "unlike": []}, {"held": True, "unlike": []}), "an output that moved is no reading unlike the plan")
+        for step, at in ((2, 3), (3, 4)):
+            p, r, k = M.twin(step, 0, fault=f"gmoved@{at}")
+            v = M.judged(p, r, k)
+            self.assertEqual((v["verdict"], v["memory"]["an_output_moved_in"]), ("PASS", [p["states"][0]["name"]]), step)
+
+    def test_a_cell_that_changed_fails_the_run_whether_an_output_moved_or_not(self) -> None:
+        for fault, where, also in (("gdisturb@5", "state as loaded, after the frames", "state as loaded, the clock stopped, before the frames"),
+                                   ("gdisturb@15", "state as loaded, the clock stopped, after the frames", None),
+                                   ("gdisturb@30", "state zero, after the frames", None)):
+            p, r, k = M.twin(1, 0, fault=fault)
+            v = M.judged(p, r, k)
+            self.assertEqual((v["verdict"], v["memory"]["left_alone_by_the_reads"], v["memory"]["an_output_moved_in"]), ("FAIL", False, []), fault)
+            self.assertTrue(any(where in x for x in v["problems"]), (fault, v["problems"][:3]))
+            self.assertEqual(any(x.startswith(also) for x in v["problems"]) if also else False, bool(also), "what was loaded stays changed: the next state begins unlike")
+            self.assertTrue(any("that is no fault of a program — it is an answer of the device" in x for x in v["problems"]), fault)
+        # a state word that is neither the plan's nor the one that says an output moved is a reading unlike the plan
+        p, r, k = self.clean(1)
+        log_at = 64 + st9.FIXED_BLOCK
+        at = {(h["state"], h["side"], h["what"]): i for i, h in enumerate(p["held"]) if h is not None and h["what"].startswith("the state")}
+        for key, value, said, left_alone in (((1, 0, "the state, the clock stopped"), 4, "before the frames, PL access {n}: the state, the clock stopped reads 0x4; the plan has 0x6", None),
+                                             ((1, 1, "the state, the clock stopped"), 5, "after the frames, PL access {n}: the state, the clock stopped reads 0x5; the plan has 0x6", False),
+                                             ((1, 1, "the state"), 6, "after the frames, PL access {n}: the state reads 0x6; the plan has 0x4", False),
+                                             ((1, 1, "the state"), 7, "after the frames, PL access {n}: the state reads 0x7; the plan has 0x4", False),
+                                             ((0, 1, "the state"), 7, "after the frames, PL access {n}: the state reads 0x7; the plan has 0x4", False),
+                                             ((2, 0, "the state"), 5, "before the frames, PL access {n}: the state reads 0x5; the plan has 0x4", None)):
+            words = list(r.words)
+            words[log_at + 2 * (1 + at[key]) + 1] = value
+            v = M.judged(p, r, k, words)
+            self.assertEqual((v["verdict"], v["memory"]["left_alone_by_the_reads"]), ("FAIL", left_alone), key)
+            self.assertIn(f"state {p['states'][key[0]]['name']}, " + said.format(n=at[key] + 1), v["problems"])
+            self.assertEqual(v["memory"]["an_output_moved_in"], [], "only the reading that says an output moved and nothing else is told as that")
 
     def test_a_memory_changed_by_the_reads_is_an_answer_and_fails_the_run(self) -> None:
         p, r, k = M.twin(3, 0, fault="gdisturb@4")
@@ -353,8 +474,8 @@ class Judge(unittest.TestCase):
         p, r, k = self.clean(1)
         import s2_3_judge
         planned = s2_3_judge.planned_words(r.params, p["reads"], p["entries"], k)
-        self.assertEqual(J.SETS["bram_1_0"].judge(r.words, k, planned)["verdict"], "PASS")
-        for name in ("bram_1_1", "bram_3_0"):
+        self.assertEqual(J.SETS["bram_1b_0"].judge(r.words, k, planned)["verdict"], "PASS")
+        for name in ("bram_1b_1", "bram_3_0", "bram_1_0"):
             v = J.SETS[name].judge(r.words, k, planned)
             self.assertNotEqual(v["verdict"], "PASS", name)
             self.assertTrue(any("no plan" in x or "which run" in x for x in v["problems"]), v["problems"][:3])
@@ -388,7 +509,7 @@ class Judge(unittest.TestCase):
     def test_the_frames_of_a_result(self) -> None:
         p, r, k = self.clean(1)
         got = J.frames(r.words)
-        self.assertEqual(len(got), 3)
+        self.assertEqual(len(got), 4)
         every = sorted(far + j for far, n in p["reads"] for j in range(n))
         for state in got:
             self.assertEqual(sorted(state["frames"]), every)
@@ -397,11 +518,11 @@ class Judge(unittest.TestCase):
             self.assertFalse(any(state["bit_5"].values()))
         shown = list(r.words)
         shown[r.words[7] + (2 + len(p["reads"]) + 1) * 480 + 68 + 7] |= 0x20   # the second read of the second state
-        self.assertEqual([[far for far, bit in state["bit_5"].items() if bit] for state in J.frames(shown)], [[], [p["reads"][1][0]], []])
+        self.assertEqual([[far for far, bit in state["bit_5"].items() if bit] for state in J.frames(shown)], [[], [p["reads"][1][0]], [], []])
         for state in got:
             pass
         far, w, b = M.at(M.numbers()[0])
-        self.assertEqual([state["frames"][far][w] >> b & 1 for state in got], [st.cell(M.design(), "w0", M.numbers()[0]), 0, 1])
+        self.assertEqual([state["frames"][far][w] >> b & 1 for state in got], [st.cell(M.design(), "w0", M.numbers()[0])] * 2 + [0, 1])
         self.assertEqual(got[1]["frames"][0x00800100 + 6][4], 0x00020000, "what the frames hold beside the cells is delivered as it is")
         for name, words in (("cut", r.words[:-1]), ("too short", r.words[:20]), ("a status", r.words[:2] + [0xA02] + r.words[3:])):
             with self.assertRaises(ValueError, msg=name):
@@ -416,7 +537,7 @@ class Judge(unittest.TestCase):
         v = M.judged(p, r, k)
         self.assertEqual((v["verdict"], v["memory"]["left_alone_by_the_reads"]), ("PASS", True))
         got = J.frames(r.words)
-        self.assertEqual(D.candidates(got[1]["frames"], got[2]["frames"]), {}, "that nothing follows is the chain's to say, of all runs together")
+        self.assertEqual(D.candidates(got[2]["frames"], got[3]["frames"]), {}, "that nothing follows is the chain's to say, of all runs together")
 
 
 def gathered(shows=None, steps=(1, 2, 3)) -> dict:
@@ -652,8 +773,8 @@ class Bit5(unittest.TestCase):
     def test_the_reads_of_a_run_of_this_stage(self) -> None:
         p, r, k = Judge.clean(1)
         reads = list(B5.list_reads(r.words))
-        self.assertEqual(len(reads), 3 * len(p["reads"]))
-        self.assertEqual(sum(len(f) for f, _ in reads), 3 * sum(n for _, n in p["reads"]))
+        self.assertEqual(len(reads), 4 * len(p["reads"]))
+        self.assertEqual(sum(len(f) for f, _ in reads), 4 * sum(n for _, n in p["reads"]))
         self.assertEqual(list(B5.list_reads(r.words, block_type=0)), [], "the reference frame is no read of the list")
         self.assertFalse(any(shown for _, shown in reads))
         with self.assertRaises(ValueError):

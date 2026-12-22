@@ -6,7 +6,8 @@
 The design has a block RAM at every site the part has for one (pl/bram_a/design.json), and fills them itself: a state
 is one of its 44 contents, written by one command. So a run has several states, as the runs of S2 had. The runs:
 
-    BRAM.1   as loaded, zero, one       over every address of block type 1 the census has, a run for each list of reads
+    BRAM.1   as loaded; as loaded with the memories' clock stopped; zero; one
+                                        over every address of block type 1 the census has, a run for each list of reads
     BRAM.2   d0 to d21, w1 to w18       over the reads that deliver a frame BRAM.1 found candidates in
     BRAM.3   w19                        over every address of block type 1 again
     BRAM.4   w1, the memories in use    over the reads of BRAM.2: the design reads its memories over and over meanwhile
@@ -18,7 +19,15 @@ design is asked for what it found itself (pl/bram_a/bram_a_regs.v), before the f
   * the same against another content: the count must be the number of words in which the two differ, which is not
     zero. A checker that calls everything alike fails here;
   * some words of every site, each read alone through a plain port, at addresses a rule below chooses;
-  * that no output of a memory moved while none was enabled, and the counter.
+  * whether an output of a memory moved while none was enabled, and the counter.
+
+**An output that moves.** The first run on the board (2026-12-22, evidence/bram_1_17A6; docs/bram_plan.md, section
+15) read the memories as the bitstream loaded them and the design said afterwards that an output had moved; every
+check of the cells was as before the frames. From then on (section 16) that reading is told and fails nothing — the
+plan says which value it would be (`moved`) — and BRAM.1 has a fourth state: as loaded again, with the clock of the
+memories stopped over the frames, which the design can be told to do (bit 15 of COMMAND). The runs of BRAM.1 as it was
+first planned — three states, an output that moves a failure — keep their sets, their kinds and their judging, for the
+run that is stored; no run of them is made again. They are step 0 here, `FIRST`.
 
 All of these are entries that only record what was read (A_READ): the prober compares nothing and the run goes on,
 so that a memory a read disturbed is stored whole — the frames with it — and not cut off at the first word. The judge
@@ -42,10 +51,17 @@ import s2_3_states as st9  # noqa: E402
 from s2_3_states import A_MARK, A_READ, A_WRITE, ACC_MAX, MARK_END, MARK_FRAMES, REC  # noqa: E402,F401
 
 DESIGN = ROOT / "pl" / "bram_a" / "design.json"
-CANDIDATES = ROOT / "evidence" / "bram_1_17A6" / "candidates.json"      # what BRAM.1 found, as its chain writes it
+CANDIDATES = ROOT / "evidence" / "bram_1b_17A6" / "candidates.json"     # what BRAM.1 found, as its chain writes it
 BLOCK_TYPE = 1                                                        # the block type whose addresses these runs read
 STEPS = (1, 2, 3, 4)
+FIRST = 0                                                             # BRAM.1 as it was first planned: three states. One run of it is stored
+PLANS = (FIRST,) + STEPS                                              # everything a set is of
+NAME = {FIRST: "1", 1: "1b", 2: "2", 3: "3", 4: "4"}                  # what a step's runs and sets are called by
+STEP_OF = {FIRST: 1, 1: 1, 2: 2, 3: 3, 4: 4}                          # which step of the stage a run is of
 AS_LOADED = "as loaded"
+STOPPED = "as loaded, the clock stopped"                              # BRAM.1: the same content, the memories' clock stopped while the frames are read
+STOP = 1 << 15                                                        # COMMAND: the clock of the memories is stopped
+MOVED, CLOCK_STOPPED, DIE_READ = 1, 2, 4                              # the design's state word: an output moved; the clock is stopped; the die's number is in
 UNIFORM = ("zero", "one")
 DIGITS, WORD_CONTENTS = 22, 20
 DIGIT = tuple(f"d{j}" for j in range(DIGITS))
@@ -54,32 +70,32 @@ CONFIRMS = f"w{WORD_CONTENTS - 1}"                                    # w19: rea
 IN_USE = "w1"                                                         # BRAM.4: the content the memories are read at, over and over
 LOADED_WITH = "w0"
 PROBES = 120                                                          # words read alone on each side of the frames of a state: two of each of sixty sites
-STATES_A_RUN = {1: 3, 2: 4, 3: 1, 4: 1}                               # fixed, so that every run of a step has one list of accesses in all but its values
+STATES_A_RUN = {FIRST: 3, 1: 4, 2: 4, 3: 1, 4: 1}                     # fixed, so that every run of a step has one list of accesses in all but its values
 MAX_RECORDS = 520                                                     # 4 + three states of 172 reads, or four of 129
-READS_A_LIST = {step: min(s2_2_shares.LIST_MAX, (MAX_RECORDS - 4) // n) for step, n in STATES_A_RUN.items()}   # 172, 129, 178, 178
+READS_A_LIST = {step: min(s2_2_shares.LIST_MAX, (MAX_RECORDS - 4) // n) for step, n in STATES_A_RUN.items()}   # 172, 129, 129, 178, 178
 # Where the records begin in a result of each step — the header, the PL block, and a log of the identification and
 # every access of the list. The run script knows a result's layout by this number, so it is written out and not
 # worked out when this is loaded; a test holds it to the lists made here.
-HDR = {1: 4522, 2: 6002, 3: 1568, 4: 1582}
+HDR = {FIRST: 4522, 1: 6004, 2: 6002, 3: 1568, 4: 1582}
 MAX_WORDS = 262110                                                    # the largest result any set had before these: none of these is larger
-RUNS_MAX = {1: 3, 2: 40, 3: 3, 4: 3}                                  # sets the run script has for each step; a step that needs more says so
+RUNS_MAX = {FIRST: 3, 1: 4, 2: 40, 3: 3, 4: 3}                        # sets the run script has for each step; a step that needs more says so
 M32 = (1 << 32) - 1
 
 
 def kind_of(step: int, index: int) -> str:
     """What the run script calls a run: each run is a set of its own, and its kind says which."""
-    if step not in STEPS or not 0 <= index < RUNS_MAX[step]:
-        raise ValueError(f"there is no set for run {index} of BRAM.{step}")
-    return f"run {index} of BRAM.{step}"
+    if step not in PLANS or not 0 <= index < RUNS_MAX[step]:
+        raise ValueError(f"there is no set for run {index} of BRAM.{NAME.get(step, step)}")
+    return f"run {index} of BRAM.{NAME[step]}"
 
 
 def set_of(step: int, index: int) -> str:
     kind_of(step, index)
-    return f"bram_{step}_{index:02d}" if RUNS_MAX[step] > 10 else f"bram_{step}_{index}"
+    return f"bram_{NAME[step]}_{index:02d}" if RUNS_MAX[step] > 10 else f"bram_{NAME[step]}_{index}"
 
 
-KINDS = {kind_of(step, k): (step, k) for step in STEPS for k in range(RUNS_MAX[step])}
-SETS = {set_of(step, k): (step, k) for step in STEPS for k in range(RUNS_MAX[step])}
+KINDS = {kind_of(step, k): (step, k) for step in PLANS for k in range(RUNS_MAX[step])}
+SETS = {set_of(step, k): (step, k) for step in PLANS for k in range(RUNS_MAX[step])}
 
 
 # ---------------------------------------------------------------------------------------------- the contents
@@ -195,16 +211,22 @@ def probes(design: dict, name: str, side: int) -> list[tuple[int, int]]:
 
 # ---------------------------------------------------------------------------------------------- the states
 def state(name: str, design: dict) -> dict:
-    if name == AS_LOADED:
-        return {"name": AS_LOADED, "kind": AS_LOADED, "content": LOADED_WITH, "filled": False, "in_use": False}
+    """A state: its content, whether the design fills it in, whether the memories are in use while the frames are
+    read, whether their clock is stopped meanwhile, and whether an output that moves is told (and fails nothing) or
+    is a reading unlike the plan."""
+    if name in (AS_LOADED, STOPPED):
+        return {"name": name, "kind": AS_LOADED, "content": LOADED_WITH, "filled": False, "in_use": False, "stopped": name == STOPPED, "moves_told": True}
     number_of(design, name)
-    return {"name": name, "kind": "uniform" if name in UNIFORM else "digit" if name in DIGIT else "word", "content": name, "filled": True, "in_use": False}
+    return {"name": name, "kind": "uniform" if name in UNIFORM else "digit" if name in DIGIT else "word", "content": name, "filled": True, "in_use": False,
+            "stopped": False, "moves_told": True}
 
 
 def states_of(step: int, design: dict) -> list[dict]:
     """The states of a step, in the order in which they are run."""
+    if step == FIRST:
+        return [dict(state(n, design), moves_told=False) for n in (AS_LOADED,) + UNIFORM]
     if step == 1:
-        return [state(n, design) for n in (AS_LOADED,) + UNIFORM]
+        return [state(n, design) for n in (AS_LOADED, STOPPED) + UNIFORM]
     if step == 2:
         return [state(n, design) for n in DIGIT + HASHED]
     if step == 3:
@@ -229,8 +251,8 @@ def accesses(states: list[dict], design: dict) -> tuple[list[tuple[int, int, int
     def read(name: str, t: int, side: int, what: str, wanted, **more) -> None:
         out.append((A_READ, reg[name], 0)); held.append(dict({"state": t, "side": side, "what": what, "wanted": wanted}, **more))
 
-    def command(action: str | None, shows: str, content: str | None = None) -> None:
-        write("COMMAND", (do[action] << 8 if action else 0) | show[shows] << 12 | (number_of(design, content) if content else 0))
+    def command(action: str | None, shows: str, content: str | None = None, stop: bool = False) -> None:
+        write("COMMAND", (do[action] << 8 if action else 0) | show[shows] << 12 | (number_of(design, content) if content else 0) | (STOP if stop else 0))
 
     def checked(t: int, side: int, s: dict, still: bool = True) -> None:
         """The memories held to the state's content, and to another; then some words alone."""
@@ -258,7 +280,11 @@ def accesses(states: list[dict], design: dict) -> tuple[list[tuple[int, int, int
             command(None, "dna_low"); read("OTHER", t, 0, "the die's number, low", None)
             command(None, "dna_high"); read("OTHER", t, 0, "the die's number, high", None)
         command("forget", "state")                                     # the fill and the checks are over: from here an output that moves is said
-        read("OTHER", t, 0, "the state", 4)
+        read("OTHER", t, 0, "the state", DIE_READ)
+        told = {"moved": DIE_READ | MOVED} if s.get("moves_told") else {}   # the reading that says an output moved and nothing else
+        if s.get("stopped"):                                           # the memories' clock stands while the frames are read; nothing is begun meanwhile
+            command(None, "state", stop=True)
+            read("OTHER", t, 0, "the state, the clock stopped", DIE_READ | CLOCK_STOPPED)
         if s["in_use"]:
             command("sweep", "state", s["content"])
             read("COMMAND", t, 0, "the sweep is going", 1 << 16 | do["sweep"] << 8 | show["state"] << 12 | number_of(design, s["content"]))
@@ -272,8 +298,10 @@ def accesses(states: list[dict], design: dict) -> tuple[list[tuple[int, int, int
             read("SIGNATURE", t, 1, "the signature of the sweep's last pass", None)
             command(None, "state"); read("OTHER", t, 1, "the state", None)
         else:
+            if s.get("stopped"):                                       # first as it stands, the clock still stopped; then with the clock going again
+                read("OTHER", t, 1, "the state, the clock stopped", DIE_READ | CLOCK_STOPPED, moved=DIE_READ | CLOCK_STOPPED | MOVED)
             command(None, "state")
-            read("OTHER", t, 1, "the state", 4)
+            read("OTHER", t, 1, "the state", DIE_READ, **told)
         checked(t, 1, s)
         out.append((A_MARK, 0, MARK_END))
     if len(out) > ACC_MAX:
@@ -351,7 +379,7 @@ def runs(step: int, design: dict, census: dict, candidates: dict | None = None) 
     limit = min(design.get("reads_a_run", s2_2_shares.LIST_MAX), READS_A_LIST[step])
     if len(states) % a_run:
         raise ValueError(f"the {len(states)} states of BRAM.{step} are not a whole number of runs of {a_run}")
-    if step in (1, 3):
+    if step in (FIRST, 1, 3):
         lists = lists_of(every_read(census), limit)
     elif candidates is None:
         raise ValueError("what BRAM.1 found is not given: there is nothing to read the contents over")
@@ -369,18 +397,18 @@ def plan(kind: str, share: int | None, design: dict, census: dict, candidates: d
     step, index = KINDS[kind]
     every = runs(step, design, census, candidates)
     if len(every) > RUNS_MAX[step]:
-        raise ValueError(f"BRAM.{step} needs {len(every)} runs; the run script has sets for {RUNS_MAX[step]}")
+        raise ValueError(f"BRAM.{NAME[step]} needs {len(every)} runs; the run script has sets for {RUNS_MAX[step]}")
     if index >= len(every):
-        raise ValueError(f"BRAM.{step} has {len(every)} runs, 0 to {len(every) - 1}; {index} is none of them")
+        raise ValueError(f"BRAM.{NAME[step]} has {len(every)} runs, 0 to {len(every) - 1}; {index} is none of them")
     run = every[index]
     entries, held = accesses(run["states"], design)
     log = st9.planned_log(entries, design)
     words = st9.result_words(len(run["states"]), len(run["reads"]), len(log))
     if 64 + st9.FIXED_BLOCK + 2 * len(log) != HDR[step]:
-        raise ValueError(f"the records of this run would begin at word {64 + st9.FIXED_BLOCK + 2 * len(log)}; those of BRAM.{step} begin at {HDR[step]}")
+        raise ValueError(f"the records of this run would begin at word {64 + st9.FIXED_BLOCK + 2 * len(log)}; those of BRAM.{NAME[step]} begin at {HDR[step]}")
     if words > MAX_WORDS:
         raise ValueError(f"the result would have {words} words; no set of these has more than {MAX_WORDS}")
-    return {"kind": kind, "share": None, "step": step, "index": index, "of": len(every), "states": run["states"], "reads": run["reads"], "entries": entries,
+    return {"kind": kind, "share": None, "step": STEP_OF[step], "index": index, "of": len(every), "states": run["states"], "reads": run["reads"], "entries": entries,
             "held": held, "log": log, "may_write": st9.may_write(entries, design), "result_words": words}
 
 

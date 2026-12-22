@@ -486,6 +486,8 @@ class Image(unittest.TestCase):
                            "note": f"the probe design s5a (pl/s5a) with the contents of the member {member}, built here and loaded as an opaque file"}), indent=1) + "\n")
         # BRAM (docs/bram_plan.md, section 11): the same stage and image with the design bram_a, a set for each run of
         # each step. All are one in every word but the name of the step: which run a set is, is the plan's to say.
+        # BRAM.1 has its sets twice: as it was first planned (bram_1_*, of which one run is stored) and as it is run
+        # since (bram_1b_*: section 16).
         # The envelope of addresses goes on to the last of block type 1 in the census; the reference frame stays
         # where it was, in block type 0, which no state of this design moves.
         import bram_states
@@ -496,7 +498,7 @@ class Image(unittest.TestCase):
         pg[26] = int(design_g["id"], 16)
         for name, (step, index) in bram_states.SETS.items():
             (BUILD / f"expected_{name}.json").write_text(json.dumps(dict(
-                e22, stage=f"BRAM.{step}, block RAM — run {index}, under the design bram_a", params=[f"{w:08x}" for w in pg],
+                e22, stage=f"BRAM.{bram_states.NAME[step]}, block RAM — run {index}, under the design bram_a", params=[f"{w:08x}" for w in pg],
                 pl_design={"sha256": built_g["bitstream"]["sha256"], "bytes": built_g["bitstream"]["bytes"], "file": "build/pl/bram_a.bit", "card_name": "bram_a.bit",
                            "note": "the probe design bram_a (pl/bram_a), built here and loaded as an opaque file"}), indent=1) + "\n")
         # S3.1 (docs/s3_plan.md, section 17): the third probe design, s3a, and the image as it is. s3_1r: the set of s3_0

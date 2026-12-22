@@ -7,7 +7,8 @@
 
 STEP is 1, 2, 3 or 4; `--dir DIR` names another directory than the step's own.
 
-    1    evidence/bram_1_17A6    as loaded, zero and one, all of block type 1: three runs. Writes candidates.json
+    1    evidence/bram_1b_17A6   as loaded, as loaded with the memories' clock stopped, zero and one, all of block
+                                 type 1: four runs. Writes candidates.json
     2    evidence/bram_2_17A6    d0 to d21, then w1 to w18, over the frames with candidates. Writes table.json, table.bin
     3    evidence/bram_3_17A6    w19, all of block type 1: three runs. Writes confirmed.json
     4    evidence/bram_4_17A6    w1 while the design reads its memories, over the frames with candidates. Writes in_use.json
@@ -29,7 +30,10 @@ in their results, with host/bram_decode.py.
     word but the three that say which image it is.
 
 **What halts a chain**, beside a run that is not as planned — and a run in which a memory is not what it was after its
-frames were read is one, which is an answer of the device and no fault of a program (section 4, outcome 2): in step
+frames were read is one, which is an answer of the device and no fault of a program (section 4, outcome 2). **An
+output that moved while the frames were read, with every check of the cells as before them, halts nothing**: it is
+told, state by state, in the run and in what the step writes (sections 15 and 16; the first run of BRAM.1 as it was
+first planned, which halted on it, stays in evidence/bram_1_17A6 as it was stored and is no run of these chains). In step
 1, no bit that follows the content, or one that follows in a column where no memory can be (outcome 6), or frames
 with candidates that take more runs than the step has sets; in step 2, a cell with no claimant or with more than one;
 in step 3, a cell that does not read as the table says, under w19 or as loaded. Fewer candidates than cells halt
@@ -200,7 +204,7 @@ def close_1(frames: dict, known: dict) -> dict:
     hold; and how many runs step 2 would be."""
     where = addresses(known)
     problems: list[str] = []
-    for m in (st.AS_LOADED,) + st.UNIFORM:
+    for m in (st.AS_LOADED, st.STOPPED) + st.UNIFORM:
         if set(frames.get(m, {})) != set(where):
             problems.append(f"under {m} {len(frames.get(m, {}))} addresses were read; block type {st.BLOCK_TYPE} has {len(where)} in the census")
     if problems:
@@ -229,8 +233,10 @@ def close_1(frames: dict, known: dict) -> dict:
             runs_2 = len(runs_of(2, dict(known, candidates=with_them)))
         except ValueError as e:
             problems.append(f"step 2 cannot be planned over the frames with candidates: {e}")
+    unlike = sorted(far for far in where if frames[st.STOPPED][far] != frames[st.AS_LOADED][far])
+    stopped = {"frames": len(where), "frames_unlike_those_read_with_the_clock_going": len(unlike), "the_first": [f"{far:#010x}" for far in unlike[:LISTED]]}
     return {"problems": problems, "outcome": outcome, "candidates": n, "candidates_inverted": inverted, "cells_in_the_design": cells,
-            "frames_read": len(where), "runs_of_step_2": runs_2, **with_them,
+            "frames_read": len(where), "runs_of_step_2": runs_2, "as_loaded_with_the_clock_stopped": stopped, **with_them,
             "columns": [{"half": c[0], "row": c[1], "column": c[2], "candidates": k} for c, k in sorted(by_column.items())],
             "what_else_the_frames_hold": dec.others(found, {m: frames[m] for m in (st.AS_LOADED,) + st.UNIFORM}), "_found": found, "_as_loaded": frames[st.AS_LOADED]}
 
@@ -361,6 +367,13 @@ def assess(step: int, root: Path, built: dict[str, dict], known: dict, before: d
         for state, k in r["bit_5_shown_after_reads"].items():
             closing["bit_5_shown_after_reads"][state] = closing["bit_5_shown_after_reads"].get(state, 0) + k
     closing["the_reads_left_the_memories_alone"] = all((r["memory"] or {}).get("left_alone_by_the_reads") for r in out["runs"]) if step != 4 else None
+    closing["an_output_moved"] = {}                         # by state, in how many of the runs that had the state the design said so, and in how many runs it was
+    for r in out["runs"]:
+        moved = (r["memory"] or {}).get("an_output_moved_in") or []
+        for state in r["states"]:
+            its = closing["an_output_moved"].setdefault(state, {"runs": 0, "of": 0})
+            its["of"] += 1
+            its["runs"] += state in moved
     out["closing"] = closing
     if closing["problems"]:
         return halted(*closing["problems"])
@@ -382,12 +395,16 @@ def product(step: int, a: dict, known: dict) -> tuple[dict, bytes | None]:
     c = a["closing"]
     head = {"schema": "bram_map" if step == 2 else f"bram_{step}_{PRODUCT[step][:-len('.json')]}", "schema_version": 1, "label": "half-open", "design": known.get("name"),
             "runs": [{"dir": r["dir"], "set": r["set"], "states": r["states"], "result_sha256": r["result_sha256"]} for r in a["runs"]], "outcome": c["outcome"],
-            "the_reads_left_the_memories_alone": c["the_reads_left_the_memories_alone"], "bit_5_shown_after_reads": c["bit_5_shown_after_reads"]}
-    plain = {k: v for k, v in c.items() if not k.startswith("_") and k not in ("problems", "outcome", "bit_5_shown_after_reads", "the_reads_left_the_memories_alone")}
+            "the_reads_left_the_memories_alone": c["the_reads_left_the_memories_alone"], "an_output_moved": c["an_output_moved"],
+            "bit_5_shown_after_reads": c["bit_5_shown_after_reads"]}
+    plain = {k: v for k, v in c.items() if not k.startswith("_") and k not in ("problems", "outcome", "bit_5_shown_after_reads", "the_reads_left_the_memories_alone",
+                                                                               "an_output_moved")}
     if step == 1:
         return {**head, "what": "bits of configuration memory of block type 1 that read one way with every cell of the design's block RAMs zero and the other way "
                                 "with every cell one (docs/bram_plan.md, section 3). Which of them is a cell, and of which memory, is not said here: a bit that "
-                                "hangs on an odd number of cells is among them. `places`: for each frame, which bits follow and which of those inverted — each a "
+                                "hangs on an odd number of cells is among them. `an_output_moved`: by state, in how many runs the design said that an output "
+                                "of a memory had moved while the frames were read and none was enabled; every check of the cells was as before the frames in "
+                                "every run. `places`: for each frame, which bits follow and which of those inverted — each a "
                                 "number in hexadecimal whose bit 32 x word + bit is that bit of the frame, a word of the frame counted from 0 as it was read and a "
                                 "bit of it from the least significant.",
                 **plain, "places": dec.masks(c["_found"])}, None

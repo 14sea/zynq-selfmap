@@ -13,12 +13,16 @@ What is judged here is the design's side — bram_a, block RAMs the design fills
 
   * Every reading of the list is held to what the plan says of it (bram_states.accesses, `wanted`): before the frames
     of a state and after them, the signature of all memories, that no word differs from the state's content, that the
-    known number of words differs from another content, the words asked one by one, and that no output moved while no
-    memory was enabled. The list has no entry the prober compares: a run goes on past a reading that is not the
-    plan's, and everything of it is here.
+    known number of words differs from another content, the words asked one by one, and what the design says of its
+    outputs. The list has no entry the prober compares: a run goes on past a reading that is not the plan's, and
+    everything of it is here.
   * **A memory that is not what it was after its frames were read is said as that**, state by state: it would be the
     answer to the first question of the stage, and no fault of a program. The verdict is FAIL all the same — nothing
     is built on such a run — and `memory` says which of the two it was.
+  * **An output that moved while no memory was enabled is told and fails nothing** where the plan says which reading
+    that is (`moved`: docs/bram_plan.md, sections 15 and 16): the state's `an_output_moved` has it, reading by
+    reading. Every check of the cells stands beside it and is held as before; a cell that changed fails the run. The
+    plan of BRAM.1 as it was first made has no such word, and a run of it is judged as it was.
   * BRAM.4, the memories in use: what the design's own reads found is recorded and held to nothing but that the sweep
     was going and made a whole pass. Either answer is a result (section 5).
   * Both lists and the word of what the run may write are held to the plan of the run.
@@ -59,7 +63,8 @@ def design_side(c: dict) -> dict:
     elif kind not in st.KINDS:
         bad(f"which run of the stage this is, is not said ({kind!r})")
     else:
-        run["step"], run["index"] = st.KINDS[kind]
+        of, run["index"] = st.KINDS[kind]
+        run["step"] = st.STEP_OF[of]
         try:
             p = st.plan(kind, None, known, known["census"], known.get("candidates"))
         except (ValueError, KeyError, TypeError) as e:
@@ -101,6 +106,10 @@ def design_side(c: dict) -> dict:
                 s["the_last_pass_is_the_content"] = value == st.signature(known, s["content"])
             elif what == "the state" and wanted is None:
                 s["state_after_the_sweep"] = value
+            if "moved" in h:                                          # told: whether this reading says that an output moved, and nothing else
+                s.setdefault("an_output_moved", {})[what] = value == h["moved"]
+                if value == h["moved"]:
+                    continue
             if wanted is None or value == wanted:
                 continue
             said = (f"state {s['name']}, {side} the frames, PL access {at}: {what}"
@@ -123,8 +132,11 @@ def design_side(c: dict) -> dict:
         memory["states"] = states
         if whole:
             still = [s for s in states if not s["in_use"]]
-            if still:
-                memory["left_alone_by_the_reads"] = all(s["after"]["held"] for s in still) if all(s["before"]["held"] for s in still) else None
+            if still:                                                 # a state that held before its frames and not after them says it; else all must have held before
+                memory["left_alone_by_the_reads"] = (False if any(s["before"]["held"] and not s["after"]["held"] for s in still)
+                                                     else True if all(s["before"]["held"] for s in still) else None)
+            if any("an_output_moved" in s for s in states):           # the states in which the design said so, in their order
+                memory["an_output_moved_in"] = [s["name"] for s in states if any(s.get("an_output_moved", {}).values())]
             used = [s for s in states if s["in_use"]]
             if used:
                 memory["in_use"] = {"passes": sum(s.get("passes_of_the_sweep") or 0 for s in used), "found_unlike": sum(s.get("the_sweep_found_unlike") or 0 for s in used),

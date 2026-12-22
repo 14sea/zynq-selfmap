@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, and BRAM.1's first run, on which the chain halted: section 15**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, and what the owner decided on it and what was built for it: section 16**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -641,3 +641,72 @@ is not written.** The run read columns 0 to 3 of row 0 of the top half, 512 fram
 3. *Or both in one*: the judge changed as in 1, and step 1 given a fourth state, as loaded with the clock stopped.
 
 Nothing here is a word for the board.
+
+## 16. Decided on the halt, and BRAM.1 as it is made again (2026-12-22; the host side; nothing of it on a board)
+
+**The owner, 2026-12-22: the third way of section 15.** An output that moves is told and fails nothing where every
+check of the cells holds, and BRAM.1 has a fourth state: as loaded, with the clock of the memories stopped while the
+frames are read.
+
+**The judge.** A plan names, for the reading of the design's state word after the frames, the value that says "an
+output moved" and nothing else. Where the reading is that value it is told — `an_output_moved` in the state, reading
+by reading, and `an_output_moved_in` for the run — and is no reading unlike the plan. Everything else is as it was: the
+signature, the counts, the 120 words and their parity bits are held on both sides of the frames, and a run in which
+one of them is not the plan's after the frames fails as "an answer of the device". A state word that is neither the
+plan's nor the one named is a reading unlike the plan. One rule of the judge changed beside this: it says that the
+reads did not leave the memories alone wherever a state held before its frames and not after them. Before, it said
+so only if every state of the run had held before its frames, and a state that is not filled — the new one — begins
+unlike when the state before it was disturbed.
+
+**The fourth state.** `as loaded, the clock stopped`: the content the bitstream loaded, nothing filled. After the
+checks before the frames and the word that makes the design forget a moved output: one write of COMMAND with bit 15,
+which does nothing else; the state word, which must say the clock is stopped (`0x6`); the counter; the frames; the
+counter; the state word as it stands, the clock still stopped (`0x6`, or `0x7` for an output that moved); one write
+that lets the clock go; the state word again (`0x4`, or `0x5`); then the checks after the frames. Between the two
+writes nothing is written and nothing is begun: the design begins no fill, check or read of a word while the clock is
+stopped, and the bench of BRAM.0 holds it to that. The design's own clock is not stopped: its counter must have gone
+on, as in every state.
+
+**Four runs, not three.** A result holds four states of 129 reads, not of 172, so the ten columns of block type 1 are
+four lists: 129, 86, 129, 86 reads — the top row's columns 0 to 2, its columns 3 and 4, and the same of the bottom
+row. Each run reads a column with memories. Results of 255,604 and 173,044 words; the records begin at word 6004
+(those of step 2 at 6002), so no result of another step or stage can be taken for one of these. About 27 minutes of
+board time, where three runs were 20.
+
+**The first plan is kept as it was, for the run that is stored.** Its three sets (`bram_1_0` to `bram_1_2`), its kinds
+("run 0 of BRAM.1") and its judging — an output that moves is a reading unlike the plan — stand in the programs
+beside the new ones. The stored run judged again today gives the stored verdict word for word, and the list of
+accesses the first plan makes is, word for word, the `acc.bin` stored with the run: a test holds each. **So the run of
+section 15 is judged now as it was judged then, `evidence/bram_1_17A6` stays as it was stored, and nothing is set
+aside or moved.** No run of the first plan is made again. The step as it is run from here has sets of its own,
+`bram_1b_0` to `bram_1b_3`, kinds of its own ("run 0 of BRAM.1b") and a directory of its own, `evidence/bram_1b_17A6`,
+where `candidates.json` will be: 53 sets in all. The sets of the first plan are the bytes they were; the new ones
+differ from them in their name alone. **`host/s1a_run.py` did not change in any line** — it takes the sets from the
+judge's list — and neither did the image (`0276edae…`) nor the bitstream: bit 15 was in the design as built and as it
+is on the card.
+
+**The chain.** Step 1 closes over four states. `candidates.json` and `chain.json` say, state by state, in how many
+runs an output moved and in how many runs the state was read (`an_output_moved`), and how many frames read with the
+clock stopped are unlike the same frames read with it going (`as_loaded_with_the_clock_stopped`, the first of them
+listed). Neither halts: the candidates are what `zero` and `one` give, and the frames step 3 holds to the table are
+those read as loaded with the clock going. Steps 2 to 4 tell what moved in their own states the same way. What halted
+a chain before halts it now, but for the one reading.
+
+**What may come out, said beforehand.** (a) As loaded an output moves in all four runs and under `zero` and `one` in
+none, as in the stored run: every run reads a column with memories. (b) With the clock stopped it moves too, or (c)
+it does not: which is not known; my guess, resting on no measurement, is (b). (d) The frames read with the clock
+stopped are the frames read with it going: if they are not, that is told and is the owner's to look at before step 2.
+Under the digits and words of step 2 an output will move in every state if (a) holds, and the chain goes on.
+
+**Tests.** `tests/test_bram_host.py` has 36 tests (33) and `tests/test_bram_chain.py` 23 (22): both plans of step 1
+in the states, the lists, the sets and on the twin; the entries of the stopped clock; an output that moved, state by
+state, told and failing nothing, in a run and through the chain into what it writes; a cell changed failing the run
+whether or not an output moved; a state word that is neither value; the first plan judged as before, fault by fault.
+**Mutants**: 11 of section 11's have their place in changed lines and are anchored again; 31 are new; the list has
+5,509. A screen — each of the 239 of this stage in a scratch copy with its nearest test file, not the tool's judging —
+killed all 239. **The whole suite**, at the tree of this
+section, no board: 2,753 tests in 91 files passed in eight copies (`tests/suite_in_copies.py`, 3,000 s), and the four
+test files of which a copy skips tests ran in the tree, 103 tests, none skipped. That is not the one run in one process.
+
+**Not done, each for the owner's word**: the tool's judging of these mutants, and where; the single-process run of the
+whole suite, or what the owner lets stand for it; and then the board — BRAM.1's first run again, alone.

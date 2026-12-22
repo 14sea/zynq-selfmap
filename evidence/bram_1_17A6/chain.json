@@ -1,0 +1,99 @@
+{
+ "step": "bram_1",
+ "runs_planned": 3,
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_1_0",
+   "kind": "run 0 of BRAM.1",
+   "problems": [
+    "the run script's verdict is FAIL: []",
+    "the judge says FAIL: ['state as loaded, after the frames, PL access 376: the state reads 0x5; the plan has 0x4', 'a memory is not what it was after its frames were read, and it was before them: that is no fault of a program \u2014 it is an answer of the device, and nothing may be built on this run']"
+   ],
+   "result_sha256": "22cc23542122197eb1900c8bb790ba75e64da1c25e59a419f99306a9c4dc8898",
+   "judge": "FAIL",
+   "states": [
+    "as loaded",
+    "zero",
+    "one"
+   ],
+   "reads": 172,
+   "frames": 1536,
+   "first": "0x00800000",
+   "last": "0x008001ff",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "as loaded",
+      "content": "w0",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": false,
+       "unlike": [
+        {
+         "access": 376,
+         "what": "the state",
+         "read": "0x5",
+         "wanted": "0x4"
+        }
+       ]
+      },
+      "counter": [
+       "0x73e7df5c",
+       "0x7509aa03"
+      ]
+     },
+     {
+      "name": "zero",
+      "content": "zero",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x751ef7c9",
+       "0x7640bf87"
+      ]
+     },
+     {
+      "name": "one",
+      "content": "one",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x7656120e",
+       "0x7777dbcf"
+      ]
+     }
+    ],
+    "left_alone_by_the_reads": false,
+    "in_use": null
+   },
+   "decision": "halt"
+  }
+ ],
+ "set_aside": [],
+ "state": "halted",
+ "why": [
+  "run00: the run script's verdict is FAIL: []",
+  "run00: the judge says FAIL: ['state as loaded, after the frames, PL access 376: the state reads 0x5; the plan has 0x4', 'a memory is not what it was after its frames were read, and it was before them: that is no fault of a program \u2014 it is an answer of the device, and nothing may be built on this run']"
+ ]
+}

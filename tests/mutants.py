@@ -7,6 +7,7 @@
     SM_MUTANT_FROM=818 python3 tests/mutants.py     pass by the first 818 of the list: a run that was stopped goes on
                                                     from where its record ends (the lines are in the list's order)
     SM_MUTANT_FROM=1753 SM_MUTANT_TO=1924 ...       only those from 1753 up to, not with, 1924: a batch of one step
+    SM_MUTANT_RANGES=961:975,5270: ...              several batches in one run, each FROM:TO or FROM: (to the end)
 
     SM_MUTANT_WHOLE=1 python3 tests/mutants.py      the whole suite for every mutant, as it was until 2026-12-01
 
@@ -18,10 +19,16 @@ that they still compile: a build error is not a test.
 A mutant is killed if one test fails with it, so the tests nearest to it are run first and alone (NEAREST, below);
 only what those let live is given the whole suite, and only the whole suite calls a mutant SURVIVED
 (docs/s3_plan.md, section 37).
+
+Since 2026-12-22 (docs/bram_plan.md, section 13): the whole suite is run without a mutant only when the first mutant
+is given the whole suite, and not before every run — the nearest tests are still run without a mutant first, each
+set of them; and at the end a copy is held to what it was when it was made, file by file, and is given its nearest
+tests again, where before it was given the whole suite, which a mutant left in a copy and killed by no test passes.
 """
 from __future__ import annotations
 
 import concurrent.futures
+import hashlib
 import os
 import queue
 import re
@@ -29,6 +36,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -6021,6 +6029,7 @@ def nearest(mutant) -> tuple[str, ...]:
 
 
 MADE: dict[Path, frozenset[str]] = {}                # a scratch copy of this run: what was in it when it was made
+HELD: dict[Path, dict[str, str]] = {}                # and what every file of it held then: the copy is held to it at the end
 
 
 def within(tree: Path) -> frozenset[str]:
@@ -6049,6 +6058,27 @@ def as_made(tree: Path, made: frozenset[str]) -> list[str]:
                 os.unlink(os.path.join(d, n))
                 gone.append(os.path.relpath(os.path.join(d, n), tree))
     return gone
+
+
+def sums(tree: Path) -> dict[str, str]:
+    """What every file of a tree holds, by its name from the root: the SHA-256 of its bytes, and of a link where it
+    points."""
+    out: dict[str, str] = {}
+    for d, _, files in os.walk(tree):
+        for n in files:
+            path = os.path.join(d, n)
+            out[os.path.relpath(path, tree)] = "link " + os.readlink(path) if os.path.islink(path) else hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return out
+
+
+def unlike(tree: Path, held: dict[str, str]) -> list[str]:
+    """The files of a tree that are not what `held` says: changed, gone, or new."""
+    now = sums(tree)
+    return sorted(n for n in set(held) | set(now) if held.get(n) != now.get(n))
+
+
+class NoWholeSuite(Exception):
+    """The whole suite does not pass without a mutant: it judges none."""
 
 
 def suite(tree: Path, files: tuple[str, ...] = (), said: list[str] | None = None) -> tuple[bool, str]:
@@ -6108,12 +6138,13 @@ def count(summary: str) -> int:
     return int(re.match(r"Ran (\d+)", summary).group(1))
 
 
-def judged(name: str, files: tuple[str, ...], near: tuple[bool, str] | None, n_near: int, whole, baseline: int) -> tuple[bool, str, str]:
+def judged(name: str, files: tuple[str, ...], near: tuple[bool, str] | None, n_near: int, whole, baseline) -> tuple[bool, str, str]:
     """What is said of one mutant: (killed?, the line of the record, by which tests — "nearest" or "whole").
 
     `near`: what its nearest tests (`files`) said with the mutant in, None if it has none; `n_near`: how many tests
     those files run without it. `whole`: called for what the whole suite says with the mutant in — and only if it is
-    needed; `baseline`: how many tests the whole suite runs without it.
+    needed; `baseline`: how many tests the whole suite runs without it — the number, or what is called for it once the
+    whole suite has been asked (the tool runs the whole suite without a mutant only then).
 
     - The nearest tests failed, as many run as without the mutant: KILLED. One failing test kills, wherever it is.
     - They passed, as many as without it: they do not judge it, and the whole suite is asked. It alone says SURVIVED.
@@ -6128,7 +6159,7 @@ def judged(name: str, files: tuple[str, ...], near: tuple[bool, str] | None, n_n
         if killed or not passed(summary) or count(summary) != n_near:
             return False, f"BROKEN   {name:62s} {summary} [{' '.join(files)}: {n_near} without it]", "nearest"
     killed, summary = whole()
-    if killed and count(summary) != baseline:             # the mutant did not build or import: no test judged its behaviour
+    if killed and count(summary) != (baseline() if callable(baseline) else baseline):   # the mutant did not build or import: no test judged its behaviour
         return False, f"BROKEN   {name:62s} {summary}", "whole"
     return killed, f"{'KILLED  ' if killed else 'SURVIVED'} {name:62s} {summary}", "whole"
 
@@ -6143,6 +6174,21 @@ def taken(only: str, start: int, end: int | None = None) -> list:
     return [m for m in MUTANTS[start:end] if only in m[1]]
 
 
+def spans(text: str) -> list[tuple[int, int | None]]:
+    """SM_MUTANT_RANGES, as "961:975,5270:": several batches of the list for one run, each from its first number up to,
+    not with, its second — to the end of the list where it has none — in the list's order, none reaching into the next."""
+    out: list[tuple[int, int | None]] = []
+    for part in text.split(","):
+        m = re.fullmatch(r"\s*(\d+)\s*:\s*(\d*)\s*", part)
+        if not m:
+            raise ValueError(f"SM_MUTANT_RANGES has {part.strip()!r}; a batch is written FROM:TO, or FROM: for the rest of the list")
+        a, b = int(m.group(1)), int(m.group(2)) if m.group(2) else None
+        if out and (out[-1][1] is None or a < out[-1][1]):
+            raise ValueError(f"SM_MUTANT_RANGES: the batch from {a} begins before the batch before it ends")
+        out.append((a, b))
+    return out
+
+
 def scratch() -> Path:
     tree = Path(tempfile.mkdtemp(prefix="selfmap_mutants_")) / "tree"
     shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "prober", "ret2uboot", "board_*", "sdcard"))
@@ -6155,37 +6201,69 @@ def main() -> int:
     only = sys.argv[1] if len(sys.argv) > 1 else ""       # an optional substring: run just the mutants whose name contains it
     start = int(os.environ.get("SM_MUTANT_FROM", "0"))    # a run that was stopped goes on: the first `start` are passed by
     end = int(os.environ["SM_MUTANT_TO"]) if os.environ.get("SM_MUTANT_TO") else None   # a batch: up to, not with, `end`
-    chosen = taken(only, start, end)
-    if start or end is not None:
-        upto = f" up to {end}" if end is not None else ""
-        print(f"from mutant {start}{upto} of the {len(MUTANTS)} in the list ({len(chosen)} taken); the first is: {chosen[0][1] if chosen else 'none'}"
-              + (f"; the last is: {chosen[-1][1]}" if end is not None and chosen else ""))
+    if os.environ.get("SM_MUTANT_RANGES"):                # several batches, judged as one run
+        if start or end is not None:
+            raise ValueError("SM_MUTANT_RANGES is given with SM_MUTANT_FROM or SM_MUTANT_TO: a run takes the one or the others")
+        batches = spans(os.environ["SM_MUTANT_RANGES"])
+        chosen = [m for a, b in batches for m in taken(only, a, b)]
+        print("from mutant " + ", and from ".join(f"{a} up to {b}" if b is not None else f"{a} to the end" for a, b in batches)
+              + f" of the {len(MUTANTS)} in the list ({len(chosen)} taken); the first is: {chosen[0][1] if chosen else 'none'}"
+              + (f"; the last is: {chosen[-1][1]}" if chosen else ""))
+    else:
+        chosen = taken(only, start, end)
+        if start or end is not None:
+            upto = f" up to {end}" if end is not None else ""
+            print(f"from mutant {start}{upto} of the {len(MUTANTS)} in the list ({len(chosen)} taken); the first is: {chosen[0][1] if chosen else 'none'}"
+                  + (f"; the last is: {chosen[-1][1]}" if end is not None and chosen else ""))
     jobs = max(1, min(int(os.environ.get("SM_MUTANT_JOBS", "8")), len(chosen) or 1))
     free = shutil.disk_usage(tempfile.gettempdir()).free  # every worker has a copy of the tree and what one run of the suite writes
     if free < NEEDS_FREE:
         print(f"only {free >> 20} MB free in {tempfile.gettempdir()}; {NEEDS_FREE >> 20} MB wanted before the mutants are run"); return 2
-    first = scratch()
-    MADE[first] = within(first)
-    killed, summary = suite(first)
-    print(f"unmutated: {summary}", flush=True)
-    if killed or not passed(summary):
-        shutil.rmtree(first.parent, ignore_errors=True)  # the one copy made so far is not left behind
-        print("the unmutated tree does not pass; nothing below would mean anything"); return 2
-    baseline = count(summary)
+    all_trees: list[Path] = []
+
+    def copy() -> Path:                                   # a scratch copy, and what it is and holds as it is made
+        tree = scratch()
+        MADE[tree], HELD[tree] = within(tree), sums(tree)
+        all_trees.append(tree)
+        return tree
+
+    def removed() -> None:
+        for tree in all_trees:
+            MADE.pop(tree, None); HELD.pop(tree, None)
+            shutil.rmtree(tree.parent, ignore_errors=True)
+
+    first = copy()
     near_of = (lambda mutant: ()) if os.environ.get("SM_MUTANT_WHOLE") else nearest
     n_near: dict[tuple[str, ...], int] = {}               # how many tests each set of nearest tests runs, unmutated: counted here, written nowhere
     for files in sorted({near_of(m) for m in chosen} - {()}):
         killed, summary = suite(first, files)
         print(f"unmutated, {' '.join(files)}: {summary}", flush=True)
         if killed or not passed(summary):
-            shutil.rmtree(first.parent, ignore_errors=True)
+            removed()
             print("tests that are to be the nearest to a mutant do not pass without one; nothing below would mean anything"); return 2
         n_near[files] = count(summary)
     trees: queue.Queue = queue.Queue()                    # one scratch copy per worker; a mutant has a tree to itself while it runs
-    all_trees = [first] + [scratch() for _ in range(jobs - 1)]
+    for _ in range(jobs - 1):
+        copy()
+    if any(HELD[tree] != HELD[first] for tree in all_trees):
+        removed()
+        print("the scratch copies were not made alike: the tree changed while they were made; nothing below would mean anything"); return 2
     for tree in all_trees:
-        MADE.setdefault(tree, within(tree))
         trees.put(tree)
+    unmutated: list[tuple[bool, str]] = []                # what the whole suite says without a mutant: asked once, by the first mutant given the whole suite
+    once = threading.Lock()
+
+    def whole(tree: Path, f: Path, original: str, mutated: str) -> tuple[bool, str]:
+        with once:
+            if not unmutated:                             # in this mutant's own copy, with the mutant taken out for it
+                f.write_text(original)
+                try:
+                    unmutated.append(suite(tree))
+                finally:
+                    f.write_text(mutated)
+        if unmutated[0][0] or not passed(unmutated[0][1]):
+            raise NoWholeSuite(unmutated[0][1])
+        return suite(tree)
 
     def one(mutant) -> tuple[bool, str, str]:
         path, name, old, new, *which = mutant
@@ -6198,30 +6276,51 @@ def main() -> int:
             at = -1
             for _ in range(want):
                 at = original.index(old, at + 1)
-            f.write_text(original[:at] + new + original[at + len(old):])
+            mutated = original[:at] + new + original[at + len(old):]
+            f.write_text(mutated)
             try:
                 files = near_of(mutant)
-                return judged(name, files, suite(tree, files) if files else None, n_near.get(files, 0), lambda: suite(tree), baseline)
+                return judged(name, files, suite(tree, files) if files else None, n_near.get(files, 0),
+                              lambda: whole(tree, f, original, mutated), lambda: count(unmutated[0][1]))
+            except NoWholeSuite:
+                return False, f"UNJUDGED {name:62s} the whole suite does not pass without a mutant", "whole"
             finally:
                 f.write_text(original)
         finally:
             trees.put(tree)
 
+    def as_it_was(tree: Path) -> list[str]:
+        """Why a copy is not what it was when it was made; nothing, where it is. Its files are held to what they held
+        then — a mutant left in a copy shows there, and in the whole suite only if a test kills it — and its nearest
+        tests are run in it without a mutant."""
+        as_made(tree, MADE[tree])
+        differ = unlike(tree, HELD[tree])
+        why = [f"{len(differ)} file(s) are not what they were when the copy was made: {', '.join(differ[:3])}"] if differ else []
+        for files in sorted(n_near):
+            killed, summary = suite(tree, files)
+            if killed or not passed(summary) or count(summary) != n_near[files]:
+                why.append(f"{' '.join(files)}: {summary}")
+        return why
+
     survivors = 0
     by = {"nearest": 0, "whole": 0, "none": 0}
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for ok, line, which_tests in pool.map(one, chosen):   # in the order of the list, whatever order they finish in
+            if which_tests == "whole" and not by["whole"]:
+                print(f"unmutated: {unmutated[0][1]}", flush=True)   # said before the first line the whole suite gave
             survivors += not ok
             by[which_tests] += 1
             print(line, flush=True)
-        after = list(pool.map(suite, all_trees))          # every scratch copy, restored, passes again
-    dirty = [s for k, s in after if k or not passed(s) or not s.startswith(f"Ran {baseline} ")]
-    print(f"restored: {after[0][1]}" + (f" ({len(all_trees)} copies)" if not dirty else f" BUT {len(dirty)} cop(ies) differ: {dirty[0]}"))
+        after = list(pool.map(as_it_was, all_trees))      # every scratch copy, restored, is what it was
+    dirty = [why for why in after if why]
+    print(f"restored: {len(all_trees)} cop(ies), every file of each ({len(HELD[first])}) what it was when the copy was made"
+          + (f"; the nearest tests pass in each ({len(n_near)} set(s))" if n_near else "")
+          if not dirty else f"restored: BUT {len(dirty)} cop(ies) differ: {dirty[0][0]}")
     print(f"judged by their nearest tests alone: {by['nearest']}; by the whole suite: {by['whole']}")
     print(f"{len(chosen)} mutants, {survivors} survived")
-    for tree in all_trees:
-        MADE.pop(tree, None)
-        shutil.rmtree(tree.parent, ignore_errors=True)
+    removed()
+    if unmutated and (unmutated[0][0] or not passed(unmutated[0][1])):
+        print("the whole suite does not pass without a mutant: what the nearest tests killed stands, and nothing else is judged"); return 2
     return 1 if survivors or dirty else 0
 
 

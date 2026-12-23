@@ -1,0 +1,133 @@
+{
+ "step": "bram_1",
+ "runs_planned": 4,
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_1b_0",
+   "kind": "run 0 of BRAM.1b",
+   "problems": [],
+   "result_sha256": "a0cd9986f005ff514fc43e92da9ca72a294a9b39607209141cf934d16485e4ed",
+   "judge": "PASS",
+   "states": [
+    "as loaded",
+    "as loaded, the clock stopped",
+    "zero",
+    "one"
+   ],
+   "reads": 129,
+   "frames": 1536,
+   "first": "0x00800000",
+   "last": "0x0080017f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "as loaded",
+      "content": "w0",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x7448b04f",
+       "0x7522bc0e"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "as loaded, the clock stopped",
+      "content": "w0",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x75344c2a",
+       "0x760e5671"
+      ],
+      "an_output_moved": {
+       "the state, the clock stopped": true,
+       "the state": true
+      }
+     },
+     {
+      "name": "zero",
+      "content": "zero",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x7623a9c4",
+       "0x76fdb6c6"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "one",
+      "content": "one",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x77130a82",
+       "0x77ed1b47"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [
+     "as loaded",
+     "as loaded, the clock stopped"
+    ]
+   },
+   "bit_5_shown_after_reads": {
+    "as loaded": 43,
+    "as loaded, the clock stopped": 43,
+    "zero": 43,
+    "one": 43
+   },
+   "decision": "go on"
+  }
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_sha256": "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3",
+  "image_from": "kept with the runs",
+  "design_sha256": "95b93a940f93c1f56de8af5bed73424b64060f01bcf36d66247835b11f3e62a7"
+ },
+ "state": "go on",
+ "next_run": 1,
+ "next_set": "bram_1b_1"
+}

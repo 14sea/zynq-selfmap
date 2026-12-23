@@ -1,0 +1,129 @@
+{
+ "step": "bram_2",
+ "runs_planned": 20,
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_2_00",
+   "kind": "run 0 of BRAM.2",
+   "problems": [],
+   "result_sha256": "562cf254bbe2f12349bbbedeab0790caaf81c74d897fa737193d61d11b174d8e",
+   "judge": "PASS",
+   "states": [
+    "d0",
+    "d1",
+    "d2",
+    "d3"
+   ],
+   "reads": 129,
+   "frames": 1536,
+   "first": "0x00800100",
+   "last": "0x0080027f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "d0",
+      "content": "d0",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x7498661d",
+       "0x75729555"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "d1",
+      "content": "d1",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x7587e362",
+       "0x766210df"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "d2",
+      "content": "d2",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x76776374",
+       "0x77519371"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "d3",
+      "content": "d3",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x7766e5f8",
+       "0x78411961"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": []
+   },
+   "bit_5_shown_after_reads": {
+    "d0": 129,
+    "d1": 129,
+    "d2": 129,
+    "d3": 129
+   },
+   "decision": "go on"
+  }
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_sha256": "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3",
+  "image_from": "kept with the runs",
+  "design_sha256": "95b93a940f93c1f56de8af5bed73424b64060f01bcf36d66247835b11f3e62a7"
+ },
+ "state": "go on",
+ "next_run": 1,
+ "next_set": "bram_2_01"
+}

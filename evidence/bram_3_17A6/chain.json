@@ -101,6 +101,56 @@
     "w19": 43
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run02",
+   "set": "bram_3_2",
+   "kind": "run 2 of BRAM.3",
+   "problems": [],
+   "result_sha256": "063312ca70cd36f7aeb7e4a0e0311937baf62228367f9def3693b3ffedc0f79a",
+   "judge": "PASS",
+   "states": [
+    "w19"
+   ],
+   "reads": 129,
+   "frames": 384,
+   "first": "0x00c00100",
+   "last": "0x00c0027f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "w19",
+      "content": "w19",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x700e3ed5",
+       "0x70e86be5"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [
+     "w19"
+    ]
+   },
+   "bit_5_shown_after_reads": {
+    "w19": 129
+   },
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -109,7 +159,39 @@
   "image_from": "kept with the runs",
   "design_sha256": "95b93a940f93c1f56de8af5bed73424b64060f01bcf36d66247835b11f3e62a7"
  },
- "state": "go on",
- "next_run": 2,
- "next_set": "bram_3_2"
+ "closing": {
+  "problems": [],
+  "outcome": "9: all 2211840 cells read as the table says, under w19 and as loaded",
+  "confirmed": {
+   "content": "w19",
+   "cells": 2211840,
+   "as_the_table_says": 2211840,
+   "wrong": 0,
+   "not_read": 0,
+   "wrong_first": [],
+   "not_read_first": [],
+   "holds": true
+  },
+  "as_loaded": {
+   "content": "w0",
+   "cells": 2211840,
+   "as_the_table_says": 2211840,
+   "wrong": 0,
+   "not_read": 0,
+   "wrong_first": [],
+   "not_read_first": [],
+   "holds": true
+  },
+  "bit_5_shown_after_reads": {
+   "w19": 258
+  },
+  "the_reads_left_the_memories_alone": true,
+  "an_output_moved": {
+   "w19": {
+    "runs": 3,
+    "of": 3
+   }
+  }
+ },
+ "state": "complete"
 }

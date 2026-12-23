@@ -1,0 +1,64 @@
+{
+ "schema": "bram_3_confirmed",
+ "schema_version": 1,
+ "label": "half-open",
+ "design": "bram_a",
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_3_0",
+   "states": [
+    "w19"
+   ],
+   "result_sha256": "1ce990f108e963d0173e9a4508bda6f63b8a4a489d3feba852536beb3216cacd"
+  },
+  {
+   "dir": "run01",
+   "set": "bram_3_1",
+   "states": [
+    "w19"
+   ],
+   "result_sha256": "06d93d35be9d18290fb00524221ecc0fc7e4c94ed5ce5fc6a346b7d915ac43f0"
+  },
+  {
+   "dir": "run02",
+   "set": "bram_3_2",
+   "states": [
+    "w19"
+   ],
+   "result_sha256": "063312ca70cd36f7aeb7e4a0e0311937baf62228367f9def3693b3ffedc0f79a"
+  }
+ ],
+ "outcome": "9: all 2211840 cells read as the table says, under w19 and as loaded",
+ "the_reads_left_the_memories_alone": true,
+ "an_output_moved": {
+  "w19": {
+   "runs": 3,
+   "of": 3
+  }
+ },
+ "bit_5_shown_after_reads": {
+  "w19": 258
+ },
+ "what": "the table of step 2 held to a content it was not made from, all of block type 1 read, and to the frames step 1 stored with the memories as the bitstream loaded them.",
+ "confirmed": {
+  "content": "w19",
+  "cells": 2211840,
+  "as_the_table_says": 2211840,
+  "wrong": 0,
+  "not_read": 0,
+  "wrong_first": [],
+  "not_read_first": [],
+  "holds": true
+ },
+ "as_loaded": {
+  "content": "w0",
+  "cells": 2211840,
+  "as_the_table_says": 2211840,
+  "wrong": 0,
+  "not_read": 0,
+  "wrong_first": [],
+  "not_read_first": [],
+  "holds": true
+ }
+}

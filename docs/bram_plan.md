@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, and BRAM.4, the memories in use, with where the stage stands: section 21**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -970,3 +970,48 @@ Thirty runs on 2026-12-22 and 2026-12-23, 29 PASS and the one of the halt. The q
 **Not done, each the owner's**: the suite in one process on this tree; the push (the owner: after all of BRAM, and
 asked first); the grader, on a proposal of its own, the database's lines for block RAM unopened until it is built and
 its mutants judged; the two halves of a site and other widths (section 6); the write side (section 7).
+
+## 22. What is left, in the owner's order; and the list before the grading (2026-12-23)
+
+**The suite in one process** on `b15cf80`, 13:08Z to 14:50Z: `Ran 2754 tests in 5843.505s`, `FAILED (failures=1,
+skipped=2)`. The one: `test_the_form_of_a_dump_line_is_this_board_s`, which counts, over every stored console log, the
+lines of a dump that the console damaged and holds the count under 300. It was 264 before this stage; the runs of
+BRAM added 36, thirty of them in run 10 of BRAM.2, and it is 300. Every such line is of a piece of a result that came
+over the console with another crc32 than the board's and was pulled again; no result is other than the board's. The
+bound was a round number above the count of its day. It is 350 now, and the bound under the whole lines, which stood
+at 4.8 million, is 16.4 million for the 16,452,037 there are. **The owner let this run stand for the push, with the
+one test file run again alone**: `tests/test_s1a_run.py` passes. Sections 17 to 21 ran only the test files that
+count stored runs after each step, and this one is not among them; it is, from here on.
+
+**The order, the owner's on 2026-12-23**:
+
+1. **The two halves of a site and other widths** (section 6), on a proposal of its own.
+2. **The grader**: its proposal, its building and the judging of its mutants; then one grading, of the table of
+   BRAM.2 and of what step 1 here gives.
+3. **The write side** (section 7), on a proposal of its own.
+
+The grading comes after the halves because of what it opens. The database's lines for block RAM have not been seen;
+if they tell the content of a site by its halves — which I expect and do not know — then to grade the table is to
+see which cells are of which half before the device has been asked. BRAM.3 has confirmed the table on the device with
+a content it was not made from, so nothing later is built on an unchecked table meanwhile. The write side is last
+because it is the one part that writes, and it would then write at places an outside source has also confirmed.
+**The database's lines for block RAM stay unopened until the halves are stored and the grader is built and its
+mutants judged**, and the grading is on the owner's call, as before.
+
+**To do before the grading — the owner: all seven on the list, and folded together where that can be.** None reads
+the database. Being on the list is no word for the board: each proposal waits for the owner, and each time on a board
+for a word of its own.
+
+| | what | needs | 
+|---|---|---|
+| 1 | **Which reads move an output.** Every run so far read a column with memories, so nothing says whether an output moves only when the frames of its own memory's column are read, or at any readback. Lists that read columns 0 and 1 alone; block type 0 alone; one column with memories alone | the bitstream and the image as they are; new sets and their mutants; one or two runs. The least of the seven, and it can come before the proposal on the halves |
+| 2 | **Whether the 173 wrong words are the moved output.** The design counts and does not keep: which memory, which address, what was read in its place | a design that keeps them: a new bitstream, its bench, the card |
+| 3 | **The other side of bit 5.** With the table and the map of S5, a content can be reckoned whose frames carry the check their content gives; the map then says that reading them raises no bit. No frame with content has been on that side | a bitstream that loads that content |
+| 4 | **A second EBAZ4203**: BRAM.1 to BRAM.3 on another die with the card as it is — is the table the part's or the die's (roadmap, step 4) | another board, the card moved by the owner; the scope is the owner's |
+| 5 | **The five result files of November on the card that match no copy in the repository** (section 14) | the card in a reader |
+| 6 | **What the ten places of bit 17 are.** No way of asking is known that does not write; it may stay for the write side | – |
+| 7 | **The tree on the mutant server**, which is at an old commit | only before the server is used again |
+
+2 and 3 each need a bitstream, and so does the step on the halves: the proposal on the halves is to say whether one
+design can carry all three — the halves, a record of the words found unlike, and a loaded content reckoned for bit 5 —
+with one build and one writing of the card, or why not.

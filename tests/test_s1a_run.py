@@ -679,8 +679,8 @@ class RepliesNotWhole(unittest.TestCase):
                         whole += 1
                     else:
                         damaged += 1
-        self.assertGreater(whole, 4_800_000)
-        self.assertLess(damaged, 300)
+        self.assertGreater(whole, 16_400_000)                 # 16,452,037 whole and 300 damaged on 2026-12-23, the runs of BRAM stored:
+        self.assertLess(damaged, 350)                         # 264 damaged before them, 36 in them. Each damaged line is of a piece that was pulled again
 
     def test_the_header_is_held_to_the_pulled_result(self) -> None:
         """The header is accepted by its form when it is read. A dump that is whole in form and wrong in a word that

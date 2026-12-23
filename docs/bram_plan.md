@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner and not decided: section 23**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -1200,3 +1200,17 @@ words go through the design's port, as a fill does.
     for `bram_b.bit`. *(Recommended.)*
 15. **Not in this step**: items 4, 6 and 7 of the list; the write side; the grader. The database's lines for block
     RAM stay unopened, as section 22 has it.
+
+## 24. Decided (the owner, 2026-12-23)
+
+**All fifteen points of section 23 as recommended.** So this is the plan for the halves: one design, `bram_b`, every
+half a `RAMB18E1`; candidates and digits, no words, then the confirmation; other widths through port B, the first part
+to drop if the building tangles; items 1, 2 and 3 of the list of section 22 in this design and item 5 at the card; no
+half left unused; the image not changed; the second table in the repository in the form of the first; a prediction
+stored before the bitstream goes to the card. The names stand: BRAM.5 to BRAM.10, `bram_b`, this file.
+
+To point 10: the card has a word of its own, and BRAM.6's first run is made alone, committed and read. How the steps
+after it go on — a word for each, or as on 2026-12-23 — the owner chooses then; it is not decided here.
+
+**Nothing of this is a word for a card or a board.** BRAM.5, the host side, is begun; what is built is set down in a
+section of its own when it stands.

@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, and what the owner decided on it and what was built for it: section 16**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, and the first run of BRAM.1 as it is made again, which passed: section 17**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -710,3 +710,47 @@ test files of which a copy skips tests ran in the tree, 103 tests, none skipped.
 
 **Not done, each for the owner's word**: the tool's judging of these mutants, and where; the single-process run of the
 whole suite, or what the owner lets stand for it; and then the board — BRAM.1's first run again, alone.
+
+## 17. BRAM.1 made again: the checks before the board, and run 0 (2026-12-23)
+
+**The owner, 2026-12-22**: the tool's judging and the suite in one process; if nothing is wrong with them, the first
+run.
+
+**The mutants, by the tool** (2026-12-23, 05:59Z to 06:23Z, on `31c99b5`, eight jobs, this machine): the 172 of the
+three changed files — `SM_MUTANT_RANGES=5270:5359,5404:5456,5478:5509`. **172 killed, none survived**, every one by its
+nearest tests; without a mutant `test_bram_chain.py` ran 23 and `test_bram_host.py` 36, both passing; at the end the
+eight copies were what they were when made, file by file (4,836 each), and the nearest tests passed in each. The
+record is `evidence/host_checks/mutants_2026-12-23_bram_1b.txt`.
+
+**The whole suite in one process** (06:24Z to 08:05Z, on `4ec5676`, which is `31c99b5` and that record):
+`Ran 2753 tests in 6036.049s`, `OK (skipped=2)`; the tree was clean before and after.
+
+**The board looked at** (07:20Z, on the owner's word; it had been switched off and on since section 15): one session at
+the prompt, read only — the same U-Boot, the status `a802000b`, the card's sizes of `carrier.bit` and `bram_a.bit`
+as before. The serial adapter alone was attached to the host, then and at the run.
+
+**Run 0 alone** (`bram_1b_0`), 08:05:53Z to 08:13:31Z. Committed as stored (`d0122e8`) before anything of it was read
+beyond the chain's own lines. **The run script says PASS, the judge says PASS, the chain says "go on".**
+
+- The run is whole: the bitstream from the card; 520 records, no anomaly, return code 0; 255,604 words with the
+  board's crc32 (`f22ee4b6`) on the card and as pulled, no piece pulled twice. The die read `160b5c163258854`; CTL0
+  `0x00000501` at every reading.
+- **In all four states every check of the cells is as before the frames**: the signature, both counts, the 120
+  words.
+- **An output moved as loaded, and moved as loaded with the clock stopped; it did not under `zero` or `one`.** With
+  the clock stopped the state word read `0x6` before the frames and `0x7` after them, the clock still stopped, and
+  `0x5` when the clock went again. So of section 16's (b) and (c) it is (b): **stopping the memories' clock does not
+  keep an output from moving while frames are read.** That is one run, of the columns 0 to 2 of the top row.
+
+**A look at the frames of the run; not the chain's product, which waits for the other three runs.** The run read
+columns 0 to 2 of the top row, 384 frames a state.
+
+- The frames read with the clock stopped are the frames read with it going: none of 384 differs.
+- 368,640 bits follow the content, all in column 2 — ten memories' cells; none inverted; none in columns 0 or 1.
+- All 384 frames read as they did in the stored run of section 15, in each of the three states both runs have.
+- Bit 5 showed after each of the 43 reads of column 2 and after none of columns 0 and 1, in all four states.
+
+The tests that count stored runs count this one; the chain's test at the prompt takes what is stored now.
+
+**Open, for the owner's word**: the three runs that complete BRAM.1 (`bram_1b_1` to `bram_1b_3`, about 20 minutes).
+BRAM.2 has a word of its own, after the section on bit 5 for its reads is set down from what BRAM.1 stores.

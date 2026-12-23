@@ -429,18 +429,25 @@ class Chains(unittest.TestCase):
 
     # ------------------------------------------------------------------------------------------ the program at the prompt
     def test_looking_writes_nothing_and_touches_no_board(self) -> None:
+        """Over what is stored of the steps now: BRAM.1 has runs since 2026-12-23, the steps after it none. Looking
+        says where each chain stands and leaves every file as it is."""
         M.prepared()
-        self.assertFalse(any(d.exists() for d in C.DIRS.values()), "no run of the steps as they are run now is stored: this test is for the time before")
+        def held() -> dict:
+            return {str(p): (p.read_bytes() if p.is_file() else None) for d in C.DIRS.values() if d.exists() for p in sorted(d.rglob("*"))}
+        was = held()
+        self.assertEqual([d.exists() for d in C.DIRS.values()][1:], [False, False, False], "no run of a step after BRAM.1 is stored: this test is for the time before")
+        stored = len([p for p in C.DIRS[1].glob("run[0-9][0-9]") if p.is_dir()]) if C.DIRS[1].exists() else 0
+        self.assertLess(stored, 4, "BRAM.1 is not complete: this test is for the time before")
         first = ROOT / "evidence" / "bram_1_17A6"                       # the run of 2026-12-22, of BRAM.1 as it was first planned: stored, and no directory of a chain
         self.assertTrue((first / "run00" / "result.bin").is_file() and first not in C.DIRS.values())
         env = dict(os.environ, SELFMAP_NO_BOARD="1")
-        for step, last in ((1, "0 run(s) stored of 4; the chain: go on"), (2, "0 run(s) stored of None; the chain: waits"), (4, "0 run(s) stored of None; the chain: waits")):
+        for step, last in ((1, f"{stored} run(s) stored of 4; the chain: go on"), (2, "0 run(s) stored of None; the chain: waits"), (4, "0 run(s) stored of None; the chain: waits")):
             r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), str(step)], capture_output=True, text=True, env=env)
             self.assertEqual((r.stdout.strip().splitlines()[-1], r.returncode), (last, 0 if step == 1 else 1), r.stderr[-300:])
-        self.assertFalse(any(d.exists() for d in C.DIRS.values()))
+        self.assertEqual(held(), was)
         r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), "2", "--go"], capture_output=True, text=True, env=env)
         self.assertEqual((r.returncode, r.stdout.strip().splitlines()[-1][:22]), (1, "HELD: no run of step 2"))
-        self.assertFalse(any(d.exists() for d in C.DIRS.values()))
+        self.assertEqual(held(), was)
         r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), "1", "--dir", str(first)], capture_output=True, text=True, env=env)
         self.assertEqual((r.returncode, r.stdout.strip().splitlines()[-1]), (1, "0 run(s) stored of 4; the chain: halted"), "the first plan's directory is none a chain can go on in")
         self.assertIn("runs are stored and the sets they were made with are not kept beside them", r.stdout)

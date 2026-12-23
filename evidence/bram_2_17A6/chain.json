@@ -2234,6 +2234,125 @@
     "w14": 129
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run19",
+   "set": "bram_2_19",
+   "kind": "run 19 of BRAM.2",
+   "problems": [],
+   "result_sha256": "228065ad30295d6f65747aca6533c47399c4d69766df22806ff0972af654e3d9",
+   "judge": "PASS",
+   "states": [
+    "w15",
+    "w16",
+    "w17",
+    "w18"
+   ],
+   "reads": 129,
+   "frames": 1536,
+   "first": "0x00c00100",
+   "last": "0x00c0027f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "w15",
+      "content": "w15",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x74cd99a4",
+       "0x75a7c8a5"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "w16",
+      "content": "w16",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x75bd16e9",
+       "0x769746de"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "w17",
+      "content": "w17",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x76ac9983",
+       "0x7786ca04"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "w18",
+      "content": "w18",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x779c1d5c",
+       "0x78765163"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [
+     "w15",
+     "w16",
+     "w17",
+     "w18"
+    ]
+   },
+   "bit_5_shown_after_reads": {
+    "w15": 129,
+    "w16": 129,
+    "w17": 129,
+    "w18": 129
+   },
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -2242,7 +2361,292 @@
   "image_from": "kept with the runs",
   "design_sha256": "95b93a940f93c1f56de8af5bed73424b64060f01bcf36d66247835b11f3e62a7"
  },
- "state": "go on",
- "next_run": 19,
- "next_set": "bram_2_19"
+ "closing": {
+  "problems": [],
+  "outcome": "7: one place for each of the 2211840 cells",
+  "candidates": 2211840,
+  "cells": 2211840,
+  "cells_claimed_after_the_digits": 2211840,
+  "cells_with_one_place": 2211840,
+  "cells_inverted": 0,
+  "false_claimants": 0,
+  "spelled_no_cell": 0,
+  "without": 0,
+  "without_first": [],
+  "several": 0,
+  "several_first": [],
+  "cells_by_claims_after_the_digits": {
+   "1": 2211840
+  },
+  "false_claimants_parted_by": {},
+  "false_claimants_first": [],
+  "what_else_the_frames_hold": {
+   "contents": [
+    "d0",
+    "d1",
+    "d10",
+    "d11",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d17",
+    "d18",
+    "d19",
+    "d2",
+    "d20",
+    "d21",
+    "d3",
+    "d4",
+    "d5",
+    "d6",
+    "d7",
+    "d8",
+    "d9",
+    "w1",
+    "w10",
+    "w11",
+    "w12",
+    "w13",
+    "w14",
+    "w15",
+    "w16",
+    "w17",
+    "w18",
+    "w2",
+    "w3",
+    "w4",
+    "w5",
+    "w6",
+    "w7",
+    "w8",
+    "w9"
+   ],
+   "frames": 768,
+   "bits_that_move_and_are_no_candidates": 0,
+   "frames_with_such": 0,
+   "the_first": [],
+   "bits_that_are_no_candidates_and_read_one_throughout": 7680,
+   "places_of_a_frame_with_such": 10,
+   "in_how_many_frames_by_place": {
+    "word 4, bit 17": 768,
+    "word 14, bit 17": 768,
+    "word 24, bit 17": 768,
+    "word 34, bit 17": 768,
+    "word 44, bit 17": 768,
+    "word 55, bit 17": 768,
+    "word 65, bit 17": 768,
+    "word 75, bit 17": 768,
+    "word 85, bit 17": 768,
+    "word 95, bit 17": 768
+   }
+  },
+  "bit_5_shown_after_reads": {
+   "d0": 258,
+   "d1": 258,
+   "d2": 258,
+   "d3": 258,
+   "d4": 258,
+   "d5": 258,
+   "d6": 258,
+   "d7": 258,
+   "d8": 258,
+   "d9": 258,
+   "d10": 258,
+   "d11": 258,
+   "d12": 258,
+   "d13": 258,
+   "d14": 258,
+   "d15": 258,
+   "d16": 258,
+   "d17": 258,
+   "d18": 258,
+   "d19": 258,
+   "d20": 258,
+   "d21": 258,
+   "w1": 258,
+   "w2": 258,
+   "w3": 258,
+   "w4": 258,
+   "w5": 258,
+   "w6": 258,
+   "w7": 258,
+   "w8": 258,
+   "w9": 258,
+   "w10": 258,
+   "w11": 258,
+   "w12": 258,
+   "w13": 258,
+   "w14": 258,
+   "w15": 258,
+   "w16": 258,
+   "w17": 258,
+   "w18": 258
+  },
+  "the_reads_left_the_memories_alone": true,
+  "an_output_moved": {
+   "d0": {
+    "runs": 0,
+    "of": 2
+   },
+   "d1": {
+    "runs": 0,
+    "of": 2
+   },
+   "d2": {
+    "runs": 0,
+    "of": 2
+   },
+   "d3": {
+    "runs": 0,
+    "of": 2
+   },
+   "d4": {
+    "runs": 0,
+    "of": 2
+   },
+   "d5": {
+    "runs": 0,
+    "of": 2
+   },
+   "d6": {
+    "runs": 2,
+    "of": 2
+   },
+   "d7": {
+    "runs": 2,
+    "of": 2
+   },
+   "d8": {
+    "runs": 2,
+    "of": 2
+   },
+   "d9": {
+    "runs": 2,
+    "of": 2
+   },
+   "d10": {
+    "runs": 2,
+    "of": 2
+   },
+   "d11": {
+    "runs": 2,
+    "of": 2
+   },
+   "d12": {
+    "runs": 2,
+    "of": 2
+   },
+   "d13": {
+    "runs": 2,
+    "of": 2
+   },
+   "d14": {
+    "runs": 2,
+    "of": 2
+   },
+   "d15": {
+    "runs": 2,
+    "of": 2
+   },
+   "d16": {
+    "runs": 0,
+    "of": 2
+   },
+   "d17": {
+    "runs": 0,
+    "of": 2
+   },
+   "d18": {
+    "runs": 0,
+    "of": 2
+   },
+   "d19": {
+    "runs": 0,
+    "of": 2
+   },
+   "d20": {
+    "runs": 0,
+    "of": 2
+   },
+   "d21": {
+    "runs": 0,
+    "of": 2
+   },
+   "w1": {
+    "runs": 2,
+    "of": 2
+   },
+   "w2": {
+    "runs": 2,
+    "of": 2
+   },
+   "w3": {
+    "runs": 2,
+    "of": 2
+   },
+   "w4": {
+    "runs": 2,
+    "of": 2
+   },
+   "w5": {
+    "runs": 2,
+    "of": 2
+   },
+   "w6": {
+    "runs": 2,
+    "of": 2
+   },
+   "w7": {
+    "runs": 2,
+    "of": 2
+   },
+   "w8": {
+    "runs": 2,
+    "of": 2
+   },
+   "w9": {
+    "runs": 2,
+    "of": 2
+   },
+   "w10": {
+    "runs": 2,
+    "of": 2
+   },
+   "w11": {
+    "runs": 2,
+    "of": 2
+   },
+   "w12": {
+    "runs": 2,
+    "of": 2
+   },
+   "w13": {
+    "runs": 2,
+    "of": 2
+   },
+   "w14": {
+    "runs": 2,
+    "of": 2
+   },
+   "w15": {
+    "runs": 2,
+    "of": 2
+   },
+   "w16": {
+    "runs": 2,
+    "of": 2
+   },
+   "w17": {
+    "runs": 2,
+    "of": 2
+   },
+   "w18": {
+    "runs": 2,
+    "of": 2
+   }
+  }
+ },
+ "state": "complete"
 }

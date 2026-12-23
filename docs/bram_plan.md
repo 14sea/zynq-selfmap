@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner and not decided: section 23**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -1015,3 +1015,188 @@ for a word of its own.
 2 and 3 each need a bitstream, and so does the step on the halves: the proposal on the halves is to say whether one
 design can carry all three — the halves, a record of the words found unlike, and a loaded content reckoned for bit 5 —
 with one build and one writing of the card, or why not.
+
+## 23. The two halves of a site, other widths, and four of the list: a proposal (2026-12-23; nothing of it is built)
+
+Step 1 of section 22, as section 6 left it, with the answer section 22 asks for: **one design can carry the halves, the
+widths, and items 1, 2 and 3 of the list — one build, one writing of the card.** Item 5 is looked at when the card is
+in the reader. Items 4, 6 and 7 are not in it. Nothing here reads the database, and nothing here is a word for a card
+or a board. The points for the owner are at the end.
+
+### What is asked
+
+1. **Which of the located places belong to which half.** A site of 36 Kb can be two memories of 18 Kb. The table of
+   BRAM.2 has a place for every cell of the 36-bit view; which cell of which half lies at each of those places is a
+   question for the frames.
+2. **Other widths.** How the words of one width lie in the words of another is the primitive's own matter (UG473), and a
+   design sees it through its two ports without any readback. Asked here as a check of that rule on the device, beside the rest.
+3. **Which reads move which outputs** (item 1 of the list), and **what a moved output shows, and whether the wrong words
+   of BRAM.4 are that** (item 2).
+4. **The other side of bit 5** (item 3): frames with content whose check is what their content gives.
+
+### The design, `bram_b`
+
+`bram_a` with the memories cut in two, and three things added. Every word of this section on what it holds is a plan;
+what is built says where it differs, as section 11 did.
+
+- **Every site of 18 Kb of the part as a `RAMB18E1`**, by Vivado's own list for the part, each named and placed: 120 if
+  the list gives two for each of the sixty sites, which I expect and have not looked at. True dual port, `NO_CHANGE`.
+  **Port A at 18 bits** — 16 of data and 2 of parity, 1,024 words — is the port of the machine that fills, checks and
+  sweeps, as in `bram_a`. That is 18,432 cells a half and, with 120 halves, 2,211,840: as many as `bram_a` has.
+- **A cell's number**: `half << 15 | address << 5 | bit` — 5 digits of the bit (0 to 17), 10 of the address, 7 of the
+  half: 22, as before. The contents as before: zero, one, the digits, words; every half loaded with a word content of
+  its own through `INIT`.
+- **Port B at another width, read only**: 1, 2, 4 and 9 bits in turn over the halves, thirty of each if there are 120.
+  A second check reads every half through port B and holds it to the same content through the rule for widths; the
+  host asks words through port B at places it chooses and holds them to the rule itself. The rule is taken from UG473 and
+  held by the bench against Vivado's model of the primitive before anything is on a board. Widths 1, 2 and 4 do not reach
+  the parity bits; 9 does.
+- **A record of moved outputs, half by half** (items 1 and 2). `bram_a` says one thing: an output moved. `bram_b` keeps
+  a bit for each half and each port, and **a log of the first 64 events**: which half, which port, what the output then
+  showed, and the design's counter at that moment; and a count of all events, so that a full log is known to be full.
+  In the sweep an event is a word found unlike: the half, the address asked, the word got, the counter. The log is of
+  registers; the design still has no LUT RAM.
+- **A word written by the host** (item 3): one more command — the word in DATA and PARITY is written to the word that
+  WORD names. So the host can lay a few hundred words over a filled content, which no rule in the design has to know.
+- The eight register offsets, as before. The image may write five of them, COMMAND, WORD, DATA and PARITY among them:
+  **the image is meant to stay** (`0276edae…`); if it cannot, the owner hears of it first.
+
+### How the halves are found
+
+The places are known, so this is shorter than BRAM.1 and BRAM.2.
+
+- **The candidates** (three runs): all of block type 1 as loaded, under zero and under one. Said beforehand: (1) the
+  bits that follow are the 2,211,840 places of the table of BRAM.2, none more, none fewer, none inverted, and the reads
+  leave the memories alone. (2) **Other places, or fewer**: told, and a halt — then two memories of 18 Kb do not lie
+  where one of 36 Kb does, and what follows is the owner's.
+- **The digits** (eleven runs): the 768 frames under d0 to d21. (3) Every place spells the number of a cell and every
+  cell is spelled once: the table of `bram_b`. (4) A place that spells no cell, or a cell spelled twice or not at all:
+  no table there, a halt.
+- **No words** — section 6 has that, and this is why it holds. BRAM.2 needed the words against places that are sums
+  of cells; it found none in block type 1, and (1) says the candidates are the places already shown to be one cell
+  each. A sum would have to stand at a place that was a cell under `bram_a`, and it would then spell a number that
+  another place spells or that no cell has, which (4) halts on.
+- **Confirmed** (three runs): all of block type 1 under a word content the table was not made from, and the frames
+  stored as loaded, each held to the committed table — as BRAM.3. The second says that what `INIT` loads into a half
+  lies where what the design writes does.
+- **What comes out**: for each of the 2,211,840 places, the cell of the 36-bit view (`bram_a`) and the cell of the
+  18-bit view (`bram_b`); so which two halves share the places of which site, and how a word of 36 bits is laid over
+  two words of 18. Whether that is one rule for all sixty sites is looked at when it is in; every site is measured, so
+  no rule has to speak for a site. **A prediction** of how a site parts is stored before the bitstream goes to the
+  card, as before: a guess of mine, which goes into no program.
+
+### The widths
+
+Under every content of the steps above the second check runs before and after the frames, and the host asks its words
+through port B. (5) Nothing differs: on this device the words of widths 1, 2, 4 and 9 lie in the words of 18 as the
+rule says. (6) Something differs, with the bench clean: the device is not the model; told, and it fails the run. The
+frames add one thing: the places of the cells are found with port B at four widths, and whether they depend on it is
+then seen.
+
+**This is the part to drop first** if the building tangles: it is the one question here that a document already
+answers, and no other part leans on it.
+
+### The outputs (items 1 and 2)
+
+Under a word content, nothing enabled, as in BRAM.1 to BRAM.3 — but the reads of a state are of one part alone:
+
+- columns 0 and 1 of a row, which hold no memory; one column with memories, in one row; frames of block type 0. Which
+  halves' outputs moved is then read half by half, and the log says what each showed and when.
+- For a word an output showed, the host finds the addresses of that half that hold it; the table says in which frames
+  the cells of those addresses lie; the counter, read on both sides of the frames, places the event among the reads.
+- Then the sweep of BRAM.4, with the log: for each word found unlike, the half, the address asked and the word got.
+
+Said beforehand, as guesses resting on sections 15 to 21 and on nothing else: the outputs that move are those of the
+memories whose frames are read, and of no other; reads of columns 0 and 1 and of block type 0 move none; what a moved
+output shows is a word of its own memory whose cells lie in a frame of that read; and the words the sweep finds unlike
+are of that kind. Each can be wrong, none halts. Three or four runs.
+
+### The other side of bit 5 (item 3)
+
+By the map of S5 a frame of a column with memories has the number `0x3c0` when its memories are all zero, and a read
+of it raises the bit. **A reckoning of mine on the table of BRAM.2 and the map, read by no program**: each of the 2,880
+places of a cell in a frame has a column of the map; the 2,880 columns are all different and each has an odd count of
+ones. `0x3c0` has four, so no one cell gives it, and two can: 1,168 pairs of places do. In every one of the 768 frames,
+224 of those pairs are two bits of one word of one memory. So in the 36-bit view **768 words of two bits each, one for
+each frame, over a content of zero, give every frame the check its content gives**; the map then says that no read of
+those frames raises the bit.
+
+In `bram_b` the same is reckoned from its own table once that is committed, and the host writes the words. Three
+states, the prediction for every read committed before the run:
+
+- `q`: that content. The map says the bit shows after no read.
+- `q` with one cell more in some frames: it shows after the reads of those frames and after no other.
+- zero: it shows after every read.
+
+Either answer is a result. If the bit shows after the reads of `q`, the map of block type 0 does not hold on this side
+in block type 1, and that is what was not known. One or two runs.
+
+### The steps, and what they cost
+
+The names are the owner's; these go on from BRAM.4.
+
+| step | what | writes configuration memory | runs | board time, about |
+|---|---|---|---|---|
+| BRAM.5 | the host side: design, build, bench, twin, states, judge, chain; the prediction; `bram_b.bit` to the card, and item 5 of the list looked at while the card is in the reader | no | – | the card in a reader |
+| BRAM.6 | the candidates of `bram_b`: all of block type 1 as loaded, under zero and one | no | 3 | 22 min |
+| BRAM.7 | the digits: the frames with candidates under d0 to d21; the table | no | 11 | 85 min |
+| BRAM.8 | confirmed: all of block type 1 under a word content, and as loaded, held to the table | no | 3 | 15 min |
+| BRAM.9 | the outputs: reads of one part alone, and the sweep, with the log | no | 3 or 4 | 25 min |
+| BRAM.10 | bit 5: `q`, `q` with a cell more, zero | no | 1 or 2 | 15 min |
+
+About 22 runs and two and three quarter hours of board time. **No step writes configuration memory**: the host's
+words go through the design's port, as a fill does.
+
+- **To be built**: `pl/bram_b` (generator, register file, bench, build); the twin's model of it; states, lists, judge,
+  decoding and chains, made beside those of `bram_a` so that the lines of the older programs stay as they are where
+  that can be; tests and mutants. More than BRAM.0 was: the register file has three machines more.
+- **Mutants**: the new ones, and every one of a changed file but the older ones of a file only added to, judged by the
+  tool before a part goes on the board; how many, where and how long when the list is known.
+- **The repository**: the 30 runs of BRAM.1 to BRAM.4 are 154 MB in the tree, 120 MB of it the twenty of BRAM.2. Some 22 runs more are
+  about 110 MB, and **a second table of 8,847,360 bytes**.
+- **The card** had 206 MB free before the 30 runs; the design is one file of 2 MB. Looked at in the reader.
+
+### What it will not show
+
+- A half that a design does not use. UG473: such a block is "not initialized during configuration" and "cannot be read
+  back". `bram_b` uses every half, as `bram_a` used every site, so that no rule speaks for a half not measured; the
+  sentence stays untested (point 7).
+- Widths of 36 on a half and of 72 on a site (the simple dual-port forms), FIFOs, the primitive's error correction,
+  a cascade; the block RAM's own configuration bits.
+- What the ten places of bit 17 are (item 6); a second die (item 4); any cell from the write side (section 7).
+
+### For the owner
+
+1. **One design, `bram_b`: every half of every site as a `RAMB18E1`, the design writing the states.** *(Recommended.)*
+2. **Port A at 18 bits, the two parity bits among the cells; a cell's number in fields of 7, 10 and 5 digits.**
+   *(Recommended.)*
+3. **Found by candidates and digits, no words; confirmed by a word content and by the frames as loaded; the halts as
+   said above.** *(Recommended.)* *The other way:* the eighteen words of BRAM.2 as well — nine runs and 70 minutes more.
+   I see no claimant they would exclude that the count and the confirmation do not.
+4. **Other widths through port B — 1, 2, 4 and 9 in turn — checked by the design and by words the host asks.**
+   *(Recommended, and the first part to drop if the building tangles.)* *The other way:* not on the board; the rule is
+   named from UG473 and that is all.
+5. **Items 1 and 2 of the list in this design**: a bit for each half and port, a log of 64 events, states that read
+   one part alone, and the sweep with the log. *(Recommended.)* *The other way for item 1:* now, with `bram_a` as it
+   is on the card — one or two runs, sets and mutants of their own — but `bram_a` says only that some output moved, not
+   which. I would not do both.
+6. **Item 3 in this design**: a word written by the host; `q` reckoned from the table of `bram_b` and the map of S5;
+   the prediction committed first. *(Recommended.)* *The other way:* a second bitstream of `bram_a` that loads `q`
+   through `INIT` — a build and a file on the card for one question.
+7. **No half left unused** in this design; UG473's sentence on such a half stays untested and is named so.
+   *(Recommended.)* *The other way:* six halves left out, one in each column of each row — and then six halves are not
+   measured as halves.
+8. **The image is not changed**; if it has to be, the owner hears of it first. *(Recommended.)*
+9. **The names**: BRAM.5 to BRAM.10, the design `bram_b`, this file. The owner's.
+10. **Words for the board**: the card (in a reader); BRAM.6, its first run alone, committed and read; then, as the
+    owner chooses, a word for each step, or as on 2026-12-23: each step goes on where the one before has no halt, no
+    failed run and nothing unlike what was said beforehand.
+11. **Mutants** as in section 9, point 15. Where and at what cost when the list is known.
+12. **The raw runs stored as they are, and the second table in the repository** — 8,847,360 bytes, in the form of the
+    first. *(Recommended.)*
+13. **The prediction** — how a site parts into its halves, and which reads move which outputs — stored before the
+    bitstream goes to the card. *(Recommended.)*
+14. **Item 5 of the list**, the five result files of November, looked at read only when the card is in the reader
+    for `bram_b.bit`. *(Recommended.)*
+15. **Not in this step**: items 4, 6 and 7 of the list; the write side; the grader. The database's lines for block
+    RAM stay unopened, as section 22 has it.

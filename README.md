@@ -138,7 +138,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 2,753 tests. They take approximately 90 minutes.
+There are 2,754 tests. They take approximately 90 minutes.
 
 This command does the same tests in approximately 40 minutes. It uses eight copies of the repository, 10 GB of disk space and eight processor cores:
 
@@ -185,7 +185,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/s4_plan.md` is the plan for S4, the first write to the configuration memory. The owner agreed the plan on 2026-12-05. The first paragraphs tell you the status.
 - `docs/s5_plan.md` is the plan for S5, the ordinary LUTs. The owner agreed the plan on 2026-12-15. Section 11 gives the decision and tells what is built. Section 17 gives the result of the first step that writes. Section 20 gives the result of the second. Section 22 is the record of the step for the pins. Section 26 gives the grading. Section 27 tells how S5 closed.
 - `docs/roadmap.md` gives the sequence of the work that remains. The owner set it on 2026-12-19.
-- `docs/bram_plan.md` is the plan for the stage on block RAM, "BRAM". The owner agreed the plan on 2026-12-21. Section 10 gives the decision. Section 11 gives what is built: the host side (BRAM.0). Its bitstream was copied to the card on 2026-12-22 (section 14). The first run of BRAM.1 was made the same day and its chain halted on it: an output of a memory moved while the frames were read, with every cell held (section 15). The owner's decision on it and the host side built for it are in section 16: such an output is told and fails nothing, and BRAM.1 is made again with a fourth state, the memories' clock stopped. Its first run passed on 2026-12-23 (section 17): an output moves with the clock stopped too. The other three runs of BRAM.1 have not been made.
+- `docs/bram_plan.md` is the plan for the stage on block RAM, "BRAM". The owner agreed the plan on 2026-12-21. Section 10 gives the decision. Section 11 gives what is built: the host side (BRAM.0). Its bitstream was copied to the card on 2026-12-22 (section 14). The first run of BRAM.1 was made the same day and its chain halted on it: an output of a memory moved while the frames were read, with every cell held (section 15). The owner's decision on it and the host side built for it are in section 16: such an output is told and fails nothing, and BRAM.1 is made again with a fourth state, the memories' clock stopped. Its four runs passed on 2026-12-23 and its chain is complete (section 17): 2,211,840 bits of block type 1 follow the content, as many as the design has cells, in 768 frames; an output moves with the clock stopped too, and the frames read the same. BRAM.2 to BRAM.4 have not been on a board; what is said of bit 5 before BRAM.2 is in section 18.
 - `census/README.md` describes the census.
 
 The plans are in time sequence. A later section can correct an earlier section.

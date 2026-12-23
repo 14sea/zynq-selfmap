@@ -2,13 +2,17 @@
 5 and 11. Nothing here touches a board."""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
@@ -429,32 +433,50 @@ class Chains(unittest.TestCase):
 
     # ------------------------------------------------------------------------------------------ the program at the prompt
     def test_looking_writes_nothing_and_touches_no_board(self) -> None:
-        """Over what is stored of the steps now: BRAM.1 has runs since 2026-12-23, the steps after it none. Looking
-        says where each chain stands and leaves every file as it is."""
+        """Over what is stored of the steps, whatever that is today: looking says where each chain stands, counts the
+        runs that are there, and leaves every file as it is. BRAM.1 is stored whole since 2026-12-23."""
         M.prepared()
         def held() -> dict:
             return {str(p): (p.read_bytes() if p.is_file() else None) for d in C.DIRS.values() if d.exists() for p in sorted(d.rglob("*"))}
         was = held()
-        self.assertEqual([d.exists() for d in C.DIRS.values()][1:], [False, False, False], "no run of a step after BRAM.1 is stored: this test is for the time before")
-        stored = len([p for p in C.DIRS[1].glob("run[0-9][0-9]") if p.is_dir()]) if C.DIRS[1].exists() else 0
-        self.assertLess(stored, 4, "BRAM.1 is not complete: this test is for the time before")
         first = ROOT / "evidence" / "bram_1_17A6"                       # the run of 2026-12-22, of BRAM.1 as it was first planned: stored, and no directory of a chain
         self.assertTrue((first / "run00" / "result.bin").is_file() and first not in C.DIRS.values())
         env = dict(os.environ, SELFMAP_NO_BOARD="1")
-        for step, last in ((1, f"{stored} run(s) stored of 4; the chain: go on"), (2, "0 run(s) stored of None; the chain: waits"), (4, "0 run(s) stored of None; the chain: waits")):
+        said = {}
+        for step in st.STEPS:
             r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), str(step)], capture_output=True, text=True, env=env)
-            self.assertEqual((r.stdout.strip().splitlines()[-1], r.returncode), (last, 0 if step == 1 else 1), r.stderr[-300:])
-        self.assertEqual(held(), was)
-        r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), "2", "--go"], capture_output=True, text=True, env=env)
-        self.assertEqual((r.returncode, r.stdout.strip().splitlines()[-1][:22]), (1, "HELD: no run of step 2"))
+            last = r.stdout.strip().splitlines()[-1]
+            m = re.fullmatch(r"(\d+) run\(s\) stored of (\d+|None); the chain: (go on|complete|waits|halted)", last)
+            self.assertTrue(m, last + r.stderr[-300:])
+            there = len([p for p in C.DIRS[step].glob("run[0-9][0-9]") if p.is_dir()]) if C.DIRS[step].exists() else 0
+            self.assertEqual((int(m[1]), r.returncode), (there, 0 if m[3] in ("complete", "go on") else 1), last)
+            self.assertNotEqual(m[3], "halted", f"no chain of the stage halted: {last}")
+            said[step] = m.groups()
+        self.assertEqual(said[1], ("4", "4", "complete"))
+        self.assertEqual(said[2][1], "20", "what BRAM.1 found gives step 2 twenty runs")
         self.assertEqual(held(), was)
         r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), "1", "--dir", str(first)], capture_output=True, text=True, env=env)
         self.assertEqual((r.returncode, r.stdout.strip().splitlines()[-1]), (1, "0 run(s) stored of 4; the chain: halted"), "the first plan's directory is none a chain can go on in")
         self.assertIn("runs are stored and the sets they were made with are not kept beside them", r.stdout)
+        self.assertEqual(held(), was)
+
+    def test_no_run_of_a_step_is_begun_where_the_step_before_does_not_stand(self) -> None:
+        """Asked to go with nothing stored of the step before: held, in one line, and neither a board nor a file touched.
+        Over directories of its own, not the stored ones — there a chain asked to go would go."""
+        M.prepared()
+        base = Path(scratch_dirs.mkdtemp(prefix="smchainbram_"))
+        def no_board(root):
+            raise AssertionError("a board was asked for")
+        out = io.StringIO()
+        with mock.patch.dict(C.DIRS, {s: base / f"step{s}" for s in st.STEPS}), mock.patch.object(C, "board_runner", no_board), \
+                mock.patch.object(sys, "argv", ["bram_chain.py", "2", "--go"]), contextlib.redirect_stdout(out):
+            rc = C.main()
+        self.assertEqual((rc, out.getvalue().strip().splitlines()[-1][:22], sorted(base.rglob("*"))), (1, "HELD: no run of step 2", []))
         self.assertEqual(C.arguments("bram_1b_0", Path("x")), ["--stage", "bram_1b_0", "--out", "x"])
         self.assertEqual(C.refusal("bram_1b_0", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"), "")
-        self.assertIn("the run script refuses the run (REFUSED: bram_2_00 is run over what the part before it found",
-                      C.refusal("bram_2_00", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"))
+        self.assertEqual(C.refusal("bram_2_00", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"), "", "BRAM.1 is stored: step 2 has its runs")
+        self.assertEqual(C.refusal("bram_2_39", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run39"),
+                         "the run script refuses the run (REFUSED: BRAM.2 has 20 runs, 0 to 19; 39 is none of them)")
         k = C.known_of_the_device()
         self.assertEqual((k["name"], "bram_run" in k, k["ctl0_in_s2_2"], "census" in k), ("bram_a", False, "0x00000501", True))
 

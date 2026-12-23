@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, and the first run of BRAM.1 as it is made again, which passed: section 17**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, and the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -752,5 +752,84 @@ columns 0 to 2 of the top row, 384 frames a state.
 
 The tests that count stored runs count this one; the chain's test at the prompt takes what is stored now.
 
-**Open, for the owner's word**: the three runs that complete BRAM.1 (`bram_1b_1` to `bram_1b_3`, about 20 minutes).
-BRAM.2 has a word of its own, after the section on bit 5 for its reads is set down from what BRAM.1 stores.
+**The owner, 2026-12-23, after run 0**: the other three runs if nothing is wrong; then BRAM.2 once BRAM.1 is seen to
+be right; and in the same way BRAM.3 and BRAM.4 — "if there is a problem we talk it over". So each step goes on where
+the one before it has no halt, no failed run and nothing unlike what was said beforehand, and stops for the owner
+where it has. That word is for the board up to BRAM.4; it is none for a push, for the grader, or for the stages after.
+
+**Runs 1 to 3** (`bram_1b_1` to `bram_1b_3`), 08:31:51Z to 08:50:30Z, by one driver: a run, then that run committed
+as stored, then the next (`17fbb7d`, `aedc24e`, `c2eeee2`); it was to stop where the chain did not say "go on" with a
+zero exit, and it did not have to. **All three PASS by the run script and by the judge; after the fourth the chain
+says "complete" and wrote `candidates.json`.**
+
+- Each run is whole: no anomaly, return code 0, the board's crc32 on the card and as pulled; CTL0 `0x00000501`. In run
+  2 one piece of 125 came over the console with another crc32 than the board's and was pulled again, as the run script
+  does; the result is the board's.
+- In every state of every run the checks of the cells are as before the frames: **the reads left the memories alone.**
+- **An output moved as loaded and as loaded with the clock stopped in four runs of four, and under `zero` and `one` in
+  none of four** — (a) and (b) of section 16. The first and third runs read the columns 0 to 2 of a row, the second and
+  fourth its columns 3 and 4: every run reads a column with memories.
+- **With the clock stopped the frames are the frames read with it going: none of 1,280 differs** — (d) of section 16.
+
+**What the chain closed with** (`evidence/bram_1b_17A6/candidates.json`):
+
+- Outcome 3 of section 3: **2,211,840 candidates, as many as the design has cells, none more**; none inverted.
+- They are in 768 of the 1,280 frames, 2,880 in each, at the same 2,880 places of the frame in all 768: columns 2, 3 and 4
+  of both rows, 368,640 a column. Columns 0 and 1 have none. These are the frames the prediction of section 11 names.
+- A frame has candidates in every word but word 50: all 32 bits of 80 words and 16 bits of 20.
+- No bit that is no candidate moves between the contents. Ten places of each of the 768 frames read one throughout
+  and are no candidates: bit 17 of words 4, 14, 24, 34, 44, 55, 65, 75, 85 and 95 — the ten words of `0x00020000`.
+- **Step 2 has twenty runs**, as section 11 reckoned.
+
+**Tests**, for what is stored now: the two written for the time before BRAM.1 was stored say what holds since — the
+run script gives step 2 its runs, and refuses a set where the file is not there or the step has no such run; looking
+at the four chains counts what is there and changes no file. One test is new: a chain asked to go where the step
+before does not stand is held, over directories of its own. The suite has 2,754 tests. No program changed.
+
+**Open**: BRAM.2, after section 18.
+
+## 18. Bit 5 in the reads of BRAM.2: what is said before them (2026-12-23; the host alone)
+
+Set down from what BRAM.1 stored and from the map of the check bits that S5 solved in block type 0
+(`host/check_word.py`), before any run of BRAM.2 — as section 3 has it. Nothing here is read by a program.
+
+**What BRAM.1 stored, held to the map** (`python3 -B host/bram_bit5.py runs evidence/bram_1b_17A6`; it prints, and
+stores nothing): 1,720 reads of block type 1 in the four runs. The map says something of every one. **1,032 reads the
+map says raise the bit, and it showed after each; 688 it says do not, and it showed after none; no read is against
+the map.** The 1,032 are the reads of columns 2 to 4, the 688 those of columns 0 and 1, in each of the four states.
+Section 11 had this for one content, the carrier's; here it is three more: as loaded with the memories, all zero, all
+one.
+
+**What the map gives for the frames, content by content.** By the map a frame has a number of 13 bits, zero where its
+check (bits 0 to 12 of word 50) is what its content gives; a read raises the bit where a frame of it has another.
+
+- The 512 frames without candidates: zero, in every state.
+- The 768 with candidates, all zero or all one: `0x3c0`, in all 768 and under both. `0x3c0` is what the map gives for
+  the ten places that read one throughout. That all one gives the same is the map's doing: over the candidates of any
+  one word of a frame, what the map gives for the places cancels out.
+- The 768 as loaded: 736 different numbers, none zero.
+- Every one of the 2,880 places of a candidate has a column of the map; none is a place of the check itself; the
+  columns of the candidates span all 13 bits. So a content could give any number, zero among them.
+
+**What I say of BRAM.2** — twenty runs, each 129 reads under four contents: 10,320 reads, all of frames with
+candidates, two or three frames a read.
+
+1. **The map says something of every read.** It could not only where one of the eleven places of word 50 that the map has no
+   column for read one, and in BRAM.1 none did.
+2. **At every read the bit shows where the map says and not where it does not**: 10,320 of 10,320 in "said and shown"
+   or "said not and not shown", none in the other four classes. This is the question the plan asks: whether the map of
+   block type 0 holds in block type 1 under contents it was not solved from.
+3. **The bit shows after every one of the 10,320 reads.** For it not to, every frame of a read would need a content
+   whose cells give exactly `0x3c0` by the map. Were a frame's content chance, that is one frame in 8,192, and a read
+   has two or three. The contents are not chance — digits of the cell's number and words — and where a cell is in a
+   frame is what the step finds, so I cannot reckon it; this is a guess from the count. A content that sets whole words
+   of a frame gives `0x3c0` again and shows.
+
+**What it does not ask.** If 3 holds, BRAM.2 puts only the one side to the map — "said and shown". The other side in
+block type 1 stays what it is now: the all-zero frames of columns 0 and 1 (688 reads here, and the walks of S1b.4),
+which BRAM.2 does not read. A read of BRAM.2 after which the bit does not show would be the first of that side with
+content, and worth more than the 10,319 others; none is expected.
+
+A read against the map halts nothing: the bit is recorded at every read and judged by no program of the chain. It is
+looked at when the step is stored, by the command above over `evidence/bram_2_17A6`, and said in the section on the
+step.

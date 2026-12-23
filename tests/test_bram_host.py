@@ -7,6 +7,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
@@ -322,10 +323,13 @@ class States(unittest.TestCase):
         with self.assertRaises(ValueError) as e:
             s1a_run.with_plan("bram_1b_1", again, 0)
         self.assertEqual(str(e.exception), "run 1 of BRAM.1b is one run")
-        self.assertFalse(st.CANDIDATES.exists(), "BRAM.1 has not been run: this test is for the time before it")
-        with self.assertRaises(ValueError) as e:
-            s1a_run.known_for("bram_2_00")
-        self.assertIn("that is not stored (evidence/bram_1b_17A6/candidates.json)", str(e.exception))
+        self.assertEqual((s1a_run.STAGES["bram_2_00"]["candidates"], s1a_run.STAGES["bram_4_0"]["candidates"], "candidates" in s1a_run.STAGES["bram_3_0"]),
+                         (st.CANDIDATES, st.CANDIDATES, False), "steps 2 and 4 read over what BRAM.1 found, where its chain wrote it")
+        with mock.patch.dict(s1a_run.STAGES["bram_2_00"], {"candidates": st.CANDIDATES.with_name("not_there.json")}):    # as it was until BRAM.1 was stored
+            with self.assertRaises(ValueError) as e:
+                s1a_run.known_for("bram_2_00")
+        self.assertIn("that is not stored (evidence/bram_1b_17A6/not_there.json)", str(e.exception))
+        self.assertEqual(s1a_run.known_for("bram_2_00")["bram_run"], "run 0 of BRAM.2", "BRAM.1 is stored since 2026-12-23")
         self.assertEqual(s1a_run.known_for("bram_3_2")["bram_run"], "run 2 of BRAM.3")
 
 

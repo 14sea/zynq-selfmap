@@ -54,6 +54,59 @@
     "w1, in use": 129
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run01",
+   "set": "bram_4_1",
+   "kind": "run 1 of BRAM.4",
+   "problems": [],
+   "result_sha256": "36d5b3b710cfddcfe604f932e3d42e330a50c37727ce3eafe8907cef788e0c52",
+   "judge": "PASS",
+   "states": [
+    "w1, in use"
+   ],
+   "reads": 129,
+   "frames": 384,
+   "first": "0x00c00100",
+   "last": "0x00c0027f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "w1, in use",
+      "content": "w1",
+      "in_use": true,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x702ac1cd",
+       "0x7104f029"
+      ],
+      "passes_of_the_sweep": 59,
+      "the_sweep_found_unlike": 84,
+      "signature_of_the_last_pass": "0x315848b2",
+      "the_last_pass_is_the_content": true,
+      "state_after_the_sweep": 4
+     }
+    ],
+    "left_alone_by_the_reads": null,
+    "in_use": {
+     "passes": 59,
+     "found_unlike": 84,
+     "what_the_memories_hold_afterwards_is_the_content": true
+    }
+   },
+   "bit_5_shown_after_reads": {
+    "w1, in use": 129
+   },
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -62,7 +115,44 @@
   "image_from": "kept with the runs",
   "design_sha256": "95b93a940f93c1f56de8af5bed73424b64060f01bcf36d66247835b11f3e62a7"
  },
- "state": "go on",
- "next_run": 1,
- "next_set": "bram_4_1"
+ "closing": {
+  "problems": [],
+  "outcome": "the design found 173 word(s) unlike the content while the frames were read",
+  "passes_of_the_design_over_its_memories": 117,
+  "words_the_design_found_unlike": 173,
+  "the_memories_held_the_content_afterwards": true,
+  "by_run": {
+   "run00": {
+    "passes": 58,
+    "found_unlike": 89,
+    "what_the_memories_hold_afterwards_is_the_content": true
+   },
+   "run01": {
+    "passes": 59,
+    "found_unlike": 84,
+    "what_the_memories_hold_afterwards_is_the_content": true
+   }
+  },
+  "frames_held_to_the_table": {
+   "content": "w1",
+   "cells": 2211840,
+   "as_the_table_says": 2211840,
+   "wrong": 0,
+   "not_read": 0,
+   "wrong_first": [],
+   "not_read_first": [],
+   "holds": true
+  },
+  "bit_5_shown_after_reads": {
+   "w1, in use": 258
+  },
+  "the_reads_left_the_memories_alone": null,
+  "an_output_moved": {
+   "w1, in use": {
+    "runs": 0,
+    "of": 2
+   }
+  }
+ },
+ "state": "complete"
 }

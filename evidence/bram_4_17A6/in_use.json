@@ -1,0 +1,61 @@
+{
+ "schema": "bram_4_in_use",
+ "schema_version": 1,
+ "label": "half-open",
+ "design": "bram_a",
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_4_0",
+   "states": [
+    "w1, in use"
+   ],
+   "result_sha256": "32df1cb707d9366c2f45c964c601698ee84af5036d1a8103776bb9cd0a93c2d2"
+  },
+  {
+   "dir": "run01",
+   "set": "bram_4_1",
+   "states": [
+    "w1, in use"
+   ],
+   "result_sha256": "36d5b3b710cfddcfe604f932e3d42e330a50c37727ce3eafe8907cef788e0c52"
+  }
+ ],
+ "outcome": "the design found 173 word(s) unlike the content while the frames were read",
+ "the_reads_left_the_memories_alone": null,
+ "an_output_moved": {
+  "w1, in use": {
+   "runs": 0,
+   "of": 2
+  }
+ },
+ "bit_5_shown_after_reads": {
+  "w1, in use": 258
+ },
+ "what": "one content read while the design read its own memories over and over and held every word to the content (docs/bram_plan.md, section 5): what the design counted, and the frames of that time held to the table.",
+ "passes_of_the_design_over_its_memories": 117,
+ "words_the_design_found_unlike": 173,
+ "the_memories_held_the_content_afterwards": true,
+ "by_run": {
+  "run00": {
+   "passes": 58,
+   "found_unlike": 89,
+   "what_the_memories_hold_afterwards_is_the_content": true
+  },
+  "run01": {
+   "passes": 59,
+   "found_unlike": 84,
+   "what_the_memories_hold_afterwards_is_the_content": true
+  }
+ },
+ "frames_held_to_the_table": {
+  "content": "w1",
+  "cells": 2211840,
+  "as_the_table_says": 2211840,
+  "wrong": 0,
+  "not_read": 0,
+  "wrong_first": [],
+  "not_read_first": [],
+  "holds": true
+ }
+}

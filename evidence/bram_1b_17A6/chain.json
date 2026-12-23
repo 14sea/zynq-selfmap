@@ -355,6 +355,124 @@
     "one": 43
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run03",
+   "set": "bram_1b_3",
+   "kind": "run 3 of BRAM.1b",
+   "problems": [],
+   "result_sha256": "1c817a91cb484e400c3bb5283b70b57434b2877c3099562440ba1f339482f7ce",
+   "judge": "PASS",
+   "states": [
+    "as loaded",
+    "as loaded, the clock stopped",
+    "zero",
+    "one"
+   ],
+   "reads": 86,
+   "frames": 1024,
+   "first": "0x00c00180",
+   "last": "0x00c0027f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "as loaded",
+      "content": "w0",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x743b34bc",
+       "0x74cbfac5"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "as loaded, the clock stopped",
+      "content": "w0",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x74dd89d8",
+       "0x756e4c7c"
+      ],
+      "an_output_moved": {
+       "the state, the clock stopped": true,
+       "the state": true
+      }
+     },
+     {
+      "name": "zero",
+      "content": "zero",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x75839d9f",
+       "0x7614629f"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "one",
+      "content": "one",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x7629b239",
+       "0x76ba7624"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [
+     "as loaded",
+     "as loaded, the clock stopped"
+    ]
+   },
+   "bit_5_shown_after_reads": {
+    "as loaded": 86,
+    "as loaded, the clock stopped": 86,
+    "zero": 86,
+    "one": 86
+   },
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -363,7 +481,107 @@
   "image_from": "kept with the runs",
   "design_sha256": "95b93a940f93c1f56de8af5bed73424b64060f01bcf36d66247835b11f3e62a7"
  },
- "state": "go on",
- "next_run": 3,
- "next_set": "bram_1b_3"
+ "closing": {
+  "problems": [],
+  "outcome": "3: as many candidates as the design has cells (2211840), or more: 0 more",
+  "candidates": 2211840,
+  "candidates_inverted": 0,
+  "cells_in_the_design": 2211840,
+  "frames_read": 1280,
+  "runs_of_step_2": 20,
+  "as_loaded_with_the_clock_stopped": {
+   "frames": 1280,
+   "frames_unlike_those_read_with_the_clock_going": 0,
+   "the_first": []
+  },
+  "columns": [
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 2,
+    "candidates": 368640
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 3,
+    "candidates": 368640
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 4,
+    "candidates": 368640
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 2,
+    "candidates": 368640
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 3,
+    "candidates": 368640
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 4,
+    "candidates": 368640
+   }
+  ],
+  "what_else_the_frames_hold": {
+   "contents": [
+    "as loaded",
+    "one",
+    "zero"
+   ],
+   "frames": 1280,
+   "bits_that_move_and_are_no_candidates": 0,
+   "frames_with_such": 0,
+   "the_first": [],
+   "bits_that_are_no_candidates_and_read_one_throughout": 7680,
+   "places_of_a_frame_with_such": 10,
+   "in_how_many_frames_by_place": {
+    "word 4, bit 17": 768,
+    "word 14, bit 17": 768,
+    "word 24, bit 17": 768,
+    "word 34, bit 17": 768,
+    "word 44, bit 17": 768,
+    "word 55, bit 17": 768,
+    "word 65, bit 17": 768,
+    "word 75, bit 17": 768,
+    "word 85, bit 17": 768,
+    "word 95, bit 17": 768
+   }
+  },
+  "bit_5_shown_after_reads": {
+   "as loaded": 258,
+   "as loaded, the clock stopped": 258,
+   "zero": 258,
+   "one": 258
+  },
+  "the_reads_left_the_memories_alone": true,
+  "an_output_moved": {
+   "as loaded": {
+    "runs": 4,
+    "of": 4
+   },
+   "as loaded, the clock stopped": {
+    "runs": 4,
+    "of": 4
+   },
+   "zero": {
+    "runs": 0,
+    "of": 4
+   },
+   "one": {
+    "runs": 0,
+    "of": 4
+   }
+  }
+ },
+ "state": "complete"
 }

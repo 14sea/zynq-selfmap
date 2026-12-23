@@ -1,0 +1,915 @@
+{
+ "schema": "probe_design",
+ "schema_version": 1,
+ "name": "bram_b",
+ "what": "the second probe design of the stage BRAM (docs/bram_plan.md, sections 23 and 24): a block RAM of 18 Kb at every site the part has for one, behind eight registers on M_AXI_GP0, with a machine that fills them with a named content and checks them against one through either port, a record of the outputs that moved, and a word the host can write",
+ "base": "0x40000000",
+ "id": "0x42524231",
+ "registers": {
+  "ID": {
+   "offset": "0x00",
+   "read": "the fixed word",
+   "write": "ignored"
+  },
+  "COMMAND": {
+   "offset": "0x04",
+   "read": "bits 15..0 as last written; bit 16: the sweep is going",
+   "write": "bits 5..0 a content, or which word OTHER shows; bits 7..6 which word of a log entry; bits 11..8: 1 fill every memory with the content, 2 check every memory against it through port A, 3 begin the sweep against it, 4 end the sweep at the end of its pass, 5 forget what moved (the record and the log are emptied), 6 check every memory against it through port B, 7 write the word in DATA and PARITY to the word WORD names; bits 14..12 what OTHER shows; bit 15: the clock of the memories is stopped. While a fill, a check or a single word goes on no transfer is taken"
+  },
+  "COUNT": {
+   "offset": "0x08",
+   "read": "a counter of FCLK0, free running",
+   "write": "ignored"
+  },
+  "WORD": {
+   "offset": "0x0c",
+   "read": "as last written",
+   "write": "bits 9..0 an address, bits 22..16 a half: that word of that memory is read once through port A; with bit 31, through port B: the word of port B that holds data bit (bits 15..12) of it"
+  },
+  "DATA": {
+   "offset": "0x10",
+   "read": "the data bits of the word last read through WORD: 16 of port A, or as many as port B has",
+   "write": "bits 15..0: the data bits of the word command 7 writes"
+  },
+  "PARITY": {
+   "offset": "0x14",
+   "read": "its parity bits: 2 of port A; 1 of port B at 9 bits, none at the other widths",
+   "write": "bits 1..0: the parity bits of the word command 7 writes"
+  },
+  "SIGNATURE": {
+   "offset": "0x18",
+   "read": "of the last check, or of the last whole pass of the sweep: over every word read, half 0 address 0 first, s <- rotl(s, 5) + data + parity, from 0; through port B over its words, the parity bit of a word of 9 as its bit 8",
+   "write": "ignored"
+  },
+  "OTHER": {
+   "offset": "0x1c",
+   "read": "by bits 14..12 of COMMAND: 0 the words that differed; 1 the whole passes of the sweep; 2 bit 0 an output moved while no memory was enabled, bit 1 the memories' clock is stopped, bit 2 the 57 bits of DNA_PORT are in; 3 bits 31..0 of those 57; 4 bits 56..32 of them; 5 the record, by bits 5..0 of COMMAND: 0 the events, 1 to 4 a bit for each half whose port A moved, 5 to 8 the same of port B, 9 the entries the log holds; 6 the log: entry (bits 5..0), word (bits 7..6): 0 COUNT at the event, 1 bit 31 the kind (1: found unlike by the sweep), bit 30 port B moved, bit 29 port A moved, bits 16..10 the half, bits 9..0 the address the sweep asked, 2 bits 17..0 what port A showed or the word the sweep got, bits 26..18 what port B showed",
+   "write": "ignored"
+  }
+ },
+ "do": {
+  "fill": 1,
+  "check": 2,
+  "sweep": 3,
+  "end": 4,
+  "forget": 5,
+  "check_b": 6,
+  "put": 7
+ },
+ "show": {
+  "differed": 0,
+  "passes": 1,
+  "state": 2,
+  "dna_low": 3,
+  "dna_high": 4,
+  "record": 5,
+  "log": 6
+ },
+ "record": {
+  "events": 0,
+  "moved_a": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "moved_b": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "logged": 9,
+  "log_entries": 64,
+  "log_words": {
+   "count": 0,
+   "what": 1,
+   "value": 2
+  }
+ },
+ "ram": {
+  "primitive": "RAMB18E1",
+  "port": "A, 18 bits wide, for the machine; B, read only, of the width `width_b` names",
+  "words": 1024,
+  "width": 18,
+  "data_bits": 16,
+  "cell_number": "half << 15 | address << 5 | bit: 22 binary digits",
+  "digits": {
+   "bit": 5,
+   "address": 10,
+   "half": 7
+  },
+  "contents": {
+   "zero": 0,
+   "one": 1,
+   "d0": 2,
+   "d1": 3,
+   "d2": 4,
+   "d3": 5,
+   "d4": 6,
+   "d5": 7,
+   "d6": 8,
+   "d7": 9,
+   "d8": 10,
+   "d9": 11,
+   "d10": 12,
+   "d11": 13,
+   "d12": 14,
+   "d13": 15,
+   "d14": 16,
+   "d15": 17,
+   "d16": 18,
+   "d17": 19,
+   "d18": 20,
+   "d19": 21,
+   "d20": 22,
+   "d21": 23,
+   "w0": 24,
+   "w1": 25,
+   "w2": 26,
+   "w3": 27,
+   "w4": 28,
+   "w5": 29,
+   "w6": 30,
+   "w7": 31,
+   "w8": 32,
+   "w9": 33,
+   "w10": 34,
+   "w11": 35,
+   "w12": 36,
+   "w13": 37,
+   "w14": 38,
+   "w15": 39,
+   "w16": 40,
+   "w17": 41,
+   "w18": 42,
+   "w19": 43
+  },
+  "arithmetic": {
+   "what": "word_of(m, half, address) of pl/bram_b/bram_b_regs.v and of pl/bram_b/make_bram_b.py: content 24 + m",
+   "seed": "0x9e3779b97",
+   "rounds": [
+    {
+     "turn": 7,
+     "down": 11,
+     "add": "0x7f4a7c159"
+    },
+    {
+     "turn": 13,
+     "down": 17,
+     "add": "0xbf58476d1"
+    },
+    {
+     "turn": 19,
+     "down": 9,
+     "add": "0x1ce4e5b94"
+    },
+    {
+     "turn": 5,
+     "down": 15,
+     "add": "0x94d049bb1"
+    }
+   ],
+   "fold": "the low 18 bits of the 36 and the high 18, added without carry"
+  },
+  "loaded_with": "w0, content 24, through the primitive's INIT and INITP values",
+  "width_b": {
+   "by": "the half's number modulo 4",
+   "widths": [
+    1,
+    2,
+    4,
+    9
+   ],
+   "rule": "the word of port B at (address, t) holds, from its bit 0 up, the data bits of the word of port A at that address from bit t - t % width on; at 9 bits, eight data bits from bit t - t % 8 on and parity bit t / 8 (UG473, port aspect ratios)"
+  },
+  "edges_a_word": 4,
+  "halves": [
+   {
+    "half": 0,
+    "name": "RAMB18_X0Y0",
+    "cell": "regs/at[0].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 1,
+    "name": "RAMB18_X0Y1",
+    "cell": "regs/at[1].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 2,
+    "name": "RAMB18_X0Y2",
+    "cell": "regs/at[2].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 3,
+    "name": "RAMB18_X0Y3",
+    "cell": "regs/at[3].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 4,
+    "name": "RAMB18_X0Y4",
+    "cell": "regs/at[4].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 5,
+    "name": "RAMB18_X0Y5",
+    "cell": "regs/at[5].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 6,
+    "name": "RAMB18_X0Y6",
+    "cell": "regs/at[6].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 7,
+    "name": "RAMB18_X0Y7",
+    "cell": "regs/at[7].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 8,
+    "name": "RAMB18_X0Y8",
+    "cell": "regs/at[8].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 9,
+    "name": "RAMB18_X0Y9",
+    "cell": "regs/at[9].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 10,
+    "name": "RAMB18_X0Y10",
+    "cell": "regs/at[10].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 11,
+    "name": "RAMB18_X0Y11",
+    "cell": "regs/at[11].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 12,
+    "name": "RAMB18_X0Y12",
+    "cell": "regs/at[12].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 13,
+    "name": "RAMB18_X0Y13",
+    "cell": "regs/at[13].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 14,
+    "name": "RAMB18_X0Y14",
+    "cell": "regs/at[14].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 15,
+    "name": "RAMB18_X0Y15",
+    "cell": "regs/at[15].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 16,
+    "name": "RAMB18_X0Y16",
+    "cell": "regs/at[16].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 17,
+    "name": "RAMB18_X0Y17",
+    "cell": "regs/at[17].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 18,
+    "name": "RAMB18_X0Y18",
+    "cell": "regs/at[18].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 19,
+    "name": "RAMB18_X0Y19",
+    "cell": "regs/at[19].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 20,
+    "name": "RAMB18_X0Y20",
+    "cell": "regs/at[20].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 21,
+    "name": "RAMB18_X0Y21",
+    "cell": "regs/at[21].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 22,
+    "name": "RAMB18_X0Y22",
+    "cell": "regs/at[22].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 23,
+    "name": "RAMB18_X0Y23",
+    "cell": "regs/at[23].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 24,
+    "name": "RAMB18_X0Y24",
+    "cell": "regs/at[24].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 25,
+    "name": "RAMB18_X0Y25",
+    "cell": "regs/at[25].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 26,
+    "name": "RAMB18_X0Y26",
+    "cell": "regs/at[26].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 27,
+    "name": "RAMB18_X0Y27",
+    "cell": "regs/at[27].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 28,
+    "name": "RAMB18_X0Y28",
+    "cell": "regs/at[28].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 29,
+    "name": "RAMB18_X0Y29",
+    "cell": "regs/at[29].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 30,
+    "name": "RAMB18_X0Y30",
+    "cell": "regs/at[30].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 31,
+    "name": "RAMB18_X0Y31",
+    "cell": "regs/at[31].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 32,
+    "name": "RAMB18_X0Y32",
+    "cell": "regs/at[32].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 33,
+    "name": "RAMB18_X0Y33",
+    "cell": "regs/at[33].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 34,
+    "name": "RAMB18_X0Y34",
+    "cell": "regs/at[34].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 35,
+    "name": "RAMB18_X0Y35",
+    "cell": "regs/at[35].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 36,
+    "name": "RAMB18_X0Y36",
+    "cell": "regs/at[36].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 37,
+    "name": "RAMB18_X0Y37",
+    "cell": "regs/at[37].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 38,
+    "name": "RAMB18_X0Y38",
+    "cell": "regs/at[38].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 39,
+    "name": "RAMB18_X0Y39",
+    "cell": "regs/at[39].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 40,
+    "name": "RAMB18_X1Y0",
+    "cell": "regs/at[40].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 41,
+    "name": "RAMB18_X1Y1",
+    "cell": "regs/at[41].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 42,
+    "name": "RAMB18_X1Y2",
+    "cell": "regs/at[42].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 43,
+    "name": "RAMB18_X1Y3",
+    "cell": "regs/at[43].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 44,
+    "name": "RAMB18_X1Y4",
+    "cell": "regs/at[44].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 45,
+    "name": "RAMB18_X1Y5",
+    "cell": "regs/at[45].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 46,
+    "name": "RAMB18_X1Y6",
+    "cell": "regs/at[46].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 47,
+    "name": "RAMB18_X1Y7",
+    "cell": "regs/at[47].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 48,
+    "name": "RAMB18_X1Y8",
+    "cell": "regs/at[48].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 49,
+    "name": "RAMB18_X1Y9",
+    "cell": "regs/at[49].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 50,
+    "name": "RAMB18_X1Y10",
+    "cell": "regs/at[50].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 51,
+    "name": "RAMB18_X1Y11",
+    "cell": "regs/at[51].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 52,
+    "name": "RAMB18_X1Y12",
+    "cell": "regs/at[52].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 53,
+    "name": "RAMB18_X1Y13",
+    "cell": "regs/at[53].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 54,
+    "name": "RAMB18_X1Y14",
+    "cell": "regs/at[54].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 55,
+    "name": "RAMB18_X1Y15",
+    "cell": "regs/at[55].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 56,
+    "name": "RAMB18_X1Y16",
+    "cell": "regs/at[56].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 57,
+    "name": "RAMB18_X1Y17",
+    "cell": "regs/at[57].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 58,
+    "name": "RAMB18_X1Y18",
+    "cell": "regs/at[58].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 59,
+    "name": "RAMB18_X1Y19",
+    "cell": "regs/at[59].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 60,
+    "name": "RAMB18_X1Y20",
+    "cell": "regs/at[60].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 61,
+    "name": "RAMB18_X1Y21",
+    "cell": "regs/at[61].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 62,
+    "name": "RAMB18_X1Y22",
+    "cell": "regs/at[62].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 63,
+    "name": "RAMB18_X1Y23",
+    "cell": "regs/at[63].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 64,
+    "name": "RAMB18_X1Y24",
+    "cell": "regs/at[64].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 65,
+    "name": "RAMB18_X1Y25",
+    "cell": "regs/at[65].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 66,
+    "name": "RAMB18_X1Y26",
+    "cell": "regs/at[66].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 67,
+    "name": "RAMB18_X1Y27",
+    "cell": "regs/at[67].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 68,
+    "name": "RAMB18_X1Y28",
+    "cell": "regs/at[68].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 69,
+    "name": "RAMB18_X1Y29",
+    "cell": "regs/at[69].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 70,
+    "name": "RAMB18_X1Y30",
+    "cell": "regs/at[70].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 71,
+    "name": "RAMB18_X1Y31",
+    "cell": "regs/at[71].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 72,
+    "name": "RAMB18_X1Y32",
+    "cell": "regs/at[72].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 73,
+    "name": "RAMB18_X1Y33",
+    "cell": "regs/at[73].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 74,
+    "name": "RAMB18_X1Y34",
+    "cell": "regs/at[74].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 75,
+    "name": "RAMB18_X1Y35",
+    "cell": "regs/at[75].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 76,
+    "name": "RAMB18_X1Y36",
+    "cell": "regs/at[76].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 77,
+    "name": "RAMB18_X1Y37",
+    "cell": "regs/at[77].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 78,
+    "name": "RAMB18_X1Y38",
+    "cell": "regs/at[78].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 79,
+    "name": "RAMB18_X1Y39",
+    "cell": "regs/at[79].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 80,
+    "name": "RAMB18_X2Y0",
+    "cell": "regs/at[80].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 81,
+    "name": "RAMB18_X2Y1",
+    "cell": "regs/at[81].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 82,
+    "name": "RAMB18_X2Y2",
+    "cell": "regs/at[82].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 83,
+    "name": "RAMB18_X2Y3",
+    "cell": "regs/at[83].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 84,
+    "name": "RAMB18_X2Y4",
+    "cell": "regs/at[84].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 85,
+    "name": "RAMB18_X2Y5",
+    "cell": "regs/at[85].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 86,
+    "name": "RAMB18_X2Y6",
+    "cell": "regs/at[86].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 87,
+    "name": "RAMB18_X2Y7",
+    "cell": "regs/at[87].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 88,
+    "name": "RAMB18_X2Y8",
+    "cell": "regs/at[88].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 89,
+    "name": "RAMB18_X2Y9",
+    "cell": "regs/at[89].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 90,
+    "name": "RAMB18_X2Y10",
+    "cell": "regs/at[90].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 91,
+    "name": "RAMB18_X2Y11",
+    "cell": "regs/at[91].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 92,
+    "name": "RAMB18_X2Y12",
+    "cell": "regs/at[92].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 93,
+    "name": "RAMB18_X2Y13",
+    "cell": "regs/at[93].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 94,
+    "name": "RAMB18_X2Y14",
+    "cell": "regs/at[94].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 95,
+    "name": "RAMB18_X2Y15",
+    "cell": "regs/at[95].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 96,
+    "name": "RAMB18_X2Y16",
+    "cell": "regs/at[96].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 97,
+    "name": "RAMB18_X2Y17",
+    "cell": "regs/at[97].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 98,
+    "name": "RAMB18_X2Y18",
+    "cell": "regs/at[98].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 99,
+    "name": "RAMB18_X2Y19",
+    "cell": "regs/at[99].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 100,
+    "name": "RAMB18_X2Y20",
+    "cell": "regs/at[100].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 101,
+    "name": "RAMB18_X2Y21",
+    "cell": "regs/at[101].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 102,
+    "name": "RAMB18_X2Y22",
+    "cell": "regs/at[102].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 103,
+    "name": "RAMB18_X2Y23",
+    "cell": "regs/at[103].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 104,
+    "name": "RAMB18_X2Y24",
+    "cell": "regs/at[104].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 105,
+    "name": "RAMB18_X2Y25",
+    "cell": "regs/at[105].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 106,
+    "name": "RAMB18_X2Y26",
+    "cell": "regs/at[106].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 107,
+    "name": "RAMB18_X2Y27",
+    "cell": "regs/at[107].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 108,
+    "name": "RAMB18_X2Y28",
+    "cell": "regs/at[108].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 109,
+    "name": "RAMB18_X2Y29",
+    "cell": "regs/at[109].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 110,
+    "name": "RAMB18_X2Y30",
+    "cell": "regs/at[110].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 111,
+    "name": "RAMB18_X2Y31",
+    "cell": "regs/at[111].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 112,
+    "name": "RAMB18_X2Y32",
+    "cell": "regs/at[112].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 113,
+    "name": "RAMB18_X2Y33",
+    "cell": "regs/at[113].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 114,
+    "name": "RAMB18_X2Y34",
+    "cell": "regs/at[114].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 115,
+    "name": "RAMB18_X2Y35",
+    "cell": "regs/at[115].there.ram",
+    "width_b": 9
+   },
+   {
+    "half": 116,
+    "name": "RAMB18_X2Y36",
+    "cell": "regs/at[116].there.ram",
+    "width_b": 1
+   },
+   {
+    "half": 117,
+    "name": "RAMB18_X2Y37",
+    "cell": "regs/at[117].there.ram",
+    "width_b": 2
+   },
+   {
+    "half": 118,
+    "name": "RAMB18_X2Y38",
+    "cell": "regs/at[118].there.ram",
+    "width_b": 4
+   },
+   {
+    "half": 119,
+    "name": "RAMB18_X2Y39",
+    "cell": "regs/at[119].there.ram",
+    "width_b": 9
+   }
+  ]
+ },
+ "sites_chosen": "every site of pl/bram_b/ramb18_sites.txt, in its order: no half is left unused (docs/bram_plan.md, section 23, point 7)",
+ "clock": {
+  "source": "FCLK0 as the boot loader leaves it (50 MHz on 17A6), through a BUFG; the memories through a BUFGCE of their own",
+  "constrained_period_ns": 10.0
+ }
+}

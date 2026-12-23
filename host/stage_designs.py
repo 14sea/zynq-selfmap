@@ -15,6 +15,7 @@ each design has a copy that is in git, and a record of its hash that is not that
     s5a_*.bit     evidence/s5_0_build_2026-12-15/           pl/s5a/build.json: the thirty-three members of one family
     s5b_*.bit     evidence/s5_6_build_2026-12-20/           pl/s5b/build.json: the six members of another
     bram_a.bit    evidence/bram_0_build_2026-12-21/         pl/bram_a/build.json: the design of the stage BRAM
+    bram_b.bit    evidence/bram_5_build_2026-12-23/         pl/bram_b/build.json: its second design, of the halves
 
 A design that is missing in build/pl/ is written there once its copy has the recorded hash and length; a copy that
 has not is refused and nothing is written. A design that is already there is left as it is, whatever it is: the run
@@ -72,11 +73,18 @@ def of_bram(root: Path = ROOT) -> list[dict]:
              "sha256": built["sha256"], "bytes": built["bytes"], "record": "pl/bram_a/build.json"}]
 
 
+def of_bram_b(root: Path = ROOT) -> list[dict]:
+    """The second design of the stage BRAM (docs/bram_plan.md, sections 23 to 25): as `designs`."""
+    built = json.loads((root / "pl" / "bram_b" / "build.json").read_text())["bitstream"]
+    return [{"name": built["file"], "staged": root / "build" / "pl" / built["file"], "copy": root / "evidence" / "bram_5_build_2026-12-23" / built["file"],
+             "sha256": built["sha256"], "bytes": built["bytes"], "record": "pl/bram_b/build.json"}]
+
+
 def stage(root: Path = ROOT) -> list[str]:
     """Stage every design that is missing. Returns what was done, a line a design. Raises ValueError for a copy that
     is not what its record says; nothing of that design is written then."""
     done: list[str] = []
-    for d in designs(root) + family(root) + family_b(root) + of_bram(root):
+    for d in designs(root) + family(root) + family_b(root) + of_bram(root) + of_bram_b(root):
         if d["staged"].exists():
             done.append(f"{d['name']}: already staged, left as it is")
             continue

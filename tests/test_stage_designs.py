@@ -44,7 +44,7 @@ class TheCopiesInGit(unittest.TestCase):
             self.assertEqual(s1a_run.pl_file({"pl_design": declared}), d["staged"], stage)
 
     def test_the_copies_are_tracked_and_the_staged_files_are_not(self) -> None:
-        asked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", "imported", "evidence/s2_1_17A6_2026-11-20", "evidence/s2_5_build_2026-11-23", "evidence/s3_1_build_2026-11-30", "evidence/s3_4_build_2026-12-02", "evidence/s5_0_build_2026-12-15", "evidence/s5_6_build_2026-12-20", "evidence/bram_0_build_2026-12-21", "build"],
+        asked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", "imported", "evidence/s2_1_17A6_2026-11-20", "evidence/s2_5_build_2026-11-23", "evidence/s3_1_build_2026-11-30", "evidence/s3_4_build_2026-12-02", "evidence/s5_0_build_2026-12-15", "evidence/s5_6_build_2026-12-20", "evidence/bram_0_build_2026-12-21", "evidence/bram_5_build_2026-12-23", "build"],
                                capture_output=True, text=True)
         tracked = asked.stdout.split()
         if asked.returncode or not tracked:
@@ -60,11 +60,13 @@ class TheCopiesInGit(unittest.TestCase):
                          sorted(str(d["copy"].relative_to(ROOT)) for d in stage_designs.family_b()))
         self.assertEqual([f for f in tracked if f.startswith("evidence/bram_0_build_2026-12-21/") and f.endswith(".bit")],
                          [str(d["copy"].relative_to(ROOT)) for d in stage_designs.of_bram()])
+        self.assertEqual([f for f in tracked if f.startswith("evidence/bram_5_build_2026-12-23/") and f.endswith(".bit")],
+                         [str(d["copy"].relative_to(ROOT)) for d in stage_designs.of_bram_b()])
         self.assertFalse([f for f in tracked if f.startswith("build/")])
 
     def test_what_is_staged_here_is_what_the_copies_hold(self) -> None:
         stage_designs.stage()
-        for d in stage_designs.designs() + stage_designs.family() + stage_designs.family_b() + stage_designs.of_bram():
+        for d in stage_designs.designs() + stage_designs.family() + stage_designs.family_b() + stage_designs.of_bram() + stage_designs.of_bram_b():
             self.assertEqual(d["staged"].read_bytes(), d["copy"].read_bytes(), d["name"])
 
 
@@ -95,7 +97,7 @@ class Staging(unittest.TestCase):
                       "s3a.bit": b"the third probe design" * 2, "s3b.bit": b"the fourth probe design" * 4,
                       "s5a_zero.bit": b"a member of the family" * 2, "s5a_w1.bit": b"another member of it" * 2,
                       "s5b_p0.bit": b"a member of the second family" * 3, "s5b_p3.bit": b"another member of the second" * 2,
-                      "bram_a.bit": b"the design of the stage BRAM" * 5}
+                      "bram_a.bit": b"the design of the stage BRAM" * 5, "bram_b.bit": b"its second design" * 9}
         (self.root / "imported" / "fabricmap").mkdir(parents=True)
         (self.root / "pl" / "s2a").mkdir(parents=True)
         (self.root / "pl" / "s2b").mkdir(parents=True)
@@ -130,12 +132,16 @@ class Staging(unittest.TestCase):
         (self.root / "evidence" / "bram_0_build_2026-12-21").mkdir(parents=True)
         (self.root / "evidence" / "bram_0_build_2026-12-21" / "bram_a.bit").write_bytes(self.files["bram_a.bit"])
         (self.root / "pl" / "bram_a" / "build.json").write_text(json.dumps({"bitstream": dict(record(self.files["bram_a.bit"]), file="bram_a.bit")}))
+        (self.root / "pl" / "bram_b").mkdir(parents=True)
+        (self.root / "evidence" / "bram_5_build_2026-12-23").mkdir(parents=True)
+        (self.root / "evidence" / "bram_5_build_2026-12-23" / "bram_b.bit").write_bytes(self.files["bram_b.bit"])
+        (self.root / "pl" / "bram_b" / "build.json").write_text(json.dumps({"bitstream": dict(record(self.files["bram_b.bit"]), file="bram_b.bit")}))
         self.staged = {name: self.root / "build" / "pl" / name for name in self.files}
 
     def test_what_is_missing_is_staged_and_said(self) -> None:
         done = stage_designs.stage(self.root)
         self.assertEqual({n: p.read_bytes() for n, p in self.staged.items()}, self.files)
-        self.assertEqual([line.split(":")[0] for line in done], ["carrier.bit", "s2a.bit", "s2b.bit", "s3a.bit", "s3b.bit", "s5a_zero.bit", "s5a_w1.bit", "s5b_p0.bit", "s5b_p3.bit", "bram_a.bit"])
+        self.assertEqual([line.split(":")[0] for line in done], ["carrier.bit", "s2a.bit", "s2b.bit", "s3a.bit", "s3b.bit", "s5a_zero.bit", "s5a_w1.bit", "s5b_p0.bit", "s5b_p3.bit", "bram_a.bit", "bram_b.bit"])
         self.assertTrue(all("staged from" in line for line in done), done)
         self.assertTrue(all("already staged, left as it is" in line for line in stage_designs.stage(self.root)))
 
@@ -176,6 +182,12 @@ class Staging(unittest.TestCase):
             stage_designs.stage(self.root)
         self.assertEqual((self.staged["s5b_p3.bit"].exists(), self.staged["bram_a.bit"].exists()), (True, False))
         (self.root / "evidence" / "bram_0_build_2026-12-21" / "bram_a.bit").write_bytes(self.files["bram_a.bit"])
+        (self.root / "evidence" / "bram_5_build_2026-12-23" / "bram_b.bit").unlink()                            # its second design: no copy
+        shutil.rmtree(self.root / "build", ignore_errors=True)
+        with self.assertRaisesRegex(ValueError, r"bram_b\.bit: the copy in git \(evidence/bram_5_build_2026-12-23/bram_b\.bit\) is not there"):
+            stage_designs.stage(self.root)
+        self.assertEqual((self.staged["bram_a.bit"].exists(), self.staged["bram_b.bit"].exists()), (True, False))
+        (self.root / "evidence" / "bram_5_build_2026-12-23" / "bram_b.bit").write_bytes(self.files["bram_b.bit"])
         (self.root / "imported" / "fabricmap" / "carrier.bit").write_bytes(b"another carrier")
         shutil.rmtree(self.root / "build", ignore_errors=True)
         with self.assertRaisesRegex(ValueError, r"carrier\.bit: the copy in git \(imported/fabricmap/carrier\.bit\) is not the file imported/fabricmap/IMPORT\.json records"):
@@ -184,7 +196,7 @@ class Staging(unittest.TestCase):
 
     def test_the_command(self) -> None:
         p = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "stage_designs.py")], capture_output=True, text=True)
-        self.assertEqual((p.returncode, [ln.split(":")[0] for ln in p.stdout.splitlines()]), (0, ["carrier.bit", "s2a.bit", "s2b.bit", "s3a.bit", "s3b.bit"] + [d["name"] for d in stage_designs.family() + stage_designs.family_b() + stage_designs.of_bram()]))
+        self.assertEqual((p.returncode, [ln.split(":")[0] for ln in p.stdout.splitlines()]), (0, ["carrier.bit", "s2a.bit", "s2b.bit", "s3a.bit", "s3b.bit"] + [d["name"] for d in stage_designs.family() + stage_designs.family_b() + stage_designs.of_bram() + stage_designs.of_bram_b()]))
 
 
 if __name__ == "__main__":

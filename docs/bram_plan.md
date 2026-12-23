@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, and BRAM.2, whose twenty runs passed and gave one place for every cell: section 19**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, and BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -881,3 +881,35 @@ hold, and, as said there, the step put only the one side to the map: no read of 
 The tests that count stored runs count the twenty.
 
 **Open**: BRAM.3, by the owner's word of section 17.
+
+## 20. BRAM.3: the table confirmed; and what is said before BRAM.4 (2026-12-23)
+
+**The runs** (`bram_3_0` to `bram_3_2`), 12:38:26Z to 12:47:46Z, by the same driver, each committed as stored before
+the next. No program and no test of a program had changed since section 19; the serial adapter alone was attached.
+**Three of three PASS by the run script and by the judge; the chain says "complete" and wrote `confirmed.json`.**
+Every run is whole, no piece pulled twice, CTL0 `0x00000501`; the checks of the cells are as before the frames.
+
+**What the chain closed with: outcome 9 — all 2,211,840 cells read as the table says, under w19 and as loaded.**
+
+- w19 is a content of words that no run of BRAM.2 had: the table was made from d0 to d21 and w1 to w18, and here it
+  says beforehand what each of its 2,211,840 places reads. **2,211,840 as it says, none wrong, none not read.**
+- As loaded — the content the bitstream gave the memories, which the frames of BRAM.1 hold: the same, **2,211,840 of
+  2,211,840**.
+- These three runs read all ten columns of block type 1, so the frames without candidates were read under a content
+  of words too. A look of mine, no product of the chain: all 512 of them read all zero, as under every content before.
+
+**An output moved under w19 in three runs of three** — a content in which the words of a memory differ, as section 19
+has it.
+
+**Bit 5** (`host/bram_bit5.py runs evidence/bram_3_17A6`): 430 reads; the map says something of every one; 258 said
+and shown — the reads of columns 2 to 4 — and 172 said not and not shown; none against the map.
+
+The tests that count stored runs count the three.
+
+**Before BRAM.4, a guess of mine; the plan asks for none and neither answer halts (section 5).** In BRAM.4 the design
+reads its memories over and over under w1, every word held to the content, while the frames are read, and counts what
+differs. **I expect the count not to be zero.** Under every content of words so far the design saw an output move
+while frames were read and none was enabled; if the reads of frames put something at an output, a design that is
+reading at that moment may take it for the word it asked for. And I expect the cells to be what they were — the
+signature afterwards and the frames as the table says — as in every run so far. If the count is zero, the moved output
+is something a design in use does not meet, and that is worth as much. How large the count would be I cannot say.

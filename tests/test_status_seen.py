@@ -154,11 +154,11 @@ class TheStatusReadAfterARecord(unittest.TestCase):
                 self.assertEqual(b["after_records"], v["bit_5"]["shown_after_records"], f)
             if not a["bits"]:
                 self.assertEqual((v.get("bit_5") or {}).get("shown_after_records", []), [], f)
-        self.assertEqual((have, with_bit_5), (276, 167))
+        self.assertEqual((have, with_bit_5), (278, 169))
 
 
 class OverTheStoredRuns(unittest.TestCase):
-    READ_COLUMNS_2_TO_4 = ("s1b4_17A6_2026-11-18", "sbit_17A6_2026-11-19", "bram_1_17A6", "bram_1b_17A6", "bram_2_17A6", "bram_3_17A6")   # the directories whose runs read such frames of block type 1 (BRAM.1, 2026-12-22: under the design `bram_a`, after every read of columns 2 and 3 and after none of columns 0 and 1)
+    READ_COLUMNS_2_TO_4 = ("s1b4_17A6_2026-11-18", "sbit_17A6_2026-11-19", "bram_1_17A6", "bram_1b_17A6", "bram_2_17A6", "bram_3_17A6", "bram_4_17A6")   # the directories whose runs read such frames of block type 1 (BRAM.1, 2026-12-22: under the design `bram_a`, after every read of columns 2 and 3 and after none of columns 0 and 1)
     S2_2_RUN = "s2_2_17A6_2026-11-22/run03"                                     # and the one run of S2.2 that has such a bit and read none of them
     S2_3_SINGLES = [f"s2_3_17A6_2026-11-23/run{k:02d}" for k in (1, 2, 3, 4)]   # and the four runs of the singles of S2.3 (2026-11-23); its code run has none
     S2_4_PART_2 = [f"s2_4b_17A6_2026-11-23/run{k:02d}" for k in range(4)]       # and the four runs of S2.4, part 2 (2026-11-23); no run of part 1 has one

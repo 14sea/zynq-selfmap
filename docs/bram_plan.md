@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, and BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, and BRAM.4, the memories in use, with where the stage stands: section 21**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -913,3 +913,60 @@ while frames were read and none was enabled; if the reads of frames put somethin
 reading at that moment may take it for the word it asked for. And I expect the cells to be what they were — the
 signature afterwards and the frames as the table says — as in every run so far. If the count is zero, the moved output
 is something a design in use does not meet, and that is worth as much. How large the count would be I cannot say.
+
+## 21. BRAM.4: the memories in use while the frames are read; and where the stage stands (2026-12-23)
+
+**The runs** (`bram_4_0`, `bram_4_1`), 12:55:02Z to 13:00:58Z, by the same driver, each committed as stored. No
+program had changed; the serial adapter alone was attached. **Two of two PASS by the run script and by the judge;
+the chain says "complete" and wrote `in_use.json`.** Both runs are whole, CTL0 `0x00000501`; in the second one piece
+was pulled again and the result is the board's. A run read the 384 frames with candidates of one row, in 129 reads.
+
+**What the chain closed with: the design found 173 words unlike the content while the frames were read.**
+
+| | passes of the design over its 61,440 words | words it found unlike |
+|---|---|---|
+| run 0, the top row's frames | 58 | 89 |
+| run 1, the bottom row's | 59 | 84 |
+
+- **So a design that reads its block RAM while this readback goes on is given words that are not the content**: 173
+  of about 7.2 million words read, 0.69 and 0.65 for each read of frames. It is the second answer of section 5 — the
+  interference UG470 speaks of, seen, with its size on this board at this clock — and the guess of section 20.
+- **The cells were not changed.** The signature of the design's last pass, made after the frames, is the content's;
+  the signature, the counts and the 120 words are the content's before the frames and after; and **all 2,211,840
+  cells read in the frames as the table says under w1**, read while the design was reading.
+- Bit 5 (`host/bram_bit5.py runs evidence/bram_4_17A6`): 258 reads, all said and shown.
+
+**What is and is not known of it.** The design counts a word unlike; it does not keep which word, of which memory, or
+what was read in its place. So this does not say whether the 173 fall on the memories whose frames were being read,
+nor whether what was read was another word of the same memory, as the reading of section 15 would have it. Sections
+15 to 20 show an output moving with none enabled, under every content of unlike words; this section shows the same
+readback giving a reading design wrong words, the cells whole. That the two are one thing is likely and not shown. A
+design that kept the address and the word it got would say; it is not proposed here.
+
+**The tests that count stored runs count the two**: 470 results in the audit.
+
+### Where the stage stands
+
+| step | runs | outcome |
+|---|---|---|
+| BRAM.0 | – | host side, design, bench, twin, prediction; the card (sections 10 to 14) |
+| BRAM.1, first plan | 1 | the chain halted: an output moved (section 15); kept as stored |
+| BRAM.1 | 4 | 2,211,840 candidates in 768 frames; the reads leave the cells alone (section 17) |
+| BRAM.2 | 20 | one place for each of the 2,211,840 cells (section 19) |
+| BRAM.3 | 3 | all cells read as the table says under a content it was not made from, and as loaded (section 20) |
+| BRAM.4 | 2 | a design reading its memories meanwhile is given 173 wrong words; the cells whole (this section) |
+
+Thirty runs on 2026-12-22 and 2026-12-23, 29 PASS and the one of the halt. The questions of section 2:
+
+1. **Where the cells are**: found, a place for each, confirmed — for 60 memories of 36 Kb through one port at 36 bits,
+   on this die. The table is the device's own; it is ungraded.
+2. **What reading frames does to a memory**: nothing to its cells, in 30 runs; to its outputs, something, whenever the
+   words of a memory differ, clock going or stopped; to a design reading meanwhile, wrong words now and then.
+3. **Bit 5 in block type 1**: the map S5 solved in block type 0 holds at every one of 12,728 reads of these four
+   steps — 11,868 said and shown, 860 said not and not shown, none against it. The "said not" side has all-zero frames
+   only. What the ten places of bit 17 are is not known; the map gives them `0x3c0`, which is why every frame of a
+   column with memories raises the bit whatever the memories hold.
+
+**Not done, each the owner's**: the suite in one process on this tree; the push (the owner: after all of BRAM, and
+asked first); the grader, on a proposal of its own, the database's lines for block RAM unopened until it is built and
+its mutants judged; the two halves of a site and other widths (section 6); the write side (section 7).

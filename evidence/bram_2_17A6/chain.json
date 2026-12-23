@@ -939,6 +939,125 @@
     "w10": 129
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run08",
+   "set": "bram_2_08",
+   "kind": "run 8 of BRAM.2",
+   "problems": [],
+   "result_sha256": "384aa243521236fb78da3e9deca27b1bc1612c0f0f66c9dd1b9af71a396985d4",
+   "judge": "PASS",
+   "states": [
+    "w11",
+    "w12",
+    "w13",
+    "w14"
+   ],
+   "reads": 129,
+   "frames": 1536,
+   "first": "0x00800100",
+   "last": "0x0080027f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "w11",
+      "content": "w11",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x74dd9262",
+       "0x75b7c64d"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "w12",
+      "content": "w12",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x75cd14c7",
+       "0x76a745af"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "w13",
+      "content": "w13",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x76bc9885",
+       "0x7796cf6f"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "w14",
+      "content": "w14",
+      "in_use": false,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "counter": [
+       "0x77ac2306",
+       "0x78865a38"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [
+     "w11",
+     "w12",
+     "w13",
+     "w14"
+    ]
+   },
+   "bit_5_shown_after_reads": {
+    "w11": 129,
+    "w12": 129,
+    "w13": 129,
+    "w14": 129
+   },
+   "decision": "go on"
   }
  ],
  "set_aside": [],
@@ -948,6 +1067,6 @@
   "design_sha256": "95b93a940f93c1f56de8af5bed73424b64060f01bcf36d66247835b11f3e62a7"
  },
  "state": "go on",
- "next_run": 8,
- "next_set": "bram_2_08"
+ "next_run": 9,
+ "next_set": "bram_2_09"
 }

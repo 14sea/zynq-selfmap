@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, and the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, and BRAM.2, whose twenty runs passed and gave one place for every cell: section 19**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -833,3 +833,51 @@ content, and worth more than the 10,319 others; none is expected.
 A read against the map halts nothing: the bit is recorded at every read and judged by no program of the chain. It is
 looked at when the step is stored, by the command above over `evidence/bram_2_17A6`, and said in the section on the
 step.
+
+## 19. BRAM.2: twenty runs, and a place for every cell (2026-12-23)
+
+**Before the board.** The tests changed in section 17, so the tool judged the stage's 239 mutants against them
+(09:00Z to 09:54Z, on `4a139ef`, eight jobs): **239 killed, none survived**, all by their nearest tests; the record is
+`evidence/host_checks/mutants_2026-12-23_bram_after_1.txt`. No program had changed since the suite in one process
+of section 17, and it was not run again. The serial adapter alone was attached.
+
+**The runs** (`bram_2_00` to `bram_2_19`), 09:54:51Z to 12:30:38Z, by a driver as in section 17: a run, that run
+committed as stored, the next; it was to stop at an exit that was not zero or a chain that did not say "go on".
+**Twenty of twenty PASS by the run script and by the judge; after the twentieth the chain says "complete" and wrote
+`table.json` and `table.bin`** (8,847,360 bytes, as section 8 said).
+
+- Every run is whole: no anomaly, the board's crc32 on the card and as pulled, CTL0 `0x00000501`. In five runs pieces
+  came over the console with another crc32 than the board's and were pulled again — 3, 12, 1, 1 and 1 pieces in runs
+  9, 10, 11, 15 and 18; each result is the board's.
+- **The reads left the memories alone**: in each of the 80 states the checks of the cells are as before the frames.
+
+**What the chain closed with** (`evidence/bram_2_17A6/table.json`): **outcome 7 — one place for each of the 2,211,840
+cells.** After the 22 digits every candidate spelled the number of a cell, every cell was claimed by one candidate
+and no more, and under each of the 18 words every place read what its cell held: no false claimant, no candidate
+that spells no cell, no cell without a place or with several, none inverted. No bit that is no candidate moved under
+any of the 40 contents; the ten places of bit 17 read one throughout.
+
+**An output moved under 28 of the 40 contents and under 12 not, alike in both runs of each**: under d6 to d15 and
+under all 18 words, and not under d0 to d5 or d16 to d21. The number of a cell is site, address, bit: d0 to d5 are
+digits of the bit and d16 to d21 of the site, and under those every word of a memory holds the same; d6 to d15 are
+digits of the address. With BRAM.1 — moved as loaded, not under all zero or all one — that is every content of the
+stage so far: **the design sees an output move under every content in which the words of one memory differ, and under
+none in which they are alike.** That is what the reading of section 15 would give — the reads of frames put another
+word of the same memory at an output — and it is not shown to be so: what the design can see is that an output
+changed, not what it changed to.
+
+**Bit 5, against section 18** (`python3 -B host/bram_bit5.py runs evidence/bram_2_17A6`): 10,320 reads; the map says
+something of every one; **10,320 of 10,320 are "said and shown"**, none in another class. So 1, 2 and 3 of section 18
+hold, and, as said there, the step put only the one side to the map: no read of it was followed by no bit.
+
+**A look of mine at the table; no product of a chain, and read by no program.**
+
+- The prediction of 2026-12-21 (`evidence/bram_prediction_2026-12-21`), held against it site by site: **60 of 60 sites
+  have their cells in the 128 frames and the ten words it names, not inverted.** It said nothing of which cell is at
+  which place, and that is what the table adds.
+- Each memory has cells in all 128 frames of its column, 288 in each: 36 bits of 8 addresses a frame, data and parity
+  in the same frames.
+
+The tests that count stored runs count the twenty.
+
+**Open**: BRAM.3, by the owner's word of section 17.

@@ -7,7 +7,7 @@ the author's and not a decision, it says so.
 
 **2026-12-21**: steps 1 and 2 are done, and the owner closed S5 the same day (`docs/s5_plan.md`, section 27). Step 5 was
 made for that close. Step 3, block RAM, is next. The owner named it "BRAM" the same day, and agreed its plan as proposed (`docs/bram_plan.md`, section 10);
-its host side, BRAM.0, is built (section 11 there), and its bitstream is on the card (section 14). BRAM.1's first run was made on 2026-12-22 and the chain halted on it (section 15); the owner decided on it the same day and the host side is built for it (section 16); BRAM.1 as it is made again passed in its four runs on 2026-12-23 and its chain is complete (section 17); BRAM.2 to BRAM.4 follow on the owner's word of that day, each where the one before has no problem.
+its host side, BRAM.0, is built (section 11 there), and its bitstream is on the card (section 14). BRAM.1's first run was made on 2026-12-22 and the chain halted on it (section 15); the owner decided on it the same day and the host side is built for it (section 16); BRAM.1 as it is made again passed in its four runs on 2026-12-23 and its chain is complete (section 17); BRAM.2 passed in its twenty runs the same day and gave one place for every cell (section 19); BRAM.3 and BRAM.4 follow on the owner's word of that day, each where the one before has no problem.
 
 ## The order
 

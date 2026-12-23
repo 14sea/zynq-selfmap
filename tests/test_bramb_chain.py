@@ -1,0 +1,609 @@
+"""BRAM.6 to BRAM.10, the chains of the six steps on the pretend board over the made-up device — docs/bram_plan.md,
+sections 23 to 25. Nothing here touches a board."""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "host"))
+sys.path.insert(0, str(ROOT / "tests"))
+import bramb_chain as C  # noqa: E402
+import bramb_decode as D  # noqa: E402
+import bramb_made_up as M  # noqa: E402
+import bramb_q as Q  # noqa: E402
+import bramb_states as st  # noqa: E402
+import scratch_dirs  # noqa: E402
+from s2_5_made_up import once  # noqa: E402
+
+FREE = lambda p: ""   # noqa: E731  everything is taken as committed
+S = st.SWEEP
+ELSEWHERE = (M.ROWS[0][1] + (2 << 7) + 6, 20, 30)                      # a place in the seventh frame of a column, which holds no cell
+
+
+class Chains(unittest.TestCase):
+    """All six chains over the made-up device. The runs of the whole are made once; each test has its own copy."""
+
+    KNOWN = dict({k: v for k, v in M.known_for(6, 0, ctl0_in_s2_2=M.CTL0).items() if k != "bram_run"}, bram_a=M.bram_a(), check=M.check())
+
+    @staticmethod
+    def dirs(at: Path) -> dict:
+        return {s: at / st.NAME[s] for s in C.ORDER}
+
+    @classmethod
+    def runner(cls, at: Path, per_run: dict | None = None, known: dict | None = None, **every):
+        def run(name: str, out: Path) -> None:
+            step, index = st.SETS[name]
+            k = dict(known or cls.KNOWN, bram_run=st.kind_of(step, index))
+            if step in (7, 9, S):
+                k["candidates"] = json.loads((at / "6" / "candidates.json").read_text())
+            if step == 10:
+                k["candidates"] = json.loads((at / "10" / "q.json").read_text())
+            M.run_board(name, out, k, **{**every, **((per_run or {}).get(out.name, {}))})
+        return run
+
+    @classmethod
+    def drive(cls, at: Path, step: int, **kw) -> dict:
+        dirs = cls.dirs(at)
+        per_run, known, words = kw.pop("per_run", None), kw.pop("known", None) or cls.KNOWN, kw.pop("words", True)
+        device = {k: kw.pop(k) for k in ("shows", "fault", "checked", "dna") if k in kw}
+        before, why = C.up_to(step, dirs, known, kw.get("committed", FREE))
+        if step == 10 and words and not why and not (dirs[10] / "q.json").exists():     # what host/bramb_q.py --write does
+            dirs[10].mkdir(parents=True, exist_ok=True)
+            (dirs[10] / "q.json").write_text(json.dumps(cls.words(before, known), indent=1) + "\n")
+        kw.setdefault("committed", FREE)
+        return C.drive(step, dirs[step], C.built_sets(step), known, cls.runner(at, per_run, known, **device), before, why, **kw)
+
+    @staticmethod
+    def words(before: dict, known: dict) -> dict:
+        return C.words_for(known, before[7]["closing"]["_table"], before[6]["closing"]["_zero"], before[6]["closing"]["_found"])
+
+    @classmethod
+    def made(cls, upto: int = 10, **kw) -> Path:
+        def make() -> Path:
+            M.prepared()
+            at = Path(scratch_dirs.mkdtemp(prefix="smchainbramb_"))
+            for step in C.ORDER[:C.ORDER.index(upto) + 1]:
+                a = cls.drive(at, step, **kw)
+                if a["state"] != "complete":
+                    raise AssertionError((step, a["state"], a.get("why"), a.get("held")))
+            return at
+        return make() if kw else once(f"the chains of bram_b up to {upto}", make)
+
+    def copy(self, upto: int = 10) -> Path:
+        at = Path(scratch_dirs.mkdtemp(prefix="smcopybramb_")) / "c"
+        shutil.copytree(self.made(upto), at)
+        return at
+
+    def look(self, at: Path, step: int, known: dict | None = None) -> dict:
+        before, _ = C.up_to(step, self.dirs(at), known or self.KNOWN, FREE)
+        return C.assess(step, self.dirs(at)[step], C.built_sets(step), known or self.KNOWN, before)
+
+    # ------------------------------------------------------------------------------------------ the whole
+    def test_the_six_chains_over_the_made_up_device(self) -> None:
+        at = self.made()
+        six, seven, eight, nine, sweep, ten = (self.look(at, s) for s in C.ORDER)
+        self.assertEqual([(a["step"], a["state"], len(a["runs"]), a["runs_planned"]) for a in (six, seven, eight, nine, sweep, ten)],
+                         [("bram_6", "complete", 3, 3), ("bram_7", "complete", 6, 6), ("bram_8", "complete", 3, 3), ("bram_9", "complete", 3, 3),
+                          ("bram_9s", "complete", 1, 1), ("bram_10", "complete", 1, 1)])
+        self.assertEqual([r["set"] for r in seven["runs"]], [f"bram_7_{k:02d}" for k in range(6)])
+        self.assertEqual([r["states"] for r in six["runs"]], [["as loaded", "zero", "one"]] * 3)
+        c = six["closing"]
+        self.assertEqual((c["outcome"], c["candidates"], c["candidates_inverted"], c["cells_in_the_design"], c["frames_read"], c["runs_of_step_7"]),
+                         ("1: the 1728 candidates are the places of the table of BRAM.2, none more, none fewer, none inverted otherwise", 1728, 0, 1728, 70, 6))
+        self.assertEqual(c["held_to_the_table_of_bram_a"]["the_same"], True)
+        self.assertEqual([(x["half"], x["column"], x["candidates"]) for x in c["columns"]], [(h, col, 288) for h in ("bottom", "top") for col in (2, 3, 4)])
+        self.assertEqual(c["what_else_the_frames_hold"]["in_how_many_frames_by_place"], {f"word {w}, bit 17": 42 for w in M.TEN_WORDS})
+        self.assertEqual(c["the_reads_left_the_memories_alone"], True)
+        self.assertEqual(c["bit_5_shown_after_reads"], {"as loaded": 12, "zero": 12, "one": 12}, "by the made-up check: after every read that delivers a frame with cells — two of the three of a column")
+        c = seven["closing"]
+        self.assertEqual((c["outcome"], c["cells_with_one_place"], c["spelled_no_cell"], c["without"], c["several"]),
+                         ("3: every candidate spells the number of a cell and every one of the 1728 cells is spelled once", 1728, 0, 0, 0))
+        self.assertEqual({m: (x["holds"], x["as_the_table_says"]) for m, x in c["held_to_the_words_beside_the_digits"].items()}, {"w1": (True, 1728), "w2": (True, 1728)})
+        d = M.design()
+        for n in M.numbers():
+            self.assertEqual(D.place_of(c["_table"][D.index_of(d, n)]), (*M.at(n), False))
+        c = eight["closing"]
+        self.assertEqual((c["outcome"], c["confirmed"]["holds"], c["confirmed"]["content"], c["as_loaded"]["holds"], c["as_loaded"]["content"]),
+                         ("all 1728 cells read as the table says, under w19 and as loaded", True, "w19", True, "w0"))
+        both = c["the_two_designs_on_one_another"]
+        self.assertEqual((both["places_in_both_tables"], both["every_site_is_two_halves"], both["one_rule_for_every_site"], both["the_rule_is_one_for_every_address"], len(both["rule"])),
+                         (1728, True, True, True, 36))
+        self.assertEqual([s["halves_by_number"] for s in both["sites"]], [[2 * s, 2 * s + 1] for s in range(6)])
+        c = sweep["closing"]
+        self.assertEqual((c["words_the_design_found_unlike"], c["the_memories_held_the_content_afterwards"], c["frames_held_to_the_table"]["holds"], c["log"]), (0, True, True, []))
+        self.assertGreater(c["passes_of_the_design_over_its_memories"], 0)
+        self.assertIn("nothing differs", c["outcome"])
+        self.assertEqual(c["the_reads_left_the_memories_alone"], None)
+        c = ten["closing"]
+        self.assertEqual(c["outcome"], "q: bit 5 after 0 of 12 reads, as the map says; q, a cell more: bit 5 after 3 of 12 reads, as the map says; "
+                                       "zero: bit 5 after 12 of 12 reads, as the map says")
+        self.assertEqual(c["the_map_holds_on_this_side"], True)
+        self.assertEqual({n: (s["frames_with_cells_whose_check_is_what_their_content_gives"], s["frames_with_cells"], s["frames_held_to_the_table"]["holds"]) for n, s in c["states"].items()},
+                         {"q": (36, 36, True), "q, a cell more": (33, 36, True), "zero": (0, 36, True)})
+        self.assertEqual(len({r["die"] for a in (six, seven, eight, nine, sweep, ten) for r in a["runs"]}), 1)
+
+    def test_the_outputs_part_by_part(self) -> None:
+        at = self.made()
+        c = self.look(at, 9)["closing"]
+        self.assertEqual(c["problems"], [])
+        self.assertEqual([(p["run"], p["part"], p["reads"], p["frames"], p["halves_with_a_cell_in_a_frame_read"], p["events"], p["halves_whose_output_moved"], p["logged"]) for p in c["parts"]],
+                         [("run00", st.PART_NAMES[0], 6, 14, 0, 0, {"A": [], "B": []}, 0), ("run01", st.PART_NAMES[1], 3, 7, 2, 1, {"A": [1], "B": []}, 1),
+                          ("run02", st.PART_NAMES[2], 7, 17, 0, 0, {"A": [], "B": []}, 0)])
+        self.assertEqual(c["said_beforehand_and_whether_it_held"],
+                         {"the outputs that move are those of the memories whose frames are read, and of no other": True,
+                          "reads of columns without memories and of block type 0 move none": True,
+                          "what a moved output shows is a word of its own memory whose cells lie in a frame of that read": True})
+        (e,) = c["parts"][1]["log"]
+        content = st.words_of(M.design(), "w3")
+        self.assertEqual((e["half"], e["port_a"], e["port_b"], e["addresses_of_the_half_that_hold_what_port_a_showed"], content[8 + e["the_first"][0]] == int(e["shown_a"], 16)),
+                         (1, True, False, 1, True))
+        self.assertEqual((e["a_cell_of_theirs_lies_in_a_frame_read"], 0 < e["of_the_time_between_the_counter_s_two_readings"] < 1), (True, True))
+        self.assertTrue(set(e["reads_that_deliver_a_cell_of_theirs"]) <= {0, 1, 2} and e["reads_that_deliver_a_cell_of_theirs"])
+        self.assertEqual((c["parts"][1]["moved_with_no_cell_in_a_frame_read"], c["parts"][1]["had_a_cell_in_a_frame_read_and_did_not_move"]), ([], 1))
+        self.assertIn("one column with candidates: 1 output(s) of port A moved and 0 of port B", c["outcome"])
+        self.assertEqual(c["halves_whose_output_moved"], {"w3": {"A": [1], "B": []}})
+        self.assertEqual(c["an_output_moved"], {"w3": {"runs": 1, "of": 3}})
+
+    def test_a_guess_of_the_outputs_that_does_not_hold_halts_nothing(self) -> None:
+        guesses = ("the outputs that move are those of the memories whose frames are read, and of no other",
+                   "reads of columns without memories and of block type 0 move none",
+                   "what a moved output shows is a word of its own memory whose cells lie in a frame of that read")
+        at = self.copy(8)
+        a = self.drive(at, 9, per_run={"run00": {"fault": "hmoved@3"}, "run01": {"fault": "hshows,hmovesb"}})     # an output moves where no memory was read; and one shows no word of its memory
+        c = a["closing"]
+        self.assertEqual((a["state"], c["problems"]), ("complete", []))
+        self.assertEqual([c["said_beforehand_and_whether_it_held"][g] for g in guesses], [False, False, False])
+        self.assertEqual((c["parts"][0]["moved_with_no_cell_in_a_frame_read"], c["parts"][0]["halves_whose_output_moved"]), ([1], {"A": [1], "B": []}))
+        shown = [e for e in c["parts"][1]["log"] if e["port_a"]]
+        self.assertTrue(shown and not any(e["a_cell_of_theirs_lies_in_a_frame_read"] or e["addresses_of_the_half_that_hold_what_port_a_showed"] for e in shown))
+        self.assertTrue(c["parts"][1]["halves_whose_output_moved"]["B"])
+        self.assertTrue(any(e["port_b"] and "the_first" not in e for e in c["parts"][1]["log"] if not e["port_a"]), "of what port B showed nothing more is asked")
+        out = json.loads((at / "9" / "outputs.json").read_text())
+        self.assertEqual(out["said_beforehand_and_whether_it_held"], c["said_beforehand_and_whether_it_held"])
+        at = self.copy(8)
+        c = self.drive(at, 9, fault="hstays")["closing"]                # nothing moves anywhere: nothing to say of what an output shows
+        self.assertEqual([c["said_beforehand_and_whether_it_held"][g] for g in guesses], [True, True, None])
+
+    def test_what_the_design_counts_in_use_halts_nothing(self) -> None:
+        at = self.copy(9)
+        a = self.drive(at, S, per_run={"run00": {"fault": "hsweep@4"}})
+        c = a["closing"]
+        self.assertEqual((a["state"], c["words_the_design_found_unlike"], c["the_memories_held_the_content_afterwards"]), ("complete", 3, True))
+        self.assertEqual(c["outcome"], "the design found 3 word(s) unlike the content while the frames were read")
+        content = st.words_of(M.design(), "w3")
+        self.assertEqual([(e["run"], e["entry"], e["half"], e["address_asked"], e["word_of_the_content_there"]) for e in c["log"]],
+                         [("run00", k, 3, k, f"{content[3 * 8 + k]:#07x}") for k in range(3)])
+        self.assertTrue(all(e["word_got"] != e["word_of_the_content_there"] for e in c["log"]))
+        said = c["said_beforehand_and_whether_it_held"]
+        self.assertEqual(said["a word the sweep finds unlike is a word of the same memory"], all(e["addresses_of_the_half_that_hold_the_word_got"] for e in c["log"]))
+        self.assertEqual(said["and one whose cells lie in a frame that was read"], all(e["a_cell_of_theirs_lies_in_a_frame_read"] for e in c["log"]))
+        wrote = json.loads((at / "9s" / "in_use.json").read_text())
+        self.assertEqual((wrote["schema"], wrote["words_the_design_found_unlike"], len(wrote["log"])), ("bram_9s_in_use", 3, 3))
+        self.assertEqual(self.look(at, 10)["state"], "waits", "and step 10 may follow: its words are not written yet")
+
+    def test_bit_5_not_as_the_map_says_is_a_result(self) -> None:
+        at = self.copy(S)
+        a = self.drive(at, 10, checked=False)                           # a device without the check: the bit shows after no read
+        c = a["closing"]
+        self.assertEqual((a["state"], c["problems"], c["the_map_holds_on_this_side"]), ("complete", [], False))
+        self.assertEqual({n: (s["bit_5_shown_after"], s["the_map_says_it_shows_after"], s["reads_not_as_the_map_says"], s["as_the_map_says"]) for n, s in c["states"].items()},
+                         {"q": (0, 0, 0, True), "q, a cell more": (0, 3, 3, False), "zero": (0, 12, 12, False)})
+        self.assertEqual(len(c["states"]["zero"]["the_first"]), 12)
+        self.assertIn("zero: bit 5 after 0 of 12 reads, 12 not as the map says", c["outcome"])
+        wrote = json.loads((at / "10" / "bit_5.json").read_text())
+        self.assertEqual((wrote["schema"], wrote["the_map_holds_on_this_side"], wrote["bit_5_shown_after_reads"]), ("bram_10_bit_5", False, {"q": 0, "q, a cell more": 0, "zero": 0}))
+        at = self.copy(S)
+        c = self.drive(at, 10, fault="bit5@2")["closing"]               # and one read of `q` after which it shows
+        self.assertEqual((c["states"]["q"]["bit_5_shown_after"], c["states"]["q"]["reads_not_as_the_map_says"], c["states"]["q"]["the_first"][0]["shown"], c["the_map_holds_on_this_side"]),
+                         (1, 1, True, False))
+
+    def test_what_the_chains_write(self) -> None:
+        at = self.made()
+        d = M.design()
+        cand = json.loads((at / "6" / "candidates.json").read_text())
+        self.assertEqual((cand["schema"], cand["label"], cand["design"], cand["candidates"], len(cand["frames_with_candidates"]), len(cand["places"])),
+                         ("bram_6_candidates", "half-open", "bram_b", 1728, 36, 36))
+        self.assertEqual(D.count(D.found_from(cand["places"])), (1728, 0))
+        self.assertEqual([r["set"] for r in cand["runs"]], ["bram_6_0", "bram_6_1", "bram_6_2"])
+        self.assertEqual({k: v for k, v in cand["held_to_the_table_of_bram_a"].items() if k != "first"},
+                         {"candidates": 1728, "places": 1728, "both": 1728, "candidates_that_are_no_place": 0, "places_that_are_no_candidate": 0,
+                          "inverted_in_one_and_not_the_other": 0, "the_same": True})
+        self.assertEqual(list(cand)[:10], ["schema", "schema_version", "label", "design", "runs", "outcome", "the_reads_left_the_memories_alone", "an_output_moved",
+                                           "halves_whose_output_moved", "bit_5_shown_after_reads"])
+        self.assertEqual(cand["halves_whose_output_moved"]["zero"], {"A": [], "B": []})
+        table = json.loads((at / "7" / "table.json").read_text())
+        raw = (at / "7" / "table.bin").read_bytes()
+        self.assertEqual((table["schema"], table["table"], table["words"], table["width"], len(table["halves"]), table["width_of_port_b"]),
+                         ("bramb_map", {"file": "table.bin", "bytes": 4 * 1728, "sha256": hashlib.sha256(raw).hexdigest()}, M.WORDS, M.WIDTH, M.HALVES, [1, 2, 4, 9] * 3))
+        self.assertEqual(D.table_from([int(f, 16) for f in table["frames"]], raw, 1728), M.table_of())
+        self.assertEqual(table["halves"], [h["name"] for h in d["ram"]["halves"]])
+        conf = json.loads((at / "8" / "confirmed.json").read_text())
+        self.assertEqual((conf["schema"], conf["confirmed"]["holds"], conf["as_loaded"]["holds"], conf["the_two_designs_on_one_another"]["one_rule_for_every_site"]),
+                         ("bram_8_confirmed", True, True, True))
+        outs = json.loads((at / "9" / "outputs.json").read_text())
+        self.assertEqual((outs["schema"], [p["part"] for p in outs["parts"]], [r["set"] for r in outs["runs"]]),
+                         ("bram_9_outputs", list(st.PART_NAMES), ["bram_9_0", "bram_9_1", "bram_9_2"]))
+        used = json.loads((at / "9s" / "in_use.json").read_text())
+        self.assertEqual((used["schema"], used["the_reads_left_the_memories_alone"], used["words_the_design_found_unlike"]), ("bram_9s_in_use", None, 0))
+        bit = json.loads((at / "10" / "bit_5.json").read_text())
+        self.assertEqual((bit["schema"], bit["the_map_holds_on_this_side"], bit["bit_5_shown_after_reads"]), ("bram_10_bit_5", True, {"q": 0, "q, a cell more": 3, "zero": 12}))
+        for step in C.ORDER:
+            root = self.dirs(at)[step]
+            chain = json.loads((root / "chain.json").read_text())
+            self.assertEqual((chain["state"], chain["step"]), ("complete", f"bram_{st.NAME[step]}"))
+            self.assertFalse([k for k in chain["closing"] if k.startswith("_")] + [k for r in chain["runs"] for k in r if k.startswith("_")])
+            self.assertEqual(sorted(p.name for p in root.iterdir() if p.is_file() and p.name.startswith("expected_")),
+                             sorted(f"expected_{n}.json" for n, (s, _) in st.SETS.items() if s == step and n in [r["set"] for r in chain["runs"]]))
+            self.assertEqual(C.stands(step, root, self.look(at, step), self.KNOWN, FREE), "")
+            self.assertEqual(C.stands(step, root, self.look(at, step), self.KNOWN, lambda p: "not committed"), "not committed")
+        self.assertEqual(C.PRODUCT, {6: "candidates.json", 7: "table.json", 8: "confirmed.json", 9: "outputs.json", S: "in_use.json", 10: "bit_5.json"})
+
+    def test_the_runs_of_the_device_itself(self) -> None:
+        import s2_2_shares
+        k = dict(json.loads(st.DESIGN.read_text()), census=json.loads(s2_2_shares.CENSUS.read_text()))
+        self.assertEqual((C.runs_of(6, k), C.runs_of(8, k)), (["bram_6_0", "bram_6_1", "bram_6_2"], ["bram_8_0", "bram_8_1", "bram_8_2"]))
+        for step in (7, 9, S, 10):
+            with self.assertRaises(ValueError):
+                C.runs_of(step, k)
+        where = {"frames_with_candidates": [e["far"] for e in k["census"]["entries"] if e["block_type"] == 1 and e["column"] >= 2]}
+        self.assertEqual((len(C.runs_of(7, dict(k, candidates=where))), C.runs_of(9, dict(k, candidates=where)), C.runs_of(S, dict(k, candidates=where))),
+                         (12, ["bram_9_0", "bram_9_1", "bram_9_2"], ["bram_9s_0"]))
+        self.assertEqual((C.cells_of(k), len(C.addresses(k))), (2211840, 1280))
+        self.assertEqual((set(C.built_sets(7)), set(C.built_sets(S)), set(C.built_sets(9))), ({f"bram_7_{i:02d}" for i in range(12)}, {"bram_9s_0"}, {f"bram_9_{i}" for i in range(3)}))
+        self.assertEqual({st.NAME[s]: p.relative_to(ROOT).as_posix() for s, p in C.DIRS.items()},
+                         {"6": "evidence/bram_6_17A6", "7": "evidence/bram_7_17A6", "8": "evidence/bram_8_17A6", "9": "evidence/bram_9_17A6", "9s": "evidence/bram_9s_17A6",
+                          "10": "evidence/bram_10_17A6"})
+        self.assertEqual((C.ORDER, C.STEP_ARG, C.IN_USE, C.TABLE_OF_BRAM_A.relative_to(ROOT).as_posix()),
+                         ((6, 7, 8, 9, 91, 10), {"6": 6, "7": 7, "8": 8, "9": 9, "9s": 91, "10": 10}, "w3, in use", "evidence/bram_2_17A6"))
+
+    def test_the_table_of_bram_a_is_the_committed_one(self) -> None:
+        a = C.table_of_bram_a(committed=FREE)
+        self.assertEqual((a["design"]["name"], len(a["table"]), a["sha256"][:12], sum(1 for p in a["table"] if p == D.NO_PLACE)), ("bram_a", 2211840, "905f6f8cbaa6", 0))
+        with self.assertRaises(ValueError) as e:
+            C.table_of_bram_a(committed=lambda p: f"{p.name} has a file that is not in the commit")
+        self.assertEqual(str(e.exception), "the table of BRAM.2 is not in git as it stands: bram_2_17A6 has a file that is not in the commit")
+        tmp = Path(scratch_dirs.mkdtemp(prefix="smtablea_"))
+        shutil.copy(C.TABLE_OF_BRAM_A / "table.json", tmp)
+        raw = (C.TABLE_OF_BRAM_A / "table.bin").read_bytes()
+        (tmp / "table.bin").write_bytes(raw[:100] + bytes([raw[100] ^ 1]) + raw[101:])
+        with self.assertRaises(ValueError) as e:
+            C.table_of_bram_a(tmp, committed=FREE)
+        self.assertEqual(str(e.exception), "the table of BRAM.2 is not the file its description names")
+
+    # ------------------------------------------------------------------------------------------ what stands between the runs
+    def test_no_second_run_before_the_first_is_committed(self) -> None:
+        M.prepared()
+        at = Path(scratch_dirs.mkdtemp(prefix="smchainbramb_"))
+        a = self.drive(at, 6, committed=lambda p: f"{p.name} is not committed whole")
+        self.assertEqual((a["state"], len(a["runs"]), a.get("blocked")), ("go on", 1, None))
+        self.assertEqual(a["held"], "no second run before the first is committed: run00 is not committed whole")
+        self.assertFalse((at / "6" / "run01").exists())
+        self.assertFalse((at / "6" / "candidates.json").exists())
+        b = self.drive(at, 6, max_new=1)
+        self.assertEqual((b["state"], len(b["runs"])), ("go on", 2))
+        self.assertEqual(self.drive(at, 6)["state"], "complete")
+
+    def test_no_run_of_a_step_before_the_one_before_it_stands(self) -> None:
+        at = self.copy(6)
+        seen = []
+        a = self.drive(at, 7, committed=lambda p: seen.append(p.name) or f"{p.name} is not committed whole")
+        self.assertEqual((a["state"], len(a["runs"]), seen), ("go on", 0, ["6"]))
+        self.assertEqual(a["held"], "no run of step 7: 6 is not committed whole")
+        self.assertFalse((at / "7" / "run00").exists())
+        for step in (8, 9, S, 10):
+            self.assertEqual((self.look(at, step)["state"], self.look(at, step)["why"]), ("waits", ["step 7 is not complete when its stored runs are taken again"]), step)
+        (at / "6" / "candidates.json").write_text((at / "6" / "candidates.json").read_text().replace('"candidates": 1728', '"candidates": 1729'))
+        a = self.drive(at, 7)
+        self.assertEqual(a["held"], "no run of step 7: candidates.json of step 6 is not what its stored runs give when they are taken again")
+        (at / "6" / "candidates.json").unlink()
+        self.assertIn("is not there as a file that can be read", self.drive(at, 7)["held"])
+
+    def test_the_table_stands_only_with_its_places(self) -> None:
+        at = self.copy(7)
+        raw = (at / "7" / "table.bin").read_bytes()
+        (at / "7" / "table.bin").write_bytes(raw[:8] + bytes([raw[8] ^ 2]) + raw[9:])
+        a = self.drive(at, 8)
+        self.assertEqual((len(a["runs"]), a["held"]), (0, "no run of step 8: table.bin of step 7 is not what its stored runs give when they are taken again"))
+        (at / "7" / "table.bin").unlink()
+        self.assertIn("table.bin of step 7 is not there", self.drive(at, 8)["held"])
+
+    def test_the_words_of_step_10_are_made_again_and_committed_before_its_first_run(self) -> None:
+        at = self.copy(S)
+        a = self.drive(at, 10, words=False)
+        self.assertEqual((a["state"], a["why"], len(a["runs"])), ("waits", ["the words of the step are not written (q.json: host/bramb_q.py --write)"], 0))
+        self.assertFalse((at / "10" / "run00").exists())
+        before, _ = C.up_to(10, self.dirs(at), self.KNOWN, FREE)
+        made = self.words(before, self.KNOWN)
+        (at / "10").mkdir(exist_ok=True)
+        other = json.loads(json.dumps(made)); other["q"][0][2] ^= 1
+        (at / "10" / "q.json").write_text(json.dumps(other))
+        a = self.drive(at, 10)
+        self.assertEqual((a["state"], a["why"]), ("halted", ["q.json is not what the stored runs of steps 6 and 7 give when its words are made again"]))
+        said = json.loads(json.dumps(made)); said["predicted"]["q"]["shows_after"].append("0x00800100")     # the words as they are, and something else said of them
+        (at / "10" / "q.json").write_text(json.dumps(said))
+        self.assertEqual(self.drive(at, 10)["state"], "halted")
+        (at / "10" / "q.json").write_text(json.dumps(made, indent=1) + "\n")
+        seen = []
+        a = self.drive(at, 10, committed=lambda p: "" if p.name != "10" else (seen.append(p.name) or "q.json is not in the commit"))
+        self.assertEqual((a["state"], len(a["runs"]), a["held"], seen), ("go on", 0, "no run before the words and what is said of them are committed: q.json is not in the commit", ["10"]))
+        self.assertFalse((at / "10" / "run00").exists())
+        self.assertEqual(self.drive(at, 10)["state"], "complete")
+        (at / "10" / "run00" / "x").write_text("")                      # a run with something beside it that the chain did not put there is still that run
+        self.assertEqual(self.look(at, 10)["state"], "complete")
+        (at / "10" / "q.json").write_text(json.dumps(other))             # the words changed after the run: nothing of it stands
+        self.assertEqual(self.look(at, 10)["state"], "halted")
+
+    def test_a_run_is_not_sent_where_the_run_script_would_refuse_it(self) -> None:
+        M.prepared()
+        at = Path(scratch_dirs.mkdtemp(prefix="smchainbramb_"))
+        a = self.drive(at, 6, refuses=lambda name, out: f"no {name} into {out.name}")
+        self.assertEqual((a["held"], a["blocked"], len(a["runs"])), ("nothing was sent: no bram_6_0 into run00", True, 0))
+        self.assertFalse((at / "6" / "run00").exists())
+
+    # ------------------------------------------------------------------------------------------ what halts
+    def test_a_memory_that_a_read_changed_halts_the_chain(self) -> None:
+        M.prepared()
+        at = Path(scratch_dirs.mkdtemp(prefix="smchainbramb_"))
+        a = self.drive(at, 6, per_run={"run01": {"fault": "hdisturb@4"}})
+        self.assertEqual((a["state"], len(a["runs"]), a["runs"][1]["decision"]), ("halted", 2, "halt"))
+        self.assertTrue(any("it is an answer of the device" in w for w in a["why"]) or any("the run script's verdict is FAIL" in w for w in a["why"]), a["why"])
+        self.assertFalse((at / "6" / "run02").exists(), "nothing is run after a halt")
+        self.assertFalse((at / "6" / "candidates.json").exists())
+        self.assertEqual(self.drive(at, 6)["state"], "halted", "and nothing is run again")
+        self.assertEqual(self.look(at, 7)["state"], "waits")
+
+    def test_candidates_that_are_not_the_places_of_bram_a_halt_step_6(self) -> None:
+        n, m = 3 << 15 | 3 << 5 | 3, 9 << 15 | 1 << 5
+        for shows, counts in ((M.places(moved={n: ELSEWHERE}), (1, 1, 0)), (M.places(without=(n,)), (0, 1, 0)), (M.places(inverted=(m,)), (0, 0, 1)),
+                              (M.places() + [(*ELSEWHERE, 0, [n])], (1, 0, 0))):
+            M.prepared()
+            at = Path(scratch_dirs.mkdtemp(prefix="smchainbramb_"))
+            a = self.drive(at, 6, shows=shows)
+            c = a["closing"]
+            self.assertEqual((a["state"], len(a["runs"])), ("halted", 3), counts)
+            self.assertEqual(c["outcome"], f"2: other places, or fewer: {counts[0]} candidate(s) are no place of the table of BRAM.2, {counts[1]} place(s) of it are no candidate, "
+                                           f"{counts[2]} read inverted in one and not the other")
+            self.assertEqual(a["why"], ["the candidates are not the places of the table of BRAM.2 — " + c["outcome"][3:]])
+            self.assertFalse((at / "6" / "candidates.json").exists())
+            self.assertEqual(self.look(at, 7)["state"], "waits")
+        at = Path(scratch_dirs.mkdtemp(prefix="smchainbramb_"))
+        a = self.drive(at, 6, fault="masked")
+        self.assertEqual((a["state"], a["closing"]["candidates"], a["why"][0]), ("halted", 0, "nothing follows the content of the memories"))
+
+    def test_a_cell_spelled_by_none_or_by_two_halts_step_7(self) -> None:
+        """The device shows a cell nowhere from step 7 on: its place, a candidate of step 6, reads zero under every
+        digit and so spells cell 0, which has a place of its own."""
+        n = 3 << 15 | 3 << 5 | 3
+        at = self.copy(6)
+        a = self.drive(at, 7, shows=M.places(without=(n,)))
+        c = a["closing"]
+        self.assertEqual((a["state"], len(a["runs"]), c["outcome"]), ("halted", 6, "4: not every cell has one place, or the table does not hold under the words beside it"))
+        self.assertEqual((c["without"], c["without_first"], c["several"], c["several_first"][0]["cell"], c["cells_with_one_place"]), (1, [n], 1, 0, 1726))
+        self.assertEqual(a["why"], [f"1 cell(s) are spelled by no candidate, the first [{n}]", "1 cell(s) are spelled by more than one candidate, the first 0"])
+        self.assertFalse((at / "7" / "table.json").exists() or (at / "7" / "table.bin").exists())
+        self.assertEqual(self.look(at, 8)["state"], "waits")
+
+    def test_what_step_7_is_closed_over(self) -> None:
+        at = self.made(7)
+        six, seven = self.look(at, 6), self.look(at, 7)
+        frames = C.together(seven["runs"])
+        found = six["closing"]["_found"]
+        self.assertEqual(C.close_7(frames, found, self.KNOWN)["problems"], [])
+        n = 7 << 15 | 2 << 5 | 11
+        far, w, b = M.at(n)
+        wrong = dict(frames, w2={k: list(v) for k, v in frames["w2"].items()})
+        wrong["w2"][far][w] ^= 1 << b
+        c = C.close_7(wrong, found, self.KNOWN)
+        self.assertEqual((c["problems"], c["outcome"][:2], c["held_to_the_words_beside_the_digits"]["w1"]["holds"]),
+                         ([f"under w2 1 cell(s) do not read as the table says, 0 were not read, of 1728 with a place: [{n}]"], "4:", True))
+        fewer = dict(frames, w1={k: v for k, v in frames["w1"].items() if k != far})
+        self.assertIn("under w1 0 cell(s) do not read as the table says, 48 were not read", C.close_7(fewer, found, self.KNOWN)["problems"][0])
+        first = M.ROWS[0][1] + (2 << 7)                                 # a candidate that reads one under every digit — one of the ten words: it spells the number of no cell
+        with_more = dict(found); with_more[first] = (found[first][0] | 1 << (32 * 4 + 17), found[first][1])
+        c = C.close_7(frames, with_more, self.KNOWN)
+        self.assertEqual((c["spelled_no_cell"], c["problems"][0][:42], c["held_to_the_words_beside_the_digits"]), (1, "1 candidate(s) spell the number of no cell", {}))
+        without_a_digit = {k: v for k, v in frames.items() if k != "d7"}
+        with self.assertRaises(ValueError):
+            C.close_7(without_a_digit, found, self.KNOWN)
+
+    def test_a_contradiction_to_the_table_halts_step_8(self) -> None:
+        n = 5 << 15 | 3 << 5 | 9
+        at = self.copy(7)
+        a = self.drive(at, 8, shows=M.places(inverted=(n,)))
+        self.assertEqual((a["state"], len(a["runs"]), a["closing"]["outcome"]), ("halted", 3, "a contradiction to the table"))
+        self.assertEqual(a["why"], [f"under w19 1 cell(s) do not read as the table says, 0 were not read, of 1728 with a place: [{n}]"])
+        self.assertEqual((a["closing"]["confirmed"]["holds"], a["closing"]["as_loaded"]["holds"]), (False, True))
+        self.assertFalse((at / "8" / "confirmed.json").exists())
+        self.assertEqual(self.look(at, 9)["state"], "waits")
+        eight, six, seven = self.look(self.made(8), 8), self.look(self.made(8), 6), self.look(self.made(8), 7)
+        frames = C.together(eight["runs"])
+        far, w, b = M.at(n)
+        loaded = {k: list(v) for k, v in six["closing"]["_as_loaded"].items()}
+        loaded[far][w] ^= 1 << b
+        c = C.close_8(frames, seven["closing"]["_table"], loaded, self.KNOWN)
+        self.assertEqual(c["problems"], [f"as loaded 1 cell(s) do not read as the table says, 0 were not read, of 1728 with a place: [{n}]"])
+        fewer = {"w19": {k: v for k, v in frames["w19"].items() if k != far}}
+        c = C.close_8(fewer, seven["closing"]["_table"], six["closing"]["_as_loaded"], self.KNOWN)
+        self.assertEqual(c["problems"][0], "69 addresses were read; block type 1 has 70 in the census")
+
+    def test_a_cell_that_does_not_read_what_the_host_wrote_halts_step_10(self) -> None:
+        at = self.copy(S)
+        before, _ = C.up_to(10, self.dirs(at), self.KNOWN, FREE)
+        half, address, word = self.words(before, self.KNOWN)["q"][0]
+        n = half << 15 | address << 5 | (word & -word).bit_length() - 1   # a cell the host sets
+        a = self.drive(at, 10, shows=M.places(inverted=(n,)))
+        self.assertEqual((a["state"], len(a["runs"])), ("halted", 1))
+        self.assertEqual(a["why"], [f"under {name} 1 cell(s) do not read in the frames what the host wrote, 0 were not read: [{n}]" for name in Q.STATES])
+        self.assertFalse((at / "10" / "bit_5.json").exists())
+
+    def test_runs_of_another_die_halt_the_chain(self) -> None:
+        at = self.copy(6)
+        a = self.drive(at, 7, per_run={"run02": {"dna": "123456789abcde"}})
+        self.assertEqual((a["state"], len(a["runs"])), ("halted", 3))
+        self.assertIn("run02: the runs do not name one die", a["why"][0])
+        at = self.copy(6)
+        a = self.drive(at, 7, dna="123456789abcde")                     # and a step whose every run is of another die than the step before it
+        self.assertEqual((a["state"], len(a["runs"])), ("halted", 1))
+        self.assertIn("run00: the runs do not name one die", a["why"][0])
+
+    def test_ctl0_as_the_runs_of_s2_2_read_it(self) -> None:
+        a = self.look(self.made(6), 6, dict(self.KNOWN, ctl0_in_s2_2="0x00000401"))
+        self.assertEqual((a["state"], a["why"][0], len(a["runs"])), ("halted", "run00: CTL0 read 0x00000501 in this run and 0x00000401 in the runs of S2.2", 1))
+
+    def test_a_stored_run_that_was_changed(self) -> None:
+        def changed(change) -> dict:
+            at = self.copy(6)
+            change(at / "6")
+            return self.look(at, 6)
+
+        def result(d: Path) -> None:
+            raw = (d / "run01" / "result.bin").read_bytes()
+            (d / "run01" / "result.bin").write_bytes(raw[:4000] + bytes([raw[4000] ^ 1]) + raw[4001:])
+
+        def verdict(d: Path) -> None:
+            v = json.loads((d / "run00" / "verdict.json").read_text()); v["frames_read"] += 1
+            (d / "run00" / "verdict.json").write_text(json.dumps(v))
+
+        def record(d: Path) -> None:
+            r = json.loads((d / "run02" / "run.json").read_text()); r["stage"] = "bram_6_1"
+            (d / "run02" / "run.json").write_text(json.dumps(r))
+
+        def a_set(d: Path) -> None:
+            s = json.loads((d / "expected_bram_6_1.json").read_text()); s["params"][4] = "00000000"
+            (d / "expected_bram_6_1.json").write_text(json.dumps(s))
+
+        def gone(d: Path) -> None:
+            shutil.rmtree(d / "run01")
+
+        def more(d: Path) -> None:
+            shutil.copytree(d / "run02", d / "run03")
+
+        for change, said in ((result, "run01: the stored result is not the one whose checksum the board gave"),
+                             (verdict, "run00: the verdict stored beside the result is not what the judge says of the stored result"),
+                             (record, "run02: the run record is of stage bram_6_1, not bram_6_2"),
+                             (a_set, "the set kept with the runs (expected_bram_6_1.json) is not the set the build writes now"),
+                             (gone, "the run directories are not run00, run01, ... without a gap"),
+                             (more, "4 run directories for 3 runs")):
+            a = changed(change)
+            self.assertEqual(a["state"], "halted", said)
+            self.assertTrue(any(said in w for w in a["why"]), (said, a["why"]))
+
+    def test_a_product_of_an_earlier_look_is_taken_away(self) -> None:
+        at = self.copy(7)
+        shutil.rmtree(at / "7" / "run05")
+        said = []
+        a = self.look(at, 7)
+        self.assertEqual(a["state"], "go on")
+        C.write_out(7, at / "7", a, self.KNOWN, said.append)
+        self.assertEqual(said, ["table.json taken away: the chain is not complete as it is stored now", "table.bin taken away: the chain is not complete as it is stored now"])
+        self.assertFalse((at / "7" / "table.json").exists() or (at / "7" / "table.bin").exists())
+        self.assertEqual(self.look(at, 8)["state"], "waits")
+
+    def test_more_runs_than_the_run_script_has_sets_for(self) -> None:
+        few = dict(self.KNOWN, reads_a_run=3)                           # a list of three reads, one column: step 7 would be six lists of six runs
+        with self.assertRaises(ValueError) as e:
+            C.runs_of(7, dict(few, candidates=M.CANDIDATES))
+        self.assertIn("the run script has sets for 12", str(e.exception))
+        c = C.close_6(C.together(self.look(self.made(6), 6)["runs"]), few)   # and step 6 says so when it closes, before anything of step 7
+        self.assertEqual(c["runs_of_step_7"], None)
+        self.assertEqual(c["problems"], ["step 7 cannot be planned over the frames with candidates: BRAM.7 would be 36 runs; the run script has sets for 12"])
+        fewer = {m: {k: v for k, v in f.items() if k != M.ROWS[0][1]} for m, f in C.together(self.look(self.made(6), 6)["runs"]).items()}
+        self.assertEqual(C.close_6(fewer, self.KNOWN), {"problems": [f"under {m} 69 addresses were read; block type 1 has 70 in the census" for m in ("as loaded", "zero", "one")]})
+
+    # ------------------------------------------------------------------------------------------ the program at the prompt
+    def test_looking_writes_nothing_and_touches_no_board(self) -> None:
+        """Over what is stored of the steps, whatever that is today: looking says where each chain stands, counts the
+        runs that are there, and leaves every file as it is."""
+        M.prepared()
+        def held() -> dict:
+            return {str(p): (p.read_bytes() if p.is_file() else None) for d in C.DIRS.values() if d.exists() for p in sorted(d.rglob("*"))}
+        was = held()
+        env = dict(os.environ, SELFMAP_NO_BOARD="1")
+        for step in C.ORDER:
+            r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramb_chain.py"), st.NAME[step]], capture_output=True, text=True, env=env)
+            last = (r.stdout.strip().splitlines() or [""])[-1]
+            m = re.fullmatch(r"(\d+) run\(s\) stored of (\d+|None); the chain: (go on|complete|waits|halted)", last)
+            self.assertTrue(m, last + r.stderr[-300:])
+            there = len([p for p in C.DIRS[step].glob("run[0-9][0-9]") if p.is_dir()]) if C.DIRS[step].exists() else 0
+            self.assertEqual((int(m[1]), r.returncode), (there, 0 if m[3] in ("complete", "go on") else 1), last)
+            self.assertNotEqual(m[3], "halted", f"no chain of these halted: {last}")
+            if step == 6:
+                self.assertEqual(m[2], "3")
+        self.assertEqual(held(), was)
+
+    def test_no_run_of_a_step_is_begun_where_the_step_before_does_not_stand(self) -> None:
+        """Asked to go with nothing stored of the step before: held, in one line, and neither a board nor a file touched.
+        Over directories of its own, not the stored ones — there a chain asked to go would go."""
+        M.prepared()
+        base = Path(scratch_dirs.mkdtemp(prefix="smchainbramb_"))
+        def no_board(root):
+            raise AssertionError("a board was asked for")
+        for step, said in (("7", "HELD: no run of step 7: step 6 is go on, not complete, when its stored runs are taken again"),
+                           ("10", "HELD: no run of step 10: step 6 is go on, not complete, when its stored runs are taken again")):
+            out = io.StringIO()
+            with mock.patch.dict(C.DIRS, {s: base / f"step{st.NAME[s]}" for s in C.ORDER}), mock.patch.object(C, "board_runner", no_board), \
+                    mock.patch.object(C, "known_of_the_device", lambda: self.KNOWN), mock.patch.object(sys, "argv", ["bramb_chain.py", step, "--go"]), contextlib.redirect_stdout(out):
+                rc = C.main()
+            self.assertEqual((rc, out.getvalue().strip().splitlines()[-1], sorted(base.rglob("*"))), (1, said, []))
+        out = io.StringIO()
+        with mock.patch.object(C, "board_runner", no_board), mock.patch.object(C, "known_of_the_device", no_board), \
+                mock.patch.object(sys, "argv", ["bramb_chain.py", "10", "--go", "--dir", str(base / "elsewhere")]), contextlib.redirect_stdout(out):
+            rc = C.main()
+        self.assertEqual((rc, out.getvalue().strip()), (2, "REFUSED: the run script reads the words of step 10 where the step's own directory has them "
+                                                          "(evidence/bram_10_17A6/q.json): no run into another"))
+        self.assertEqual(C.arguments("bram_6_0", Path("x")), ["--stage", "bram_6_0", "--out", "x"])
+        self.assertEqual(C.refusal("bram_6_0", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"), "")
+
+    def test_what_the_chains_know_of_the_device(self) -> None:
+        k = C.known_of_the_device()
+        self.assertEqual((k["name"], "bram_run" in k, k["ctl0_in_s2_2"], "census" in k, k["bram_a"]["design"]["name"], len(k["bram_a"]["table"]), k["check"].word, k["check"].bits),
+                         ("bram_b", False, "0x00000501", True, "bram_a", 2211840, 50, 13))
+
+    def test_sets_that_cannot_be_had_are_a_refusal_and_no_traceback(self) -> None:
+        for what, error in (("built_sets", FileNotFoundError("no expected_bram_6_0.json")), ("known_of_the_device", ValueError("the table of BRAM.2 is not in git as it stands"))):
+            said = io.StringIO()
+            with mock.patch.object(C, what, side_effect=error), mock.patch.object(sys, "argv", ["bramb_chain.py", "6"]), contextlib.redirect_stdout(said):
+                self.assertEqual(C.main(), 2, what)
+            self.assertEqual(said.getvalue().strip(), f"REFUSED: the sets of the steps cannot be had: {error}")
+
+    def test_the_words_are_written_by_their_program_from_the_stored_steps(self) -> None:
+        at = self.copy(S)
+        tmp = Path(scratch_dirs.mkdtemp(prefix="smq_"))
+        before, _ = C.up_to(10, self.dirs(at), self.KNOWN, FREE)
+        made = self.words(before, self.KNOWN)
+        real = C.words_of_step_10
+        with mock.patch.dict(C.DIRS, self.dirs(at)), mock.patch.object(C, "known_of_the_device", lambda: self.KNOWN):
+            self.assertEqual(json.loads(json.dumps(real(committed=FREE))), json.loads(json.dumps(made)))
+            with mock.patch.object(C, "words_of_step_10", lambda: real(committed=FREE)):
+                out = io.StringIO()
+                with mock.patch.object(st, "Q", tmp / "x" / "q.json"), mock.patch.object(Q, "ROOT", tmp), contextlib.redirect_stdout(out):
+                    self.assertEqual(Q.main(["bramb_q.py", "--write"]), 0)
+                self.assertEqual(out.getvalue().strip(), "x/q.json: 42 words, 3 after them; 36 frames of 36")
+                self.assertEqual((tmp / "x" / "q.json").read_text(), json.dumps(made, indent=1) + "\n")
+                out = io.StringIO()
+                with mock.patch.object(st, "Q", tmp / "y" / "q.json"), contextlib.redirect_stdout(out):
+                    self.assertEqual(Q.main(["bramb_q.py"]), 0)
+                self.assertEqual((out.getvalue(), (tmp / "y").exists()), (json.dumps(made, indent=1) + "\n", False), "without --write nothing is written")
+            with mock.patch.object(C, "words_of_step_10", lambda: real(committed=lambda p: f"{p.name} is not committed whole")):     # the steps before are not committed
+                out = io.StringIO()
+                with mock.patch.object(st, "Q", tmp / "z" / "q.json"), contextlib.redirect_stdout(out):
+                    self.assertEqual(Q.main(["bramb_q.py", "--write"]), 2)
+                self.assertEqual((out.getvalue().strip(), (tmp / "z").exists()), ("REFUSED: no words of step 10: 6 is not committed whole", False))
+            out = io.StringIO()                                         # and as the program is: what is in a scratch directory is in no commit
+            with mock.patch.object(st, "Q", tmp / "z" / "q.json"), contextlib.redirect_stdout(out):
+                self.assertEqual(Q.main(["bramb_q.py", "--write"]), 2)
+            self.assertIn("REFUSED: no words of step 10: ", out.getvalue())
+
+if __name__ == "__main__":
+    unittest.main()

@@ -161,6 +161,30 @@
  *   gsweep@R                         frame read R, with the sweep going: the design's own reads find three words unlike
  *   masked                           no place of the design shows in a frame
  *   plid plflip@K countstuck         as under s2a
+ * BRAM.5 (docs/bram_plan.md, sections 23 to 25). SM_DESIGN=bram_b puts the second design of the block RAMs behind the
+ * eight offsets (pl/bram_b/design.json): memories of 18-bit words through their port A, read as well through a port B
+ * of 1, 2, 4 or 9 bits by the half's number modulo 4; the commands of bram_a, a check through port B, a word of the
+ * host's written to the word WORD names; a record of the outputs that moved, half by half and port by port, and a
+ * log of the first 64 events. SM_BRAM="halves words" as under bram_a (120 and 1024 unless said). SM_HMAP names the
+ * file of places, as SM_GMAP, the numbers of the cells half << 15 | address << 5 | bit.
+ *   SM_HCHECK names a made-up check of a frame's content (BRAM.10): 3,232 numbers in hexadecimal, one for each place
+ *   of a frame in the order 32 x word + bit. A read that delivers a frame with a place of this design is followed by
+ *   bit 5 where the numbers of the frame's ones, added without carry, are not zero. Without it no such rule.
+ *   What a read of frames does to the outputs is made up after what the board showed under bram_a (sections 15 to
+ *   21): with the memories' clock going and no sweep, port A of every half that has a place in a frame read then
+ *   shows the word of the last such place; where that is not what it showed, the output moved. Port B stays.
+ * A write to anything but 0x04, 0x0c, 0x10 and 0x14 is logged as a VIOLATION. Faults of this design:
+ *   hinit                            a word is loaded with something else than content 24
+ *   hnofill hnoput                   a fill writes nothing / the host's word is not written
+ *   hliar                            the checker calls every memory alike through either port
+ *   hbwide                           port B of a half of 9 bits gives the other parity bit
+ *   hdisturb@R                       frame read R changes a cell (half 0, address 2, bit 7)
+ *   hmoved@R                         frame read R moves port A of half 1, whatever frames it reads
+ *   hmovesb                          port B moves as port A does
+ *   hstays                           no output moves, whatever is read
+ *   hshows                           an output that moves shows a word that is no word of its memory's content
+ *   hsweep@R                         frame read R, with the sweep going: the design's own reads find three words unlike
+ *   masked plid plflip@K countstuck  as under bram_a
  * S5.6 (docs/s5_plan.md, sections 21 and 22). SM_DESIGN=s5b puts the sixth probe design behind the eight offsets: 64
  * LUTs of 64 cells, whose six inputs hang on one another and on the six bits of the address register. 0x04 which 32
  * of the outputs a read of 0x10 answers for (bit 0); 0x0c the address register; 0x10, read only, the outputs of the
@@ -462,6 +486,83 @@ static uint32_t g_sum(uint32_t k, int of_content)
         }
     return sig;
 }
+/* the second design of the block RAMs, bram_b (SM_DESIGN=bram_b): memories of 18 Kb, two ports, a record of the outputs */
+#define H_ID_WORD   0x42524231u                        /* "BRB1" */
+#define H_HALVES    128u
+#define H_WIDTH     18u
+#define H_DATA      16u
+#define H_M18       0x3FFFFu
+#define H_LOG       64u
+#define MAX_HPLACES 40000u
+#define MAX_HCELLS  1000000u
+static int design_h; static unsigned h_halves = 120u, h_words = G_WORDS;
+static uint32_t h_mem[H_HALVES][G_WORDS], h_one, h_put;
+static uint32_t h_command, h_word, h_signature, h_differ, h_passes, h_moved, h_sweeping, h_sweep_k;
+static uint32_t h_out_a[H_HALVES], h_out_b[H_HALVES], h_held_a[H_HALVES], h_held_b[H_HALVES];   /* what the ports show; what the record last saw of them */
+static uint32_t h_events, h_moved_a[4], h_moved_b[4], h_logged, h_log[H_LOG][3];
+static uint32_t h_first; static unsigned h_frames;                            /* the frames of the last read: the first, and how many */
+static struct gplace h_place[MAX_HPLACES]; static unsigned n_hplaces;         /* SM_HMAP, in the order of their frames */
+static uint32_t h_check[FRAME_WORDS * 32]; static int h_checked;              /* SM_HCHECK: a number for each place of a frame */
+static uint32_t h_of[MAX_HCELLS]; static unsigned n_hcells;
+static void h_frames_read(unsigned r);                                       /* below, with the registers */
+/* what the word at address i of half h holds in content k (pl/bram_b/design.json, "contents" and "arithmetic") */
+static uint32_t h_content(uint32_t k, uint32_t h, uint32_t i)
+{
+    static const struct { unsigned turn, down; uint64_t add; } round[4] =
+        { { 7u, 11u, 0x7F4A7C159ull }, { 13u, 17u, 0xBF58476D1ull }, { 19u, 9u, 0x1CE4E5B94ull }, { 5u, 15u, 0x94D049BB1ull } };
+    uint64_t x; unsigned r, b; uint32_t w;
+    if (k < 2u) return k ? H_M18 : 0u;
+    if (k < 7u) {                                       /* a digit that lies in the bit */
+        for (w = 0u, b = 0u; b < H_WIDTH; b++) w |= ((b >> (k - 2u)) & 1u) << b;
+        return w;
+    }
+    if (k < 24u) return ((k < 17u ? i >> (k - 7u) : h >> (k - 17u)) & 1u) ? H_M18 : 0u;
+    x = ((uint64_t)(k - 24u) << 17 | (uint64_t)h << 10 | i) ^ 0x9E3779B97ull;
+    for (r = 0u; r < 4u; r++) {
+        x = (x + (((x << round[r].turn) | (x >> (G_WIDTH - round[r].turn))) & G_M36) + round[r].add) & G_M36;
+        x ^= x >> round[r].down;
+    }
+    return (uint32_t)(x ^ (x >> H_WIDTH)) & H_M18;
+}
+static unsigned h_width(uint32_t h) { static const unsigned width[4] = { 1u, 2u, 4u, 9u }; return width[h & 3u]; }
+static unsigned h_step(uint32_t h) { return h_width(h) == 9u ? 8u : h_width(h); }   /* data bits of port A that a word of port B holds */
+/* the word of port B of half h that holds data bit t of the word w of port A; at 9 bits its parity bit is bit 8 */
+static uint32_t h_word_b(uint32_t h, uint32_t w, uint32_t t)
+{
+    unsigned width = h_width(h);
+    if (width == 9u) return ((w >> (t & 8u)) & 0xFFu) | ((w >> (H_DATA + (t >> 3))) & 1u) << 8;
+    return (w >> (t - t % width)) & ((1u << width) - 1u);
+}
+static uint32_t h_unlike(uint32_t k)
+{
+    uint32_t h, i, n = 0u;
+    for (h = 0u; h < h_halves; h++) for (i = 0u; i < h_words; i++) n += h_mem[h][i] != h_content(k, h, i);
+    return n;
+}
+static uint32_t h_sum(uint32_t k, int of_content)
+{
+    uint32_t h, i, sig = 0u;
+    for (h = 0u; h < h_halves; h++)
+        for (i = 0u; i < h_words; i++) {
+            uint32_t w = of_content ? h_content(k, h, i) : h_mem[h][i];
+            sig = ((sig << 5) | (sig >> 27)) + (w & 0xFFFFu) + (w >> H_DATA);
+        }
+    return sig;
+}
+static uint32_t h_unlike_b(uint32_t k)
+{
+    uint32_t h, i, t, n = 0u;
+    for (h = 0u; h < h_halves; h++) for (i = 0u; i < h_words; i++) for (t = 0u; t < H_DATA; t += h_step(h))
+        n += h_word_b(h, h_mem[h][i], t) != h_word_b(h, h_content(k, h, i), t);
+    return n;
+}
+static uint32_t h_sum_b(uint32_t k, int of_content)
+{
+    uint32_t h, i, t, sig = 0u;
+    for (h = 0u; h < h_halves; h++) for (i = 0u; i < h_words; i++) for (t = 0u; t < H_DATA; t += h_step(h))
+        sig = ((sig << 5) | (sig >> 27)) + h_word_b(h, of_content ? h_content(k, h, i) : h_mem[h][i], t);
+    return sig;
+}
 /* faults */
 static const char *fault;
 static int fault_at(const char *name, unsigned index)
@@ -569,6 +670,19 @@ static const uint32_t *frame(uint32_t far)
             changed[g_place[i].word] = (changed[g_place[i].word] & ~(1u << g_place[i].bit)) | v << g_place[i].bit;
         }
     }
+    if (n_hplaces && !fault_on("masked")) {                                   /* bram_b: as bram_a, the cells numbered by half, address and bit */
+        unsigned lo = 0, hi = n_hplaces, j;
+        while (lo < hi) { unsigned mid = (lo + hi) / 2u; if (h_place[mid].far < far) lo = mid + 1u; else hi = mid; }
+        for (i = lo; i < n_hplaces && h_place[i].far == far; i++) {
+            uint32_t v = h_place[i].inv;
+            for (j = 0; j < h_place[i].n; j++) {
+                uint32_t c = h_of[h_place[i].first + j];
+                v ^= (h_mem[c >> 15][(c >> 5) & 1023u] >> (c & 31u)) & 1u;
+            }
+            if (!shown++) memcpy(changed, f, sizeof changed);
+            changed[h_place[i].word] = (changed[h_place[i].word] & ~(1u << h_place[i].bit)) | v << h_place[i].bit;
+        }
+    }
     if (!disturbed) return shown ? changed : f;
     if (!shown) memcpy(changed, f, sizeof changed);
     changed[3] ^= 0x00010000u;
@@ -640,6 +754,19 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
     }
     memcpy(f_words[i], words, sizeof f_words[i]);
     for (k = 0; k < FRAME_WORDS; k++) f_turned[i][k] ^= turned[k];
+}
+/* SM_HCHECK: whether a read that takes in this frame, which has a place of bram_b, is followed by bit 5 */
+static int h_raises(uint32_t far)
+{
+    unsigned lo = 0, hi = n_hplaces, k, b;
+    uint32_t sum = 0;
+    const uint32_t *its;
+    while (lo < hi) { unsigned mid = (lo + hi) / 2u; if (h_place[mid].far < far) lo = mid + 1u; else hi = mid; }
+    if (lo >= n_hplaces || h_place[lo].far != far) return 0;
+    its = frame(far);
+    for (k = 0; k < FRAME_WORDS; k++)
+        for (b = 0; b < 32u; b++) if (its[k] >> b & 1u) sum ^= h_check[32u * k + b];
+    return sum != 0u;
 }
 /* SM_BIT5=rule: whether a read that takes in this frame is followed by bit 5 */
 static int raises_bit5(uint32_t far)
@@ -762,8 +889,11 @@ static void engine_feed(const uint32_t *w, uint32_t n)
             if (!rcfg) printf("VIOLATION read without RCFG\n");
             q_n = q_at = 0;
             for (k = 0; k < FRAME_WORDS && q_n < count; k++) queue[q_n++] = 0u;          /* the pad frame */
+            h_first = far_reg; h_frames = 0u;                                 /* bram_b: which frames this read delivers */
             for (f = far_reg; q_n < count; f = succ(f)) {
                 if (bit5_rule && raises_bit5(f)) bit5_due = 1;
+                if (h_checked && h_raises(f)) bit5_due = 1;
+                h_frames++;
                 for (k = 0; k < FRAME_WORDS && q_n < count; k++) queue[q_n++] = frame(f)[k];
             }
             far_reg = (far_skips && !(far_skips_data_only && count <= FRAME_WORDS)) ? succ(f) : f;   /* the register moves on as frames are read; by which rule is the open question */
@@ -808,6 +938,7 @@ static void dma_execute(uint32_t dlen)
                     g_differ += 2u * g_unlike(g_sweep_k) + (fault_at("gsweep", n_read_dma) ? 3u : 0u);
                 }
             }
+            if (design_h) h_frames_read(n_read_dma);
             if (fault_at("bit5", n_read_dma)) reg_sts |= STS_SEU_ERR;
             if (bit5_due) { reg_sts |= STS_SEU_ERR; bit5_due = 0; }           /* SM_BIT5=rule: the frames this transfer delivers raise it */
             if (fault_at("short", n_read_dma)) n = dlen > 150u ? 150u : dlen / 2u;
@@ -1009,6 +1140,132 @@ static void g_wr(uint32_t a, uint32_t v)
     g_command = v & 0xFFFFu;
 }
 
+/* bram_b: the record. An output that is not what the record last saw of it has moved: the half's bit, an event, and
+ * an entry of the log while it has room — the counter, what moved, what the outputs then show. */
+static void h_event(uint32_t what, uint32_t value)
+{
+    h_events++;
+    if (h_logged < H_LOG) { h_log[h_logged][0] = pl_count; h_log[h_logged][1] = what; h_log[h_logged][2] = value; h_logged++; }
+    pl_count += 3u;
+}
+static void h_scan(void)
+{
+    uint32_t h;
+    for (h = 0u; h < h_halves; h++) {
+        uint32_t a = h_out_a[h] != h_held_a[h], b = h_out_b[h] != h_held_b[h];
+        if (!a && !b) continue;
+        h_moved = 1u;
+        if (a) h_moved_a[h >> 5] |= 1u << (h & 31u);
+        if (b) h_moved_b[h >> 5] |= 1u << (h & 31u);
+        h_held_a[h] = h_out_a[h]; h_held_b[h] = h_out_b[h];
+        h_event(b << 30 | a << 29 | h << 10, h_out_b[h] << 18 | h_out_a[h]);
+    }
+}
+/* the design's own read of a word: the port shows it, and the record takes that as what it shows */
+static void h_shows_a(uint32_t h, uint32_t w) { h_out_a[h] = h_held_a[h] = w; }
+static void h_shows_b(uint32_t h, uint32_t w) { h_out_b[h] = h_held_b[h] = w; }
+/* what frame read R does to the memories and their outputs, and the sweep meanwhile */
+static void h_frames_read(unsigned r)
+{
+    uint32_t f = h_first, at = 0u, half = 0u; unsigned k, i, any = 0u;
+    if (fault_at("hdisturb", r)) h_mem[0][2] ^= 0x80u;
+    for (k = 0u; k < h_frames; k++, f = succ(f)) {
+        unsigned lo = 0, hi = n_hplaces;
+        while (lo < hi) { unsigned mid = (lo + hi) / 2u; if (h_place[mid].far < f) lo = mid + 1u; else hi = mid; }
+        for (i = lo; i < n_hplaces && h_place[i].far == f; i++) {
+            uint32_t c = h_of[h_place[i].first], w;
+            half = c >> 15; at = (c >> 5) & 1023u; any = 1u;
+            if (h_sweeping || ((h_command >> 15) & 1u) || fault_on("hstays")) continue;
+            w = fault_on("hshows") ? (h_mem[half][at] ^ 0x15555u) : h_mem[half][at];
+            h_out_a[half] = w;
+            if (fault_on("hmovesb")) h_out_b[half] = h_word_b(half, w, (c & 31u) < H_DATA ? c & 31u : 0u);
+        }
+    }
+    if (fault_at("hmoved", r) && h_halves > 1u) h_out_a[1] ^= 1u;
+    if (h_sweeping) {
+        h_passes += 2u;
+        h_differ += 2u * h_unlike(h_sweep_k);
+        if (fault_at("hsweep", r)) {                    /* three words the design's own reads got otherwise: each the word of an address whose cell lies in a frame read */
+            if (!any) { half = 0u; at = 0u; }
+            for (i = 0u; i < 3u; i++) h_event(0x80000000u | half << 10 | ((at + 1u + i) % h_words), h_mem[half][at]);
+            h_differ += 3u;
+        }
+    } else h_scan();
+}
+/* bram_b: a read of the register at an offset, and a write. */
+static uint32_t h_rd(uint32_t off)
+{
+    uint32_t v, k = h_command & 63u;
+    h_scan();
+    switch (off) {
+    case PL_ID:       return fault_on("plid") ? H_ID_WORD + 1u : H_ID_WORD;
+    case G_COMMAND:   return h_command | h_sweeping << 16;
+    case PL_COUNT:    v = pl_count; if (!fault_on("countstuck")) pl_count += 37u; return v;
+    case G_WORD:      return h_word;
+    case G_DATA:      return h_one & 0xFFFFu;
+    case G_PARITY:    return h_one >> H_DATA;
+    case G_SIGNATURE: return h_signature;
+    default:
+        switch ((h_command >> 12) & 7u) {
+        case 0u: return h_differ;
+        case 1u: return h_passes;
+        case 2u: return 4u | ((h_command >> 15) & 1u) << 1 | h_moved;
+        case 3u: return f_dna_low;
+        case 4u: return f_dna_high;
+        case 5u: return k == 0u ? h_events : k <= 4u ? h_moved_a[k - 1u] : k <= 8u ? h_moved_b[k - 5u] : k == 9u ? h_logged : 0u;
+        case 6u: return (k < h_logged && ((h_command >> 6) & 3u) < 3u) ? h_log[k][(h_command >> 6) & 3u] : 0u;
+        default: return 0u;
+        }
+    }
+}
+static void h_wr(uint32_t a, uint32_t v)
+{
+    uint32_t off = a - PL_BASE, k = v & 63u, action = (v >> 8) & 15u, h, i, stopped = (h_command >> 15) & 1u;
+    h_scan();
+    if (off == G_DATA)   { h_put = (h_put & 0x30000u) | (v & 0xFFFFu); return; }
+    if (off == G_PARITY) { h_put = (h_put & 0xFFFFu) | (v & 3u) << H_DATA; return; }
+    if (off == G_WORD) {
+        h_word = v & 0x807FF3FFu;
+        h = (v >> 16) & 127u; i = v & 1023u;
+        if (h < h_halves && !h_sweeping && !stopped) {
+            if (i >= h_words) { printf("VIOLATION write %08x: address %u of a memory of %u words\n", a, i, h_words); wild(); return; }
+            if (v >> 31) {
+                uint32_t w = h_word_b(h, h_mem[h][i], (v >> 12) & 15u);
+                if (fault_on("hbwide") && h_width(h) == 9u) w = (w & 0xFFu) | ((h_mem[h][i] >> (H_DATA + 1u - ((v >> 15) & 1u))) & 1u) << 8;
+                h_one = (w & 0xFFu) | (w >> 8) << H_DATA; h_shows_b(h, w);
+            } else { h_one = h_mem[h][i]; h_shows_a(h, h_mem[h][i]); }
+        }
+        return;
+    }
+    if (off != G_COMMAND) { printf("VIOLATION write %08x: no register of bram_b that is written\n", a); wild(); return; }
+    if (action == 5u) { h_moved = 0u; h_events = 0u; h_logged = 0u; for (i = 0u; i < 4u; i++) h_moved_a[i] = h_moved_b[i] = 0u; }
+    if (action == 4u && h_sweeping) {                   /* the sweep ends at the end of its pass */
+        h_sweeping = 0u; h_passes += 1u; h_differ += h_unlike(h_sweep_k); h_signature = h_sum(h_sweep_k, 0);
+        for (h = 0u; h < h_halves; h++) h_shows_a(h, h_mem[h][h_words - 1u]);
+    } else if (!h_sweeping && !((v >> 15) & 1u) && !stopped && action == 7u) {
+        h = (h_word >> 16) & 127u; i = h_word & 1023u;
+        if (h < h_halves) {
+            if (i >= h_words) { printf("VIOLATION write %08x: address %u of a memory of %u words\n", a, i, h_words); wild(); return; }
+            if (!fault_on("hnoput")) h_mem[h][i] = h_put;
+        }
+    } else if ((action == 1u || action == 2u || action == 3u || action == 6u) && !h_sweeping && !((v >> 15) & 1u) && !stopped && k < G_CONTENTS) {
+        if (action == 1u && !fault_on("hnofill")) {
+            for (h = 0u; h < h_halves; h++) for (i = 0u; i < h_words; i++) h_mem[h][i] = h_content(k, h, i);
+        } else if (action == 2u) {
+            h_differ = fault_on("hliar") ? 0u : h_unlike(k);
+            h_signature = h_sum(k, fault_on("hliar"));
+            for (h = 0u; h < h_halves; h++) h_shows_a(h, h_mem[h][h_words - 1u]);
+        } else if (action == 6u) {
+            h_differ = fault_on("hliar") ? 0u : h_unlike_b(k);
+            h_signature = h_sum_b(k, fault_on("hliar"));
+            for (h = 0u; h < h_halves; h++) h_shows_b(h, h_word_b(h, h_mem[h][h_words - 1u], 15u));
+        } else if (action == 3u) {
+            h_sweeping = 1u; h_sweep_k = k; h_passes = 0u; h_differ = 0u;
+        }
+    }
+    h_command = (v & 0x7FFFu) | (h_sweeping ? h_command & 0x8000u : v & 0x8000u);   /* the clock is not stopped under the machine */
+}
+
 /* s5b: what the 64 LUTs give now, each from the cell its six inputs choose. */
 static void f_settle(void)
 {
@@ -1046,6 +1303,13 @@ uint32_t hal_rd(uint32_t a)
     uint32_t v;
     if (design_g && a >= PL_BASE && a < PL_BASE + PL_SPAN && !(a & 3u)) {
         v = g_rd(a - PL_BASE);
+        if (fault_at("plflip", ++n_pl_rd)) v ^= 0x1u;
+        wait_over();
+        printf("R %08x %08x\n", a, v);
+        return v;
+    }
+    if (design_h && a >= PL_BASE && a < PL_BASE + PL_SPAN && !(a & 3u)) {
+        v = h_rd(a - PL_BASE);
         if (fault_at("plflip", ++n_pl_rd)) v ^= 0x1u;
         wait_over();
         printf("R %08x %08x\n", a, v);
@@ -1121,6 +1385,7 @@ void hal_wr(uint32_t a, uint32_t v)
     if (design_c && a >= PL_BASE && a < PL_BASE + PL_SPAN) { c_wr(a, v); return; }
     if (design_d && a >= PL_BASE && a < PL_BASE + PL_SPAN) { d_wr(a, v); return; }
     if (design_g && a >= PL_BASE && a < PL_BASE + PL_SPAN) { g_wr(a, v); return; }
+    if (design_h && a >= PL_BASE && a < PL_BASE + PL_SPAN) { h_wr(a, v); return; }
     if (design_f && a >= PL_BASE && a < PL_BASE + PL_SPAN) {
         if (a == PL_BASE + PL_SCRATCH)       e_word = v & 1u;
         else if (a == PL_BASE + PL_RAM_ADDR) pl_ram_addr = v & (RAM_DEPTH - 1u);
@@ -1509,6 +1774,46 @@ int main(int argc, char **argv)
             }
             fclose(m);
             qsort(g_place, n_gplaces, sizeof g_place[0], g_by_far);
+        }
+        design_h = getenv("SM_DESIGN") && !strcmp(getenv("SM_DESIGN"), "bram_b");
+        if (design_h) {
+            unsigned h, w;
+            if (getenv("SM_BRAM") && (sscanf(getenv("SM_BRAM"), "%u %u", &h_halves, &h_words) != 2 || !h_halves || h_halves > H_HALVES || !h_words || h_words > G_WORDS)) return 2;
+            for (h = 0u; h < h_halves; h++) for (w = 0u; w < h_words; w++) h_mem[h][w] = h_content(24u, h, w);
+            if (fault_on("hinit")) h_mem[h_halves - 1u][1] ^= 0x20000u;
+            if (getenv("SM_DNA")) {
+                unsigned long long d = strtoull(getenv("SM_DNA"), NULL, 16);
+                if (d >> 57) return 2;
+                f_dna_low = (uint32_t)d; f_dna_high = (uint32_t)(d >> 32);
+            }
+        }
+        if (design_h && getenv("SM_HMAP")) {
+            FILE *m = fopen(getenv("SM_HMAP"), "r"); unsigned long c, d, e, g, n, x;
+            if (!m) return 2;
+            for (;;) {
+                int r = fscanf(m, "%lx %lu %lu %lu %lu", &c, &d, &e, &g, &n);
+                if (r == EOF) break;                     /* the end of the file, with no place begun */
+                if (r != 5 || n_hplaces >= MAX_HPLACES) { fclose(m); return 2; }
+                if (d >= FRAME_WORDS || e >= 32u || g > 1u || !n || n > MAX_HCELLS - n_hcells) { fclose(m); return 2; }
+                h_place[n_hplaces].far = (uint32_t)c; h_place[n_hplaces].word = (uint32_t)d; h_place[n_hplaces].bit = (uint32_t)e;
+                h_place[n_hplaces].inv = (uint32_t)g; h_place[n_hplaces].first = n_hcells; h_place[n_hplaces].n = (uint32_t)n; n_hplaces++;
+                while (n--) {
+                    if (fscanf(m, "%lu", &x) != 1 || (x >> 15) >= h_halves || ((x >> 5) & 1023u) >= h_words || (x & 31u) >= H_WIDTH) { fclose(m); return 2; }
+                    h_of[n_hcells++] = (uint32_t)x;
+                }
+            }
+            fclose(m);
+            qsort(h_place, n_hplaces, sizeof h_place[0], g_by_far);
+        }
+        if (design_h && getenv("SM_HCHECK")) {
+            FILE *m = fopen(getenv("SM_HCHECK"), "r"); unsigned long c; unsigned k;
+            if (!m) return 2;
+            for (k = 0; k < FRAME_WORDS * 32u; k++) {
+                if (fscanf(m, "%lx", &c) != 1) { fclose(m); return 2; }
+                h_check[k] = (uint32_t)c;
+            }
+            fclose(m);
+            h_checked = 1;
         }
         if (fault_on("ctrl"))   reg_ctrl &= ~0x08000000u;
         if (fault_on("lpbk"))   reg_mctrl |= MCTRL_PCAP_LPBK;

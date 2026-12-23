@@ -107,6 +107,8 @@ import s5_judge  # noqa: E402
 import s5_states  # noqa: E402
 import bram_judge  # noqa: E402
 import bram_states  # noqa: E402
+import bramb_judge  # noqa: E402
+import bramb_states  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 # S4: what earlier steps stored and a run of S4 is held to (docs/s4_plan.md, section 14)
@@ -385,6 +387,13 @@ STAGES.update({name: dict({"judge": layout, "expected": ROOT / "build" / "prober
                            "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2, "bram": layout.KIND},
                           **({"candidates": bram_states.CANDIDATES} if layout.step in (2, 4) else {}))
                for name, layout in bram_judge.SETS.items()})
+# BRAM.6 to BRAM.10 (docs/bram_plan.md, sections 23 to 25): the same under the design bram_b — a set for each run of each
+# step (bram_6_0, ..., bram_7_00, ...). BRAM.7, BRAM.9 and BRAM.9s read over the frames BRAM.6 found candidates in, as its
+# chain writes them; BRAM.10 over the words host/bramb_q.py writes from the table of BRAM.7, which has those frames in it.
+STAGES.update({name: dict({"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": bramb_states.DESIGN,
+                           "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2, "bram": layout.KIND},
+                          **({"candidates": bramb_states.Q} if layout.step == 10 else {"candidates": bramb_states.CANDIDATES} if layout.step not in (6, 8) else {}))
+               for name, layout in bramb_judge.SETS.items()})
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -429,6 +438,9 @@ ONE_RUN = {"code": "the code run is one run", "pairs": "the run of the pairs is 
 PLANS_AT_RUN_TIME.update({name: layout.KIND for name, layout in bram_judge.SETS.items()})   # BRAM: every run is a set of its own, and one run
 PLANNED_BY.update({name: bram_states for name in bram_judge.SETS})
 ONE_RUN.update({layout.KIND: f"{layout.KIND} is one run" for layout in bram_judge.SETS.values()})
+PLANS_AT_RUN_TIME.update({name: layout.KIND for name, layout in bramb_judge.SETS.items()})   # BRAM.6 to BRAM.10: as BRAM.1 to BRAM.4
+PLANNED_BY.update({name: bramb_states for name in bramb_judge.SETS})
+ONE_RUN.update({layout.KIND: f"{layout.KIND} is one run" for layout in bramb_judge.SETS.values()})
 P_ACC_N, P_PL_WRITE = 18, 19                         # stage 9: how many entries the list of accesses has; which registers the run may write
 P_STATES_N, P_LIST_N = 7, 16                         # stage 8: how many states, how many reads the list has
 SLCR_GATES = ((0xF8000900, "LVL_SHFTR_EN"), (0xF8000240, "FPGA_RST_CTRL"), (0xF8000170, "FPGA0_CLK_CTRL"), (0xF800010C, "PLL_STATUS"))

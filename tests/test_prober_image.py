@@ -501,6 +501,17 @@ class Image(unittest.TestCase):
                 e22, stage=f"BRAM.{bram_states.NAME[step]}, block RAM — run {index}, under the design bram_a", params=[f"{w:08x}" for w in pg],
                 pl_design={"sha256": built_g["bitstream"]["sha256"], "bytes": built_g["bitstream"]["bytes"], "file": "build/pl/bram_a.bit", "card_name": "bram_a.bit",
                            "note": "the probe design bram_a (pl/bram_a), built here and loaded as an opaque file"}), indent=1) + "\n")
+        # BRAM.6 to BRAM.10 (docs/bram_plan.md, sections 23 to 25): the same again with the design bram_b.
+        import bramb_states
+        design_h = json.loads((ROOT / "pl" / "bram_b" / "design.json").read_text())
+        built_h = json.loads((ROOT / "pl" / "bram_b" / "build.json").read_text())
+        ph = list(pg)
+        ph[26] = int(design_h["id"], 16)
+        for name, (step, index) in bramb_states.SETS.items():
+            (BUILD / f"expected_{name}.json").write_text(json.dumps(dict(
+                e22, stage=f"BRAM.{bramb_states.NAME[step]}, block RAM — run {index}, under the design bram_b", params=[f"{w:08x}" for w in ph],
+                pl_design={"sha256": built_h["bitstream"]["sha256"], "bytes": built_h["bitstream"]["bytes"], "file": "build/pl/bram_b.bit", "card_name": "bram_b.bit",
+                           "note": "the probe design bram_b (pl/bram_b), built here and loaded as an opaque file"}), indent=1) + "\n")
         # S3.1 (docs/s3_plan.md, section 17): the third probe design, s3a, and the image as it is. s3_1r: the set of s3_0
         # word for word — stage 6, the five operations three times — with s3a loaded and no known frame; what the run
         # script must read at the prompt before `go` (the four SLCR words, the design's identification) is said beside

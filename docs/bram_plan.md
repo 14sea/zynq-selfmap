@@ -1214,3 +1214,175 @@ after it go on — a word for each, or as on 2026-12-23 — the owner chooses th
 
 **Nothing of this is a word for a card or a board.** BRAM.5, the host side, is begun; what is built is set down in a
 section of its own when it stands.
+
+## 25. BRAM.5 as built (2026-12-23) — the host side of `bram_b`; no card, no board
+
+Everything of section 23 that can be made without a board is made: the design and its bitstream, the twin's model of
+it, the states and both lists of every run, the judge, the decoding, the words of BRAM.10, six chains, and the
+prediction. **Nothing was written to a card and no serial port was opened.** The bitstream is in
+`evidence/bram_5_build_2026-12-23/` and is on no card. No database was read and nothing was graded. The prober's image
+is the one of S5.6 (`0276edae…`), byte for byte: the design asks nothing of it that `bram_a` did not.
+
+### The design
+
+As section 23 has it, and the list held what was expected: Vivado names **120 sites of the kind `RAMB18`** for the
+part (`pl/bram_b/ramb18_sites.txt`, made by `pl/bram_b/list_sites.tcl`), two for each of the sixty sites of 36 Kb, and
+every one has a `RAMB18E1` placed on it by name.
+
+- Port A at 18 bits (16 of data, 2 of parity), 1,024 words, for the machine; port B read only, at 1, 2, 4 or 9 bits by
+  the half's number modulo 4 — thirty halves of each. 2,211,840 cells, numbered `half << 15 | address << 5 | bit`.
+- 44 contents: zero, one, d0 to d21 (the five digits of the bit, the ten of the address, the seven of the half), and
+  twenty contents of words, w0 to w19; every half is loaded with w0 through `INIT`.
+- Seven commands: fill, check through port A, begin the sweep, end it, forget what moved, check through port B, and
+  write the word in DATA and PARITY to the word that WORD names. The record: a count of events, a bit for each half
+  and each port whose output moved, and a log of the first 64 events — the counter, which half, which port (or, in the
+  sweep, the address asked), and what both ports then showed. An entry is one half at one moment; both ports are
+  flagged in it where both moved.
+- The bench holds it against Vivado's model of the primitive (156 checks over four memories, and the memories read
+  whole as loaded through either port); 59 designs that are not this one each fail it by the failure named.
+- Built three times; the first missed its timing by 0.180 ns and the script stopped; the one kept has 0.391 ns of setup
+  and 0.061 ns of hold at 10 ns. `bram_b.bit`: 2,083,862 bytes, sha256 `55c5fe05ea19…`.
+
+The part named first to drop, the widths, did not have to be dropped.
+
+### The twin
+
+`prober/twin_hal.c` has a model of the design beside that of `bram_a`, chosen by `SM_DESIGN=bram_b`; only lines were
+added, and the image built from the tree is unchanged. It holds the 120 memories (or the few of a made-up device), lays
+each cell at the place a map gives it (`SM_HMAP`), and can raise bit 5 by a made-up check of its own (`SM_HCHECK`) so
+that BRAM.10 has something to find. Fifteen faults make the judge's cases: a memory not loaded as said, a fill or a
+host's word that does not take, a check that lies, port B at another width, a cell changed by a read, an output that
+moves where no frame of its half is read, one that stays where they are, port B's moving with port A's, an output
+that shows another word, a sweep that finds words unlike, and the older ones — the record masked, the ID, the counter,
+a bit flipped.
+
+One thing was mended on the way: the twin's sweep counted a word that is not the content and logged nothing. The
+register file makes an event of every word a pass finds unlike; the twin now does the same, in one place for every
+pass.
+
+### The runs
+
+`host/bramb_states.py` plans them, `host/bramb_judge.py` judges them, and `host/s1a_run.py` has 24 sets for them — lines
+added, none changed.
+
+| step | sets | states of a run | over | runs on this device |
+|---|---|---|---|---|
+| BRAM.6 | `bram_6_0` to `_2` | as loaded, zero, one | all of block type 1 | 3 |
+| BRAM.7 | `bram_7_00` to `_11` | four of d0 to d21, w1, w2 | the frames with candidates | 12 |
+| BRAM.8 | `bram_8_0` to `_2` | w19 | all of block type 1 | 3 |
+| BRAM.9 | `bram_9_0` to `_2` | w3 | one part each: the columns of one row without a candidate (256 frames); one column with candidates (128); block type 0 (516) | 3 |
+| BRAM.9s | `bram_9s_0` | w3, the memories in use | the first list of BRAM.7 | 1 |
+| BRAM.10 | `bram_10_0`, `_1` | `q`; `q` and a cell more; zero | the frames with candidates | 2 |
+
+24 runs. The counts of BRAM.7, 9s and 10 are for 768 frames with candidates, which is what outcome 1 of BRAM.6 gives;
+the plans are made from what BRAM.6 stores, whatever that is.
+
+Every state is held as a state of `bram_a` was — signature, words that differ, the same against another content, 120
+words read alone, the counter — and through port B as well: its own signature and count against the content as the
+rule for widths lays it, and 40 words read alone, ten of each width. After the frames the record and all 64 entries of
+the log are read. The judge holds the record to itself: the log to the count, an entry to the bits the record has, a
+half to those the design has, and, in use, the events to the words the sweep counted.
+
+### Where this differs from section 23
+
+1. **BRAM.7 is twelve runs, not eleven**, and has 24 states: a run has four, and twenty-two are no whole number of
+   runs, so the last is filled with w1 and w2. They make nothing of the table; the chain holds the table to them when
+   it is made, and halts if a cell reads otherwise. So the table is held to two contents of words before BRAM.8 holds
+   it to a third.
+2. **BRAM.9 is three runs of one part each and a fourth plan, BRAM.9s, for the sweep** — one run, a chain and a
+   product of its own. "Columns 0 and 1" of section 23 was a guess at the device and is in no program: the first part
+   is whatever columns of one row BRAM.6 found no candidate in.
+3. **The words of BRAM.10 are a file**, `evidence/bram_10_17A6/q.json`, written by `host/bramb_q.py --write` from the
+   committed runs of BRAM.6 and BRAM.7 and the map of S5, with what the map says of every read. It is committed before
+   the first run of the step; the chain makes it again and refuses a file that is not what it makes. A state has room
+   for 1,600 words of the host. For each frame the program takes one cell whose column of the map is the frame's
+   number under zero, else two cells of one word, else any two; a cell more goes into every twelfth frame, 64 at most.
+   The log of the list is longer by those words, so a list has 157 reads at most, not 172, and the step is two runs.
+4. **The order is 6, 7, 8, 9, 9s, 10**, and each chain takes every one before it again before it sends a run: complete,
+   its product what its runs give, its directory committed. A run is sent only over a table of BRAM.2 that is in git
+   as it stands; looking at a chain asks git nothing of that table and holds it to the sha256 its description names.
+
+### The chains, and what they write
+
+`host/bramb_chain.py STEP` says where a chain stands; `--go` sends runs. Its head has the whole of what stands between
+the runs and what halts; in short:
+
+| step | product | halts on |
+|---|---|---|
+| 6 | `candidates.json`: the candidates, and how they lie on the places of the table of BRAM.2 | candidates that are not those places — more, fewer, or inverted otherwise |
+| 7 | `table.json`, `table.bin`, in the form of the first | a candidate that spells no cell; a cell spelled by none or by several; a cell that reads otherwise under w1 or w2 |
+| 8 | `confirmed.json`: the table under w19 and as loaded; and the cells of `bram_a` and `bram_b` put on one another, site by site | a cell that does not read as the table says |
+| 9 | `outputs.json`: which halves' outputs moved in each part, what each showed, and when; the three guesses and whether each held | nothing |
+| 9s | `in_use.json`: the words found unlike, with the log | nothing |
+| 10 | `bit_5.json`: after which reads the bit showed, beside what the map said | a cell that does not read in the frames what the host wrote |
+
+A run that is not as planned halts any of them, as before. The first run of BRAM.6 is made alone and committed before
+the chain sends a second (point 10 of section 23).
+
+**The halves** come out of step 8: for each site of `bram_a`, which halves of `bram_b` have cells at its places;
+whether every site is laid out as the first is; and, where it can be said for every address alike, the rule — which
+half, which bit and which address for each of the 36 bits of a site's word. Where it cannot, the first site is given
+whole and the sites unlike it are named. Every site is measured; the rule speaks for none.
+
+### The prediction
+
+`evidence/bramb_prediction_2026-12-23/prediction.json` (sha256 `1aebfc7eac51…`), made by `host/bramb_predict.py`
+from the committed table of BRAM.2 and the two designs' descriptions; its README says what each form rests on. No
+program that finds the cells reads it.
+
+- **Measured, in our own table:** at every address of every site the cell of bit b + 16 lies eight bits above the cell
+  of bit b in the same word of the same frame, and so 34 above 32 and 35 above 33 — 1,105,920 pairs, all of them. So a
+  word of 36 bits lies there as two interleaved halves of 18: bits 0 to 15, 32, 33 and bits 16 to 31, 34, 35.
+- **Guessed, resting on names alone:** that the halves `RAMB18_XxY(2y)` and `RAMB18_XxY(2y + 1)` are those of the site
+  `RAMB36_XxYy`, the lower number the lower bits, at the same address. If this fails, BRAM.6 or BRAM.8 says so.
+- **The outputs:** of the three parts of BRAM.9, port A moves only in the second, and there in the twenty halves 20 to
+  39 and no other.
+- Guesses in no program: port B's outputs move as port A's do; the sweep finds some 170 words unlike.
+
+### Checked
+
+- A run of every plan on the twin passes its judge; each fault of the twin is judged as its case says.
+- The six chains run end to end on the pretend board over the made-up device (two rows, five columns, twelve halves
+  of eight words): 3, 6, 3, 3, 1 and 1 runs; the rule of the halves is found, and bit 5 is as the made-up map says.
+- Over the real table of BRAM.2 as a stand-in for that of BRAM.7, `host/bramb_q.py` finds words for all 768 frames
+  (every one has the number `0x03c0` under zero; two cells of one word in each; 64 frames with a cell more): 832 words,
+  inside the 1,600.
+- Tests: `test_bramb_host.py` (38), `test_bramb_chain.py` (29), `test_bramb_predict.py` (4), beside `test_pl_bram_b.py`
+  (19) and `test_pl_bram_b_bench.py` (5) of the design.
+- The image built from this tree is `0276edae…`, and `prober/twin_hal.c` and `host/s1a_run.py` have lines added and
+  none changed.
+
+**The whole suite in eight copies** (`tests/suite_in_copies.py`) over the host side as it was first committed
+(`b1aa0a9`): 91 of 95 test files passed. The four that did not, and what was done:
+
+- Three tests of the new chains: the chain asked git of the table of BRAM.2 when it was only looked at, and a copy
+  has no repository. Mended in the program (point 4 above).
+- One test of `test_bram_chain.py`, of the chains of `bram_a`: **it fails in every copy without a repository since
+  BRAM.3 was stored** — there the step after BRAM.2 cannot be shown its table in git, and says so. Nothing of today's
+  made it fail; the suite had not been run in copies since. The test now knows such a copy.
+- One test of `test_bram_host.py` took every set of the run script that names a run of BRAM for one of `bram_a`.
+- One of `test_mutants_tool.py`: a line added to `host/s1a_run.py` held the text an older mutant is found by, so that
+  text stood twice. The added line is written otherwise; the older line is as it was.
+
+What the suite gives after these is set down below, when it has run.
+
+### The mutants
+
+269 are added, numbers 5,509 to 5,777 of the list: 25 of the design's generator and its staging, and 244 of the host
+side — the states and lists 74, the judge 34, the decoding 35, the words 19, the chains 65, the prediction 10, the
+sets of the run script 7. **The tool has judged none of them.** A screen of mine, each against its nearest test files
+in a copy: three lived at first. One was no mutant — the parameter it changed did nothing, so the line is written
+without it and another mutant stands there; two showed tests that did not reach (which of two pairs of cells is
+taken first; an output of port B that moves alone), and those tests are mended. After that each of the 269 fails its
+nearest tests. A screen of mine is not the tool's verdict.
+
+`host/stage_designs.py` had one older line changed for `bram_b` (the list of what is staged), so its 13 older mutants
+are to be judged again with the new ones: 282 for the tool.
+
+### What waits for the owner
+
+- **A word for the card**: `bram_b.bit` copied to it in a reader, and, read only, the five result files of November
+  (item 5 of the list).
+- **A word for BRAM.6's first run**, which is made alone, committed and read; and how the steps after it go on.
+- **The mutants**: where and when the tool judges them.
+- **The push** of what is committed here.

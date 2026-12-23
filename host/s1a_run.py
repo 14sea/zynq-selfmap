@@ -391,7 +391,7 @@ STAGES.update({name: dict({"judge": layout, "expected": ROOT / "build" / "prober
 # step (bram_6_0, ..., bram_7_00, ...). BRAM.7, BRAM.9 and BRAM.9s read over the frames BRAM.6 found candidates in, as its
 # chain writes them; BRAM.10 over the words host/bramb_q.py writes from the table of BRAM.7, which has those frames in it.
 STAGES.update({name: dict({"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": bramb_states.DESIGN,
-                           "census": s2_2_shares.CENSUS, "chain_before": s2_3_states.CHAIN_OF_S2_2, "bram": layout.KIND},
+                           "chain_before": s2_3_states.CHAIN_OF_S2_2, "census": s2_2_shares.CENSUS, "bram": layout.KIND},
                           **({"candidates": bramb_states.Q} if layout.step == 10 else {"candidates": bramb_states.CANDIDATES} if layout.step not in (6, 8) else {}))
                for name, layout in bramb_judge.SETS.items()})
 IMAGE = ROOT / "build" / "prober" / "prober.bin"

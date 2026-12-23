@@ -478,6 +478,12 @@ class Judge(unittest.TestCase):
                          "what the design finds while in use is a result, whichever it is")
         o = v["memory"]["states"][0]["outputs"]
         self.assertEqual((o["events"], o["logged"], o["moved_a"], o["moved_b"]), (3, 3, [], []))
+        self.assertEqual(v["memory"]["states"][0]["the_last_pass_is_the_content"], True)
+        p, r, k = M.twin(st.SWEEP, 0, fault="hdisturb@5")               # a cell changed while in use: the design finds its word unlike in every pass from then on
+        v = M.judged(p, r, k)
+        s = v["memory"]["states"][0]
+        self.assertEqual((v["verdict"], v["problems"], v["memory"]["in_use"]), ("PASS", [], {"passes": 25, "found_unlike": 19, "what_the_memories_hold_afterwards_is_the_content": False}))
+        self.assertEqual((s["outputs"]["events"], s["the_last_pass_is_the_content"], s["after"]["held"], {(e["half"], e["address"]) for e in s["outputs"]["log"]}), (19, False, False, {(0, 2)}))
         self.assertEqual([(e["found_by_the_sweep"], e["port_a"], e["port_b"], e["half"], e["address"], e["shown_b"]) for e in o["log"]],
                          [(True, False, False, 3, a, "0x000") for a in (0, 1, 2)])
 
@@ -509,6 +515,7 @@ class Judge(unittest.TestCase):
                 ({"events": 1, "logged": 1, "moved_a": [3]}, {0: entry(7, 1 << 29 | 12 << 10, 1)}, 5, "entry 0 of the log is no entry"),
                 ({"events": 1, "logged": 1, "moved_a": [3]}, {0: entry(7, 1 << 31 | 3 << 10, 1)}, 5, "entry 0 of the log is not of an output that moved, and no memory was in use"),
                 ({"events": 1, "logged": 1, "moved_a": [3]}, {0: entry(7, 3 << 10, 1)}, 5, "entry 0 of the log is not of an output that moved, and no memory was in use"),
+                ({"events": 1, "logged": 1, "moved_a": [3]}, {0: entry(7, 1 << 31 | a, 1)}, 5, "entry 0 of the log is not of an output that moved, and no memory was in use"),
                 ({"events": 1, "logged": 1, "moved_a": [3]}, {0: entry(7, a | 1, 1)}, 5, "entry 0 of the log is not of an output that moved, and no memory was in use"),
                 ({"events": 1, "logged": 1, "moved_a": [3]}, {0: entry(7, 1 << 29 | 4 << 10, 1)}, 5, "entry 0 of the log is of half 4, and the record does not say that it moved"),
                 ({"events": 1, "logged": 1, "moved_a": [3]}, {0: entry(7, 1 << 30 | 3 << 10, 1)}, 5, "entry 0 of the log is of half 3, and the record does not say that it moved"),
@@ -548,6 +555,8 @@ class Judge(unittest.TestCase):
         self.assertTrue(any("entry 1 of the log is of half 2, and the record does not say that it moved" in x for x in changed(at("the halves whose port A moved"), 0b1010)))
         self.assertTrue(any("entry 9 of the log, which it does not hold, does not read zero" in x for x in changed(at("an entry of the log", 3 * 9 + 2), 1)))
         self.assertTrue(any("the state says an output moved and the record names no half" in x for x in changed(at("the state"), 4)))
+        self.assertTrue(any("the record names a half the design has not" in x for x in changed(at("the halves whose port A moved", 1), 1)), "bit 0 of the second word is half 32")
+        self.assertTrue(any("the record names a half the design has not" in x for x in changed(at("the halves whose port B moved", 3), 1 << 31)), "and bit 31 of the fourth, half 127")
         words = list(r.words)[:-1]
         self.assertEqual(M.judged(p, r, k, words)["verdict"], "INVALID", "a result that is not whole is no result")
 
@@ -645,6 +654,7 @@ class Decode(unittest.TestCase):
         self.assertEqual((x["candidates"], x["cells_with_one_place"], x["cells_inverted"], x["without"], x["without_first"], x["several"]), (1727, 1727, 1, 1, [c], 0))
         self.assertEqual((D.place_of(x["table"][D.index_of(d, a)]), D.place_of(x["table"][D.index_of(d, b)]), x["table"][D.index_of(d, c)]),
                          ((*elsewhere, False), (*M.at(b), True), D.NO_PLACE))
+        self.assertEqual((D.found_of(x["table"]), D.count(found)), (found, (1727, 1)), "the places of a table are the candidates it was made from, the inverted ones inverted")
         twice = M.places() + [(*elsewhere, 0, [b])]
         f, found, x = self.made(twice)
         self.assertEqual((x["candidates"], x["cells_with_one_place"], x["several"], x["without"]), (1729, 1727, 1, 0))
@@ -682,6 +692,10 @@ class Decode(unittest.TestCase):
         holed = array("q", table); holed[5] = D.NO_PLACE
         got = D.held_to(d, holed, whole, "w19")
         self.assertEqual((got["holds"], got["cells"], got["wrong"], got["not_read"]), (False, 1727, 0, 0), "a table without a place for every cell holds nothing")
+        shows = M.places(inverted=(3 << 15 | 9, 4 << 15 | 7 << 5 | 17))       # a device with two cells inverted, its table, and its frames
+        got = D.held_to(d, M.table_of(shows), self.frames(shows, names=("w19",))["w19"], "w19")
+        self.assertEqual((got["holds"], got["wrong"]), (True, 0))
+        self.assertEqual(D.held_to(d, table, self.frames(shows, names=("w19",))["w19"], "w19")["wrong"], 2)
         puts = [(7, 2, 0x155), (0, 0, 0x3FFFF)]
         written = self.frames(names=("zero",), puts=puts)["zero"]
         self.assertFalse(D.held_to(d, table, written, "zero")["holds"])
@@ -709,6 +723,9 @@ class Decode(unittest.TestCase):
         self.assertEqual(got["first"], {"candidates_that_are_no_place": [{"far": f"{elsewhere[0]:#010x}", "word": 30, "bit": 2}],
                                         "places_that_are_no_candidate": [{"far": f"{far:#010x}", "word": w, "bit": b}],
                                         "inverted_in_one_and_not_the_other": [dict(zip(("far", "word", "bit"), (f"{M.at(c)[0]:#010x}",) + M.at(c)[1:]))]})
+        f, found, _ = self.made(M.places(inverted=(c,)))
+        self.assertEqual([D.against(found, places)[k] for k in ("both", "candidates_that_are_no_place", "places_that_are_no_candidate", "inverted_in_one_and_not_the_other", "the_same")],
+                         [1728, 0, 0, 1, False])
         f, found, _ = self.made(M.places(without=(n,)))
         self.assertEqual([D.against(found, places)[k] for k in ("both", "candidates_that_are_no_place", "places_that_are_no_candidate", "the_same")], [1727, 0, 1, False])
         f, found, _ = self.made(M.places() + [(*elsewhere, 0, [n])])
@@ -798,6 +815,12 @@ class Words(unittest.TestCase):
         self.assertEqual(([f"{far:#010x}" for far in unlike], len(more)), (q["frames_with_a_cell_more"], 3), "every twelfth frame has a cell more, and not the check")
         self.assertEqual([q["frames_with_candidates"].index(f) for f in q["frames_with_a_cell_more"]], [0, 12, 24])
         self.assertEqual(Q.as_words(d, [0, 1, 18, 1727]), [[0, 0, 3], [0, 1, 1], [11, 7, 1 << 17]])
+        self.assertEqual((Q.EVERY, Q.MORE_MAX), (12, 64))
+        with mock.patch.object(Q, "MORE_MAX", 2):
+            self.assertEqual(len(self.made()[4]["frames_with_a_cell_more"]), 2, "no more than so many frames have a cell more")
+        with mock.patch.object(Q, "EVERY", 7):
+            q7 = self.made()[4]
+        self.assertEqual([q7["frames_with_candidates"].index(f) for f in q7["frames_with_a_cell_more"]], [0, 7, 14, 21, 28, 35])
 
     def test_two_cells_of_one_word_are_taken_before_two_of_two(self) -> None:
         """A device whose check is made so: the first two places that make a frame good hold cells of two words, and
@@ -807,15 +830,22 @@ class Words(unittest.TestCase):
         cols = M.check_columns()
         place = {p >> 1 & 0xFFF: i for i, p in enumerate(table) if p >> 13 == M.ROWS[0][1] + (2 << 7)}          # of the first frame: the bit of the frame -> the cell
         at = sorted(place)
-        pair = next((x, y) for x in at for y in at if x < y and place[x] // 18 == place[y] // 18)             # two bits of one word
-        s0 = check.syndrome(zero[M.ROWS[0][1] + (2 << 7)])
+        first = M.ROWS[0][1] + (2 << 7)
+        s0 = check.syndrome(zero[first])
+        good = next((x, y) for x in at for y in at if x < y and cols[x] ^ cols[y] == s0)                      # the first two that make the frame good
+        self.assertNotEqual(place[good[0]] // 18, place[good[1]] // 18, "as the device is made up, cells of two words")
+        q1 = Q.make(d, table, zero, check, [first])
+        self.assertEqual(sorted(w[0] * 8 + w[1] for w in q1["q"]), sorted(place[x] // 18 for x in good), "and those are taken where no two of one word do")
         import check_word
-        cols2 = list(cols)
-        cols2[pair[1]] = cols2[pair[0]] ^ s0                           # now this pair makes the frame good as well
-        other = check_word.Check({"word": M.CHECK_WORD, "bits": M.CHECKS, "columns": [None if c is None else f"{c:#06x}" for c in cols2]})
-        if other.syndrome(zero[M.ROWS[0][1] + (2 << 7)]) != s0:
-            self.skipTest("the changed place is one of the ten words")
-        q2 = Q.make(d, table, zero, other, [M.ROWS[0][1] + (2 << 7)])
+        for pair in ((x, y) for x in at for y in at if good[0] < x < y and good[1] not in (x, y) and place[x] // 18 == place[y] // 18):   # two bits of one word, after them
+            cols2 = list(cols)
+            cols2[pair[1]] = cols2[pair[0]] ^ s0                       # now this pair makes the frame good as well
+            other = check_word.Check({"word": M.CHECK_WORD, "bits": M.CHECKS, "columns": [None if c is None else f"{c:#06x}" for c in cols2]})
+            if other.syndrome(zero[first]) == s0:                      # (a place that reads one under zero would change the number)
+                break
+        else:
+            self.fail("no two bits of one word to try")
+        q2 = Q.make(d, table, zero, other, [first])
         self.assertEqual(len(q2["q"]), 1, "one word of two bits")
         self.assertEqual((q2["q"][0][0] * 8 + q2["q"][0][1], bin(q2["q"][0][2]).count("1")), (place[pair[0]] // 18, 2))
 
@@ -834,7 +864,8 @@ class Words(unittest.TestCase):
         self.assertEqual((made["frames_with_words"], made["frames_no_cell_or_two_make_good"], made["q"], made["more"]), (0, [f"{first:#010x}"], [], []))
         unsaid = list(cols); unsaid[32 * 4 + 17] = None                 # the map has no column for a place that is one under zero: it says nothing of the frame
         made = Q.make(d, table, zero, check_word.Check({"word": 50, "bits": 13, "columns": [None if c is None else f"{c:#06x}" for c in unsaid]}), [first])
-        self.assertEqual((made["frames_the_map_does_not_say_of"], made["syndrome_under_zero"], made["q"]), ([f"{first:#010x}"], {"the map does not say": 1}, []))
+        self.assertEqual((made["frames_the_map_does_not_say_of"], made["syndrome_under_zero"], made["q"], made["frames_with_words"], made["more"]),
+                         ([f"{first:#010x}"], {"the map does not say": 1}, [], 0, []))
         already = dict(zero); already[first] = Q.turned(d, table, zero, st.puts_of(q, d)[0])[first]     # a frame that has its check already: no word for it
         made = Q.make(d, table, already, check, [first])
         self.assertEqual((made["frames_with_words"], made["cells_that_are_one"], made["syndrome_under_zero"], len(made["more"])), (1, 0, {"0x0000": 1}, 1))
@@ -851,6 +882,14 @@ class Words(unittest.TestCase):
                                "zero": {"shows_after": 12, "the_map_does_not_say": 0}}))
         self.assertEqual({a: b for a, b in whole.items() if a not in ("reads", "predicted")}, q)
         reads = [r for run in st.runs(10, k, k["census"], q) for r in run["reads"]]
+        short = M.known_for(10, 0, reads_a_run=6)                       # the same reads in two runs: every list is spoken of
+        self.assertEqual((len(st.runs(10, short, short["census"], q)), Q.with_reads(short, short["census"], table, zero, check, q)["predicted"]), (2, whole["predicted"]))
+        with mock.patch.object(Q, "EVERY", 7):                          # a cell more in frames that are not the first of their read
+            q7 = Q.make(d, table, zero, check, sorted({p >> 13 for p in table}))
+        more7 = {int(f, 16) for f in q7["frames_with_a_cell_more"]}
+        self.assertEqual(Q.with_reads(k, k["census"], table, zero, check, q7)["predicted"]["q, a cell more"]["shows_after"],
+                         [f"{far:#010x}" for far, n in reads if more7 & set(range(far, far + n))])
+        self.assertTrue(any(far not in more7 and more7 & set(range(far, far + n)) for far, n in reads))
         more = {int(f, 16) for f in q["frames_with_a_cell_more"]}
         self.assertEqual(whole["predicted"]["q, a cell more"]["shows_after"], [f"{far:#010x}" for far, n in reads if more & set(range(far, far + n))])
         said = Q.said(d, table, zero, check, q, reads)

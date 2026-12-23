@@ -168,9 +168,18 @@ class Chains(unittest.TestCase):
         shown = [e for e in c["parts"][1]["log"] if e["port_a"]]
         self.assertTrue(shown and not any(e["a_cell_of_theirs_lies_in_a_frame_read"] or e["addresses_of_the_half_that_hold_what_port_a_showed"] for e in shown))
         self.assertTrue(c["parts"][1]["halves_whose_output_moved"]["B"])
+        self.assertEqual((sorted(set(c["parts"][1]["halves_whose_output_moved"]["A"]) | set(c["parts"][1]["halves_whose_output_moved"]["B"])),
+                          c["parts"][1]["had_a_cell_in_a_frame_read_and_did_not_move"]), ([0, 1], 0), "a half moved if either port's output did")
         self.assertTrue(any(e["port_b"] and "the_first" not in e for e in c["parts"][1]["log"] if not e["port_a"]), "of what port B showed nothing more is asked")
         out = json.loads((at / "9" / "outputs.json").read_text())
         self.assertEqual(out["said_beforehand_and_whether_it_held"], c["said_beforehand_and_whether_it_held"])
+        table = M.table_of()                                            # port B's output alone, of a half with no cell in a frame read: that half moved
+        elsewhere = next(e for e in self.KNOWN["census"]["entries"] if e["block_type"] == 1 and int(e["far"], 16) not in {p >> 13 for p in table})
+        run = {"dir": "run00", "part": st.PART_NAMES[0], "_reads": [(int(elsewhere["far"], 16), 1)],
+               "memory": {"states": [{"counter": ["0x00000010", "0x00000020"], "outputs": {"events": 1, "logged": 1, "moved_a": [], "moved_b": [5], "log": []}}]}}
+        alone = C.close_9([run], table, self.KNOWN)
+        self.assertEqual((alone["parts"][0]["moved_with_no_cell_in_a_frame_read"], alone["parts"][0]["halves_with_a_cell_in_a_frame_read"], alone["said_beforehand_and_whether_it_held"][guesses[0]]),
+                         ([5], 0, False))
         at = self.copy(8)
         c = self.drive(at, 9, fault="hstays")["closing"]                # nothing moves anywhere: nothing to say of what an output shows
         self.assertEqual([c["said_beforehand_and_whether_it_held"][g] for g in guesses], [True, True, None])
@@ -280,6 +289,8 @@ class Chains(unittest.TestCase):
         with self.assertRaises(ValueError) as e:
             C.table_of_bram_a(tmp, committed=FREE)
         self.assertEqual(str(e.exception), "the table of BRAM.2 is not the file its description names")
+        with self.assertRaisesRegex(ValueError, "the table of BRAM.2 is not the file its description names"):
+            C.table_of_bram_a(tmp)                                      # asked of git or not
 
     # ------------------------------------------------------------------------------------------ what stands between the runs
     def test_no_second_run_before_the_first_is_committed(self) -> None:
@@ -553,7 +564,7 @@ class Chains(unittest.TestCase):
                            ("10", "HELD: no run of step 10: step 6 is go on, not complete, when its stored runs are taken again")):
             out = io.StringIO()
             with mock.patch.dict(C.DIRS, {s: base / f"step{st.NAME[s]}" for s in C.ORDER}), mock.patch.object(C, "board_runner", no_board), \
-                    mock.patch.object(C, "known_of_the_device", lambda: self.KNOWN), mock.patch.object(sys, "argv", ["bramb_chain.py", step, "--go"]), contextlib.redirect_stdout(out):
+                    mock.patch.object(C, "known_of_the_device", lambda committed=None: self.KNOWN), mock.patch.object(sys, "argv", ["bramb_chain.py", step, "--go"]), contextlib.redirect_stdout(out):
                 rc = C.main()
             self.assertEqual((rc, out.getvalue().strip().splitlines()[-1], sorted(base.rglob("*"))), (1, said, []))
         out = io.StringIO()
@@ -566,7 +577,9 @@ class Chains(unittest.TestCase):
         self.assertEqual(C.refusal("bram_6_0", Path(scratch_dirs.mkdtemp(prefix="smnowhere_")) / "run00"), "")
 
     def test_what_the_chains_know_of_the_device(self) -> None:
-        k = C.known_of_the_device()
+        with self.assertRaisesRegex(ValueError, "the table of BRAM.2 is not in git as it stands: bram_2_17A6 is not so"):
+            C.known_of_the_device(lambda p: f"{p.name} is not so")
+        k = C.known_of_the_device()                                     # looking asks git nothing of it
         self.assertEqual((k["name"], "bram_run" in k, k["ctl0_in_s2_2"], "census" in k, k["bram_a"]["design"]["name"], len(k["bram_a"]["table"]), k["check"].word, k["check"].bits),
                          ("bram_b", False, "0x00000501", True, "bram_a", 2211840, 50, 13))
 
@@ -576,6 +589,15 @@ class Chains(unittest.TestCase):
             with mock.patch.object(C, what, side_effect=error), mock.patch.object(sys, "argv", ["bramb_chain.py", "6"]), contextlib.redirect_stdout(said):
                 self.assertEqual(C.main(), 2, what)
             self.assertEqual(said.getvalue().strip(), f"REFUSED: the sets of the steps cannot be had: {error}")
+        tmp = Path(scratch_dirs.mkdtemp(prefix="smchainbramb_"))         # and no run is sent over a table of BRAM.2 that is not in git as it stands
+        def no_board(root):
+            raise AssertionError("a board was asked for")
+        said = io.StringIO()
+        with mock.patch.object(C, "committed", lambda p: f"{p.name} has a file that is not in the commit"), mock.patch.object(C, "board_runner", no_board), \
+                mock.patch.object(sys, "argv", ["bramb_chain.py", "6", "--go", "--dir", str(tmp)]), contextlib.redirect_stdout(said):
+            self.assertEqual(C.main(), 2)
+        self.assertEqual(said.getvalue().strip(), "REFUSED: the sets of the steps cannot be had: the table of BRAM.2 is not in git as it stands: bram_2_17A6 has a file that is not in the commit")
+        self.assertEqual(list(tmp.iterdir()), [])
 
     def test_the_words_are_written_by_their_program_from_the_stored_steps(self) -> None:
         at = self.copy(S)
@@ -583,8 +605,10 @@ class Chains(unittest.TestCase):
         before, _ = C.up_to(10, self.dirs(at), self.KNOWN, FREE)
         made = self.words(before, self.KNOWN)
         real = C.words_of_step_10
-        with mock.patch.dict(C.DIRS, self.dirs(at)), mock.patch.object(C, "known_of_the_device", lambda: self.KNOWN):
+        asked = []
+        with mock.patch.dict(C.DIRS, self.dirs(at)), mock.patch.object(C, "known_of_the_device", lambda committed=None: asked.append(committed) or self.KNOWN):
             self.assertEqual(json.loads(json.dumps(real(committed=FREE))), json.loads(json.dumps(made)))
+            self.assertEqual(asked, [FREE], "the words rest on the table of BRAM.2 as it is in git")
             with mock.patch.object(C, "words_of_step_10", lambda: real(committed=FREE)):
                 out = io.StringIO()
                 with mock.patch.object(st, "Q", tmp / "x" / "q.json"), mock.patch.object(Q, "ROOT", tmp), contextlib.redirect_stdout(out):

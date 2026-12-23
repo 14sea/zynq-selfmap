@@ -622,9 +622,12 @@ def drive(step: int, root: Path, built: dict[str, dict], known: dict, runner, be
         added += 1
 
 
-def table_of_bram_a(root: Path = TABLE_OF_BRAM_A, design: Path = sta.DESIGN, committed=committed) -> dict:
-    """The table of BRAM.2 as it is committed, and the description of the design it is of."""
-    why = committed(root)
+def table_of_bram_a(root: Path = TABLE_OF_BRAM_A, design: Path = sta.DESIGN, committed=None) -> dict:
+    """The table of BRAM.2 as it is stored — the file its description names, by its sha256 — and the description of
+    the design it is of. With `committed`, only as it is in git: so it is asked before a run is sent and before the
+    words of step 10 are made; looking at what is stored asks git nothing of it, as it asks nothing of the map of S5
+    (a copy of the tree without its repository can be looked at)."""
+    why = committed(root) if committed else ""
     if why:
         raise ValueError(f"the table of BRAM.2 is not in git as it stands: {why}")
     said = json.loads((root / "table.json").read_text())
@@ -635,12 +638,12 @@ def table_of_bram_a(root: Path = TABLE_OF_BRAM_A, design: Path = sta.DESIGN, com
     return {"design": its, "table": dea.table_from([int(f, 16) for f in said["frames"]], raw, its), "sha256": said["table"]["sha256"]}
 
 
-def known_of_the_device() -> dict:
+def known_of_the_device(committed=None) -> dict:
     """What the chains are held to on the device: what the run script gives the judge of a run of step 6, without the
-    run; the table of BRAM.2 ("bram_a"); and the map of S5 ("check")."""
+    run; the table of BRAM.2 ("bram_a"), with `committed` only as it is in git; and the map of S5 ("check")."""
     import check_word
     known = {k: v for k, v in s1a_run.known_for(st.set_of(6, 0)).items() if k != "bram_run"}
-    return dict(known, bram_a=table_of_bram_a(), check=check_word.stored_map())
+    return dict(known, bram_a=table_of_bram_a(committed=committed), check=check_word.stored_map())
 
 
 def up_to(step: int, dirs: dict[int, Path], known: dict, committed=committed) -> tuple[dict[int, dict], str]:
@@ -657,7 +660,7 @@ def up_to(step: int, dirs: dict[int, Path], known: dict, committed=committed) ->
 
 def words_of_step_10(committed=committed) -> dict:
     """The words of step 10 from what is stored of the steps before it, each taken again: what host/bramb_q.py writes."""
-    known = known_of_the_device()
+    known = known_of_the_device(committed)
     before, why = up_to(10, DIRS, known, committed)
     if why:
         raise ValueError(f"no words of step 10: {why}")
@@ -676,7 +679,7 @@ def main() -> int:
     if a.go and step == 10 and root.resolve() != DIRS[step].resolve():
         print(f"REFUSED: the run script reads the words of step 10 where the step's own directory has them ({st.Q.relative_to(ROOT)}): no run into another"); return 2
     try:
-        known = known_of_the_device()
+        known = known_of_the_device(committed if a.go else None)     # no run over a table of BRAM.2 that is not in git as it stands
         built = built_sets(step)
         before, why = up_to(step, DIRS, known)
     except (OSError, ValueError) as e:

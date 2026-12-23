@@ -470,7 +470,7 @@ def part_reads(census: dict, candidates: dict, limit: int) -> list[list[tuple[in
     without = [r for c in cols if set(c) <= in_row and not frames & set(c) for r in s2_2_shares.reads_of(c)]
     if not without:
         raise ValueError("every column of the first row has a candidate: there is no part without memories to read")
-    other = s2_2_shares.shares(dict(census, block_type_read=0), limit)[0]      # whatever block type the census is said to be read at
+    other = s2_2_shares.shares(census, limit)[0]                               # the shares of S2.2 are of block type 0, whatever the census is said to be read at
     out = [without[:limit], s2_2_shares.reads_of(with_one[0])[:limit], other[:limit]]
     return out
 

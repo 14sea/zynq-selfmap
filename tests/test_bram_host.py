@@ -288,7 +288,7 @@ class States(unittest.TestCase):
         self.assertEqual((st.set_of(1, 0), st.set_of(2, 7), st.set_of(2, 39), st.kind_of(2, 7)), ("bram_1b_0", "bram_2_07", "bram_2_39", "run 7 of BRAM.2"))
         self.assertEqual((st.set_of(st.FIRST, 0), st.kind_of(st.FIRST, 2), st.set_of(1, 3), st.kind_of(1, 3)), ("bram_1_0", "run 2 of BRAM.1", "bram_1b_3", "run 3 of BRAM.1b"))
         self.assertEqual((len(st.SETS), len(st.KINDS), list(st.SETS)[:8]), (53, 53, ["bram_1_0", "bram_1_1", "bram_1_2", "bram_1b_0", "bram_1b_1", "bram_1b_2", "bram_1b_3", "bram_2_00"]))
-        self.assertEqual({n for n, m in s1a_run.STAGES.items() if "bram" in m}, set(st.SETS))
+        self.assertEqual({n for n, m in s1a_run.STAGES.items() if "bram" in m and m["known"] == st.DESIGN}, set(st.SETS))     # those of bram_b are another design's
         self.assertEqual(set(J.SETS), set(st.SETS))
         before = max(m["judge"].HDR + m["judge"].MAX_RECORDS * m["judge"].REC for n, m in s1a_run.STAGES.items() if n not in st.SETS)
         self.assertEqual((before, s1a_run.MAX_RESULT_WORDS), (262110, 262110), "no set of these has a larger result than the sets before them")

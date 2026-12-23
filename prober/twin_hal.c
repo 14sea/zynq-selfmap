@@ -1148,6 +1148,14 @@ static void h_event(uint32_t what, uint32_t value)
     if (h_logged < H_LOG) { h_log[h_logged][0] = pl_count; h_log[h_logged][1] = what; h_log[h_logged][2] = value; h_logged++; }
     pl_count += 3u;
 }
+/* one pass of the sweep: a word that is not the content is found unlike, and each time is an event */
+static void h_pass(void)
+{
+    uint32_t h, a;
+    h_passes++;
+    for (h = 0u; h < h_halves; h++) for (a = 0u; a < h_words; a++)
+        if (h_mem[h][a] != h_content(h_sweep_k, h, a)) { h_differ++; h_event(0x80000000u | h << 10 | a, h_mem[h][a]); }
+}
 static void h_scan(void)
 {
     uint32_t h;
@@ -1183,8 +1191,7 @@ static void h_frames_read(unsigned r)
     }
     if (fault_at("hmoved", r) && h_halves > 1u) h_out_a[1] ^= 1u;
     if (h_sweeping) {
-        h_passes += 2u;
-        h_differ += 2u * h_unlike(h_sweep_k);
+        h_pass(); h_pass();
         if (fault_at("hsweep", r)) {                    /* three words the design's own reads got otherwise: each the word of an address whose cell lies in a frame read */
             if (!any) { half = 0u; at = 0u; }
             for (i = 0u; i < 3u; i++) h_event(0x80000000u | half << 10 | ((at + 1u + i) % h_words), h_mem[half][at]);
@@ -1240,7 +1247,7 @@ static void h_wr(uint32_t a, uint32_t v)
     if (off != G_COMMAND) { printf("VIOLATION write %08x: no register of bram_b that is written\n", a); wild(); return; }
     if (action == 5u) { h_moved = 0u; h_events = 0u; h_logged = 0u; for (i = 0u; i < 4u; i++) h_moved_a[i] = h_moved_b[i] = 0u; }
     if (action == 4u && h_sweeping) {                   /* the sweep ends at the end of its pass */
-        h_sweeping = 0u; h_passes += 1u; h_differ += h_unlike(h_sweep_k); h_signature = h_sum(h_sweep_k, 0);
+        h_sweeping = 0u; h_pass(); h_signature = h_sum(h_sweep_k, 0);
         for (h = 0u; h < h_halves; h++) h_shows_a(h, h_mem[h][h_words - 1u]);
     } else if (!h_sweeping && !((v >> 15) & 1u) && !stopped && action == 7u) {
         h = (h_word >> 16) & 127u; i = h_word & 1023u;

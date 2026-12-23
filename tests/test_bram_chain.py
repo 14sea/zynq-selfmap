@@ -442,10 +442,15 @@ class Chains(unittest.TestCase):
         first = ROOT / "evidence" / "bram_1_17A6"                       # the run of 2026-12-22, of BRAM.1 as it was first planned: stored, and no directory of a chain
         self.assertTrue((first / "run00" / "result.bin").is_file() and first not in C.DIRS.values())
         env = dict(os.environ, SELFMAP_NO_BOARD="1")
+        no_repository = C.committed(C.DIRS[1]).endswith("is not in a git repository")   # a copy of the tree, as the mutant tool and tests/suite_in_copies.py make them
         said = {}
         for step in st.STEPS:
             r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bram_chain.py"), str(step)], capture_output=True, text=True, env=env)
             last = r.stdout.strip().splitlines()[-1]
+            if no_repository and step > 2:                              # there the table of step 2 cannot be shown to be in git, and no step is made over it
+                self.assertEqual((last, r.returncode), ("0 run(s) stored of None; the chain: halted", 1))
+                self.assertIn('"step 2 is not complete when its stored runs are taken again"', r.stdout)
+                continue
             m = re.fullmatch(r"(\d+) run\(s\) stored of (\d+|None); the chain: (go on|complete|waits|halted)", last)
             self.assertTrue(m, last + r.stderr[-300:])
             there = len([p for p in C.DIRS[step].glob("run[0-9][0-9]") if p.is_dir()]) if C.DIRS[step].exists() else 0

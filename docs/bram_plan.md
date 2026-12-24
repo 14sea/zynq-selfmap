@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, and a file of the card that no record names, looked into: section 29**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, and a proposal to test the guess of section 28 about the outputs: section 30**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -1661,7 +1661,7 @@ address, of cells in a frame read; item 3 (the other side of bit 5) is BRAM.10; 
 are as they were.
 
 **Not done, each the owner's**: the push (the owner, 2026-12-24: after these runs, and asked first); whether the
-guess about the last read of a column is tested (the owner, the same day: it is to be; section 30 when it is planned); the grader, on a proposal of
+guess about the last read of a column is tested (the owner, the same day: it is to be; proposed in section 30); the grader, on a proposal of
 its own, the database's lines for block RAM unopened until it is built and its mutants judged; the proposal for the
 image (section 26) before a second board; the write side.
 
@@ -1713,3 +1713,58 @@ No record of a session of 2026-11-21 is kept on this machine. Nothing more can b
 **What stands against it happening again** is what section 33 of that plan made: the lock, which a test holds; the
 mutant tool sets it for every suite; and the author's rule since, that every test, screen or mutant run of his own
 sets it. The file stays on the card.
+
+## 30. A proposal: whether an output moves because a read runs on into the next column (2026-12-24)
+
+**The owner, 2026-12-24**: the guess of section 28 is to be tested, before the grader. This section is what would be
+built for it and what it costs. Nothing of it is built, and it is no word for a board.
+
+**The question.** In BRAM.9 outputs moved of memories that had no cell in a frame that was read: of the halves 20 to
+39 when frames `0x00800000` to `0x008000ff` were read, and of the halves 60 to 79 when `0x00800100` to `0x0080017f`
+were. Each time they are the memories of the column that begins at the frame after the last one read, and in the
+first case the design's log puts all twenty events at the end of the reads. The guess: the device goes on into the
+frame after the last one of a read, and it is that frame which moves the outputs — so the last read of a column moves
+the outputs of the next column, and no other read of the part does.
+
+**Three runs**, each one state (w3, nothing enabled) with the reads of one part alone, as the runs of BRAM.9 are —
+the bitstream, the image and the card as they are:
+
+| run | part read | if the guess holds | if it does not |
+|---|---|---|---|
+| 0 | the columns without a candidate, less their last read (`0x00800000` to `0x008000fd`) | no output moves | the halves 20 to 39 move |
+| 1 | that last read alone (`0x008000fe`, two frames) | the halves 20 to 39 move, and no other | none moves, or others do |
+| 2 | the first column with candidates, less its last read (`0x00800100` to `0x0080017d`) | the halves 20 to 39 move and the halves 60 to 79 do not | the halves 60 to 79 move too |
+
+Runs 0 and 1 together say whether it is the last read; run 2 says the same of a column that has memories. What is
+said beforehand is set beside the product, as in BRAM.9, and halts nothing: either answer is a result. A run halts
+on what halts any run of this design (a memory that is not what it was, a run not as planned).
+
+**What it does not say**: why the device reads on, how far (one frame or more), or whether a read that ends inside a
+column with memories moves the outputs of memories further down the same column; nor anything of port B beyond the
+lower bound its count is (section 26).
+
+**What is built.** A plan of its own beside BRAM.9 (`9e`), three sets (`bram_9e_0` to `bram_9e_2`), a chain of three
+runs that writes one product; the judge of BRAM.9 as it is. The run script takes its sets from the plans and is not
+changed; the prober and the twin are not changed, and the image stays `0276edae…`.
+
+**What it costs.**
+
+- Programs changed: `host/bramb_states.py` (the plan and its lists) and `host/bramb_chain.py` (the step and what it
+  closes with). Both have mutants, and a changed program has all of its mutants judged again: about 250 of the two
+  programs and their neighbours, with the new ones. By the last two batches of this kind that is about two hours on
+  this machine, eight at a time. Then the suite in copies, about an hour, and the suite in one process before the
+  board, about two hours — the last can be the one that is due before a push in any case.
+- On the board: three runs, about three minutes each, each committed as stored.
+- No build of a bitstream, no writing of the card.
+
+**For the owner**, each as recommended unless said otherwise:
+
+1. **The three runs as above.** *(Recommended.)* Fewer would do for the first column alone (runs 0 and 1); run 2 is
+   what makes it a rule of two columns and not of one.
+2. **The mutants on this machine**, after the host side is built and before the board, as the batches before.
+   *(Recommended; the owner said so of the 21 of `host/status_seen.py` the same day.)*
+3. **One run of the suite in one process**, after this is built, to serve for the board and for the push — and not
+   one now and one then. *(Recommended.)*
+4. **The push waits for it**, so that what is pushed has the question answered. *(The owner's; the other way is to
+   push sections 27 to 29 now and this later.)*
+5. **A word for the board** when the mutants are judged, as always.

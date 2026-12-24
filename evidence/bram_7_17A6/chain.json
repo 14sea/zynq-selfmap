@@ -24869,6 +24869,171 @@
     "d15": 129
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run10",
+   "set": "bram_7_10",
+   "kind": "run 10 of BRAM.7",
+   "problems": [],
+   "result_sha256": "06af572e5a6972682661a39aac5bdc829cb00f619fc0c6ceea6a3a0ba8626cb3",
+   "judge": "PASS",
+   "states": [
+    "d16",
+    "d17",
+    "d18",
+    "d19"
+   ],
+   "part": null,
+   "reads": 129,
+   "frames": 1536,
+   "first": "0x00c00100",
+   "last": "0x00c0027f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "d16",
+      "content": "d16",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x7ab7a999",
+       "0x7b91db70"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "d17",
+      "content": "d17",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x7c9d3d8c",
+       "0x7d776f5e"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "d18",
+      "content": "d18",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x7e82cff4",
+       "0x7f5cff8b"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "d19",
+      "content": "d19",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x80686611",
+       "0x81429543"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [],
+    "halves_whose_output_moved": {
+     "d16": {
+      "A": [],
+      "B": []
+     },
+     "d17": {
+      "A": [],
+      "B": []
+     },
+     "d18": {
+      "A": [],
+      "B": []
+     },
+     "d19": {
+      "A": [],
+      "B": []
+     }
+    }
+   },
+   "bit_5_shown_after_reads": {
+    "d16": 129,
+    "d17": 129,
+    "d18": 129,
+    "d19": 129
+   },
+   "decision": "go on"
   }
  ],
  "set_aside": [],
@@ -24878,6 +25043,6 @@
   "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
  },
  "state": "go on",
- "next_run": 10,
- "next_set": "bram_7_10"
+ "next_run": 11,
+ "next_set": "bram_7_11"
 }

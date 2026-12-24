@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""BRAM.6 to BRAM.10 as six chains of runs — docs/bram_plan.md, sections 23 to 25.
+"""BRAM.6 to BRAM.10 as six chains of runs — docs/bram_plan.md, sections 23 to 25 — and a seventh, BRAM.9e (section 30).
 
     bramb_chain.py STEP               say where the chain of that step stands; touches no serial port, writes nothing
     bramb_chain.py STEP --go          go on with it on the board, run after run, until it is complete, held or halted
     bramb_chain.py STEP --go --max-new N        and add at most N runs
 
-STEP is 6, 7, 8, 9, 9s or 10; `--dir DIR` names another directory than the step's own.
+STEP is 6, 7, 8, 9, 9s, 10 or 9e; `--dir DIR` names another directory than the step's own.
 
     6     evidence/bram_6_17A6    as loaded, zero and one, all of block type 1: three runs. Writes candidates.json: the
                                   candidates, and how they lie on the places of the table of BRAM.2
@@ -16,6 +16,8 @@ STEP is 6, 7, 8, 9, 9s or 10; `--dir DIR` names another directory than the step'
     9s    evidence/bram_9s_17A6   w3 while the design reads its memories, with the log: one run. Writes in_use.json
     10    evidence/bram_10_17A6   words the host writes over zero, over the frames with candidates. Its words are in
                                   q.json there before its first run (host/bramb_q.py --write). Writes bit_5.json
+    9e    evidence/bram_9e_17A6   w3, as step 9: its first part less the last read, that read alone, its second part less
+                                  the last read — three runs, made after step 10. Writes last_read.json
 
 These are the chains of host/bram_chain.py made again for the design bram_b; what there is of a chain that is of no
 design — the sets kept with the runs, the image, what a run record must show — is taken from there and from the
@@ -41,7 +43,8 @@ no cell, a cell spelled by none or by several (outcome 4), or a cell that does n
 says; in step 8, a cell that does not read as the table says, under w19 or as loaded; in step 10, a cell that does
 not read in the frames what the host wrote. **Nothing else halts**: an output that moved, what the log holds, what
 the design counted while in use, after which reads bit 5 showed and whether the map said so — each is a result, and
-what was said of it beforehand is a guess the product sets beside it.
+what was said of it beforehand is a guess the product sets beside it. Step 9e is of that kind whole: it asks whether an
+output moves because a read goes on into the frame after its last, and either answer is its result.
 
 Nothing is run again. No database is read and nothing is graded; the prediction is not read here."""
 from __future__ import annotations
@@ -71,10 +74,12 @@ from s2_2_chain import committed as directory_committed  # noqa: E402
 from s2_3_chain import bound  # noqa: E402
 
 SWEEP = st.SWEEP
-ORDER = st.PLANS                                                 # (6, 7, 8, 9, 9s, 10): a step is made over all before it
+EDGE = st.EDGE
+ORDER = st.PLANS                                                 # (6, 7, 8, 9, 9s, 10, 9e): a step is made over all before it
 DIRS = {6: st.CANDIDATES.parent, 7: ROOT / "evidence" / "bram_7_17A6", 8: ROOT / "evidence" / "bram_8_17A6", 9: ROOT / "evidence" / "bram_9_17A6",
-        SWEEP: ROOT / "evidence" / "bram_9s_17A6", 10: st.Q.parent}
-PRODUCT = {6: st.CANDIDATES.name, 7: "table.json", 8: "confirmed.json", 9: "outputs.json", SWEEP: "in_use.json", 10: "bit_5.json"}
+        SWEEP: ROOT / "evidence" / "bram_9s_17A6", 10: st.Q.parent, EDGE: ROOT / "evidence" / "bram_9e_17A6"}
+PRODUCT = {6: st.CANDIDATES.name, 7: "table.json", 8: "confirmed.json", 9: "outputs.json", SWEEP: "in_use.json", 10: "bit_5.json",
+           EDGE: "last_read.json"}
 TABLE_OF_BRAM_A = cha.DIRS[2]                                    # evidence/bram_2_17A6: table.json and table.bin, as they are committed
 LISTED = dec.LISTED
 
@@ -333,6 +338,41 @@ def close_9(runs: list[dict], table, known: dict) -> dict:
             "parts": parts, "said_beforehand_and_whether_it_held": said}
 
 
+def close_9e(runs: list[dict], table, known: dict) -> dict:
+    """Whether an output moves because a read goes on into the frame after its last (section 30). Part by part: the
+    halves with a cell in a frame that was read; the halves with none there and one in a frame that follows the last
+    frame of a read, in the census's order, and was not read itself; and the halves whose output moved. What was said
+    beforehand is the one guess, of each part, and halts nothing."""
+    of_half = frames_by_half(known, table)
+    order = [int(e["far"], 16) for e in known["census"]["entries"]]
+    after = dict(zip(order, order[1:]))
+    parts = []
+    for r in runs:
+        read = {far + j for far, n in r["_reads"] for j in range(n)}
+        beyond = {after[far + n - 1] for far, n in r["_reads"] if far + n - 1 in after} - read
+        there = {h for h, fs in enumerate(of_half) if fs & read}
+        next_to = {h for h, fs in enumerate(of_half) if fs & beyond} - there
+        s = r["memory"]["states"][0]
+        o = s["outputs"]
+        a, b = set(o["moved_a"]), set(o["moved_b"])
+        before, then = (int(x, 16) for x in s["counter"])
+        span = (then - before) & M32
+        log = [dict({k: e[k] for k in ("entry", "counter", "half", "port_a", "port_b", "shown_a", "shown_b")},
+                    of_the_time_between_the_counter_s_two_readings=round(((int(e["counter"], 16) - before) & M32) / span, 4)) for e in o["log"]]
+        parts.append({"run": r["dir"], "part": r["part"], "reads": len(r["_reads"]), "frames": len(read), "first": r["first"], "last": r["last"],
+                      "frames_after_the_last_frame_of_a_read_that_were_not_read": [f"{far:#010x}" for far in sorted(beyond)],
+                      "halves_with_a_cell_in_a_frame_read": sorted(there), "halves_with_a_cell_in_a_frame_after_and_in_none_read": sorted(next_to),
+                      "events": o["events"], "halves_whose_output_moved": {"A": sorted(a), "B": sorted(b)},
+                      "moved_with_no_cell_in_a_frame_read_or_after": sorted((a | b) - there - next_to),
+                      "port_a_did_not_move": {"with_a_cell_in_a_frame_read": sorted(there - a), "with_a_cell_in_a_frame_after": sorted(next_to - a)},
+                      "logged": o["logged"], "log": log, "_holds": a == there | next_to and b <= a})
+    said = {f"{p['part']}: the outputs of port A that moved are those of the memories with a cell in a frame read or in the frame after the last "
+            "frame of a read, and those of port B that moved are among them": p.pop("_holds") for p in parts}
+    return {"problems": [], "outcome": "; ".join(f"{p['part']}: {len(p['halves_whose_output_moved']['A'])} output(s) of port A moved and "
+                                                 f"{len(p['halves_whose_output_moved']['B'])} of port B" for p in parts),
+            "parts": parts, "said_beforehand_and_whether_it_held": said}
+
+
 def close_9s(frames: dict, table, runs: list[dict], known: dict) -> dict:
     """What the design counted while its memories were read, what its log holds of the words it found unlike, and the
     frames of that time held to the table."""
@@ -421,7 +461,7 @@ def assess(step: int, root: Path, built: dict[str, dict], known: dict, before: d
         b = before.get(s)
         if b is None or b["state"] != "complete" or b["step"] != f"bram_{st.NAME[s]}":   # nothing of this step was run: it has not begun, which is no halt
             return halted(f"step {st.NAME[s]} is not complete when its stored runs are taken again" + (f": {b['why'][0]}" if b and b.get("why") else ""), waits=True)
-    if step in (7, 9, SWEEP):
+    if step in (7, 9, SWEEP, EDGE):
         known = dict(known, candidates={"frames_with_candidates": before[6]["closing"]["frames_with_candidates"]})
     if step == 10:
         try:
@@ -487,6 +527,8 @@ def assess(step: int, root: Path, built: dict[str, dict], known: dict, before: d
     try:
         if step == 9:
             closing = close_9(out["runs"], before[7]["closing"]["_table"], known)
+        elif step == EDGE:
+            closing = close_9e(out["runs"], before[7]["closing"]["_table"], known)
         else:
             frames = together(out["runs"])
             closing = (close_6(frames, known) if step == 6 else close_7(frames, before[6]["closing"]["_found"], known) if step == 7
@@ -564,6 +606,12 @@ def product(step: int, a: dict, known: dict) -> tuple[dict, bytes | None]:
         return {**head, "what": "one content read while the design read its own memories over and over and held every word to the content: what the design "
                                 "counted, what its log holds of the first words it found unlike — the half, the address asked, the word got — and the frames of "
                                 "that time held to the table (the cells in frames this run did not read are counted as not read).", **plain}, None
+    if step == EDGE:
+        return {**head, "what": "the content and the states of step 9, the reads of a state those of a part of step 9 without the read that ends with the last "
+                                "frame of a column, or that read alone (docs/bram_plan.md, section 30): which halves' outputs moved, by port, beside the halves "
+                                "with a cell in a frame that was read and those with a cell in a frame that follows the last frame of a read and was not read "
+                                "itself (the frame after is the one the census has next), and what the design's log holds of each event. "
+                                "`said_beforehand_and_whether_it_held`: one guess, said of each part; it halts nothing.", **plain}, None
     return {**head, "what": "words the host wrote over a content of zero so that every frame with cells has the check its content gives by the map of S5 "
                             "(q.json beside this), those words with a cell more in some frames, and zero: after how many reads bit 5 of the status showed, "
                             "state by state, beside what the map said of every read before the runs.", **plain}, None

@@ -29,7 +29,7 @@ from s2_5_made_up import once  # noqa: E402
 
 DESIGN = json.loads(st.DESIGN.read_text())
 CENSUS = json.loads(s2_2_shares.CENSUS.read_text())
-EVERY = ((6, 0), (7, 0), (8, 0), (9, 0), (9, 1), (9, 2), (st.SWEEP, 0), (10, 0))     # a run of every plan, and each part of BRAM.9
+EVERY = ((6, 0), (7, 0), (8, 0), (9, 0), (9, 1), (9, 2), (st.SWEEP, 0), (st.EDGE, 0), (st.EDGE, 1), (st.EDGE, 2), (10, 0))   # a run of every plan, each part of BRAM.9 and of BRAM.9e
 
 
 def generator():
@@ -138,10 +138,11 @@ class States(unittest.TestCase):
         names = lambda step, q=None: [s["name"] for s in st.states_of(step, DESIGN, q)]   # noqa: E731
         self.assertEqual(names(6), ["as loaded", "zero", "one"])
         self.assertEqual(names(7), [f"d{j}" for j in range(22)] + ["w1", "w2"])
-        self.assertEqual((names(8), names(9), names(st.SWEEP)), (["w19"], ["w3"], ["w3, in use"]))
+        self.assertEqual((names(8), names(9), names(st.SWEEP), names(st.EDGE)), (["w19"], ["w3"], ["w3, in use"], ["w3"]))
         self.assertEqual(names(10, some_words()), ["q", "q, a cell more", "zero"])
-        self.assertEqual((st.PLANS, st.STEPS, st.STEP_OF, st.NAME), ((6, 7, 8, 9, 91, 10), (6, 7, 8, 9, 10), {6: 6, 7: 7, 8: 8, 9: 9, 91: 9, 10: 10},
-                                                                  {6: "6", 7: "7", 8: "8", 9: "9", 91: "9s", 10: "10"}))
+        self.assertEqual((st.PLANS, st.STEPS, st.STEP_OF, st.NAME), ((6, 7, 8, 9, 91, 10, 92), (6, 7, 8, 9, 10), {6: 6, 7: 7, 8: 8, 9: 9, 91: 9, 10: 10, 92: 9},
+                                                                  {6: "6", 7: "7", 8: "8", 9: "9", 91: "9s", 10: "10", 92: "9e"}))
+        self.assertEqual((st.SWEEP, st.EDGE), (91, 92))
         first = st.states_of(6, DESIGN)[0]
         self.assertEqual((first["content"], first["filled"], first["kind"]), ("w0", False, "as loaded"), "the first state is what the bitstream loaded: nothing is filled")
         every = [s for step in st.PLANS for s in st.states_of(step, DESIGN, some_words())]
@@ -251,17 +252,17 @@ class States(unittest.TestCase):
             for step in st.PLANS:
                 entries, _ = st.accesses(st.states_of(step, d, some_words())[:st.STATES_A_RUN[step]], d)
                 self.assertEqual(64 + st9.FIXED_BLOCK + 2 * len(st9.planned_log(entries, d)), st.HDR[step], step)
-        self.assertEqual(st.HDR, {6: 8470, 7: 11266, 8: 2884, 9: 2884, 91: 2898, 10: 34072})
-        self.assertEqual(st.READS_A_LIST, {6: 172, 7: 129, 8: 178, 9: 178, 91: 178, 10: 157}, "BRAM.10: fewer, for its log is longer")
-        self.assertEqual((st.STATES_A_RUN, st.RUNS_MAX), ({6: 3, 7: 4, 8: 1, 9: 1, 91: 1, 10: 3}, {6: 3, 7: 12, 8: 3, 9: 3, 91: 1, 10: 2}))
+        self.assertEqual(st.HDR, {6: 8470, 7: 11266, 8: 2884, 9: 2884, 91: 2898, 10: 34072, 92: 2884})
+        self.assertEqual(st.READS_A_LIST, {6: 172, 7: 129, 8: 178, 9: 178, 91: 178, 10: 157, 92: 178}, "BRAM.10: fewer, for its log is longer")
+        self.assertEqual((st.STATES_A_RUN, st.RUNS_MAX), ({6: 3, 7: 4, 8: 1, 9: 1, 91: 1, 10: 3, 92: 1}, {6: 3, 7: 12, 8: 3, 9: 3, 91: 1, 10: 2, 92: 3}))
         for step in st.PLANS:
             self.assertLessEqual(st.HDR[step] + (4 + st.STATES_A_RUN[step] * st.READS_A_LIST[step]) * st.REC, st.MAX_WORDS)
 
     def test_the_runs_over_the_device(self) -> None:
         found = in_columns_2_to_4()
-        given = {6: None, 7: found, 8: None, 9: found, st.SWEEP: found, 10: some_words()}
+        given = {6: None, 7: found, 8: None, 9: found, st.SWEEP: found, 10: some_words(), st.EDGE: found}
         got = {step: st.runs(step, DESIGN, CENSUS, given[step]) for step in st.PLANS}
-        self.assertEqual({step: len(rs) for step, rs in got.items()}, {6: 3, 7: 12, 8: 3, 9: 3, 91: 1, 10: 2})
+        self.assertEqual({step: len(rs) for step, rs in got.items()}, {6: 3, 7: 12, 8: 3, 9: 3, 91: 1, 10: 2, 92: 3})
         self.assertEqual([[s["name"] for s in r["states"]] for r in got[7]][5::6], [["d20", "d21", "w1", "w2"]] * 2, "a list under all its states, then the next")
         self.assertEqual([got[7][k]["reads"] == got[7][0]["reads"] for k in range(12)], [True] * 6 + [False] * 6)
         self.assertEqual([len(r["reads"]) for r in got[7]], [129] * 12)
@@ -282,6 +283,21 @@ class States(unittest.TestCase):
         self.assertEqual({e["block_type"] for e in CENSUS["entries"] if int(e["far"], 16) in frames(c)}, {0})
         self.assertEqual([st.block_type_of(st.kind_of(9, k)) for k in range(3)] + [st.block_type_of(st.kind_of(s, 0)) for s in (6, 7, 8, st.SWEEP, 10)] + [st.block_type_of(None)],
                          [1, 1, 0, 1, 1, 1, 1, 1, 1])
+        # BRAM.9e: the first two parts of BRAM.9 with the read that ends a column taken away, and that read alone
+        e = got[st.EDGE]
+        self.assertEqual([(r["part"], r["block_type"], st.block_type_of(st.kind_of(st.EDGE, k))) for k, r in enumerate(e)],
+                         [("the columns of a row that have no candidate, less their last read", 1, 1), ("that last read alone", 1, 1), ("one column with candidates, less its last read", 1, 1)])
+        self.assertEqual(st.EDGE_NAMES, tuple(r["part"] for r in e))
+        self.assertEqual((e[0]["reads"], e[1]["reads"], e[2]["reads"]), (a["reads"][:-1], a["reads"][-1:], b["reads"][:-1]))
+        self.assertEqual((e[0]["reads"] + e[1]["reads"], [len(r["reads"]) for r in e], e[1]["reads"]), (a["reads"], [85, 1, 42], [(0x008000FE, 2)]))
+        self.assertEqual(([max(frames(r)) for r in e], [r["states"] == a["states"] for r in e]), ([0x008000FD, 0x008000FF, 0x0080017D], [True] * 3))
+        last = {(x["half"], x["row"], x["column"]): int(x["far"], 16) for x in CENSUS["entries"] if x["block_type"] == 1}   # the last frame of each column
+        self.assertTrue({max(frames(a)), max(frames(b))} <= set(last.values()), "the read taken away ends with the last frame of a column")
+        named = {int(x["far"], 16): int(x["named_next"], 16) for x in CENSUS["entries"]}
+        order = [int(x["far"], 16) for x in CENSUS["entries"]]
+        self.assertEqual((named[0x008000FF], named[0x0080017D], named[0x0080017F]), (0x00800100, 0x0080017E, 0x00800180), "the frame the device names after the last of a read")
+        self.assertEqual([named[far] for far in order[:-1] if far >> 23 == 1 and named[far] >> 23 == 1], [nxt for far, nxt in zip(order, order[1:]) if far >> 23 == 1 and nxt >> 23 == 1],
+                         "in block type 1 the census's order is the order in which the device names the addresses")
         for step in st.PLANS:
             for k in range(len(got[step])):
                 p = st.plan(st.kind_of(step, k), None, DESIGN, CENSUS, given[step])
@@ -297,7 +313,10 @@ class States(unittest.TestCase):
                                          ("run 0 of BRAM.9", None, {"frames_with_candidates": []}, "BRAM.6 has no candidate"),
                                          ("run 0 of BRAM.9", None, {"frames_with_candidates": ["0x00000000"]}, "no column of block type 1 of the census has a frame with candidates"),
                                          ("run 0 of BRAM.9", None, {"frames_with_candidates": [e["far"] for e in CENSUS["entries"] if e["block_type"] == 1]},
-                                          "every column of the first row has a candidate")):
+                                          "every column of the first row has a candidate"),
+                                         ("run 3 of BRAM.9e", None, found, "no run of the kind"), ("run 1 of BRAM.9e", 0, found, "is one run"),
+                                         ("run 1 of BRAM.9e", None, None, "what BRAM.6 found is not given"),
+                                         ("run 2 of BRAM.9e", None, {"frames_with_candidates": []}, "BRAM.6 has no candidate")):
             with self.assertRaises(ValueError) as e:
                 st.plan(kind, share, DESIGN, CENSUS, given)
             self.assertIn(said, str(e.exception), kind)
@@ -317,7 +336,18 @@ class States(unittest.TestCase):
         with mock.patch.dict(st.STATES_A_RUN, {7: 5}), self.assertRaises(ValueError) as e:
             st.runs(7, DESIGN, CENSUS, found)
         self.assertIn("the 24 states of BRAM.7 are not a whole number of runs of 5", str(e.exception))
-        for none in ((5, 0), (6, 3), (6, -1), (7, 12), (st.SWEEP, 1)):
+        # BRAM.9e takes away the read that ends a column: a part that is one read has nothing left, and a part cut short by what a list holds has no such read
+        whole = st.part_reads(CENSUS, found, 178)
+        for k, name in enumerate(st.PART_NAMES[:2]):
+            for cut, said in ((whole[k][:1], "one read, and nothing is left of it without its last"), (whole[k][:-1], "the last read of the list does not end with the last frame of a column")):
+                with mock.patch.object(st, "part_reads", return_value=whole[:k] + [cut] + whole[k + 1:]), self.assertRaises(ValueError) as e:
+                    st.plan("run 0 of BRAM.9e", None, DESIGN, CENSUS, found)
+                self.assertEqual(str(e.exception), f"{name}: {said}")
+        with self.assertRaises(ValueError) as e:
+            st.plan("run 0 of BRAM.9e", None, dict(DESIGN, reads_a_run=50), CENSUS, found)     # fifty reads: the first column and seven reads of the second
+        self.assertEqual(str(e.exception), "the columns of a row that have no candidate: the last read of the list does not end with the last frame of a column")
+        self.assertEqual(len(st.plan("run 0 of BRAM.9e", None, dict(DESIGN, reads_a_run=86), CENSUS, found)["reads"]), 85)
+        for none in ((5, 0), (6, 3), (6, -1), (7, 12), (st.SWEEP, 1), (st.EDGE, 3), (93, 0)):
             with self.assertRaises(ValueError):
                 st.kind_of(*none)
             with self.assertRaises(ValueError):
@@ -325,9 +355,10 @@ class States(unittest.TestCase):
 
     def test_the_sets_and_what_the_run_script_has_of_them(self) -> None:
         self.assertEqual(len(st.SETS), sum(st.RUNS_MAX.values()))
-        self.assertEqual((len(st.SETS), len(st.KINDS), list(st.SETS)), (24, 24, [f"bram_6_{k}" for k in range(3)] + [f"bram_7_{k:02d}" for k in range(12)]
-                         + [f"bram_8_{k}" for k in range(3)] + [f"bram_9_{k}" for k in range(3)] + ["bram_9s_0", "bram_10_0", "bram_10_1"]))
+        self.assertEqual((len(st.SETS), len(st.KINDS), list(st.SETS)), (27, 27, [f"bram_6_{k}" for k in range(3)] + [f"bram_7_{k:02d}" for k in range(12)]
+                         + [f"bram_8_{k}" for k in range(3)] + [f"bram_9_{k}" for k in range(3)] + ["bram_9s_0", "bram_10_0", "bram_10_1"] + [f"bram_9e_{k}" for k in range(3)]))
         self.assertEqual((st.kind_of(7, 3), st.kind_of(st.SWEEP, 0), st.KINDS["run 1 of BRAM.10"]), ("run 3 of BRAM.7", "run 0 of BRAM.9s", (10, 1)))
+        self.assertEqual((st.kind_of(st.EDGE, 2), st.KINDS["run 1 of BRAM.9e"], st.SETS["bram_9e_2"]), ("run 2 of BRAM.9e", (92, 1), (92, 2)))
         self.assertFalse(set(st.SETS) & set(__import__("bram_states").SETS), "no set of bram_b has the name of one of bram_a")
         for name, (step, index) in st.SETS.items():
             its = s1a_run.STAGES[name]
@@ -354,7 +385,7 @@ class States(unittest.TestCase):
                 s1a_run.with_plan(name, base, 0, k)
             self.assertIn("is one run", str(e.exception))
         nowhere = ROOT / "build" / "there_is_no_such_file.json"
-        for name in ("bram_7_00", "bram_9_1", "bram_9s_0", "bram_10_0"):
+        for name in ("bram_7_00", "bram_9_1", "bram_9s_0", "bram_10_0", "bram_9e_0"):
             with mock.patch.dict(s1a_run.STAGES[name], {"candidates": nowhere}), self.assertRaises(ValueError) as e:
                 s1a_run.known_for(name)
             self.assertIn("is run over what the part before it found, and that is not stored", str(e.exception))
@@ -391,7 +422,8 @@ class Judge(unittest.TestCase):
             self.assertEqual((len(r.words), r.words[7], r.words[6]), (p["result_words"], layout.HDR, layout.REC))
             self.assertLessEqual(r.words[3], layout.MAX_RECORDS)
             self.assertEqual({a for a, wrote, _ in r.pl_accesses() if wrote}, {reg["COMMAND"], reg["WORD"]} | ({reg["DATA"], reg["PARITY"]} if step == 10 else set()))
-            self.assertEqual(v["run"], {"kind": st.kind_of(step, index), "step": st.STEP_OF[step], "index": index, "part": st.PART_NAMES[index] if step == 9 else None,
+            self.assertEqual(v["run"], {"kind": st.kind_of(step, index), "step": st.STEP_OF[step], "index": index,
+                                        "part": st.PART_NAMES[index] if step == 9 else st.EDGE_NAMES[index] if step == st.EDGE else None,
                                         "states": [s["name"] for s in p["states"]]})
             self.assertEqual((v["pl"]["id"], v["pl"]["die"]), ("0x42524231", "0x05457494e495754"))
             self.assertEqual(v["frames_read"], len(p["states"]) * sum(n for _, n in p["reads"]))
@@ -440,6 +472,10 @@ class Judge(unittest.TestCase):
         for index, moved in ((0, []), (1, [1]), (2, [])):                # BRAM.9: only the part with memories moves an output
             v = M.judged(*self.clean(9, index))
             self.assertEqual(v["memory"]["halves_whose_output_moved"], {"w3": {"A": moved, "B": []}}, index)
+        for index, moved, reads in ((0, [], 5), (1, [], 1), (2, [1], 2)):   # BRAM.9e: the same of its parts — on the twin no read goes on into the frame after it
+            p, r, k = self.clean(st.EDGE, index)
+            v = M.judged(p, r, k)
+            self.assertEqual((v["memory"]["halves_whose_output_moved"], len(p["reads"]), v["list"]["reads"]), ({"w3": {"A": moved, "B": []}}, reads, reads), index)
 
     def test_every_read_of_the_device_and_both_ports(self) -> None:
         """All of block type 1 in one list, port B moving as port A does: an event for each output that came to show

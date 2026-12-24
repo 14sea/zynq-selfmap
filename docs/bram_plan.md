@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, and a proposal to test the guess of section 28 about the outputs: section 30**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, and its host side, built: section 31**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -1642,7 +1642,9 @@ as port A does held, and "some 170" words unlike in BRAM.9s did not (81).
 **The tests that count stored runs count the 24**: 494 records in the audit, 487 with a result of their own. One
 damaged dump line more in the console logs, 301 of a bound of 350. A test takes the six chains again from the raw
 words of their runs, with git asked nothing, and holds the prediction against what they give
-(`tests/test_board_evidence.py`). The suite, in copies and in one process, is set down below when it is made.
+(`tests/test_board_evidence.py`). The suite in copies on `99385fa`, the closing commit: `PASSED: 2862 tests in 96 of 96
+files, 6 skipped`, 4,266 s (2026-12-24, 15:00Z to 16:14Z). The suite in one process is made once, after the host side
+of section 30 is built (the owner, section 31), and is set down there.
 
 | step | runs | outcome |
 |---|---|---|
@@ -1768,3 +1770,56 @@ changed; the prober and the twin are not changed, and the image stays `0276edae�
 4. **The push waits for it**, so that what is pushed has the question answered. *(The owner's; the other way is to
    push sections 27 to 29 now and this later.)*
 5. **A word for the board** when the mutants are judged, as always.
+
+## 31. BRAM.9e: the host side (2026-12-24)
+
+**The owner, 2026-12-24**, of the five points of section 30: all as recommended — the three runs; the mutants on this
+machine; one run of the suite in one process, after this is built; the push waits for it; a word for the board when
+the mutants are judged.
+
+**What is built.** A seventh plan beside the six, `9e` (in the programs the number 92, as the sweep is 91), made
+after BRAM.10 — a step is made over all before it, and BRAM.10 was made before this was thought of.
+
+- `host/bramb_states.py`: the plan. Its one state is that of BRAM.9 (w3, nothing enabled). Its three lists are made
+  of the first two of BRAM.9: the first less its last read, that read alone, the second less its last read. A part
+  that is one read, or whose last read does not end with the last frame of a column — a part cut short by what a
+  list holds — is no plan: the program refuses.
+- `host/bramb_chain.py`: the chain, `bramb_chain.py 9e`, into `evidence/bram_9e_17A6`; its product is
+  `last_read.json`. It is run only where the six before it stand, as any step.
+- Three sets, `bram_9e_0` to `bram_9e_2`, which the build writes as it writes the others. The run script, the judge,
+  the prober and the twin are not changed: the run script and the judge take their sets from the plans. **The image
+  is the image** (`0276edae…`), and the bitstream is `bram_b.bit` as it is on the card.
+
+**The three runs on this device**, as the plan prints them (`host/bramb_states.py`):
+
+| set | reads | frames | what follows the last frame read |
+|---|---|---|---|
+| `bram_9e_0` | 85 | `0x00800000` to `0x008000fd` | `0x008000fe`, where no memory has a cell |
+| `bram_9e_1` | 1 | `0x008000fe`, `0x008000ff` | `0x00800100`, where the halves 20 to 39 have cells |
+| `bram_9e_2` | 42 | `0x00800100` to `0x0080017d` | `0x0080017e`, where the halves 20 to 39 have cells, which are read already |
+
+**The frame after a read** is the address the census has next. In block type 1 the census's order is the order in
+which the device itself named the addresses when it was walked (`named_next`); a test holds that, and that the
+device named `0x00800100` after `0x008000ff`.
+
+**What the product says.** Of each run: the halves with a cell in a frame that was read; the halves with none there
+and one in a frame that follows the last frame of a read and was not read; the halves whose output moved, by port;
+those that moved with a cell in neither; those of either kind whose port A did not move; and the log, each event
+with its place in the time between the two readings of the counter. The cells are where the table of BRAM.7 has
+them. One sentence is said beforehand of each run, and whether it held: **the outputs of port A that moved are those
+of the memories with a cell in a frame read or in the frame after the last frame of a read, and those of port B that
+moved are among them.** By the table that is: in run 0 none; in run 1 the halves 20 to 39; in run 2 the halves 20 to
+39 and not the halves 60 to 79 — the table of section 30. It halts nothing.
+
+**On the twin** no read goes on into the next frame, and of a column that is read one output moves: the sentence
+holds of the first run and not of the other two, and the chain is complete. That is what the tests hold the chain
+to; the closing is held besides to runs as a device might give them, where the sentence holds and where it does not.
+
+**Tests.** 2,865 (three more: the chain over the made-up device; that the step waits for the six; the closing).
+The tests of the plans and of the sets have the seventh in them. The two programs' test files and ten beside them
+(the image's, the tool's, the stored runs', those of `bram_a`): 298 tests, all pass.
+
+**Mutants.** 5,831 in the list. Five of the old were on lines that are longer now or stand twice, and are written
+again for the same fault; 38 are new, 18 of the plan and 20 of the chain. None is stale. They are judged by the tool
+before the board, with all of the batch of BRAM.5 (the programs of `bram_b`, whose test files are changed) and the
+21 of `host/status_seen.py` (section 28): what the tool says is set down below.

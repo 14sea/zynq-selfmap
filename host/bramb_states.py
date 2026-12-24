@@ -13,6 +13,8 @@ as bram_a did; these are the runs of host/bram_states.py made again for it, with
                                                    a list of block type 0
     BRAM.9s   w3, the memories in use              over the first list of BRAM.7: the sweep, with the log
     BRAM.10   q; q and a cell more; zero           over the reads of BRAM.7: words the host writes over a content of zero
+    BRAM.9e   w3, as BRAM.9                        the first part of BRAM.9 less its last read; that read alone; its second
+                                                   part less its last read (section 30: made after BRAM.10)
 
 BRAM.7 has two contents of words after its digits because a run has four states and twenty-two are no whole number
 of runs: they make the table of nothing and are held to it when it is made.
@@ -54,10 +56,11 @@ CANDIDATES = ROOT / "evidence" / "bram_6_17A6" / "candidates.json"      # what B
 Q = ROOT / "evidence" / "bram_10_17A6" / "q.json"                       # the words of BRAM.10, as host/bramb_q.py writes them from the table of BRAM.7
 BLOCK_TYPE = sta.BLOCK_TYPE
 SWEEP = 91                                                            # the run of BRAM.9 with the memories in use: a plan of its own, its list is another
+EDGE = 92                                                             # the runs of BRAM.9 with the last read of a column taken away, or alone: a plan made after BRAM.10
 STEPS = (6, 7, 8, 9, 10)
-PLANS = (6, 7, 8, 9, SWEEP, 10)
-NAME = {6: "6", 7: "7", 8: "8", 9: "9", SWEEP: "9s", 10: "10"}
-STEP_OF = {6: 6, 7: 7, 8: 8, 9: 9, SWEEP: 9, 10: 10}
+PLANS = (6, 7, 8, 9, SWEEP, 10, EDGE)
+NAME = {6: "6", 7: "7", 8: "8", 9: "9", SWEEP: "9s", 10: "10", EDGE: "9e"}
+STEP_OF = {6: 6, 7: 7, 8: 8, 9: 9, SWEEP: 9, 10: 10, EDGE: 9}
 AS_LOADED = sta.AS_LOADED
 MOVED, CLOCK_STOPPED, DIE_READ = sta.MOVED, sta.CLOCK_STOPPED, sta.DIE_READ
 UNIFORM = sta.UNIFORM
@@ -73,18 +76,19 @@ PROBES = 120                                                          # words re
 PROBES_B = 40                                                         # and through port B: ten of each width
 LOG = 64                                                              # entries of the design's log, all of them read after the frames of a state
 PUTS = 1600                                                           # BRAM.10: the words the host writes in a state that has any — as many entries whatever their number
-STATES_A_RUN = {6: 3, 7: 4, 8: 1, 9: 1, SWEEP: 1, 10: 3}
+STATES_A_RUN = {6: 3, 7: 4, 8: 1, 9: 1, SWEEP: 1, 10: 3, EDGE: 1}
 MAX_RECORDS = sta.MAX_RECORDS                                         # 520: 4 + three states of 172 reads, or four of 129
 PART_NAMES = ("the columns of a row that have no candidate", "one column with candidates", "block type 0")   # BRAM.9: what a run reads
+EDGE_NAMES = (f"{PART_NAMES[0]}, less their last read", "that last read alone", f"{PART_NAMES[1]}, less its last read")   # BRAM.9e
 MAX_WORDS = sta.MAX_WORDS
 # Where the records begin in a result of each step — the header, the PL block, and a log of the identification and
 # every access of the list. The run script knows a result's layout by this number, so it is written out and not
 # worked out when this is loaded; a test holds it to the lists made here.
-HDR = {6: 8470, 7: 11266, 8: 2884, 9: 2884, SWEEP: 2898, 10: 34072}
+HDR = {6: 8470, 7: 11266, 8: 2884, 9: 2884, SWEEP: 2898, 10: 34072, EDGE: 2884}
 # The reads of a list: as many as a list holds, as leave room for the states in the records of a result, and as leave
 # room for those records after a log as long as the step's (BRAM.10: the host's words are 6,400 entries a state).
 READS_A_LIST = {step: min(s2_2_shares.LIST_MAX, (MAX_RECORDS - 4) // n, ((MAX_WORDS - HDR[step]) // REC - 4) // n) for step, n in STATES_A_RUN.items()}
-RUNS_MAX = {6: 3, 7: 12, 8: 3, 9: 3, SWEEP: 1, 10: 2}                 # sets the run script has for each step; a step that needs more says so
+RUNS_MAX = {6: 3, 7: 12, 8: 3, 9: 3, SWEEP: 1, 10: 2, EDGE: 3}        # sets the run script has for each step; a step that needs more says so
 M32, M36 = (1 << 32) - 1, (1 << 36) - 1
 
 
@@ -338,7 +342,7 @@ def states_of(step: int, design: dict, q: dict | None = None) -> list[dict]:
         return [state(n, design) for n in DIGIT + BESIDE]
     if step == 8:
         return [state(CONFIRMS, design)]
-    if step == 9:
+    if step in (9, EDGE):
         return [state(PARTS, design)]
     if step == SWEEP:
         return [dict(state(PARTS, design), name=f"{PARTS}, in use", in_use=True)]
@@ -475,6 +479,20 @@ def part_reads(census: dict, candidates: dict, limit: int) -> list[list[tuple[in
     return out
 
 
+def edge_reads(census: dict, candidates: dict, limit: int) -> list[list[tuple[int, int]]]:
+    """BRAM.9e: three lists made of the first two of BRAM.9 — the columns without a candidate less their last read;
+    that last read alone; and the column with candidates less its last read. The read taken away is one that ends
+    with the last frame of a column: a part cut short by what a list holds has none, and no list is made of it."""
+    without, with_one, _ = part_reads(census, candidates, limit)
+    ends = {c[-1] for c in columns(census)}
+    for name, part in zip(PART_NAMES, (without, with_one)):
+        if len(part) < 2:
+            raise ValueError(f"{name}: one read, and nothing is left of it without its last")
+        if part[-1][0] + part[-1][1] - 1 not in ends:
+            raise ValueError(f"{name}: the last read of the list does not end with the last frame of a column")
+    return [without[:-1], without[-1:], with_one[:-1]]
+
+
 def runs(step: int, design: dict, census: dict, candidates: dict | None = None) -> list[dict]:
     """The runs of a step: each its states and its reads. `candidates`: what BRAM.6 found; for BRAM.10 the file of
     its words, which has the frames with candidates in it as well."""
@@ -489,6 +507,8 @@ def runs(step: int, design: dict, census: dict, candidates: dict | None = None) 
     elif step == 9:
         return [{"states": states, "reads": reads, "part": PART_NAMES[k], "block_type": 0 if k == 2 else BLOCK_TYPE}
                 for k, reads in enumerate(part_reads(census, candidates, limit))]
+    elif step == EDGE:
+        return [{"states": states, "reads": reads, "part": EDGE_NAMES[k], "block_type": BLOCK_TYPE} for k, reads in enumerate(edge_reads(census, candidates, limit))]
     else:
         lists = lists_of(candidate_reads(census, candidates), limit)
         if step == SWEEP:

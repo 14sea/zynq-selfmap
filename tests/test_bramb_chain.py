@@ -1,5 +1,5 @@
 """BRAM.6 to BRAM.10, the chains of the six steps on the pretend board over the made-up device — docs/bram_plan.md,
-sections 23 to 25. Nothing here touches a board."""
+sections 23 to 25 — and the seventh, BRAM.9e, made over them (section 30). Nothing here touches a board."""
 from __future__ import annotations
 
 import contextlib
@@ -28,6 +28,8 @@ from s2_5_made_up import once  # noqa: E402
 
 FREE = lambda p: ""   # noqa: E731  everything is taken as committed
 S = st.SWEEP
+E = st.EDGE
+SIX = C.ORDER[:6]                                                      # the chains of sections 23 to 25; the seventh is made over all of them
 ELSEWHERE = (M.ROWS[0][1] + (2 << 7) + 6, 20, 30)                      # a place in the seventh frame of a column, which holds no cell
 
 
@@ -45,7 +47,7 @@ class Chains(unittest.TestCase):
         def run(name: str, out: Path) -> None:
             step, index = st.SETS[name]
             k = dict(known or cls.KNOWN, bram_run=st.kind_of(step, index))
-            if step in (7, 9, S):
+            if step in (7, 9, S, E):
                 k["candidates"] = json.loads((at / "6" / "candidates.json").read_text())
             if step == 10:
                 k["candidates"] = json.loads((at / "10" / "q.json").read_text())
@@ -92,7 +94,7 @@ class Chains(unittest.TestCase):
     # ------------------------------------------------------------------------------------------ the whole
     def test_the_six_chains_over_the_made_up_device(self) -> None:
         at = self.made()
-        six, seven, eight, nine, sweep, ten = (self.look(at, s) for s in C.ORDER)
+        six, seven, eight, nine, sweep, ten = (self.look(at, s) for s in SIX)
         self.assertEqual([(a["step"], a["state"], len(a["runs"]), a["runs_planned"]) for a in (six, seven, eight, nine, sweep, ten)],
                          [("bram_6", "complete", 3, 3), ("bram_7", "complete", 6, 6), ("bram_8", "complete", 3, 3), ("bram_9", "complete", 3, 3),
                           ("bram_9s", "complete", 1, 1), ("bram_10", "complete", 1, 1)])
@@ -201,6 +203,113 @@ class Chains(unittest.TestCase):
         self.assertEqual((wrote["schema"], wrote["words_the_design_found_unlike"], len(wrote["log"])), ("bram_9s_in_use", 3, 3))
         self.assertEqual(self.look(at, 10)["state"], "waits", "and step 10 may follow: its words are not written yet")
 
+    GUESS = ("the outputs of port A that moved are those of the memories with a cell in a frame read or in the frame after the last frame of a read, "
+             "and those of port B that moved are among them")
+
+    def test_the_last_read_of_a_column_taken_away_and_alone(self) -> None:
+        """BRAM.9e over the made-up device, made over the six chains. On the twin no read goes on into the frame after
+        it and one output moves in a column that is read: what was said beforehand does not hold of two parts, and
+        the chain is complete."""
+        at = self.copy()
+        a = self.drive(at, E)
+        c = a["closing"]
+        self.assertEqual((a["state"], a["step"], a["runs_planned"], [r["set"] for r in a["runs"]], [r["part"] for r in a["runs"]], [r["states"] for r in a["runs"]], c["problems"]),
+                         ("complete", "bram_9e", 3, ["bram_9e_0", "bram_9e_1", "bram_9e_2"], list(st.EDGE_NAMES), [["w3"]] * 3, []))
+        row = M.ROWS[0][1]
+        self.assertEqual([(p["run"], p["part"], p["reads"], p["frames"], p["first"], p["last"], p["frames_after_the_last_frame_of_a_read_that_were_not_read"]) for p in c["parts"]],
+                         [("run00", st.EDGE_NAMES[0], 5, 13, f"{row:#010x}", f"{row + 0x85:#010x}", [f"{row + 0x86:#010x}"]),
+                          ("run01", st.EDGE_NAMES[1], 1, 1, f"{row + 0x86:#010x}", f"{row + 0x86:#010x}", [f"{row + 0x100:#010x}"]),
+                          ("run02", st.EDGE_NAMES[2], 2, 6, f"{row + 0x100:#010x}", f"{row + 0x105:#010x}", [f"{row + 0x106:#010x}"])])
+        self.assertEqual([(p["halves_with_a_cell_in_a_frame_read"], p["halves_with_a_cell_in_a_frame_after_and_in_none_read"], p["halves_whose_output_moved"], p["events"], p["logged"],
+                           p["moved_with_no_cell_in_a_frame_read_or_after"], p["port_a_did_not_move"]) for p in c["parts"]],
+                         [([], [], {"A": [], "B": []}, 0, 0, [], {"with_a_cell_in_a_frame_read": [], "with_a_cell_in_a_frame_after": []}),
+                          ([], [0, 1], {"A": [], "B": []}, 0, 0, [], {"with_a_cell_in_a_frame_read": [], "with_a_cell_in_a_frame_after": [0, 1]}),
+                          ([0, 1], [], {"A": [1], "B": []}, 1, 1, [], {"with_a_cell_in_a_frame_read": [0], "with_a_cell_in_a_frame_after": []})])
+        self.assertEqual(c["said_beforehand_and_whether_it_held"], {f"{name}: {self.GUESS}": held for name, held in zip(st.EDGE_NAMES, (True, False, False))})
+        (e,) = c["parts"][2]["log"]
+        self.assertEqual((sorted(e), e["half"], e["port_a"], e["port_b"], 0 < e["of_the_time_between_the_counter_s_two_readings"] < 1),
+                         (["counter", "entry", "half", "of_the_time_between_the_counter_s_two_readings", "port_a", "port_b", "shown_a", "shown_b"], 1, True, False, True))
+        self.assertEqual(c["outcome"], "; ".join(f"{name}: {n} output(s) of port A moved and 0 of port B" for name, n in zip(st.EDGE_NAMES, (0, 0, 1))))
+        self.assertEqual((c["the_reads_left_the_memories_alone"], c["an_output_moved"], c["halves_whose_output_moved"]), (True, {"w3": {"runs": 1, "of": 3}}, {"w3": {"A": [1], "B": []}}))
+        wrote = json.loads((at / "9e" / "last_read.json").read_text())
+        self.assertEqual((wrote["schema"], wrote["label"], [r["set"] for r in wrote["runs"]], wrote["parts"], wrote["said_beforehand_and_whether_it_held"], wrote["outcome"]),
+                         ("bram_9e_last_read", "half-open", ["bram_9e_0", "bram_9e_1", "bram_9e_2"], c["parts"], c["said_beforehand_and_whether_it_held"], c["outcome"]))
+        self.assertTrue(wrote["what"].startswith("the content and the states of step 9, the reads of a state those of a part of step 9 without the read that ends with the last frame of a column"))
+        chain = json.loads((at / "9e" / "chain.json").read_text())
+        self.assertEqual((chain["state"], chain["step"], sorted(p.name for p in (at / "9e").iterdir() if p.name.startswith("expected_"))),
+                         ("complete", "bram_9e", [f"expected_bram_9e_{k}.json" for k in range(3)]))
+        self.assertEqual((C.stands(E, at / "9e", self.look(at, E), self.KNOWN, FREE), C.stands(E, at / "9e", self.look(at, E), self.KNOWN, lambda p: "not committed")), ("", "not committed"))
+        self.assertEqual(len({r["die"] for s in C.ORDER for r in self.look(at, s)["runs"]}), 1)
+        again = self.copy()                                             # an output that moves where nothing of it was read, in the first part: said, and no halt
+        a = self.drive(again, E, per_run={"run00": {"fault": "hmoved@3"}})
+        c = a["closing"]
+        self.assertEqual((a["state"], c["problems"], [bool(p["moved_with_no_cell_in_a_frame_read_or_after"]) for p in c["parts"]], list(c["said_beforehand_and_whether_it_held"].values())),
+                         ("complete", [], [True, False, False], [False, False, False]))
+
+    def test_step_9e_is_made_over_all_six(self) -> None:
+        at = self.copy(9)                                               # the sweep and step 10 have not been made
+        a = self.drive(at, E)
+        self.assertEqual((a["state"], a["runs"], a["why"], (at / "9e" / "run00").exists()), ("waits", [], ["step 9s is not complete when its stored runs are taken again"], False))
+        at = self.copy()
+        a = self.drive(at, E, max_new=1)
+        self.assertEqual((a["state"], len(a["runs"]), a["next_set"], a["runs"][0]["decision"]), ("go on", 1, "bram_9e_1", "go on"))
+        (at / "10" / "bit_5.json").write_text("{}\n")                    # the product of step 10 is not what its runs give: no further run of step 9e
+        _, why = C.up_to(E, self.dirs(at), self.KNOWN, FREE)
+        self.assertEqual(why, "bit_5.json of step 10 is not what its stored runs give when they are taken again")
+        a = self.drive(at, E)
+        self.assertEqual((a["state"], len(a["runs"]), a["held"]), ("go on", 1, f"no run of step 9e: {why}"))
+
+    def test_what_is_said_of_a_read_that_goes_on_into_the_next_frame(self) -> None:
+        """The closing of BRAM.9e over runs as a device might give them: where the guess holds and where it does not.
+        The frame after a read is the one the census has next — on the made-up device a column is seven frames and
+        the next begins at another address; halves 0 and 1 have their cells in the column that begins at 0x100 of a
+        row, halves 2 and 3 in the next."""
+        table, row = M.table_of(), M.ROWS[0][1]
+        every = [int(e["far"], 16) for e in self.KNOWN["census"]["entries"]]
+
+        def closed(reads, a, b=()):
+            run = {"dir": "run00", "part": "a part", "_reads": reads, "first": "f", "last": "l",
+                   "memory": {"states": [{"counter": ["0x00000010", "0x00000030"],
+                                          "outputs": {"events": len(a) + len(b), "logged": 1, "moved_a": list(a), "moved_b": list(b),
+                                                      "log": [{"entry": 0, "counter": "0x00000028", "half": 1, "port_a": True, "port_b": False, "shown_a": "0x00001", "shown_b": "0x00000", "more": 1}]}}]}}
+            c = C.close_9e([run], table, self.KNOWN)
+            (p,), (said,) = c["parts"], c["said_beforehand_and_whether_it_held"].items()
+            self.assertEqual((said[0], c["problems"], "_holds" in p), (f"a part: {self.GUESS}", [], False))
+            return (said[1], p["halves_with_a_cell_in_a_frame_read"], p["halves_with_a_cell_in_a_frame_after_and_in_none_read"], p["moved_with_no_cell_in_a_frame_read_or_after"],
+                    p["port_a_did_not_move"]["with_a_cell_in_a_frame_read"], p["port_a_did_not_move"]["with_a_cell_in_a_frame_after"],
+                    [int(f, 16) - row for f in p["frames_after_the_last_frame_of_a_read_that_were_not_read"]]), p
+
+        before = [(row + 0x86, 1)]                                      # the last frame of a column without memories; the next column has those of halves 0 and 1
+        for reads, a, b, want in (
+                (before, [0, 1], [1], (True, [], [0, 1], [], [], [], [0x100])),          # their outputs moved, and no other: as the guess says
+                (before, [0, 1], [], (True, [], [0, 1], [], [], [], [0x100])),           # port B's need not
+                (before, [], [], (False, [], [0, 1], [], [], [0, 1], [0x100])),          # none moved
+                (before, [1], [], (False, [], [0, 1], [], [], [0], [0x100])),            # one of the two
+                (before, [0, 1, 2], [], (False, [], [0, 1], [2], [], [], [0x100])),      # and one of a column further on
+                (before, [0, 1], [2], (False, [], [0, 1], [2], [], [], [0x100])),        # port B's alone, of a column further on
+                (before, [0], [1], (False, [], [0, 1], [], [], [1], [0x100])),           # port B's where port A's did not
+                ([(row + 0x84, 3)], [0, 1], [], (True, [], [0, 1], [], [], [], [0x100])),               # the frame after the last frame of a read, not after its first
+                ([(row + 0x106, 1)], [2, 3], [], (True, [], [2, 3], [], [], [], [0x180])),              # the frame the census has next, which is not the address one more
+                ([(row + 0x80, 3)], [], [], (True, [], [], [], [], [], [0x83])),                        # a read inside a column without memories
+                ([(row + 0x100, 3), (row + 0x103, 2)], [0, 1], [], (True, [0, 1], [], [], [], [], [0x105])),   # a frame after that has cells of halves already read: theirs once
+                ([(row + 0x100, 3), (row + 0x103, 3)], [0, 1], [0], (True, [0, 1], [], [], [], [], [0x106])),  # a frame that was read is no frame after
+                ([(row + 0x100, 3), (row + 0x103, 3)], [1], [], (False, [0, 1], [], [], [0], [], [0x106])),
+                ([(row + 0x100, 3), (row + 0x103, 3), (row + 0x106, 1)], [0, 1, 2, 3], [], (True, [0, 1], [2, 3], [], [], [], [0x180])),
+                ([(row + 0x100, 3), (row + 0x103, 3), (row + 0x106, 1)], [0, 1], [], (False, [0, 1], [2, 3], [], [], [2, 3], [0x180]))):
+            got, p = closed(reads, a, b)
+            self.assertEqual(got, want, (reads, a, b))
+        self.assertEqual((p["run"], p["part"], p["reads"], p["frames"], p["first"], p["last"], p["events"], p["logged"], p["halves_whose_output_moved"]),
+                         ("run00", "a part", 3, 7, "f", "l", 2, 1, {"A": [0, 1], "B": []}))
+        self.assertEqual(p["log"], [{"entry": 0, "counter": "0x00000028", "half": 1, "port_a": True, "port_b": False, "shown_a": "0x00001", "shown_b": "0x00000",
+                                     "of_the_time_between_the_counter_s_two_readings": 0.75}])
+        got, p = closed([(every[-1], 1)], [], [])                       # the census has no address after its last: nothing is said to follow it
+        self.assertEqual((got[0], got[6], p["frames_after_the_last_frame_of_a_read_that_were_not_read"]), (True, [], []))
+        two = C.close_9e([dict(r, dir=d, part=n) for d, n, r in (("run00", "one", {"_reads": before, "first": "", "last": "", "memory": {"states": [{"counter": ["0x0", "0x8"], "outputs":
+                          {"events": 0, "logged": 0, "moved_a": [], "moved_b": [], "log": []}}]}}), ("run01", "other", {"_reads": [(row + 0x80, 3)], "first": "", "last": "", "memory":
+                          {"states": [{"counter": ["0x0", "0x8"], "outputs": {"events": 0, "logged": 0, "moved_a": [], "moved_b": [], "log": []}}]}}))], table, self.KNOWN)
+        self.assertEqual((list(two["said_beforehand_and_whether_it_held"].values()), two["outcome"]),
+                         ([False, True], "one: 0 output(s) of port A moved and 0 of port B; other: 0 output(s) of port A moved and 0 of port B"))
+
     def test_bit_5_not_as_the_map_says_is_a_result(self) -> None:
         at = self.copy(S)
         a = self.drive(at, 10, checked=False)                           # a device without the check: the bit shows after no read
@@ -247,7 +356,7 @@ class Chains(unittest.TestCase):
         self.assertEqual((used["schema"], used["the_reads_left_the_memories_alone"], used["words_the_design_found_unlike"]), ("bram_9s_in_use", None, 0))
         bit = json.loads((at / "10" / "bit_5.json").read_text())
         self.assertEqual((bit["schema"], bit["the_map_holds_on_this_side"], bit["bit_5_shown_after_reads"]), ("bram_10_bit_5", True, {"q": 0, "q, a cell more": 3, "zero": 12}))
-        for step in C.ORDER:
+        for step in SIX:
             root = self.dirs(at)[step]
             chain = json.loads((root / "chain.json").read_text())
             self.assertEqual((chain["state"], chain["step"]), ("complete", f"bram_{st.NAME[step]}"))
@@ -256,13 +365,13 @@ class Chains(unittest.TestCase):
                              sorted(f"expected_{n}.json" for n, (s, _) in st.SETS.items() if s == step and n in [r["set"] for r in chain["runs"]]))
             self.assertEqual(C.stands(step, root, self.look(at, step), self.KNOWN, FREE), "")
             self.assertEqual(C.stands(step, root, self.look(at, step), self.KNOWN, lambda p: "not committed"), "not committed")
-        self.assertEqual(C.PRODUCT, {6: "candidates.json", 7: "table.json", 8: "confirmed.json", 9: "outputs.json", S: "in_use.json", 10: "bit_5.json"})
+        self.assertEqual(C.PRODUCT, {6: "candidates.json", 7: "table.json", 8: "confirmed.json", 9: "outputs.json", S: "in_use.json", 10: "bit_5.json", E: "last_read.json"})
 
     def test_the_runs_of_the_device_itself(self) -> None:
         import s2_2_shares
         k = dict(json.loads(st.DESIGN.read_text()), census=json.loads(s2_2_shares.CENSUS.read_text()))
         self.assertEqual((C.runs_of(6, k), C.runs_of(8, k)), (["bram_6_0", "bram_6_1", "bram_6_2"], ["bram_8_0", "bram_8_1", "bram_8_2"]))
-        for step in (7, 9, S, 10):
+        for step in (7, 9, S, 10, E):
             with self.assertRaises(ValueError):
                 C.runs_of(step, k)
         where = {"frames_with_candidates": [e["far"] for e in k["census"]["entries"] if e["block_type"] == 1 and e["column"] >= 2]}
@@ -270,11 +379,13 @@ class Chains(unittest.TestCase):
                          (12, ["bram_9_0", "bram_9_1", "bram_9_2"], ["bram_9s_0"]))
         self.assertEqual((C.cells_of(k), len(C.addresses(k))), (2211840, 1280))
         self.assertEqual((set(C.built_sets(7)), set(C.built_sets(S)), set(C.built_sets(9))), ({f"bram_7_{i:02d}" for i in range(12)}, {"bram_9s_0"}, {f"bram_9_{i}" for i in range(3)}))
+        self.assertEqual((C.runs_of(E, dict(k, candidates=where)), set(C.built_sets(E))), (["bram_9e_0", "bram_9e_1", "bram_9e_2"], {f"bram_9e_{i}" for i in range(3)}))
         self.assertEqual({st.NAME[s]: p.relative_to(ROOT).as_posix() for s, p in C.DIRS.items()},
                          {"6": "evidence/bram_6_17A6", "7": "evidence/bram_7_17A6", "8": "evidence/bram_8_17A6", "9": "evidence/bram_9_17A6", "9s": "evidence/bram_9s_17A6",
-                          "10": "evidence/bram_10_17A6"})
+                          "10": "evidence/bram_10_17A6", "9e": "evidence/bram_9e_17A6"})
         self.assertEqual((C.ORDER, C.STEP_ARG, C.IN_USE, C.TABLE_OF_BRAM_A.relative_to(ROOT).as_posix()),
-                         ((6, 7, 8, 9, 91, 10), {"6": 6, "7": 7, "8": 8, "9": 9, "9s": 91, "10": 10}, "w3, in use", "evidence/bram_2_17A6"))
+                         ((6, 7, 8, 9, 91, 10, 92), {"6": 6, "7": 7, "8": 8, "9": 9, "9s": 91, "10": 10, "9e": 92}, "w3, in use", "evidence/bram_2_17A6"))
+        self.assertEqual((C.EDGE, SIX), (92, (6, 7, 8, 9, 91, 10)))
 
     def test_the_table_of_bram_a_is_the_committed_one(self) -> None:
         a = C.table_of_bram_a(committed=FREE)
@@ -395,7 +506,7 @@ class Chains(unittest.TestCase):
         q.write_text(json.dumps(self.words(before, self.KNOWN), indent=1) + "\n")
         self.assertEqual(C.committed(q), "q.json is not in a git repository")
         self.git(at, "init", "-q")
-        self.git(at, "add", "-A", "--", *(st.NAME[s] for s in C.ORDER[:-1]))
+        self.git(at, "add", "-A", "--", *(st.NAME[s] for s in SIX[:-1]))
         self.git(at, "commit", "-q", "-m", "the steps before, without the words")
         for _ in range(2):                                              # held, and held the same when it is asked again
             a = self.drive(at, 10, committed=C.committed)
@@ -447,7 +558,7 @@ class Chains(unittest.TestCase):
         self.assertEqual(C.committed(at / "6"), "6 is not in a git repository")
         def no_board(root):
             raise AssertionError("a board was asked for")
-        for step, n in zip(C.ORDER, (3, 6, 3, 3, 1, 1)):
+        for step, n in zip(SIX, (3, 6, 3, 3, 1, 1)):
             out = io.StringIO()
             with mock.patch.dict(C.DIRS, self.dirs(at)), mock.patch.object(C, "known_of_the_device", lambda committed=None: self.KNOWN), mock.patch.object(C, "board_runner", no_board), \
                     mock.patch.object(sys, "argv", ["bramb_chain.py", st.NAME[step]]), contextlib.redirect_stdout(out):

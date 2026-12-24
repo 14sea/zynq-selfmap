@@ -1,0 +1,190 @@
+{
+ "file": "sb01c6e6.bin",
+ "bytes": 1021760,
+ "words": 255440,
+ "crc32": "60173eca",
+ "sha256": "8c02d455a6df773d6e1ccf3db629a24187067733e357ceca58129c50d224cb3b",
+ "the_name_as_a_time": "2026-11-21T16:29:26Z",
+ "judged_with": "host/s2_2_judge.py, the set evidence/s2_2_17A6_2026-11-22/expected_s2_2.json",
+ "as_share": [
+  {
+   "share": 0,
+   "verdict": "PASS",
+   "problems": 0,
+   "the_first": []
+  },
+  {
+   "share": 1,
+   "verdict": "FAIL",
+   "problems": 522,
+   "the_first": [
+    "record 2: expected the target read of 0x00000780 x3 (state 0, operation 0x0), found a target read of 0x00000000 x3 (state 0, operation 0x0)"
+   ]
+  },
+  {
+   "share": 2,
+   "verdict": "FAIL",
+   "problems": 522,
+   "the_first": [
+    "record 2: expected the target read of 0x00000f00 x3 (state 0, operation 0x0), found a target read of 0x00000000 x3 (state 0, operation 0x0)"
+   ]
+  },
+  {
+   "share": 3,
+   "verdict": "INVALID",
+   "problems": 2,
+   "the_first": [
+    "the parameters the prober echoed are not the planned ones (word(s) [16]): the run did not do what was asked"
+   ]
+  },
+  {
+   "share": 4,
+   "verdict": "INVALID",
+   "problems": 2,
+   "the_first": [
+    "the parameters the prober echoed are not the planned ones (word(s) [16]): the run did not do what was asked"
+   ]
+  },
+  {
+   "share": 5,
+   "verdict": "INVALID",
+   "problems": 2,
+   "the_first": [
+    "the parameters the prober echoed are not the planned ones (word(s) [16]): the run did not do what was asked"
+   ]
+  },
+  {
+   "share": 6,
+   "verdict": "INVALID",
+   "problems": 2,
+   "the_first": [
+    "the parameters the prober echoed are not the planned ones (word(s) [16]): the run did not do what was asked"
+   ]
+  },
+  {
+   "share": 7,
+   "verdict": "INVALID",
+   "problems": 2,
+   "the_first": [
+    "the parameters the prober echoed are not the planned ones (word(s) [16]): the run did not do what was asked"
+   ]
+  }
+ ],
+ "as_the_passing_share": {
+  "share": 0,
+  "header": {
+   "status": "0x1",
+   "records": 526,
+   "anomalies": 0,
+   "total_words": 255440,
+   "ctrl": "4e00e07f",
+   "mctrl": "30800100",
+   "int_sts_initial": "50021004",
+   "status_initial": "40000f30",
+   "sctlr": "08c51878",
+   "cpsr": "800001d3",
+   "sp": "1eacaaf8",
+   "r9": "1ead0ec0",
+   "int_sts_final": "50033004",
+   "status_final": "50000f30",
+   "stop_record": "0xffffffff"
+  },
+  "pl": {
+   "accesses": 1418,
+   "code": "0x0",
+   "says": "nothing wrong",
+   "passes_the_ram_held_through": 3,
+   "id": "0x53324131",
+   "counter": [
+    "0x4e0202f9",
+    "0x4eb9e262",
+    "0x4eba7366",
+    "0x4f7252d4",
+    "0x4f72e34a",
+    "0x502ac324"
+   ],
+   "shift_registers_hold": [
+    "0xa5c30f69",
+    "0x0f1e2d3c",
+    "0x13579bdf",
+    "0xfedcba98"
+   ],
+   "writes_counted": {
+    "ram": 192,
+    "shifts": 0
+   }
+  },
+  "registers": {
+   "CTL0": {
+    "values": {
+     "0x00000501": [
+      1,
+      524
+     ]
+    },
+    "value": "0x00000501",
+    "bits_set": [
+     "10 ConfigFallback",
+     "8 GLUTMASK_B",
+     "0 GTS_USR_B"
+    ],
+    "GLUTMASK_B": 1,
+    "by_the_register_s_word": "readback of LUT RAM and shift registers is not masked (bit 8 set)"
+   }
+  },
+  "bit_5": {
+   "shown_after_records": [],
+   "cleared_after_records": [],
+   "still_set_after_clearing": []
+  },
+  "finding": {
+   "states_read_whole": 3,
+   "frames": 516,
+   "bits": {
+    "still": 1667712,
+    "candidates": 0,
+    "candidates_inverted": 0,
+    "restless": 0
+   },
+   "candidates": [],
+   "restless": []
+  },
+  "records": 526,
+  "held_to_the_stored_run": {
+   "run": "run00",
+   "words_unlike": 941,
+   "parts_of_the_verdict_unlike": [
+    "pl",
+    "records"
+   ],
+   "fields_of_the_records_unlike": [
+    "polls"
+   ],
+   "pl_of_the_stored_run": {
+    "accesses": 1418,
+    "code": "0x0",
+    "says": "nothing wrong",
+    "passes_the_ram_held_through": 3,
+    "id": "0x53324131",
+    "counter": [
+     "0x4e5a868d",
+     "0x4f117ed3",
+     "0x4f120f34",
+     "0x4fc904a7",
+     "0x4fc994f8",
+     "0x50808baf"
+    ],
+    "shift_registers_hold": [
+     "0xa5c30f69",
+     "0x0f1e2d3c",
+     "0x13579bdf",
+     "0xfedcba98"
+    ],
+    "writes_counted": {
+     "ram": 192,
+     "shifts": 0
+    }
+   }
+  }
+ }
+}

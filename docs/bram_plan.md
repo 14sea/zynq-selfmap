@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, and BRAM.6 to BRAM.10, whose 24 runs passed: section 28**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, and a file of the card that no record names, looked into: section 29**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -1511,7 +1511,7 @@ could lead a test to the board's runner, that a lock was made against it on 2026
 consistent with no board having been reached and could not prove it; its table of the mutant runs has the first of
 them started at 16:59 that day, after this file's second. Whether this file is a run that nobody asked for is not
 known from what the repository holds, and nothing here says it is. The file stays on the card as it is. Whether it is
-looked into further, or stored, is the owner's.
+looked into further, or stored, is the owner's. *(Looked into the same day: section 29.)*
 
 **Nothing has been on a board.** BRAM.6's first run waits for a word of its own; the word for the card is not one.
 
@@ -1661,6 +1661,55 @@ address, of cells in a frame read; item 3 (the other side of bit 5) is BRAM.10; 
 are as they were.
 
 **Not done, each the owner's**: the push (the owner, 2026-12-24: after these runs, and asked first); whether the
-guess about the last read of a column is tested; the file `sb01c6e6.bin` (section 27); the grader, on a proposal of
+guess about the last read of a column is tested (the owner, the same day: it is to be; section 30 when it is planned); the grader, on a proposal of
 its own, the database's lines for block RAM unopened until it is built and its mutants judged; the proposal for the
 image (section 26) before a second board; the write side.
+
+## 29. The file `sb01c6e6.bin`, looked into (2026-12-24)
+
+**The owner, 2026-12-24**: look into it. Nothing here was on a board; the file was read from the copy made while the
+card was in the reader (section 27), which has the SHA-256 the card's list has for it.
+
+**What it is.** The judge of S2.2 (`host/s2_2_judge.py`), with the set kept beside the runs of 2026-11-22, was given
+the file as each of the eight shares of that chain (`evidence/card_2026-12-24/judge_sb01c6e6.py`, and what it printed,
+`sb01c6e6_judged.json`; the file itself is stored there too):
+
+- **As share 0 it is a whole run that passes**: 526 records, no anomaly, status 1, the parameters those of the set,
+  the design `s2a` answering (`0x53324131`), its memory held through three passes, 516 frames read in each of three
+  states, no candidate and no restless bit, CTL0 `0x00000501`, bit 5 after no record. As any other share it fails
+  or is not valid. A result does not name its image; by `docs/s2_plan.md`, sections 25 and 26, the image of that
+  hour is the one the chain's runs were made with the next day (`94ad860c…`).
+- **Held to the stored first run of S2.2** (`evidence/s2_2_17A6_2026-11-22/run00`, share 0, made 23 hours later): 941
+  of the 255,440 words differ. In the judge's words the two differ in the counts of polls of the records and in the
+  design's free-running counter, and in nothing else: every frame read is the same, and the finding is the same.
+
+So it is the result of a run of share 0 of S2.2 on this board, under the bitstream of the chain, saved to the card
+by the run script at its end, and named by the second the run script was started in: 2026-11-21T16:29:26Z. No record of that run is stored, and it is of no chain.
+
+**How it most likely came to be** — a reconstruction, which what is stored fits and does not prove:
+
+- The commit before that second is `c1e932b` (16:15:50Z) and the one after it `c5b1ba1` (16:58:19Z), the mending of
+  three findings in the chain's driver (`docs/s2_plan.md`, section 26). That commit adds sixteen mutants, and the
+  section says of them: "All 16 were tried by hand against the tests of the chain and of the run script, one at a
+  time".
+- One of the sixteen is "a run is started though the build's image is not the set's": it takes away the check that
+  keeps the command's test from the board's runner. `docs/s2_plan.md`, section 33 (2026-11-23), found that this
+  mutant leads that test to the real runner, which opens the console, resets the board and, if it answers, starts
+  the run script with `--go` from the scratch copy; the lock (`SELFMAP_NO_BOARD`) was made then. It said of the runs
+  already made that the record was consistent with no board having been reached and could not prove it.
+- A run so started is of share 0, the first the chain plans, with the image and the bitstream as they stood; it
+  takes seven minutes and saves its result to the card; its record goes to the scratch copy and is gone with it.
+  That is this file in every particular that can be checked.
+
+**If it was so, a run was made on the board that nobody asked for**, on 2026-11-21, by a trial of a mutant by hand
+with the serial adapter attached — which section 24 of that plan, written an hour earlier, says it had not been
+since 2026-11-20. What it did on the board is what a run of S2.2 does: it loaded `s2a.bit`, read frames, and wrote
+one file to the card. It wrote nothing to configuration memory. No stored result depends on it: the chain of S2.2
+was made the next day from a reset, run by run, and is complete without it.
+
+**What is not known**: that it was that mutant and not another act of that hour; who attached the adapter and when.
+No record of a session of 2026-11-21 is kept on this machine. Nothing more can be had from what is stored.
+
+**What stands against it happening again** is what section 33 of that plan made: the lock, which a test holds; the
+mutant tool sets it for every suite; and the author's rule since, that every test, screen or mutant run of his own
+sets it. The file stays on the card.

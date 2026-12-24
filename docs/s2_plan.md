@@ -2779,6 +2779,10 @@ starts a run without the reset") would have done the same by a shorter way.
   having been reached; the record cannot prove it. The first looks of 2026-11-22 and 23
   ran no mutant of that kind (the chain of S2.3 has no copy of it; today's ran with the
   console replaced in the tests concerned).
+  *(2026-12-24: the card holds the result of a whole run of share 0 of S2.2 that no record
+  names, saved at the end of a run started at 2026-11-21T16:29:26Z — in the hour in which
+  the sixteen mutants of section 26 were tried by hand. It is most likely such a run:
+  `docs/bram_plan.md`, section 29.)*
 - The owner's rule stands beside the lock and is not replaced by it: no mutants while the
   board is in use.
 

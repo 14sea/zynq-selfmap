@@ -207,6 +207,6 @@ The design `bram_a` has 60 memories of 36 Kb, which are all the block RAM of the
 
 ### Not done
 
-- The two halves of a memory and other widths. The design `bram_b` and its host programs are built and reviewed (BRAM.5; sections 25 and 26 of the plan). No run was made.
+- The two halves of a memory and other widths. The design `bram_b` and its host programs are built and reviewed (BRAM.5; sections 25 and 26 of the plan), and its bitstream is on the card (section 27). No run was made.
 - The grading of the table.
 - Writes to block RAM.

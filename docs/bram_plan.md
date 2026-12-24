@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, and `bram_b.bit` on the card: section 27**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -572,6 +572,8 @@ the partition unmounted and mounted again, read only. Read back, the file has 2,
 unchanged, every one read and compared with what it was before the copy. The card holds 488 files; 206 MB are free.
 
 **Nothing has been on a board.** BRAM.1's first run waits for a word of its own; the word for the card is not one.
+
+*Of the five files, 2026-12-24: four are in the repository, byte for byte, and one is open — section 27.*
 
 ## 15. BRAM.1, run 0: the chain halted (2026-12-22)
 
@@ -1464,3 +1466,51 @@ it is held by its tests alone (`tests/test_mutants_tool.py`).
 **The whole suite in one process** on `60ef7b1` (which is `4b63314` and these two results and the record; no program
 differs), 2026-12-24, 09:40Z to 11:43Z: `Ran 2861 tests in 7388.357s`, `OK (skipped=2)`. No program has changed
 since.
+
+## 27. The card (2026-12-24): `bram_b.bit` copied to it; the five files of November
+
+**The owner, 2026-12-24**, with the card in a reader: check it, and write if nothing is wrong.
+
+**The check, before anything was written**, the first partition mounted read only. It held 518 files. The 488 that
+were there after the copy of 2026-12-22 (section 14) are all there, and every one has the SHA-256 it had then (the
+list made then was not stored in the repository; it was still on this machine). The 30 others are the results of the
+30 runs of BRAM.1 to BRAM.4, as the board saved them: one of `evidence/bram_1_17A6`, four of `evidence/bram_1b_17A6`,
+twenty of `evidence/bram_2_17A6`, three of `evidence/bram_3_17A6` and two of `evidence/bram_4_17A6`. Each is named by
+one stored run, is that run's `result.bin` byte for byte and has the crc32 the board gave. The card had 45 bitstreams,
+and they are the 45 that a record names — `carrier.bit`, `s2a`, `s2b`, `s3a`, `s3b`, the 33 of `s5a`, the six of `s5b`
+and `bram_a.bit` — each with the hash recorded. There was no `bram_b.bit`. 179,843,072 bytes were free.
+
+**The copy.** The partition was unmounted, mounted for writing, `build/pl/bram_b.bit` copied to it as `bram_b.bit`,
+the partition unmounted and mounted again, read only. Read back, the file has 2,083,862 bytes and the SHA-256 of
+`pl/bram_b/build.json` (`55c5fe05…`), and is the built file and the copy in `evidence/bram_5_build_2026-12-23` byte
+for byte. The 518 files that were there before are unchanged, every one read and compared with what it was before the
+copy. The card holds 519 files; 177,758,208 bytes are free. The hashes of the 519 are stored this time:
+`evidence/card_2026-12-24/files.sha256`.
+
+**The five result files of November** (item 5 of the list of section 22). Section 14 said that none of the five is
+the copy the repository has. That was so of the directories of the runs, and not of the repository: four of the five
+are stored, byte for byte, as the `result.bin` of the directory in which the result was pulled again.
+
+| the card's file | named by | stored, byte for byte, as |
+|---|---|---|
+| `saf8b892.bin` | `evidence/s1b1_17A6_2026-11-14/run1` | `evidence/s1b1_17A6_2026-11-14/run1_recovered/result.bin` |
+| `saf8ba7b.bin` | `evidence/s1b1_17A6_2026-11-14/run2` | `evidence/s1b1_17A6_2026-11-14/run2_recovered/result.bin` |
+| `saf8be1f.bin` | `evidence/fifo_rate_17A6_2026-11-14/rate1_run01` | `evidence/fifo_rate_17A6_2026-11-14/rate1_run01_recovered/result.bin` |
+| `saf8c10b.bin` | `evidence/fifo_rate_17A6_2026-11-14/ratep_run03` | `evidence/fifo_rate_17A6_2026-11-14/ratep_run03_recovered/result.bin` |
+| `sb01c6e6.bin` | no stored record | nothing |
+
+The fifth is open. It has 1,021,760 bytes, 255,440 words, crc32 `60173eca`, SHA-256 `8c02d455…` (the whole of it is
+in the list). Its first sixteen words are the first sixteen of the result of the first run of S2.2
+(`evidence/s2_2_17A6_2026-11-22/run00`), which has as many words; 941 words of it differ from that result. A run
+script names the card's file by the second it started in: the four names above give the `started` of their runs to
+the second where a run has one, and this name gives 2026-11-21T16:29:26Z, about 23 hours before that first run of
+S2.2 (2026-11-22T15:25:47Z). Like the 467 other results on the card it has the one time of change that every file
+saved by the board has, and not a time of this host: the board wrote it. No stored file names `sb01c6e6.bin`, and none
+of the 470 stored runs has a `started` of 2026-11-21. `docs/s2_plan.md`, section 33, says of those days that a mutant
+could lead a test to the board's runner, that a lock was made against it on 2026-11-23, and that the record was
+consistent with no board having been reached and could not prove it; its table of the mutant runs has the first of
+them started at 16:59 that day, after this file's second. Whether this file is a run that nobody asked for is not
+known from what the repository holds, and nothing here says it is. The file stays on the card as it is. Whether it is
+looked into further, or stored, is the owner's.
+
+**Nothing has been on a board.** BRAM.6's first run waits for a word of its own; the word for the card is not one.

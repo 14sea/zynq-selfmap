@@ -114,7 +114,7 @@ The design `bram_a` has 60 memories of 36 Kb. These are all the block RAM of the
 - **Position of the cells** (BRAM.1 to BRAM.3; 2026-12-23). Each of the 2,211,840 cells has one position, in 768 frames (`evidence/bram_2_17A6/table.bin`). A content that was not used to make the table confirmed all the positions. The table is not graded.
 - **The effect of a read of the frames.** No cell changed in 30 runs. But the output of a memory can change while the prober reads its frames. The first run stopped because of this. The owner decided that such a change is a result and not a failure. In BRAM.4 the design read its memories during the reads of the frames: 173 of approximately 7.2 million words were incorrect, and no cell was changed.
 - **Bit 5 of the status.** The relation that S5 calculated in block type 0 is also correct in block type 1. It was correct at all 12,728 reads of BRAM.1 to BRAM.4: the bit showed after 11,868 of them and after no other. The frames that did not raise the bit contained only zeros.
-- **Not done.** The two halves of a memory and other widths: the design `bram_b` and its host programs are built and reviewed (BRAM.5; `docs/bram_plan.md`, sections 25 and 26), and no run was made. The grading. Writes to block RAM.
+- **Not done.** The two halves of a memory and other widths: the design `bram_b` and its host programs are built and reviewed (BRAM.5; `docs/bram_plan.md`, sections 25 and 26), its bitstream is on the card (section 27), and no run was made. The grading. Writes to block RAM.
 
 ## Equipment
 

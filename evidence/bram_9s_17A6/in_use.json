@@ -1,0 +1,984 @@
+{
+ "schema": "bram_9s_in_use",
+ "schema_version": 1,
+ "label": "half-open",
+ "design": "bram_b",
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_9s_0",
+   "states": [
+    "w3, in use"
+   ],
+   "result_sha256": "052df14977598d566857bc7958b65860b5db01e07bd6f49454b669825d841fce"
+  }
+ ],
+ "outcome": "the design found 81 word(s) unlike the content while the frames were read",
+ "the_reads_left_the_memories_alone": null,
+ "an_output_moved": {
+  "w3, in use": {
+   "runs": 0,
+   "of": 1
+  }
+ },
+ "halves_whose_output_moved": {},
+ "bit_5_shown_after_reads": {
+  "w3, in use": 129
+ },
+ "what": "one content read while the design read its own memories over and over and held every word to the content: what the design counted, what its log holds of the first words it found unlike \u2014 the half, the address asked, the word got \u2014 and the frames of that time held to the table (the cells in frames this run did not read are counted as not read).",
+ "passes_of_the_design_over_its_memories": 30,
+ "words_the_design_found_unlike": 81,
+ "the_memories_held_the_content_afterwards": true,
+ "by_run": {
+  "run00": {
+   "passes": 30,
+   "found_unlike": 81,
+   "what_the_memories_hold_afterwards_is_the_content": true
+  }
+ },
+ "log": [
+  {
+   "run": "run00",
+   "entry": 0,
+   "counter": "0x719933e6",
+   "half": 29,
+   "address_asked": 347,
+   "word_of_the_content_there": "0x13a01",
+   "word_got": "0x25418",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    124
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 1,
+   "counter": "0x7199341a",
+   "half": 29,
+   "address_asked": 360,
+   "word_of_the_content_there": "0x3454e",
+   "word_got": "0x0167b",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    134
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 2,
+   "counter": "0x7199344a",
+   "half": 29,
+   "address_asked": 372,
+   "word_of_the_content_there": "0x19404",
+   "word_got": "0x3f2ff",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    136
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 3,
+   "counter": "0x7199347e",
+   "half": 29,
+   "address_asked": 385,
+   "word_of_the_content_there": "0x2560b",
+   "word_got": "0x18ddc",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    150
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 4,
+   "counter": "0x71a874ca",
+   "half": 33,
+   "address_asked": 404,
+   "word_of_the_content_there": "0x3302f",
+   "word_got": "0x1293d",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    342
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 5,
+   "counter": "0x71a874fe",
+   "half": 33,
+   "address_asked": 417,
+   "word_of_the_content_there": "0x3d1bd",
+   "word_got": "0x10eef",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    350
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 6,
+   "counter": "0x71a8752e",
+   "half": 33,
+   "address_asked": 429,
+   "word_of_the_content_there": "0x337c3",
+   "word_got": "0x3bed5",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    354
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 7,
+   "counter": "0x71a87562",
+   "half": 33,
+   "address_asked": 442,
+   "word_of_the_content_there": "0x151d9",
+   "word_got": "0x1b338",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    366
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 8,
+   "counter": "0x71af3eb6",
+   "half": 22,
+   "address_asked": 15,
+   "word_of_the_content_there": "0x27bad",
+   "word_got": "0x00fd0",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    438
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 9,
+   "counter": "0x71af3eea",
+   "half": 22,
+   "address_asked": 28,
+   "word_of_the_content_there": "0x27b66",
+   "word_got": "0x34691",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    446
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 10,
+   "counter": "0x71af3f1a",
+   "half": 22,
+   "address_asked": 40,
+   "word_of_the_content_there": "0x3af3c",
+   "word_got": "0x31a86",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    450
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 11,
+   "counter": "0x71af3f4e",
+   "half": 22,
+   "address_asked": 53,
+   "word_of_the_content_there": "0x2c7cd",
+   "word_got": "0x03354",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    462
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 12,
+   "counter": "0x71b7b706",
+   "half": 37,
+   "address_asked": 547,
+   "word_of_the_content_there": "0x30deb",
+   "word_got": "0x1ca49",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    558
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 13,
+   "counter": "0x71b7b736",
+   "half": 37,
+   "address_asked": 559,
+   "word_of_the_content_there": "0x39a05",
+   "word_got": "0x0d8bc",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    562
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 14,
+   "counter": "0x71b7b76a",
+   "half": 37,
+   "address_asked": 572,
+   "word_of_the_content_there": "0x28e15",
+   "word_got": "0x093a4",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    574
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 15,
+   "counter": "0x71b7b79a",
+   "half": 37,
+   "address_asked": 584,
+   "word_of_the_content_there": "0x39f23",
+   "word_got": "0x06d41",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    583
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 16,
+   "counter": "0x71be835e",
+   "half": 26,
+   "address_asked": 313,
+   "word_of_the_content_there": "0x073ec",
+   "word_got": "0x39f26",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    654
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 17,
+   "counter": "0x71be838e",
+   "half": 26,
+   "address_asked": 325,
+   "word_of_the_content_there": "0x3d449",
+   "word_got": "0x2546a",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    324
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 18,
+   "counter": "0x71be83c2",
+   "half": 26,
+   "address_asked": 338,
+   "word_of_the_content_there": "0x0d04a",
+   "word_got": "0x0e23e",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    668
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 19,
+   "counter": "0x71be83f6",
+   "half": 26,
+   "address_asked": 351,
+   "word_of_the_content_there": "0x05f46",
+   "word_got": "0x20a53",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    678
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 20,
+   "counter": "0x71cdc75e",
+   "half": 30,
+   "address_asked": 569,
+   "word_of_the_content_there": "0x38740",
+   "word_got": "0x3c69d",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    870
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 21,
+   "counter": "0x71cdc792",
+   "half": 30,
+   "address_asked": 582,
+   "word_of_the_content_there": "0x06472",
+   "word_got": "0x3b31f",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    878
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 22,
+   "counter": "0x71cdc7c2",
+   "half": 30,
+   "address_asked": 594,
+   "word_of_the_content_there": "0x0f77d",
+   "word_got": "0x307e1",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    882
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 23,
+   "counter": "0x71cdc7f6",
+   "half": 30,
+   "address_asked": 607,
+   "word_of_the_content_there": "0x3b0d5",
+   "word_got": "0x1996e",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    894
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 24,
+   "counter": "0x71d7eb1a",
+   "half": 72,
+   "address_asked": 808,
+   "word_of_the_content_there": "0x272d8",
+   "word_got": "0x1a981",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    4
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 25,
+   "counter": "0x71e702be",
+   "half": 74,
+   "address_asked": 273,
+   "word_of_the_content_there": "0x31622",
+   "word_got": "0x16f2b",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    198
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 26,
+   "counter": "0x71e702f2",
+   "half": 74,
+   "address_asked": 286,
+   "word_of_the_content_there": "0x1e574",
+   "word_got": "0x2dd21",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    206
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 27,
+   "counter": "0x71e70322",
+   "half": 74,
+   "address_asked": 298,
+   "word_of_the_content_there": "0x00590",
+   "word_got": "0x3bc41",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    210
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 28,
+   "counter": "0x71e70356",
+   "half": 74,
+   "address_asked": 311,
+   "word_of_the_content_there": "0x10c54",
+   "word_got": "0x0cb53",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    222
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 29,
+   "counter": "0x71edcf32",
+   "half": 63,
+   "address_asked": 46,
+   "word_of_the_content_there": "0x32537",
+   "word_got": "0x1f6e7",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    288
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 30,
+   "counter": "0x71edcf66",
+   "half": 63,
+   "address_asked": 59,
+   "word_of_the_content_there": "0x1845d",
+   "word_got": "0x32f9a",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    302
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 31,
+   "counter": "0x71edcf9a",
+   "half": 63,
+   "address_asked": 72,
+   "word_of_the_content_there": "0x29926",
+   "word_got": "0x23f69",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    310
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 32,
+   "counter": "0x71edcfca",
+   "half": 63,
+   "address_asked": 84,
+   "word_of_the_content_there": "0x1ab31",
+   "word_got": "0x3d194",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    314
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 33,
+   "counter": "0x71f645aa",
+   "half": 78,
+   "address_asked": 460,
+   "word_of_the_content_there": "0x1b5a5",
+   "word_got": "0x2ab8a",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    414
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 34,
+   "counter": "0x71f645da",
+   "half": 78,
+   "address_asked": 472,
+   "word_of_the_content_there": "0x3aedb",
+   "word_got": "0x36118",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    471
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 35,
+   "counter": "0x71f6460e",
+   "half": 78,
+   "address_asked": 485,
+   "word_of_the_content_there": "0x138d5",
+   "word_got": "0x363be",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    428
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 36,
+   "counter": "0x71f64642",
+   "half": 78,
+   "address_asked": 498,
+   "word_of_the_content_there": "0x24039",
+   "word_got": "0x1a6ee",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    438
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 37,
+   "counter": "0x71fd1142",
+   "half": 67,
+   "address_asked": 178,
+   "word_of_the_content_there": "0x08b55",
+   "word_got": "0x35621",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    504
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 38,
+   "counter": "0x71fd1176",
+   "half": 67,
+   "address_asked": 191,
+   "word_of_the_content_there": "0x3b16c",
+   "word_got": "0x0a458",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    518
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 39,
+   "counter": "0x71fd11aa",
+   "half": 67,
+   "address_asked": 204,
+   "word_of_the_content_there": "0x2727c",
+   "word_got": "0x1b434",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    526
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 40,
+   "counter": "0x71fd11da",
+   "half": 67,
+   "address_asked": 216,
+   "word_of_the_content_there": "0x24677",
+   "word_got": "0x27499",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    530
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 41,
+   "counter": "0x720c52a6",
+   "half": 71,
+   "address_asked": 267,
+   "word_of_the_content_there": "0x3a948",
+   "word_got": "0x3e09a",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    726
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 42,
+   "counter": "0x720c52da",
+   "half": 71,
+   "address_asked": 280,
+   "word_of_the_content_there": "0x2650f",
+   "word_got": "0x12e8c",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    734
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 43,
+   "counter": "0x720c530a",
+   "half": 71,
+   "address_asked": 292,
+   "word_of_the_content_there": "0x20e22",
+   "word_got": "0x285d6",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    738
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 44,
+   "counter": "0x720c533e",
+   "half": 71,
+   "address_asked": 305,
+   "word_of_the_content_there": "0x3191c",
+   "word_got": "0x1342b",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    750
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 45,
+   "counter": "0x721b9486",
+   "half": 75,
+   "address_asked": 387,
+   "word_of_the_content_there": "0x0a5b0",
+   "word_got": "0x284b9",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    940
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 46,
+   "counter": "0x721b94ba",
+   "half": 75,
+   "address_asked": 400,
+   "word_of_the_content_there": "0x1c557",
+   "word_got": "0x33b70",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    950
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 47,
+   "counter": "0x721b94ea",
+   "half": 75,
+   "address_asked": 412,
+   "word_of_the_content_there": "0x3256d",
+   "word_got": "0x1f944",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    952
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 48,
+   "counter": "0x721b951e",
+   "half": 75,
+   "address_asked": 425,
+   "word_of_the_content_there": "0x3d5ad",
+   "word_got": "0x2f246",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    966
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 49,
+   "counter": "0x7225980a",
+   "half": 115,
+   "address_asked": 612,
+   "word_of_the_content_there": "0x10faa",
+   "word_got": "0x0a562",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    54
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 50,
+   "counter": "0x7225983a",
+   "half": 115,
+   "address_asked": 624,
+   "word_of_the_content_there": "0x0d832",
+   "word_got": "0x0098c",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    56
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 51,
+   "counter": "0x7225986e",
+   "half": 115,
+   "address_asked": 637,
+   "word_of_the_content_there": "0x20c10",
+   "word_got": "0x3bc91",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    70
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 52,
+   "counter": "0x722598a2",
+   "half": 115,
+   "address_asked": 650,
+   "word_of_the_content_there": "0x01eb3",
+   "word_got": "0x001bc",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    78
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 53,
+   "counter": "0x722c5bea",
+   "half": 103,
+   "address_asked": 860,
+   "word_of_the_content_there": "0x349c1",
+   "word_got": "0x06c95",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    148
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 54,
+   "counter": "0x722c5c1e",
+   "half": 103,
+   "address_asked": 873,
+   "word_of_the_content_there": "0x2f3db",
+   "word_got": "0x3134f",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    158
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 55,
+   "counter": "0x722c5c4e",
+   "half": 103,
+   "address_asked": 885,
+   "word_of_the_content_there": "0x2fbd1",
+   "word_got": "0x1dbce",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    160
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 56,
+   "counter": "0x722c5c82",
+   "half": 103,
+   "address_asked": 898,
+   "word_of_the_content_there": "0x20e1d",
+   "word_got": "0x2bac7",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    174
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 57,
+   "counter": "0x7234d9da",
+   "half": 119,
+   "address_asked": 728,
+   "word_of_the_content_there": "0x18227",
+   "word_got": "0x363c0",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    266
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 58,
+   "counter": "0x7234da0e",
+   "half": 119,
+   "address_asked": 741,
+   "word_of_the_content_there": "0x0d5cc",
+   "word_got": "0x0f2fe",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    278
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 59,
+   "counter": "0x7234da3e",
+   "half": 119,
+   "address_asked": 753,
+   "word_of_the_content_there": "0x179bd",
+   "word_got": "0x0943d",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    752
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 60,
+   "counter": "0x7234da72",
+   "half": 119,
+   "address_asked": 766,
+   "word_of_the_content_there": "0x23ecb",
+   "word_got": "0x0b510",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    292
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 61,
+   "counter": "0x723b9e02",
+   "half": 107,
+   "address_asked": 994,
+   "word_of_the_content_there": "0x05c13",
+   "word_got": "0x3e18d",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    366
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 62,
+   "counter": "0x723b9e32",
+   "half": 107,
+   "address_asked": 1006,
+   "word_of_the_content_there": "0x388eb",
+   "word_got": "0x0b988",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    368
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  },
+  {
+   "run": "run00",
+   "entry": 63,
+   "counter": "0x723b9e66",
+   "half": 107,
+   "address_asked": 1019,
+   "word_of_the_content_there": "0x233b1",
+   "word_got": "0x34976",
+   "addresses_of_the_half_that_hold_the_word_got": 1,
+   "the_first": [
+    382
+   ],
+   "a_cell_of_theirs_lies_in_a_frame_read": true
+  }
+ ],
+ "said_beforehand_and_whether_it_held": {
+  "a word the sweep finds unlike is a word of the same memory": true,
+  "and one whose cells lie in a frame that was read": true
+ },
+ "frames_held_to_the_table": {
+  "content": "w3",
+  "cells": 2211840,
+  "as_the_table_says": 1105920,
+  "wrong": 0,
+  "not_read": 1105920,
+  "wrong_first": [],
+  "not_read_first": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45
+  ],
+  "holds": false
+ }
+}

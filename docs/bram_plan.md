@@ -1822,7 +1822,7 @@ The tests of the plans and of the sets have the seventh in them. The two program
 **Mutants.** 5,831 in the list. Five of the old were on lines that are longer now or stand twice, and are written
 again for the same fault; 38 are new, 18 of the plan and 20 of the chain. None is stale. They are judged by the tool
 before the board, with all of the batch of BRAM.5 (the programs of `bram_b`, whose test files are changed) and the
-21 of `host/status_seen.py` (section 28): what the tool says is set down below.
+21 of `host/status_seen.py` (section 28): what the tool says is set down in section 32.
 
 ## 32. A review of the host side of BRAM.9e, and a run of the mutant tool that was stopped (2026-12-24)
 
@@ -1890,6 +1890,14 @@ What stands of it: the mutants whose program and whose nearest test file are tod
 `host/status_seen.py`: 206. Due on the tree as it is now: all of the chain (104 with the six new ones of point 2),
 the two of the words whose nearest file is the chain's, the 7 of the run script, the 10 of the prediction and the 18
 new ones of the plan — **141**, set down below when the tool has judged them.
+
+### The run of the tool on the tree as mended
+
+Begun 18:39Z on `d83d617`, ended 19:45Z, eight at a time (`evidence/host_checks/mutants_2026-12-24_bram_9e.txt`):
+**141 taken, 141 killed by their nearest tests, none survived, none not run** — 104 of the chain, 2 of the words, 7
+of the run script, 10 of the prediction, 18 of the plan. The copies were held to what they were, and the nearest
+tests pass in each after. With the 206 that stand of the run that was stopped, every mutant due for BRAM.9e (347: the
+341 first taken and the six of point 2) is judged by the tool and killed.
 
 ### In numbers
 

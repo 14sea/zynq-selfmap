@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, and `bram_b.bit` on the card: section 27**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, and BRAM.6 to BRAM.10, whose 24 runs passed: section 28**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -1514,3 +1514,153 @@ known from what the repository holds, and nothing here says it is. The file stay
 looked into further, or stored, is the owner's.
 
 **Nothing has been on a board.** BRAM.6's first run waits for a word of its own; the word for the card is not one.
+
+## 28. BRAM.6 to BRAM.10 on the board (2026-12-24): 24 runs, all passed; the two halves of a site
+
+**The owner, 2026-12-24**, the card back in the board and the serial adapter attached: look at it and begin the first
+run of BRAM.6; then, of the first run, if nothing is wrong, the two that are left of BRAM.6; then, of `candidates.json`,
+begin BRAM.7 and, if nothing is wrong, go on to BRAM.10; the closing on the host for all of it together.
+
+**Before the first run.** The serial adapter alone was attached to the host. The chain of step 6 stood at "go on",
+next run 0, nothing stored; the run script's dry run refused nothing. One session at the prompt, read only, nothing
+loaded, written or reset: the U-Boot of every run before answered, the status read `a802000b`, and the card gave the
+sizes of `carrier.bit`, of `bram_a.bit` and of `bram_b.bit` (`1fcc16`, 2,083,862 bytes).
+
+**The runs.** Each was made by `host/bramb_chain.py STEP --go --max-new 1` and committed as stored before the next was
+begun, and before anything of it was read beyond the chain's own lines; no program changed between the first and the
+last. The first run of BRAM.6 was made alone (`02bad71`) and read before the second. The words of BRAM.10
+(`evidence/bram_10_17A6/q.json`, as `host/bramb_q.py --write` makes them from the stored runs of BRAM.6 and BRAM.7)
+were committed alone (`fcd3824`) before its first run.
+
+| step | runs | from, to (Z) | frames read | what the chain closed with |
+|---|---|---|---|---|
+| BRAM.6 | 3 | 12:00:01, 12:21:37 | 3,840 | `candidates.json`, outcome 1 |
+| BRAM.7 | 12 | 12:23:16, 14:01:23 | 18,432 | `table.json`, `table.bin`, outcome 3 |
+| BRAM.8 | 3 | 14:02:09, 14:12:00 | 1,280 | `confirmed.json` |
+| BRAM.9 | 3 | 14:12:42, 14:21:02 | 900 | `outputs.json` |
+| BRAM.9s | 1 | 14:21:51, 14:25:02 | 384 | `in_use.json` |
+| BRAM.10 | 2 | 14:26:41, 14:42:29 | 2,304 | `bit_5.json` |
+
+**Twenty-four of twenty-four PASS by the run script and by the judge; every chain says "complete"; nothing halted
+and nothing was run again.** Every run is whole: no anomaly, return code 0, the board's crc32 on the card and as
+pulled, no word of a fault or a restart in a console log. In one run (BRAM.6, run 1) one piece was pulled again and
+the result is the board's. All name one die (`160b5c163258854`) and read CTL0 `0x00000501`. In every run in which
+nothing was enabled the memories were, after the frames were read, what they had been before.
+
+### BRAM.6 and BRAM.7: the cells of the halves
+
+- **The candidates of `bram_b` are the places of the table of `bram_a`** (outcome 1): 2,211,840 bits of block type 1
+  read one way with every cell zero and the other way with every cell one, in the 768 frames with candidates of the
+  1,280 read; every one is a place of the table of BRAM.2 and every place of that table is one of them, none
+  inverted in one and not in the other. No other bit of those frames follows the content. 7,680 bits that are no
+  candidates read one throughout: ten places of a frame, bit 17 of ten words, in each of the 768 frames — the ten
+  places of section 21.
+- **One place for each of the 2,211,840 cells** (outcome 3): every candidate spells the number of a cell under the
+  22 contents of digits, every cell is spelled once, none by no candidate and none by several, none inverted. Under
+  w1 and under w2, which the table was not made from, every cell reads as the table says. The table is
+  `evidence/bram_7_17A6/table.bin`, 8,847,360 bytes, sha256 `11df4c54…`: four bytes a cell, the cell's number
+  (half × 1,024 + address) × 18 + bit, as port A of a half has them.
+
+### BRAM.8: the table confirmed; a site is two halves
+
+- Under w19, and as loaded, **all 2,211,840 cells read as the table says**; none wrong, none not read.
+- **The two tables on one another.** Every place is in both. Each of the 60 sites of `bram_a` is two halves of
+  `bram_b` and of no other: `RAMB36_XxYy` is `RAMB18_XxY(2y)` and `RAMB18_XxY(2y + 1)`. One rule holds at every
+  address of every site: **bit b of a site's word is bit b // 2 of the word, at the same address, of the half
+  b % 2** — the even bits of the 36 are one half, in their order, and the odd bits the other. The numbering on both
+  sides is the designs' own: of a site, bits 0 to 31 the data and 32 to 35 the parity of port A at 36 bits; of a
+  half, bits 0 to 15 the data and 16 and 17 the parity of port A at 18.
+
+### BRAM.9 and BRAM.9s: the outputs, and a design that reads meanwhile
+
+One content (w3), nothing enabled, the reads of a run those of one part alone:
+
+| part read | reads, frames | halves with a cell in a frame read | outputs of port A that moved | of port B |
+|---|---|---|---|---|
+| the columns of a row that have no candidate | 86, 256 | none | 20: the halves 20 to 39 | 17 of those |
+| one column with candidates | 43, 128 | 20: the halves 20 to 39 | 40: the halves 20 to 39 and 60 to 79 | 37 of those |
+| block type 0 | 174, 516 | none | none | none |
+
+- **Outputs moved of memories that have no cell in a frame that was read**: of the halves 20 to 39 when the columns
+  without a candidate were read, and of the halves 60 to 79 when the column of the halves 20 to 39 was. No half
+  that had a cell in a frame read kept its output. Reading block type 0 moved none.
+- **When, in the first part**: the design logged its 20 events, one for each of the halves 20 to 39, at one time,
+  0.9953 of the way between the two readings of its counter that the run makes before the reads and after them —
+  at the end of the reads, and not during them. What port A then showed is in each of the 20 the word of one
+  address of that half (address 6). In the second part the log's 64 places were full after the first events (the
+  halves 20 to 39, near the beginning), and it holds none of the halves 60 to 79.
+- **A guess of mine, which is in no program and was not tested**: a read that ends at the last frame of a column
+  goes on into the first frame of the next, as the device counts the frame address on, and that frame is of the
+  memories the next column has. The last read of the first part ends at `0x008000ff`, and `0x00800100` is the
+  first frame with cells of the halves 20 to 39. A run that reads the part less its last frames would say.
+- **Port B** moves as port A does, in fewer halves in a run (17 of 20, 37 of 40; in BRAM.6, as loaded, 57, 39 and
+  60 of the 60, 40 and 60 of port A, and over the three runs all 120 of each port). The design does not count a
+  change of port B that falls in the clock edge in which it takes one of port A (section 26), so the count of port
+  B is a lower bound.
+- **Bit 5** showed after none of the 86 reads of the columns without a candidate, though outputs moved there, and
+  after every one of the 43 of the column with candidates.
+- **BRAM.9s**, the design reading its memories while the 384 frames with candidates of one row were read: in 30
+  passes it found **81 words unlike the content**; afterwards the memories held the content, and the 1,105,920
+  cells in the frames read are as the table says. The log holds the first 64: each word the design got is a word
+  that the same memory holds at another address, and one whose cells lie in a frame that was read.
+
+### BRAM.10: the other side of bit 5
+
+Words the host wrote over a content of zero, said beforehand read by read from the table of BRAM.7 and the map of S5:
+
+| content | words written | frames with cells whose check is what their content gives | bit 5 after | the map said |
+|---|---|---|---|---|
+| `q` | 768 | 768 of 768 | 0 of 258 reads | 0 |
+| `q`, a cell more | 832 | 704 of 768 | 64 of 258 | 64, the same reads |
+| zero | 0 | 0 of 768 | 258 of 258 | 258 |
+
+**The map holds on this side too**: with two cells set in a frame so that its check is what its content gives, a read
+of that frame is not followed by bit 5 — which no frame with cells had shown before in block type 1 — and one cell
+more in a frame brings the bit back for the reads that deliver that frame. Under each of the three contents all
+2,211,840 cells read as the table says. Over the six steps (`host/bram_bit5.py runs`): 8,944 reads of block type 1,
+7,718 said and shown, 1,226 said not and not shown, none against the map and none of which it says nothing.
+
+### What was said beforehand, and whether it held
+
+The prediction of 2026-12-23 (`evidence/bramb_prediction_2026-12-23`), form by form:
+
+| form | held | what was found |
+|---|---|---|
+| the pair | yes | 60 of 60 sites are the two halves it names |
+| the address | yes | a word of a half is at the address the site's word has, for all 36 bits |
+| the sense | yes | none inverted |
+| the split, the order, the bits | **no** | it said bits 0 to 15, 32 and 33 one half and the others the other; found: the even bits one half and the odd bits the other. Four of the 36 bits (0, 31, 32, 35) are where it said |
+| the outputs | **no** | it said an output moves only where its half has a cell in a frame read; outputs moved of halves with none |
+
+The split rested on the table of BRAM.2: bit b + 16 of a site's word lies eight bits above bit b in one word of one
+frame. That is so, and it does not say which bits are of one half. The three guesses the chain of BRAM.9 sets beside
+its product did not hold; the two of BRAM.9s did. Of the author's guesses that are in no program: that port B moves
+as port A does held, and "some 170" words unlike in BRAM.9s did not (81).
+
+### The closing on the host, and where the stage stands
+
+**The tests that count stored runs count the 24**: 494 records in the audit, 487 with a result of their own. One
+damaged dump line more in the console logs, 301 of a bound of 350. A test takes the six chains again from the raw
+words of their runs, with git asked nothing, and holds the prediction against what they give
+(`tests/test_board_evidence.py`). The suite, in copies and in one process, is set down below when it is made.
+
+| step | runs | outcome |
+|---|---|---|
+| BRAM.5 | – | the host side of `bram_b`, its review, the card (sections 25 to 27) |
+| BRAM.6 | 3 | the candidates under `bram_b` are the places of the table of `bram_a` |
+| BRAM.7 | 12 | one place for each of the 2,211,840 cells of the 120 halves |
+| BRAM.8 | 3 | the table confirmed; a site is two halves, even bits and odd bits |
+| BRAM.9 | 3 | outputs move of memories whose frames were not read; none when block type 0 is read |
+| BRAM.9s | 1 | a design reading meanwhile is given 81 wrong words, each a word of the same memory; the cells whole |
+| BRAM.10 | 2 | bit 5 does not show after a read of frames with cells whose check is good; the map of S5 holds |
+
+Fifty-four runs of the stage on 2026-12-22 to 2026-12-24, 53 PASS and the one of the halt. Of the list of section 22:
+item 1 (which reads move an output) is BRAM.9, with a new question in place of the old; item 2 (whether the wrong
+words are the moved output) is answered as far as BRAM.9s goes — a wrong word is a word of the same memory at another
+address, of cells in a frame read; item 3 (the other side of bit 5) is BRAM.10; item 5 is section 27. Items 4, 6 and 7
+are as they were.
+
+**Not done, each the owner's**: the push (the owner, 2026-12-24: after these runs, and asked first); whether the
+guess about the last read of a column is tested; the file `sb01c6e6.bin` (section 27); the grader, on a proposal of
+its own, the database's lines for block RAM unopened until it is built and its mutants judged; the proposal for the
+image (section 26) before a second board; the write side.

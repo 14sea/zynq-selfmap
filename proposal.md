@@ -20,7 +20,7 @@ a second design were found through their pins, all 384 inputs as the design has 
 graded on 2026-12-21: nothing that was measured differs; its rule is held to the sites that were
 not measured in S6. By measurement 62,960 of the 16,625,408 bits of block types 0 and 1 are
 located. Block RAM, a second board and S6 are left; `docs/roadmap.md` has their order. The plan for block RAM, the stage
-"BRAM", was agreed on 2026-12-21 (`docs/bram_plan.md`); its reading part, BRAM.0 to BRAM.4, was on the board on 2026-12-22 and 2026-12-23 (sections 11 to 21 there): one place in configuration memory for each of the 2,211,840 cells of the design's block RAMs, confirmed on the device and not graded. Of what is left there (section 22), the step on the two halves of a site and other widths is agreed and its host side is built (sections 23 to 26; 2026-12-24) with no run of it made; the grading and the write side are not begun. `README.md` has the status
+"BRAM", was agreed on 2026-12-21 (`docs/bram_plan.md`); its reading part, BRAM.0 to BRAM.4, was on the board on 2026-12-22 and 2026-12-23 (sections 11 to 21 there): one place in configuration memory for each of the 2,211,840 cells of the design's block RAMs, confirmed on the device and not graded. Of what is left there (section 22), the step on the two halves of a site and other widths was on the board on 2026-12-24 (sections 23 to 28), 24 runs, all passed; the grading and the write side are not begun. `README.md` has the status
 table and a summary of the results, `docs/results.md` the results in detail, and the plan of
 each stage (`docs/`) its record.
 

@@ -2817,6 +2817,75 @@ class StoredBoardResults(unittest.TestCase):
         first = ROOT / "evidence" / "bram_1_17A6"                       # the run of the first plan, on which the chain halted (section 15): stored, and of no chain
         self.assertTrue((first / "run00" / "result.bin").is_file() and first not in bram_chain.DIRS.values())
 
+    def test_the_twenty_four_runs_under_the_design_of_halves(self) -> None:
+        """BRAM.6 to BRAM.10 (2026-12-24; docs/bram_plan.md, section 28): the six chains of the design bram_b taken again
+        from the raw words of their runs — each is complete in the runs it planned and its product is the one stored
+        beside them — and what they found, with the prediction stored before the design was on a card held against
+        it. Git is asked nothing here, as in the test before this one."""
+        import bramb_chain as C
+        free = lambda _: ""    # noqa: E731
+        known = C.known_of_the_device()
+        chains, why = C.up_to(10, C.DIRS, known, free)
+        self.assertEqual(why, "")
+        chains[10] = C.assess(10, C.DIRS[10], C.built_sets(10), known, chains)
+        self.assertEqual(C.stands(10, C.DIRS[10], chains[10], known, free), "")
+        for step, runs in ((6, 3), (7, 12), (8, 3), (9, 3), (C.SWEEP, 1), (10, 2)):
+            a = chains[step]
+            self.assertEqual((a["state"], len(a["runs"]), a["runs_planned"], a["closing"]["problems"]), ("complete", runs, runs, []), step)
+            self.assertEqual([r["decision"] for r in a["runs"]], ["go on"] * (runs - 1) + ["complete"], step)
+            for k in range(runs):
+                v = json.loads((C.DIRS[step] / f"run{k:02d}" / "verdict.json").read_text())
+                self.assertEqual((v["verdict"], v["problems"], v["pl"]["die"], v["registers"]["CTL0"]["value"]), ("PASS", [], "0x160b5c163258854", "0x00000501"), (step, k))
+        six, seven, eight, nine, sweep, ten = (chains[s]["closing"] for s in (6, 7, 8, 9, C.SWEEP, 10))
+        self.assertTrue(all(c["the_reads_left_the_memories_alone"] for c in (six, seven, eight, nine, ten)) and sweep["the_reads_left_the_memories_alone"] is None)
+        # BRAM.6: the candidates are the places of the table of bram_a
+        self.assertEqual(six["outcome"], "1: the 2211840 candidates are the places of the table of BRAM.2, none more, none fewer, none inverted otherwise")
+        self.assertEqual((six["candidates"], six["candidates_inverted"], six["cells_in_the_design"], six["frames_read"], len(six["frames_with_candidates"]), six["runs_of_step_7"]), (2211840, 0, 2211840, 1280, 768, 12))
+        self.assertEqual((six["held_to_the_table_of_bram_a"]["both"], six["held_to_the_table_of_bram_a"]["the_same"]), (2211840, True))
+        self.assertEqual((six["what_else_the_frames_hold"]["bits_that_move_and_are_no_candidates"], six["what_else_the_frames_hold"]["bits_that_are_no_candidates_and_read_one_throughout"]), (0, 7680))
+        self.assertEqual(six["an_output_moved"], {"as loaded": {"runs": 3, "of": 3}, "zero": {"runs": 0, "of": 3}, "one": {"runs": 0, "of": 3}})
+        self.assertEqual({k: (len(v["A"]), len(v["B"])) for k, v in six["halves_whose_output_moved"].items()}, {"as loaded": (120, 120), "zero": (0, 0), "one": (0, 0)})
+        # BRAM.7: one place for every cell, and the table
+        holds = {"cells": 2211840, "as_the_table_says": 2211840, "wrong": 0, "not_read": 0, "wrong_first": [], "not_read_first": [], "holds": True}
+        self.assertEqual(seven["outcome"], "3: every candidate spells the number of a cell and every one of the 2211840 cells is spelled once")
+        self.assertEqual((seven["cells_with_one_place"], seven["cells_inverted"], seven["spelled_no_cell"], seven["without"], seven["several"]), (2211840, 0, 0, 0, 0))
+        self.assertEqual(seven["held_to_the_words_beside_the_digits"], {"w1": dict(holds, content="w1"), "w2": dict(holds, content="w2")})
+        raw = (C.DIRS[7] / "table.bin").read_bytes()
+        said = json.loads((C.DIRS[7] / "table.json").read_text())
+        self.assertEqual((len(raw), hashlib.sha256(raw).hexdigest(), said["table"]["sha256"], len(said["frames"]), len(said["halves"]), said["words"], said["width"]),
+                         (4 * 2211840, "11df4c5498e9ade5eadd4269684f3ef746dd3c36244f08cabf97fbed48e1e7a9", "11df4c5498e9ade5eadd4269684f3ef746dd3c36244f08cabf97fbed48e1e7a9", 768, 120, 1024, 18))
+        # BRAM.8: the table confirmed, and the two designs put on one another
+        self.assertEqual((eight["confirmed"], eight["as_loaded"]), (dict(holds, content="w19"), dict(holds, content="w0")))
+        both = eight["the_two_designs_on_one_another"]
+        self.assertEqual((both["places_in_both_tables"], both["places_in_one_table_alone"], both["inverted_in_one_and_not_the_other"], both["every_site_is_two_halves"], both["one_rule_for_every_site"],
+                          both["the_rule_is_one_for_every_address"], len(both["sites"])), (2211840, 0, 0, True, True, True, 60))
+        self.assertEqual([(e["bit_of_the_site"], e["which_half"], e["address_less_the_site_s"], e["bit_of_the_half"]) for e in both["rule"]], [(b, b % 2, 0, b // 2) for b in range(36)],
+                         "bit b of a site's word is bit b // 2 of the half b % 2, at the same address")
+        # BRAM.9: which outputs move, part by part; nothing of it was as said beforehand
+        self.assertEqual([(p["part"], p["reads"], p["frames"], p["halves_with_a_cell_in_a_frame_read"], p["halves_whose_output_moved"]["A"], len(p["halves_whose_output_moved"]["B"]),
+                           p["moved_with_no_cell_in_a_frame_read"], p["had_a_cell_in_a_frame_read_and_did_not_move"]) for p in nine["parts"]],
+                         [("the columns of a row that have no candidate", 86, 256, 0, list(range(20, 40)), 17, list(range(20, 40)), 0),
+                          ("one column with candidates", 43, 128, 20, list(range(20, 40)) + list(range(60, 80)), 37, list(range(60, 80)), 0),
+                          ("block type 0", 174, 516, 0, [], 0, [], 0)])
+        self.assertEqual(list(nine["said_beforehand_and_whether_it_held"].values()), [False, False, False])
+        # BRAM.9s: the design reading its memories meanwhile
+        self.assertEqual((sweep["passes_of_the_design_over_its_memories"], sweep["words_the_design_found_unlike"], sweep["the_memories_held_the_content_afterwards"], len(sweep["log"])), (30, 81, True, 64))
+        self.assertEqual(list(sweep["said_beforehand_and_whether_it_held"].values()), [True, True])
+        self.assertEqual({k: sweep["frames_held_to_the_table"][k] for k in ("cells", "as_the_table_says", "wrong", "not_read")}, {"cells": 2211840, "as_the_table_says": 1105920, "wrong": 0, "not_read": 1105920})
+        # BRAM.10: the other side of bit 5, as the map of S5 said of the words before they were written
+        self.assertEqual({k: (s["words_written"], s["reads"], s["bit_5_shown_after"], s["the_map_says_it_shows_after"], s["reads_the_map_does_not_say_of"], s["reads_not_as_the_map_says"],
+                              s["frames_with_cells_whose_check_is_what_their_content_gives"], s["frames_held_to_the_table"]["holds"]) for k, s in ten["states"].items()},
+                         {"q": (768, 258, 0, 0, 0, 0, 768, True), "q, a cell more": (832, 258, 64, 64, 0, 0, 704, True), "zero": (0, 258, 258, 258, 0, 0, 0, True)})
+        self.assertTrue(ten["the_map_holds_on_this_side"])
+        self.assertEqual(sum(sum(c["bit_5_shown_after_reads"].values()) for c in (six, seven, eight, nine, sweep, ten)), 7718)
+        # the prediction of 2026-12-23, form by form: the pair and the address held; the split, the order and the bits did not
+        said = json.loads((ROOT / "evidence" / "bramb_prediction_2026-12-23" / "prediction.json").read_text())
+        self.assertEqual([(s["site"], s["halves"]) for s in said["sites"]], [(s["site"], s["halves"]) for s in both["sites"]])
+        rule = lambda d: {e["bit_of_the_site"]: (e["which_half"], e["address_less_the_site_s"], e["bit_of_the_half"]) for e in d}    # noqa: E731
+        was, found = rule(said["rule"]), rule(both["rule"])
+        self.assertEqual(([b for b in range(36) if was[b] == found[b]], sum(was[b][1] == found[b][1] for b in range(36))), ([0, 31, 32, 35], 36))
+        self.assertEqual([(len(p["halves_with_a_cell_in_a_frame_read"]), q["halves_with_a_cell_in_a_frame_read"]) for p, q in zip(said["the_outputs"], nine["parts"])], [(0, 0), (20, 20), (0, 0)])
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

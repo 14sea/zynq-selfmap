@@ -4,7 +4,7 @@ This file contains the results of each stage in more detail than `README.md`.
 Until 2026-12-14, this text was in `README.md`. It is here without change, but for the headings of the part about S4, the division of that part into paragraphs, and the notes that have a date.
 The record of each step, with all its numbers, is in the plan of its stage (`docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`).
 The results of S5 and its grading were added on 2026-12-21. The record of S5 is `docs/s5_plan.md`.
-The results of the reading part of BRAM were added on 2026-12-24. The record of BRAM is `docs/bram_plan.md`.
+The results of BRAM.1 to BRAM.10 were added on 2026-12-24. The record of BRAM is `docs/bram_plan.md`.
 
 ## Results of S1b
 
@@ -205,8 +205,32 @@ The design `bram_a` has 60 memories of 36 Kb, which are all the block RAM of the
 - The 860 reads that did not raise the bit were reads of frames that contain only zeros.
 - Each frame in a column with memories raises the bit, whatever the memories contain. Ten places of bit 17 cause this. It is not known what they are.
 
+### BRAM.6 to BRAM.8: the two halves of a memory
+
+The design `bram_b` has 120 memories of 18 Kb. Each has one port of 18 bits and a second port of 1, 2, 4 or 9 bits. All 24 runs of BRAM.6 to BRAM.10 passed (2026-12-24; section 28 of the plan).
+
+- The 2,211,840 bits that follow the contents are the positions in the table of `bram_a`. No position is missing and no position is added (BRAM.6, three runs).
+- Each cell of the 120 memories has one position (`evidence/bram_7_17A6/table.bin`; BRAM.7, twelve runs).
+- A content that was not used to make the table, and the content that the bitstream loads, confirmed all the positions (BRAM.8, three runs).
+- Each memory of 36 Kb is two memories of 18 Kb: `RAMB36_XxYy` is `RAMB18_XxY(2y)` and `RAMB18_XxY(2y + 1)`. Bit b of the word of 36 bits is bit b // 2 of the half b % 2, at the same address.
+- The prediction made before the runs was correct for the pair of halves and for the address. It was incorrect for the division of the bits: it gave bits 0 to 15, 32 and 33 to one half.
+
+### BRAM.9 and BRAM.9s: the outputs
+
+- The prober read only the columns that have no memory cells (one run). The outputs of 20 memories changed. These memories have no cell in the frames that were read. The changes were at the end of the reads.
+- The prober read only one column with cells of 20 memories (one run). The outputs of those 20 memories changed, and the outputs of 20 other memories changed also.
+- The prober read only block type 0 (one run). No output changed.
+- The prediction was that an output changes only when a frame with a cell of its memory is read. This was incorrect. A possible cause is that a read at the end of a column continues into the first frame of the next column. This was not tested.
+- The design read its memories while the prober read the frames (BRAM.9s, one run). 81 words were not the contents. Each incorrect word was a word of the same memory at a different address, and its cells were in a frame that was read. No cell was changed.
+
+### BRAM.10: bit 5 with the correct check value
+
+- The host calculated words such that each frame with cells has the check value that its content gives. The design wrote the words. Bit 5 showed after 0 of 258 reads.
+- With one more cell set in 64 frames, bit 5 showed after 64 of 258 reads. These are the reads that the relation of S5 gives.
+- With all cells zero, bit 5 showed after all 258 reads.
+- In BRAM.6 to BRAM.10 the relation was correct at all 8,944 reads of block type 1. The bit showed after 7,718 of them and after no other.
+
 ### Not done
 
-- The two halves of a memory and other widths. The design `bram_b` and its host programs are built and reviewed (BRAM.5; sections 25 and 26 of the plan), and its bitstream is on the card (section 27). No run was made.
-- The grading of the table.
+- The grading of the two tables.
 - Writes to block RAM.

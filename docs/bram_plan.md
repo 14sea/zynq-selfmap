@@ -1460,3 +1460,7 @@ its nearest tests alone; the eight copies were what they had been when made (5,1
 copied) and the nearest tests pass in each. 08:58Z to 09:39Z. The record is
 `evidence/host_checks/mutants_2026-12-24_bram_5_review.txt`. The tool has no mutants of itself; what was changed in
 it is held by its tests alone (`tests/test_mutants_tool.py`).
+
+**The whole suite in one process** on `60ef7b1` (which is `4b63314` and these two results and the record; no program
+differs), 2026-12-24, 09:40Z to 11:43Z: `Ran 2861 tests in 7388.357s`, `OK (skipped=2)`. No program has changed
+since.

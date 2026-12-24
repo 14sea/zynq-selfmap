@@ -437,7 +437,7 @@ class NothingButTheGraderNamesTheDatabase(unittest.TestCase):
             for word in ("prjxray", "part.json", "frame_count", "grade_s1b", "1ba", "400000", "800000"):
                 self.assertNotIn(word, text.lower(), name)
         tree = ast.parse((ROOT / "host" / "grade_s1b3.py").read_text())
-        imported = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         self.assertEqual(imported - {"__future__", "json", "sys", "pathlib", "grade_s1b2"}, set(), "the grader uses nothing of the chain's but the summary file")
         numbers = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, int) and not isinstance(n.value, bool)}
         self.assertEqual(numbers - {0, 1, 2, 16}, set(), "and holds no number of rows, columns or frames itself")

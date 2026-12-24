@@ -9,6 +9,7 @@ one with no result — and, since 2026-12-01, which tests a mutant is given and 
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -405,7 +406,7 @@ class TheToolRunOnAMadeUpTree(unittest.TestCase):
             (root / "tests" / name).write_text(text)
         return root
 
-    def run_tool(self, mutants=None, rules=None, env=None, only="", root=None):
+    def run_tool(self, mutants=None, rules=None, env=None, only="", root=None, copies=None):
         import contextlib
         import io
         import shutil
@@ -413,7 +414,7 @@ class TheToolRunOnAMadeUpTree(unittest.TestCase):
         import scratch_dirs
         m = tool()
         root = root or self.tree()
-        copies: list[Path] = []
+        copies = [] if copies is None else copies                          # given: the copies made, also of a run that did not come back
 
         def scratch() -> Path:
             copy = Path(scratch_dirs.mkdtemp(prefix="smtool_copy_")) / "tree"
@@ -421,7 +422,7 @@ class TheToolRunOnAMadeUpTree(unittest.TestCase):
             copies.append(copy)
             return copy
         said = io.StringIO()
-        with mock.patch.object(m, "MUTANTS", self.MUTANTS if mutants is None else mutants), mock.patch.object(m, "scratch", scratch), \
+        with mock.patch.object(m, "MUTANTS", self.MUTANTS if mutants is None else mutants), mock.patch.object(m, "scratch", scratch), mock.patch.object(m, "ROOT", root), \
                 mock.patch.object(m, "NEAREST", [("near:", None, ("test_near.py",))] if rules is None else rules), \
                 mock.patch.object(m.sys, "argv", ["mutants.py"] + ([only] if only else [])), \
                 mock.patch.dict("os.environ", dict({"SM_MUTANT_JOBS": "2", "SM_MUTANT_FROM": "0", "SM_MUTANT_TO": "", "SM_MUTANT_RANGES": "", "SM_MUTANT_WHOLE": ""}, **(env or {}))), \
@@ -446,6 +447,91 @@ class TheToolRunOnAMadeUpTree(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertEqual(len(copies), 2)
         self.assertEqual([c for c in copies if c.parent.exists()], [], "the scratch copies are removed")
+
+    KILLED_NEAR = [("src.py", "near: f adds two", "x + 1", "x + 2"), ("src.py", "near: f adds three", "x + 1", "x + 3"), ("src.py", "near: f adds four", "x + 1", "x + 4")]
+
+    def test_no_copy_is_left_where_the_run_breaks_off(self) -> None:
+        """Whatever ends a run, its copies go with it (review of 2804bf3: an error or a signal in the middle of a run
+        left them — a tree each — where the scratch copies are made)."""
+        from unittest import mock
+        m0 = tool()
+        real, runs, copies = m0.subprocess.run, [], []
+
+        def run(cmd, **kw):
+            if "discover" in cmd:
+                runs.append(1)
+                if len(runs) == 3:                                          # after the nearest tests without a mutant, and one with
+                    raise OSError("no more")
+            return real(cmd, **kw)
+        with mock.patch("subprocess.run", run), self.assertRaisesRegex(OSError, "no more"):
+            self.run_tool(mutants=self.KILLED_NEAR, copies=copies)
+        self.assertEqual((len(copies), [c for c in copies if c.parent.exists()]), (2, []))
+        m = tool()
+        self.assertEqual((m.MADE, m.HELD), ({}, {}))
+
+    def test_a_signal_ends_the_run_and_what_was_not_begun_is_said_not_run(self) -> None:
+        import os
+        import signal
+        import time
+        from unittest import mock
+        for number in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(number):
+                m0 = tool()
+                real, runs, missed = m0.subprocess.run, [], []
+
+                def not_caught(*_):                                         # in place of what would end this process: the tool is to take the signal itself
+                    missed.append(number)
+                self.addCleanup(signal.signal, number, signal.signal(number, not_caught))
+
+                def run(cmd, **kw):
+                    if "discover" in cmd:
+                        runs.append(1)
+                        if len(runs) == 2:                                  # the first run with a mutant in
+                            os.kill(os.getpid(), number)
+                            time.sleep(0.3)                                 # the handler runs in the main thread
+                    return real(cmd, **kw)
+                with mock.patch("subprocess.run", run):
+                    rc, lines, copies, m = self.run_tool(mutants=self.KILLED_NEAR, env={"SM_MUTANT_JOBS": "1"})
+                self.assertEqual((rc, missed), (2, []), lines)
+                self.assertEqual([(line.split()[0], line[9:71].rstrip()) for line in lines[1:2]], [("KILLED", "near: f adds two")], "what was being judged is judged")
+                self.assertEqual(lines[2:4], ["NOT RUN  near: f adds three", "NOT RUN  near: f adds four"])
+                self.assertEqual(lines[-2:], ["judged by their nearest tests alone: 1; by the whole suite: 0",
+                                              "3 mutants, 0 survived; 2 NOT RUN: the run was stopped by a signal, and nothing is said of them"])
+                self.assertEqual([c for c in copies if c.parent.exists()], [])
+                self.assertEqual(signal.getsignal(number), not_caught, "the signal is as it was")
+
+    def test_a_signal_before_a_mutant_is_judged(self) -> None:
+        import os
+        import signal
+        from unittest import mock
+        m0 = tool()
+        real, runs, missed = m0.subprocess.run, [], []
+        self.addCleanup(signal.signal, signal.SIGTERM, signal.signal(signal.SIGTERM, lambda *_: missed.append(1)))
+
+        def run(cmd, **kw):
+            if "discover" in cmd:
+                runs.append(1)
+                os.kill(os.getpid(), signal.SIGTERM)                        # while the nearest tests are run without a mutant: in the main thread
+            return real(cmd, **kw)
+        with mock.patch("subprocess.run", run):
+            rc, lines, copies, m = self.run_tool(mutants=self.KILLED_NEAR)
+        self.assertEqual((rc, lines[-1], len(runs), missed), (2, "stopped by a signal before a mutant was judged: nothing is said of any", 1, []))
+        self.assertEqual((len(copies), [c for c in copies if c.parent.exists()]), (1, []), "no further copy was made, and the one is gone")
+
+    def test_too_little_room_for_the_copies_is_refused_before_one_is_made(self) -> None:
+        from unittest import mock
+        root = self.tree()
+        (root / "some.bin").write_bytes(bytes(3 << 20))
+        (root / ".git").mkdir(); (root / ".git" / "pack").write_bytes(bytes(9 << 20))
+        m0 = tool()
+        self.assertEqual((m0.weight(root) >> 20, m0.SPARE >= 1 << 30), (3, True), "the repository's own store is not copied and is not counted")
+        self.assertIn("local", m0.NOT_COPIED)
+        need = 2 * (m0.weight(root) + m0.SPARE)                              # two mutants, two copies: each its own size and what a suite writes
+        for free, refused in ((need - 1, True), (need, False)):
+            with self.subTest(free), mock.patch("shutil.disk_usage", lambda _: mock.Mock(free=free)):
+                rc, lines, copies, m = self.run_tool(root=root, mutants=self.KILLED_NEAR[:2])
+                self.assertEqual((rc, len(copies)), (2, 0) if refused else (0, 2), lines)
+                self.assertEqual(bool(re.fullmatch(rf"only {free >> 20} MB free in .*; {need >> 20} MB wanted for 2 copies before the mutants are run", lines[-1])), refused, lines[-1])
 
     def run_tool_keeping(self, **kw):
         """As `run_tool`, with the tool kept from removing its copies, so that they can be looked at."""

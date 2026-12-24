@@ -153,11 +153,13 @@ def main(argv: list[str] | None = None) -> int:
     try:
         say(f"the tree: {state_of(root)}; {len(files)} test files, {jobs} copies")
         for _ in range(jobs):
+            if stopped.is_set():                    # a signal while the copies are made: no further copy, and no file is begun
+                break
             trees.append(mutants.scratch())
             mutants.MADE[trees[-1]] = mutants.within(trees[-1])
         say(f"copies made in {time.monotonic() - began:.0f} s")
-        found = how_many(trees[0])
-        done = shared_out(in_order(files, known_times(root / TIMES)), trees, stopped, say)
+        found = how_many(trees[0]) if trees else None
+        done = shared_out(in_order(files, known_times(root / TIMES)), trees, stopped, say) if trees else {}
     finally:
         for t in trees:
             mutants.MADE.pop(t, None)

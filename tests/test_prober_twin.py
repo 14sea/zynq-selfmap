@@ -139,6 +139,14 @@ class Gates(unittest.TestCase):
                 self.assertEqual((r.rc, r.status, r.n_records), (status, status, 0))
                 self.assertEqual((r.dmas, r.streams, [e for e in r.accesses if e[0] == "W"], r.violations), ([], [], [], []))
 
+    def test_a_fault_is_found_wherever_it_stands_among_the_faults(self) -> None:
+        """A fault of the twin is a whole entry of the list. One whose name another entry ends with — the twin has
+        none such today — was looked for at the first place its letters stand and nowhere else (review of 2804bf3)."""
+        for faults, gate in (("dcache", 0x104), ("nodcache,dcache", 0x104), ("xlpbk@1,lpbk", 0x102), ("nodcache", 0), ("dcachex,xdcache", 0)):
+            with self.subTest(faults):
+                r = Run(faults)
+                self.assertEqual((r.rc, r.status), (gate, gate) if gate else (0, 1), "an entry that is no fault of the twin is none")
+
     def test_bad_parameters_touch_no_register_at_all(self) -> None:
         for name, over in (("magic", {"magic": 0}), ("version", {"version": 2}), ("stage", {"stage": 2}), ("lo above hi", {"lo": 0xB9B}),
                            ("a far outside", {"fars": [0xB98, 0xB9B]}), ("the reference outside", {"ref": 0xB97}),

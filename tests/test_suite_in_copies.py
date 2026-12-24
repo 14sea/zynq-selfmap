@@ -138,6 +138,33 @@ class OnAMadeUpTree(unittest.TestCase):
                 self.assertFalse((root / tool.TIMES).exists())
                 self.assertEqual(signal.getsignal(number), not_caught, "the signal is as it was")
 
+    def test_a_signal_while_the_copies_are_made_ends_the_copying(self) -> None:
+        for at, copies in ((1, 1), (0, 0)):                             # after the first copy; and before any
+            with self.subTest(at):
+                root = self.tree(a=PASSES, b=PASSES, c=PASSES)
+                missed, made = [], []
+
+                def not_caught(*_):
+                    missed.append(1)
+                self.addCleanup(signal.signal, signal.SIGTERM, signal.signal(signal.SIGTERM, not_caught))
+                real = tool.mutants.scratch
+
+                def scratch():
+                    made.append(real())
+                    if len(made) == at:
+                        os.kill(os.getpid(), signal.SIGTERM)
+                    return made[-1]
+
+                def state_of(root):                                     # said before the first copy is made
+                    if not at:
+                        os.kill(os.getpid(), signal.SIGTERM)
+                    return "no git commit known"
+                with mock.patch.object(tool.mutants, "scratch", scratch):
+                    code, lines, left = self.run_tool(root, "--jobs", "3", state_of=state_of)
+                self.assertEqual((code, left, missed, len(made)), (2, [], [], copies), lines)
+                self.assertTrue(any(x.startswith("NOT RUN  3 of 3 files: ") for x in lines), lines)
+                self.assertEqual(signal.getsignal(signal.SIGTERM), not_caught, "the signal is as it was")
+
     def test_the_copies_are_removed_where_the_tool_itself_breaks_off(self) -> None:
         root = self.tree(a=PASSES)
         tmp = Path(scratch_dirs.mkdtemp(prefix="smcopies_tmp_"))

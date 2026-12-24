@@ -26,7 +26,7 @@ No program and no judge uses it.
 Where a prediction is possible, the project makes the prediction before the measurement.
 The commit of the prediction is earlier than the run on the board.
 
-## Status on 2026-12-21
+## Status on 2026-12-24
 
 | Stage | Subject | Status |
 |---|---|---|
@@ -37,6 +37,7 @@ The commit of the prediction is earlier than the run on the board.
 | S3 | State of flip-flops (not mandatory) | Complete. Grading: no measured place differs. The rule is incorrect at 700 sites that were not measured. The owner closed S3 on 2026-12-04. |
 | S4 | First write to the configuration memory | Done and closed on 2026-12-14. 1,833 write streams on the board, each read back. The cells of LUT RAM and 128 of the 256 places of the shift registers take a write, and the design reads it. The other 128 places do not keep a write. S4 has no grading. |
 | S5 | LUTs of SLICEL sites, and the connections between LUTs | Complete. Grading: no measured cell differs. The rule is not yet compared at the sites that were not measured; that comparison is for S6. The owner closed S5 on 2026-12-21. |
+| BRAM | Block RAM | In progress. The reading part is complete (2026-12-23): each of the 2,211,840 cells of 60 memories has one position. A different content confirmed the positions. They are not graded. The step for the two halves of a memory and for other widths is built on the host; no run of it was made. The write side is not started. |
 | S6 | Grading and report | Not started |
 
 The work that remains is in `docs/roadmap.md`: block RAM, a second board, and S6.
@@ -106,6 +107,15 @@ Thus each state is a member of one family of designs, and the board loads the me
 - **Grading** (2026-12-21): no difference. All the 32,768 measured cells are in the position that prjxray-db gives. The grading did not compare the rule at the 2,772 SLICEL sites that were not measured.
 - **A count.** By measurement, the project has located 62,960 of the 16,625,408 bits of block types 0 and 1. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured.
 
+### BRAM: block RAM (in progress)
+
+The design `bram_a` has 60 memories of 36 Kb. These are all the block RAM of the device. The design writes known contents to the memories, and the prober reads the frames of block type 1.
+
+- **Position of the cells** (BRAM.1 to BRAM.3; 2026-12-23). Each of the 2,211,840 cells has one position, in 768 frames (`evidence/bram_2_17A6/table.bin`). A content that was not used to make the table confirmed all the positions. The table is not graded.
+- **The effect of a read of the frames.** No cell changed in 30 runs. But the output of a memory can change while the prober reads its frames. The first run stopped because of this. The owner decided that such a change is a result and not a failure. In BRAM.4 the design read its memories during the reads of the frames: 173 of approximately 7.2 million words were incorrect, and no cell was changed.
+- **Bit 5 of the status.** The relation that S5 calculated in block type 0 is also correct in block type 1. It was correct at all 12,728 reads of BRAM.1 to BRAM.4: the bit showed after 11,868 of them and after no other. The frames that did not raise the bit contained only zeros.
+- **Not done.** The two halves of a memory and other widths: the design `bram_b` and its host programs are built and reviewed (BRAM.5; `docs/bram_plan.md`, sections 25 and 26), and no run was made. The grading. Writes to block RAM.
+
 ## Equipment
 
 - An EBAZ4203 board with an XC7Z010 device. In this project, the name of the board is `17A6`.
@@ -120,7 +130,7 @@ The runs use only the serial console. JTAG is not necessary.
 |---|---|
 | `prober/` | The prober in C: the program for the board, and a twin for the host computer |
 | `probes/` | A small program that showed that a program can return to U-Boot |
-| `pl/` | The six PL designs, `s2a`, `s2b`, `s3a`, `s3b`, `s5a` and `s5b`, with their test benches and build records |
+| `pl/` | The eight PL designs, `s2a`, `s2b`, `s3a`, `s3b`, `s5a`, `s5b`, `bram_a` and `bram_b`, with their test benches and build records |
 | `host/` | The host programs: run scripts, judges, chains, tables, census and grading |
 | `tests/` | The tests and the list of mutants |
 | `evidence/` | The records of each step on the board |
@@ -138,9 +148,9 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 2,754 tests. They take approximately 90 minutes.
+There are 2,861 tests. They take approximately 2 hours 40 minutes.
 
-This command does the same tests in approximately 40 minutes. It uses eight copies of the repository, 10 GB of disk space and eight processor cores:
+This command does the same tests in approximately 60 minutes. It uses eight processor cores and eight copies of the repository, which are approximately 13 GB. It does not start if less than approximately 21 GB of disk space is free:
 
     python3 -B tests/suite_in_copies.py
 
@@ -185,7 +195,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/s4_plan.md` is the plan for S4, the first write to the configuration memory. The owner agreed the plan on 2026-12-05. The first paragraphs tell you the status.
 - `docs/s5_plan.md` is the plan for S5, the ordinary LUTs. The owner agreed the plan on 2026-12-15. Section 11 gives the decision and tells what is built. Section 17 gives the result of the first step that writes. Section 20 gives the result of the second. Section 22 is the record of the step for the pins. Section 26 gives the grading. Section 27 tells how S5 closed.
 - `docs/roadmap.md` gives the sequence of the work that remains. The owner set it on 2026-12-19.
-- `docs/bram_plan.md` is the plan for the stage on block RAM, "BRAM". The owner agreed the plan on 2026-12-21. Section 10 gives the decision. Section 11 gives what is built: the host side (BRAM.0). Its bitstream was copied to the card on 2026-12-22 (section 14). The first run of BRAM.1 was made the same day and its chain halted on it: an output of a memory moved while the frames were read, with every cell held (section 15). The owner's decision on it and the host side built for it are in section 16: such an output is told and fails nothing, and BRAM.1 is made again with a fourth state, the memories' clock stopped. Its four runs passed on 2026-12-23 and its chain is complete (section 17): 2,211,840 bits of block type 1 follow the content, as many as the design has cells, in 768 frames; an output moves with the clock stopped too, and the frames read the same. BRAM.2 passed in its twenty runs the same day (section 19): one place in configuration memory for each of the 2,211,840 cells, in `evidence/bram_2_17A6/table.bin`; bit 5 showed after every read, as the map of S5 says (sections 18 and 19). BRAM.3 passed in its three runs (section 20): under a content the table was not made from, and as loaded, all 2,211,840 cells read as the table says. BRAM.4 passed in its two runs (section 21): a design that reads its memories while the frames are read was given 173 words that are not the content, of about 7.2 million read, and the cells were whole. The table is ungraded; the two halves of a site, other widths and the write side are not begun. A proposal for the halves and widths, with four of the things listed to do before the grading, was put to the owner (section 23) and agreed on 2026-12-23, all points as recommended (section 24). Its host side, BRAM.5, is built (section 25): the design `bram_b` with a memory of 18 Kb at each of the 120 sites, its bitstream, the twin's model, the plans and judge of 24 runs, six chains, and a prediction stored beforehand (`evidence/bramb_prediction_2026-12-23/`). Nothing of it has been on a card or a board.
+- `docs/bram_plan.md` is the plan for the stage on block RAM, "BRAM". The owner agreed the plan on 2026-12-21. Section 10 gives the decision. Section 11 gives what is built: the host side (BRAM.0). Its bitstream was copied to the card on 2026-12-22 (section 14). The first run of BRAM.1 was made the same day and its chain halted on it: an output of a memory moved while the frames were read, with every cell held (section 15). The owner's decision on it and the host side built for it are in section 16: such an output is told and fails nothing, and BRAM.1 is made again with a fourth state, the memories' clock stopped. Its four runs passed on 2026-12-23 and its chain is complete (section 17): 2,211,840 bits of block type 1 follow the content, as many as the design has cells, in 768 frames; an output moves with the clock stopped too, and the frames read the same. BRAM.2 passed in its twenty runs the same day (section 19): one place in configuration memory for each of the 2,211,840 cells, in `evidence/bram_2_17A6/table.bin`; bit 5 showed after every read, as the map of S5 says (sections 18 and 19). BRAM.3 passed in its three runs (section 20): under a content the table was not made from, and as loaded, all 2,211,840 cells read as the table says. BRAM.4 passed in its two runs (section 21): a design that reads its memories while the frames are read was given 173 words that are not the content, of about 7.2 million read, and the cells were whole. The table is ungraded; the two halves of a site, other widths and the write side are not begun. A proposal for the halves and widths, with four of the things listed to do before the grading, was put to the owner (section 23) and agreed on 2026-12-23, all points as recommended (section 24). Its host side, BRAM.5, is built (section 25): the design `bram_b` with a memory of 18 Kb at each of the 120 sites, its bitstream, the twin's model, the plans and judge of 24 runs, six chains, and a prediction stored beforehand (`evidence/bramb_prediction_2026-12-23/`). Nothing of it has been on a card or a board. Section 26 is the record of an outside review of that host side (2026-12-24): two faults of the chains were found and mended before any run, and the tests and tools were hardened.
 - `census/README.md` describes the census.
 
 The plans are in time sequence. A later section can correct an earlier section.

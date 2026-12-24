@@ -344,7 +344,7 @@ class ClosedBook(unittest.TestCase):
     def test_it_uses_nothing_of_the_judges_and_writes_nothing(self) -> None:
         text = (ROOT / "host" / "grade_s3.py").read_text()
         tree = ast.parse(text)
-        imported = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         self.assertEqual(imported - {"__future__", "hashlib", "json", "re", "sys", "pathlib"}, {"grade_s2", "s2_2_shares"},
                          "of the project's programs: S2's grading and its reading of the census")
         for word in ("write_text", "write_bytes", "open(", "subprocess", ".bit", ".rpt", ".ll\""):

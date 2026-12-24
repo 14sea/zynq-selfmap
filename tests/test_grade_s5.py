@@ -323,10 +323,25 @@ class ClosedBook(unittest.TestCase):
             for word in ("prjxray", "segbits", "tilegrid", "grade_s5", "grade_s3", "grade_s2", "init["):
                 self.assertNotIn(word, text, f"{path.name}: {word}")
 
+    def test_no_program_but_a_grader_names_the_database_or_a_file_of_it(self) -> None:
+        """Every program of the host and every source of the prober, of whatever stage — the lists of words above and
+        in the tests of the other graders are each of the programs of one stage, and those of S4 and of block RAM were
+        in none (review of 2804bf3). A grader is a file host/grade_*.py; the six there are are the six known, so a
+        seventh is seen here before it is passed over."""
+        graders = sorted(p.name for p in (ROOT / "host").glob("grade_*.py"))
+        self.assertEqual(graders, ["grade_s1b1.py", "grade_s1b2.py", "grade_s1b3.py", "grade_s2.py", "grade_s3.py", "grade_s5.py"])
+        looked = [p for p in sorted((ROOT / "host").glob("*.py")) + sorted((ROOT / "prober").glob("*.[ch]")) if p.name not in graders]
+        self.assertGreater(len(looked), 130)
+        self.assertTrue({"bram_chain.py", "bramb_chain.py", "bramb_predict.py", "s4_3_chain.py", "s1a_run.py", "sm_core.c", "twin_hal.c"} <= {p.name for p in looked})
+        for path in looked:
+            text = path.read_text().lower()
+            for word in ("prjxray", "segbits", "tilegrid", "baseaddr"):
+                self.assertNotIn(word, text, f"{path.name}: {word}")
+
     def test_it_uses_nothing_of_the_judges_and_writes_nothing(self) -> None:
         text = (ROOT / "host" / "grade_s5.py").read_text()
         tree = ast.parse(text)
-        imported = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         self.assertEqual(imported - {"__future__", "itertools", "json", "re", "sys", "pathlib"}, {"grade_s2", "grade_s3", "s2_2_shares"},
                          "of the project's programs: the gradings before it and their reading of the census")
         for word in ("write_text", "write_bytes", "open(", "subprocess", ".bit", ".rpt", ".ll\"", "nets.json", "s5_6"):

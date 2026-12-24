@@ -577,8 +577,12 @@ static int fault_at(const char *name, unsigned index)
 }
 static int fault_on(const char *name)
 {
-    const char *p = fault ? strstr(fault, name) : 0; size_t n = strlen(name);
-    return p && (p == fault || p[-1] == ',') && (p[n] == 0 || p[n] == ',');
+    const char *p; size_t n = strlen(name);
+    if (!fault) return 0;
+    for (p = strstr(fault, name); p; p = strstr(p + 1, name))                /* a whole entry, wherever it stands: a name may begin or end another */
+        if ((p == fault || p[-1] == ',') && (p[n] == 0 || p[n] == ','))
+            return 1;
+    return 0;
 }
 
 static const uint32_t *frame(uint32_t far)
@@ -887,6 +891,10 @@ static void engine_feed(const uint32_t *w, uint32_t n)
             }
             if (op != 1u) { printf("VIOLATION type-2 op %u\n", op); continue; }
             if (!rcfg) printf("VIOLATION read without RCFG\n");
+            if (count > sizeof queue / sizeof queue[0]) {                     /* more than the twin holds: said, and no more than it holds is made */
+                printf("VIOLATION a read of %u words is more than the twin holds\n", count);
+                count = sizeof queue / sizeof queue[0];
+            }
             q_n = q_at = 0;
             for (k = 0; k < FRAME_WORDS && q_n < count; k++) queue[q_n++] = 0u;          /* the pad frame */
             h_first = far_reg; h_frames = 0u;                                 /* bram_b: which frames this read delivers */

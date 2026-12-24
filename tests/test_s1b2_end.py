@@ -259,7 +259,7 @@ class TheLayoutOfTheEnd(unittest.TestCase):
         for word in ("prjxray", "part.json", "frame_count", "1ba", "400000"):
             self.assertNotIn(word, text.lower())
         tree = ast.parse(text)
-        imported = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         self.assertEqual(imported - {"__future__", "hashlib", "json", "sys", "pathlib"}, set(), "it works from verdict files and nothing else")
         self.assertNotIn("prjxray", (ROOT / "host" / "s1b2e_judge.py").read_text().lower())
 

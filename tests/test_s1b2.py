@@ -585,7 +585,7 @@ class TheRowSummaryAndTheGrader(unittest.TestCase):
             for word in ("prjxray", "grade_s1b", "frame_count", "part.json"):
                 self.assertNotIn(word, text.lower(), path.name)
         tree = ast.parse((ROOT / "host" / "grade_s1b2.py").read_text())
-        imported = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         self.assertEqual(imported - {"__future__", "json", "sys", "pathlib"}, set(), "and the grader uses nothing of the chain's but the summary file")
         for name in ("s1b2_chain.py", "s1b2_row.py"):        # and neither holds a number of columns or of frames of any part
             numbers = {n.value for n in ast.walk(ast.parse((ROOT / "host" / name).read_text())) if isinstance(n, ast.Constant) and isinstance(n.value, int) and not isinstance(n.value, bool)}

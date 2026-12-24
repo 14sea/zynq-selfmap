@@ -2777,6 +2777,46 @@ class StoredBoardResults(unittest.TestCase):
             listed = json.loads((d / "status_seen.json").read_text())
             self.assertEqual((listed["runs"], listed["bits"], listed["bits_after_records"]), (runs, bits, bits))
 
+    def test_the_twenty_nine_runs_that_gave_each_cell_of_the_block_rams_its_place(self) -> None:
+        """BRAM.1 to BRAM.4 (2026-12-23; docs/bram_plan.md, sections 17 to 21): the four chains taken again from the raw
+        words of their runs — each is complete in the runs it planned, its product is the one stored beside them, and
+        the table is the file of the hash the later steps name. Git is asked nothing here, so that a copy of the tree
+        without its repository holds them the same (review of 2804bf3: this file held every stage to S5.6 and none
+        of these)."""
+        import bram_chain
+        free = lambda _: ""    # noqa: E731
+        known = bram_chain.known_of_the_device()
+        chains, why = bram_chain.up_to(4, bram_chain.DIRS, known, free)
+        self.assertEqual(why, "")
+        chains[4] = bram_chain.assess(4, bram_chain.DIRS[4], bram_chain.built_sets(4), known, chains)
+        self.assertEqual(bram_chain.stands(4, bram_chain.DIRS[4], chains[4], known, free), "")
+        for step, runs in ((1, 4), (2, 20), (3, 3), (4, 2)):
+            a = chains[step]
+            self.assertEqual((a["state"], len(a["runs"]), a["runs_planned"], a["closing"]["problems"]), ("complete", runs, runs, []), step)
+            self.assertEqual([r["decision"] for r in a["runs"]], ["go on"] * (runs - 1) + ["complete"], step)
+            for k in range(runs):
+                v = json.loads((bram_chain.DIRS[step] / f"run{k:02d}" / "verdict.json").read_text())
+                self.assertEqual((v["verdict"], v["problems"]), ("PASS", []), (step, k))
+        one, two, three, four = (chains[s]["closing"] for s in (1, 2, 3, 4))
+        self.assertEqual((one["candidates"], one["candidates_inverted"], one["cells_in_the_design"], one["frames_read"], len(one["frames_with_candidates"]), one["the_reads_left_the_memories_alone"]),
+                         (2211840, 0, 2211840, 1280, 768, True))
+        self.assertEqual(one["as_loaded_with_the_clock_stopped"], {"frames": 1280, "frames_unlike_those_read_with_the_clock_going": 0, "the_first": []})
+        self.assertEqual(one["an_output_moved"], {"as loaded": {"runs": 4, "of": 4}, "as loaded, the clock stopped": {"runs": 4, "of": 4}, "zero": {"runs": 0, "of": 4}, "one": {"runs": 0, "of": 4}})
+        self.assertEqual((two["outcome"], two["cells_with_one_place"], two["cells_inverted"], two["false_claimants"], two["spelled_no_cell"], two["without"], two["several"], two["the_reads_left_the_memories_alone"]),
+                         ("7: one place for each of the 2211840 cells", 2211840, 0, 0, 0, 0, 0, True))
+        raw = (bram_chain.DIRS[2] / "table.bin").read_bytes()
+        said = json.loads((bram_chain.DIRS[2] / "table.json").read_text())
+        self.assertEqual((len(raw), hashlib.sha256(raw).hexdigest(), said["table"]["sha256"], len(said["frames"])),
+                         (4 * 2211840, "905f6f8cbaa6afcf9045acb930da3ca6f7e96bad5d71c526573ce9e12ca252ce", "905f6f8cbaa6afcf9045acb930da3ca6f7e96bad5d71c526573ce9e12ca252ce", 768))
+        holds = {"cells": 2211840, "as_the_table_says": 2211840, "wrong": 0, "not_read": 0, "wrong_first": [], "not_read_first": [], "holds": True}
+        self.assertEqual((three["confirmed"], three["as_loaded"], three["the_reads_left_the_memories_alone"]), (dict(holds, content="w19"), dict(holds, content="w0"), True))
+        self.assertEqual((four["words_the_design_found_unlike"], four["passes_of_the_design_over_its_memories"], four["the_memories_held_the_content_afterwards"], four["frames_held_to_the_table"]),
+                         (173, 117, True, dict(holds, content="w1")))
+        shown = sum(one["bit_5_shown_after_reads"].values()) + sum(two["bit_5_shown_after_reads"].values()) + sum(three["bit_5_shown_after_reads"].values()) + sum(four["bit_5_shown_after_reads"].values())
+        self.assertEqual(shown, 11868, "bit 5 after 11,868 of the 12,728 reads of the four steps (section 21)")
+        first = ROOT / "evidence" / "bram_1_17A6"                       # the run of the first plan, on which the chain halted (section 15): stored, and of no chain
+        self.assertTrue((first / "run00" / "result.bin").is_file() and first not in bram_chain.DIRS.values())
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

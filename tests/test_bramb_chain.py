@@ -346,14 +346,118 @@ class Chains(unittest.TestCase):
         self.assertEqual(self.drive(at, 10)["state"], "halted")
         (at / "10" / "q.json").write_text(json.dumps(made, indent=1) + "\n")
         seen = []
-        a = self.drive(at, 10, committed=lambda p: "" if p.name != "10" else (seen.append(p.name) or "q.json is not in the commit"))
-        self.assertEqual((a["state"], len(a["runs"]), a["held"], seen), ("go on", 0, "no run before the words and what is said of them are committed: q.json is not in the commit", ["10"]))
+        a = self.drive(at, 10, committed=lambda p: "" if p.parent.name != "10" else (seen.append(p.name) or "q.json is not in the commit"))
+        self.assertEqual((a["state"], len(a["runs"]), a["held"], seen), ("go on", 0, "no run before the words and what is said of them are committed: q.json is not in the commit", ["q.json"]),
+                         "the one file is asked of git, not the directory the chain writes its own state in")
         self.assertFalse((at / "10" / "run00").exists())
         self.assertEqual(self.drive(at, 10)["state"], "complete")
         (at / "10" / "run00" / "x").write_text("")                      # a run with something beside it that the chain did not put there is still that run
         self.assertEqual(self.look(at, 10)["state"], "complete")
         (at / "10" / "q.json").write_text(json.dumps(other))             # the words changed after the run: nothing of it stands
         self.assertEqual(self.look(at, 10)["state"], "halted")
+
+    def test_reads_the_map_says_nothing_of_are_told_beside_the_outcome_of_step_10(self) -> None:
+        """"As the map says" is of the reads it says something of; where it says nothing of some, the outcome names
+        how many (review of 2804bf3). The made-up check says of every frame, so the words are made here with one
+        read moved to those it does not say of — in the file and where the chain makes them again."""
+        at = self.copy(S)
+        real = C.words_for
+
+        def words_for(*a) -> dict:
+            q = json.loads(json.dumps(real(*a)))
+            said = q["predicted"]["zero"]
+            said["the_map_does_not_say"] = [said["shows_after"].pop(0)]
+            return q
+        with mock.patch.object(C, "words_for", words_for):
+            a = self.drive(at, 10)
+        self.assertEqual((a["state"], a["closing"]["problems"]), ("complete", []))
+        zero = a["closing"]["states"]["zero"]
+        self.assertEqual((zero["reads"], zero["bit_5_shown_after"], zero["the_map_says_it_shows_after"], zero["reads_the_map_does_not_say_of"], zero["reads_not_as_the_map_says"], zero["as_the_map_says"]),
+                         (12, 12, 11, 1, 0, True))
+        self.assertEqual(a["closing"]["outcome"], "q: bit 5 after 0 of 12 reads, as the map says; q, a cell more: bit 5 after 3 of 12 reads, as the map says; "
+                                                  "zero: bit 5 after 12 of 12 reads, as the map says (of 1 of them it says nothing)")
+
+    @staticmethod
+    def git(at: Path, *args: str) -> str:
+        r = subprocess.run(["git", "-C", str(at), "-c", "user.name=a test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", *args], capture_output=True, text=True)
+        if r.returncode:
+            raise AssertionError(f"git {' '.join(args)}: {r.stderr}")
+        return r.stdout
+
+    def test_step_10_goes_on_in_a_repository_once_its_words_are_committed(self) -> None:
+        """With git itself and no stand-in for it (review of 2804bf3): the chain writes chain.json into the directory
+        of the step before it asks, so a chain that asked git of the whole directory was held at every start,
+        whatever was committed. It asks of q.json alone."""
+        at = self.copy(S)
+        before, _ = C.up_to(10, self.dirs(at), self.KNOWN, FREE)
+        q = at / "10" / "q.json"
+        q.parent.mkdir(exist_ok=True)
+        q.write_text(json.dumps(self.words(before, self.KNOWN), indent=1) + "\n")
+        self.assertEqual(C.committed(q), "q.json is not in a git repository")
+        self.git(at, "init", "-q")
+        self.git(at, "add", "-A", "--", *(st.NAME[s] for s in C.ORDER[:-1]))
+        self.git(at, "commit", "-q", "-m", "the steps before, without the words")
+        for _ in range(2):                                              # held, and held the same when it is asked again
+            a = self.drive(at, 10, committed=C.committed)
+            self.assertEqual((a["state"], len(a["runs"]), a["held"]),
+                             ("go on", 0, "no run before the words and what is said of them are committed: q.json is not in the last commit as a plain file"))
+        self.assertTrue((at / "10" / "chain.json").is_file() and not (at / "10" / "run00").exists())
+        self.git(at, "add", "--", "10/q.json")
+        self.git(at, "commit", "-q", "-m", "the words")
+        self.assertIn("chain.json", C.committed(at / "10"), "the directory is not committed whole: the chain's own state is in it")
+        a = self.drive(at, 10, committed=C.committed)
+        self.assertEqual((a["state"], len(a["runs"]), a.get("held")), ("complete", 1, None))
+
+    def test_one_file_as_it_is_in_the_last_commit(self) -> None:
+        at = Path(scratch_dirs.mkdtemp(prefix="smgitbramb_"))
+        f, other = at / "d" / "f.json", at / "d" / "other.json"
+        f.parent.mkdir()
+        f.write_text("{}\n"); other.write_text("{}\n")
+        self.assertEqual((C.file_committed(f), C.file_committed(at / "d" / "none.json"), C.committed(at / "d" / "none.json")),
+                         ("f.json is not in a git repository", "none.json is not there as a plain file", "none.json is not there as a directory"))
+        self.git(at, "init", "-q")
+        self.assertEqual(C.file_committed(f), "f.json is not in the last commit as a plain file", "a repository without a commit")
+        self.git(at, "add", "--", "d/f.json"); self.git(at, "commit", "-q", "-m", "one")
+        self.assertEqual((C.file_committed(f), C.committed(f), C.file_committed(other)), ("", "", "other.json is not in the last commit as a plain file"))
+        self.assertIn("other.json", C.committed(f.parent), "and a directory is held whole, as before")
+        f.write_text("{} \n")
+        self.assertEqual(C.file_committed(f), "f.json is not in the last commit as it stands")
+        self.git(at, "add", "--", "d/f.json")                           # what the index holds is not asked: the last commit is
+        self.assertEqual(C.file_committed(f), "f.json is not in the last commit as it stands")
+        f.unlink(); f.symlink_to("other.json")                          # a link to a file with the bytes of the commit
+        self.assertEqual((other.read_text(), C.file_committed(f), C.committed(f)), ("{}\n", "f.json is not there as a plain file", "f.json is not there as a plain file"))
+        link = at / "d" / "l.json"                                      # in the commit as a link; here a plain file whose bytes hash as the link does
+        link.symlink_to("other.json")
+        self.git(at, "add", "--", "d/l.json"); self.git(at, "commit", "-q", "-m", "a link")
+        link.unlink(); link.write_text("other.json")
+        self.assertEqual(self.git(at, "hash-object", "--no-filters", "--", "d/l.json").strip(), self.git(at, "ls-tree", "HEAD", "--", "d/l.json").split()[2])
+        self.assertEqual(C.file_committed(link), "l.json is not in the last commit as a plain file")
+        self.git(at, "config", "core.autocrlf", "input")                # the bytes as they are, not as a filter of git would store them
+        ends = at / "d" / "ends.json"
+        ends.write_bytes(b"{}\r\n")
+        self.git(at, "add", "--", "d/ends.json"); self.git(at, "commit", "-q", "-m", "line ends")
+        self.assertEqual((ends.read_bytes(), self.git(at, "cat-file", "-p", "HEAD:d/ends.json")), (b"{}\r\n", "{}\n"))
+        self.assertEqual(C.file_committed(ends), "ends.json is not in the last commit as it stands")
+
+    def test_looking_asks_git_nothing_and_going_on_asks(self) -> None:
+        """The steps stored whole where there is no repository — as they will be in the copies of the tree that the
+        mutant tool and tests/suite_in_copies.py make, once they are stored. Looking says of each what its runs give
+        (review of 2804bf3: it said of step 8 that step 7 was not complete, and counted none of its runs)."""
+        at = self.copy()
+        self.assertEqual(C.committed(at / "6"), "6 is not in a git repository")
+        def no_board(root):
+            raise AssertionError("a board was asked for")
+        for step, n in zip(C.ORDER, (3, 6, 3, 3, 1, 1)):
+            out = io.StringIO()
+            with mock.patch.dict(C.DIRS, self.dirs(at)), mock.patch.object(C, "known_of_the_device", lambda committed=None: self.KNOWN), mock.patch.object(C, "board_runner", no_board), \
+                    mock.patch.object(sys, "argv", ["bramb_chain.py", st.NAME[step]]), contextlib.redirect_stdout(out):
+                rc = C.main()
+            self.assertEqual((rc, out.getvalue().strip().splitlines()[-1]), (0, f"{n} run(s) stored of {n}; the chain: complete"), st.NAME[step])
+        out = io.StringIO()                                             # and no run is made over steps that git cannot be asked of
+        with mock.patch.dict(C.DIRS, self.dirs(at)), mock.patch.object(C, "known_of_the_device", lambda committed=None: self.KNOWN), mock.patch.object(C, "board_runner", no_board), \
+                mock.patch.object(sys, "argv", ["bramb_chain.py", "8", "--go"]), contextlib.redirect_stdout(out):
+            rc = C.main()
+        self.assertEqual((rc, out.getvalue().strip()), (1, "HELD: no run of step 8: 6 is not in a git repository"))
 
     def test_a_run_is_not_sent_where_the_run_script_would_refuse_it(self) -> None:
         M.prepared()

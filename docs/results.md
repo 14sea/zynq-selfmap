@@ -4,6 +4,7 @@ This file contains the results of each stage in more detail than `README.md`.
 Until 2026-12-14, this text was in `README.md`. It is here without change, but for the headings of the part about S4, the division of that part into paragraphs, and the notes that have a date.
 The record of each step, with all its numbers, is in the plan of its stage (`docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`).
 The results of S5 and its grading were added on 2026-12-21. The record of S5 is `docs/s5_plan.md`.
+The results of the reading part of BRAM were added on 2026-12-24. The record of BRAM is `docs/bram_plan.md`.
 
 ## Results of S1b
 
@@ -164,7 +165,7 @@ The contents of an ordinary LUT are in the bitstream, and the design cannot chan
 - The bit shows after a read of a frame in which the thirteen bits are not correct for the contents.
 - The bit was predicted for each read before the runs of S5.4. The prediction was correct at all 5,231 records: the bit showed after 1,062 of them and after no other.
 - In the part of S5.6 that writes, the prediction was correct at all 4,032 records. The bit showed after 1,152 of them and after no other.
-- This is known for block type 0 only.
+- At the end of S5, this was known for block type 0 only. The runs of BRAM showed it in block type 1 also (see the results of BRAM).
 
 ### S5.6: the connections between LUTs
 
@@ -178,3 +179,34 @@ The design `s5b` has 64 LUTs at 16 sites in eight columns. Each of the 384 input
 - For one net, 12 writes show where it ends at all the LUTs. They take approximately 92 seconds on the board. The full step took 1 hour and 50 minutes on the board.
 - The first start of part 1 stopped when U-Boot loaded the design. Nothing was written. The record of that run is kept (`evidence/s5_6a_17A6/halted_at_run00/`).
 - The method does not show the wires of a net. It was done on one board and with one design that the author made.
+
+## Results of BRAM (block RAM; in progress)
+
+The record of each step is in `docs/bram_plan.md`. The stage is not closed, and its table is not graded.
+
+### BRAM.1 to BRAM.3: the position of each cell
+
+The design `bram_a` has 60 memories of 36 Kb, which are all the block RAM of the device. Each memory has one port of 36 bits. The design writes one of 44 contents to all the memories.
+
+- 2,211,840 bits of block type 1 follow the contents, in 768 frames. The design has 2,211,840 cells (BRAM.1, four runs).
+- Each cell has one position (`evidence/bram_2_17A6/table.bin`; BRAM.2, twenty runs).
+- A content that was not used to make the table, and the content that the bitstream loads, confirmed all the positions (BRAM.3, three runs).
+- The first run of BRAM.1 stopped: an output of a memory changed while the prober read the frames, and all the cells were correct. The owner decided that such a change is a result. BRAM.1 was done again with a fourth state, in which the clock of the memories is stopped. An output changes in that state also, and the frames are the same.
+
+### BRAM.4: the memories in use during the reads
+
+- The design read its memories while the prober read the frames (two runs). The design read approximately 7.2 million words. 173 of them were not the contents.
+- No cell was changed.
+
+### Bit 5 of the status
+
+- The relation that S5 calculated in block type 0 is also correct in block type 1.
+- It was correct at all 12,728 reads of BRAM.1 to BRAM.4. The bit showed after 11,868 of them and after no other.
+- The 860 reads that did not raise the bit were reads of frames that contain only zeros.
+- Each frame in a column with memories raises the bit, whatever the memories contain. Ten places of bit 17 cause this. It is not known what they are.
+
+### Not done
+
+- The two halves of a memory and other widths. The design `bram_b` and its host programs are built and reviewed (BRAM.5; sections 25 and 26 of the plan). No run was made.
+- The grading of the table.
+- Writes to block RAM.

@@ -85,7 +85,7 @@ class Grade(unittest.TestCase):
             self.assertNotIn("grade_s1b1", text, path.name)
             self.assertNotIn("frame_count", text, path.name)
         tree = ast.parse((ROOT / "host" / "grade_s1b1.py").read_text())
-        imported = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         self.assertEqual(imported - {"__future__", "json", "sys", "pathlib"}, set(), "and it uses nothing of the judge's but the verdict file")
 
 

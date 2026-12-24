@@ -123,7 +123,7 @@ class TheCount(unittest.TestCase):
 class TheProgram(unittest.TestCase):
     def test_it_names_no_database_and_writes_nothing(self) -> None:
         text = (ROOT / "host" / "located.py").read_text()
-        imported = {n.names[0].name for n in ast.walk(ast.parse(text)) if isinstance(n, ast.Import)} | {n.module for n in ast.walk(ast.parse(text)) if isinstance(n, ast.ImportFrom)}
+        imported = {a.name for n in ast.walk(ast.parse(text)) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(ast.parse(text)) if isinstance(n, ast.ImportFrom)}
         self.assertEqual(imported, {"__future__", "json", "sys", "pathlib"})
         for word in ("prjxray", "segbits", "tilegrid", "grade_", "write_text", "write_bytes", "open(", "subprocess", ".bit", "nets.json"):
             self.assertNotIn(word, text.lower(), word)

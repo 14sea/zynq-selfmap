@@ -272,7 +272,7 @@ class TheLayout(unittest.TestCase):
         self.assertEqual(numbers - {0, 1, 2, 16}, set())
         for word in ("prjxray", "part.json", "frame_count", "grade_s1b", "1ba", "400000", "800000"):
             self.assertNotIn(word, text.lower())
-        imported = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         self.assertEqual(imported - {"__future__", "json", "sys", "pathlib", "s1b2_row", "s1b3_rows", "s1b1_judge", "s1b3_top"}, set())
 
 

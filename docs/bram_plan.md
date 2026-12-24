@@ -1391,3 +1391,62 @@ tests pass in each. Run on `1107207` after the one run of the suite had passed, 
   (item 5 of the list).
 - **A word for BRAM.6's first run**, which is made alone, committed and read; and how the steps after it go on.
 - **The push** of what is committed here.
+
+## 26. The review of `2804bf3`, and what was changed for it (2026-12-24; the host alone, no card, no board)
+
+An outside review of the tree at `2804bf3` came through the owner: eleven points, some of several parts. Each was
+held to the source before anything was taken from it. Two were faults that would have stopped the steps to come;
+they were made to happen here before they were mended. One part does not hold. The rest are hardening, some of it
+for now and some for the next time the image is built. The owner: in this order — the two faults, the documents, the
+tests and tools — the mutants on this machine, and the push after the board.
+
+### The two faults of the chains
+
+1. **BRAM.10 could never be started.** Before its first run the chain asked git whether the directory of the step
+   was committed as it stands. But the chain writes its own state, `chain.json`, into that directory at each start,
+   before it asks. Made to happen in a scratch repository with git itself: with `q.json` committed the chain was held
+   because `chain.json` was not in the commit; with `chain.json` committed it was held the same, three starts of
+   three, since the start writes the file again without the word "held" that the commit has. Every test stood a
+   function in for git, so neither the tests nor the 282 mutants could show it. **Now the one file `q.json` is asked
+   of git** — it holds the words and what is said of them, which is what the rule of section 25 is about — by a
+   function of its own: the last commit holds it, a plain file, with the bytes it has now; the index and git's
+   filters are not asked.
+2. **Looking at a chain asked git of the steps before it.** Section 25 took that question away for the table of
+   BRAM.2 and left it for the steps: nothing showed, because no step is stored yet. Made to happen on the made-up
+   device, the steps stored where there is no repository: asked where step 8 stands with steps 6 to 8 stored whole,
+   the program said `halted`, counted none of its three runs, and gave as the reason that step 7 was not complete —
+   which it was. The copies of the tree that the mutant tool and `tests/suite_in_copies.py` make have no repository,
+   so both would have failed from the day BRAM.8 was stored. **Now looking asks git nothing; going on asks as
+   before.**
+
+Tests for both with git itself, in a repository made for the test (`tests/test_bramb_chain.py`: the chain held, then
+let go once the words alone are committed, with `chain.json` uncommitted beside them; one file held to the last
+commit — changed, staged, a link, a link in the commit, another line ending; looking and going on where there is no
+repository).
+
+### The other points, each as found
+
+| | the review says | as found | done |
+|---|---|---|---|
+| 3 | the image has no `dsb`/`dmb` between its stores to DDR and the start of a DMA, and does not look at the L2 cache | so: no such instruction is in the disassembly, and the MMU is on, so DDR is normal memory. The function the review names for the mend does not exist. The L2 control word read 0 on `17A6` (`evidence/pslook_17A6_2026-11-19/`); whether an L2 cache left on could matter with the data cache off is not shown here. Every run so far holds its reads to a sentinel written beforehand and to the board's checksums | with the image, below |
+| 4 | a list word is checked at the start and read again when it is used; a word that changed between would give a record longer than a record | so, as the source stands; it needs memory that changes under the run, not a host that asks wrongly. The result area ends where the parameters begin | with the image, below |
+| 5 | the prober holds a write to the word for COR1 the host gives, and only the host refuses RBCRC_EN; `SEU_EN` is a gate from stage 6 on and not in the walk | so | with the image, below |
+| 6 | the mutant tool leaves its copies when it is interrupted; it asks for 8 GiB whatever the tree weighs; a run of the whole suite that passes with fewer tests is said SURVIVED and not BROKEN; `suite_in_copies.py` goes on copying after a signal | the first, second and fourth so: the tree weighs 1.7 GB, eight copies 13 GB. The third is the tool's rule as written — what did not fail is not killed, and both words count against the run alike. The patterns a copy leaves out are those of `build/`, by intent | the tool removes its copies whatever ends it, takes SIGINT and SIGTERM (no further mutant is begun; the rest are said NOT RUN, exit 2), and wants for each copy the tree's size and 1 GiB; `local/` is not copied; a signal ends the copying |
+| 7 | thirteen tests read only the first name of an `import`; the stricter list of words is not held over the programs of S4 and of block RAM; `test_board_evidence.py` has nothing of BRAM.1 to BRAM.4 | the first two so (no program has such an import or such a word today). Of the third: `test_bram_chain.py` takes the stored chains again and `test_bramb_chain.py` holds the table's hash, but nothing held steps 2 to 4 to "complete" | the thirteen read every name; one test holds every host program and prober source but the six graders to the words; one test takes the four chains again — 29 runs PASS, each product the one stored, the table by its hash, 11,868 reads with bit 5 |
+| 8 | details of the console, the YMODEM sender, a time stamp, the twin, DESYNC in the guard, a linker script | the time stamp is right: `%z` of `time.gmtime()` gives `+0000` here under any time zone, and the stored record has it. The rest so, each small | the twin: a read of more words than it holds is a VIOLATION and is cut there, and a fault is found wherever it stands in the list. The console and the sender are left as they are until after the board runs: they are the programs that drive the board, and only a board shows a change to them. DESYNC with the image; the linker script of `ret2uboot` when that probe is next built |
+| 9 | in `bram_b`, a change of port B that falls in the one clock edge in which a change of port A of the same half is taken is not counted for port B; the check of port B holds an access for long; the bound on damaged dump lines is near; the outcome of step 10 says "as the map says" also where the map says nothing | the first so, read in the source: `moved_b` of that half would miss that change (the event is still logged with what both ports showed). The time is not measured here. The bound is known (section 22) | **a known limit of the design as built, set down here; mended if the bitstream is built again.** The outcome of step 10 now names the reads the map says nothing of |
+| 10 | the README's table, the roadmap's table, the proposal and `docs/results.md` are behind | so | brought up to date; `docs/results.md` has the results of BRAM.1 to BRAM.4 |
+| 11 | paths of one machine, schemas for the later products, small things in three tools | the compiler's path can be given already (`XGCC`). The rest is for the second board and for S6 | not now |
+
+**With the image** (points 3, 4, 5 and DESYNC): the 24 sets of `bram_b` name the image by its hash, and so do the
+stored runs of every stage; nothing of it is changed before BRAM.6 to BRAM.10. It is one proposal, to be made before
+the second board: the barriers, the L2 word at the prompt, the list word held again when it is used, RBCRC_EN and
+`SEU_EN` in the prober itself.
+
+### Checked
+
+The image is the image (`0276edae…`). Twelve tests more, 2,861. Sixteen mutants more, 5,793 in the list: thirteen of
+the chain program (the two faults, the function that asks of one file, the outcome of step 10) and three of
+`suite_in_copies.py`. A screen of mine of the twelve of the two faults, each against `tests/test_bramb_chain.py` in a
+copy: all twelve fail it. The test of the twin's faults fails on the twin as it was and passes on it as it is. A
+screen of mine is not the tool's verdict; the suite and the tool's run are set down below when they are made.

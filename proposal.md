@@ -7,7 +7,7 @@ section 11. On 2026-12-14 those notes were moved to `docs/proposal_notes.md`, ea
 Where a note stood, a line marked *Status* is left; it says where the matter stands now and
 is no part of the proposal.
 
-**Where the work stands (2026-12-21).** S0 to S3 are done: the census of the frame addresses
+**Where the work stands (2026-12-24).** S0 to S3 are done: the census of the frame addresses
 (S1b), the places of LUT RAM and of shift registers (S2) and of flip-flop state (S3). Each was
 graded against prjxray-db at its end: nothing that was measured differs; one rule of S3 is wrong
 at 700 sites that were not measured. S4, the first writes, ran from 2026-12-05 and was closed on
@@ -20,7 +20,7 @@ a second design were found through their pins, all 384 inputs as the design has 
 graded on 2026-12-21: nothing that was measured differs; its rule is held to the sites that were
 not measured in S6. By measurement 62,960 of the 16,625,408 bits of block types 0 and 1 are
 located. Block RAM, a second board and S6 are left; `docs/roadmap.md` has their order. The plan for block RAM, the stage
-"BRAM", was agreed on 2026-12-21 (`docs/bram_plan.md`); its reading part, BRAM.0 to BRAM.4, was on the board on 2026-12-22 and 2026-12-23 (sections 11 to 21 there): one place in configuration memory for each of the 2,211,840 cells of the design's block RAMs, confirmed on the device and not graded; the two halves of a site, other widths and the write side are not begun (section 22). `README.md` has the status
+"BRAM", was agreed on 2026-12-21 (`docs/bram_plan.md`); its reading part, BRAM.0 to BRAM.4, was on the board on 2026-12-22 and 2026-12-23 (sections 11 to 21 there): one place in configuration memory for each of the 2,211,840 cells of the design's block RAMs, confirmed on the device and not graded. Of what is left there (section 22), the step on the two halves of a site and other widths is agreed and its host side is built (sections 23 to 26; 2026-12-24) with no run of it made; the grading and the write side are not begun. `README.md` has the status
 table and a summary of the results, `docs/results.md` the results in detail, and the plan of
 each stage (`docs/`) its record.
 
@@ -273,6 +273,9 @@ The count is made again in S6.
   block-RAM content interferes with user functions, and Jozwik et al. report block-RAM
   readback failing in their final system. Block-RAM frames therefore come last, and the probe
   circuit does not depend on block RAM.
+  *Status (2026-12-23):* the frames of block RAM were read in 30 runs under a design of 60 memories
+  (`docs/bram_plan.md`, sections 15 to 21). No cell changed. An output of a memory can move while its frames
+  are read, and a design that read its memories meanwhile was given 173 wrong words of about 7.2 million.
 - The effect of reading an unknown block type, or a FAR that does not exist, is untested.
   *Status (notes of 2026-11-18, 2026-11-22 and 2026-11-26):* block types 1 and 2 and the ends of
   rows have been read (section 11, questions 1 to 3). Some reads raise `PCFG_SEU_ERR` in
@@ -284,6 +287,9 @@ The count is made again in S6.
   frames the device gave (`docs/s5_plan.md`, section 18). It was said beforehand for the 5,231
   records of S5.4 and the 4,032 of the writing part of S5.6, and came so at each. It is held for
   block type 0 only; of block type 1 nothing is known.
+  *Status (2026-12-23):* in block type 1 the same map held at each of the 12,728 reads of BRAM.1 to BRAM.4:
+  11,868 said and shown, 860 said not and not shown (`docs/bram_plan.md`, sections 18 to 21). On the side that
+  raises no bit there were all-zero frames only.
 - From S4 on configuration memory is written, and only at LUT bits that the project located
   itself and that belong to the probe circuit.
   *Status (2026-12-21):* the owner widened this to the content cells of a block RAM that the project located itself

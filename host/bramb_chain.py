@@ -27,8 +27,10 @@ words against the plan of that run before it is relied on.
   * The first run of step 6 is made alone: no second before it is committed to git as it stands.
   * A run of a step is made only where every step before it, in the order above, is complete when its stored runs
     are taken again, its product is what they give, and its directory is committed.
-  * The words of step 10 and what the map of S5 says of every read of them are in git before its first run, and they
-    are what the stored runs of steps 6 and 7 give when they are made again.
+  * The words of step 10 and what the map of S5 says of every read of them are in git before its first run — the
+    one file q.json, which holds both; not the directory, where the chain writes its own state (chain.json) before
+    it asks — and they are what the stored runs of steps 6 and 7 give when they are made again.
+  * Looking at a chain asks git nothing: a copy of the tree without its repository can be looked at.
   * Every run must read CTL0 as the runs of S2.2 did, and all runs name one die.
   * The sets are kept with the runs, and the image, as in the chains of bram_a.
 
@@ -48,6 +50,7 @@ import argparse
 import hashlib
 import json
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -63,7 +66,8 @@ import bramb_q as bq  # noqa: E402
 import bramb_states as st  # noqa: E402
 import s1a_run  # noqa: E402
 from bram_chain import IMAGE_WORDS, TABLE_FILE, arguments, board_runner, brief, kept_name, refusal, sets, together  # noqa: E402,F401
-from s2_2_chain import KEPT_IMAGE, RUN_DIR, committed, crc, declared, ready  # noqa: E402
+from s2_2_chain import KEPT_IMAGE, RUN_DIR, crc, declared, ready  # noqa: E402
+from s2_2_chain import committed as directory_committed  # noqa: E402
 from s2_3_chain import bound  # noqa: E402
 
 SWEEP = st.SWEEP
@@ -73,6 +77,35 @@ DIRS = {6: st.CANDIDATES.parent, 7: ROOT / "evidence" / "bram_7_17A6", 8: ROOT /
 PRODUCT = {6: st.CANDIDATES.name, 7: "table.json", 8: "confirmed.json", 9: "outputs.json", SWEEP: "in_use.json", 10: "bit_5.json"}
 TABLE_OF_BRAM_A = cha.DIRS[2]                                    # evidence/bram_2_17A6: table.json and table.bin, as they are committed
 LISTED = dec.LISTED
+
+
+def file_committed(path: Path) -> str:
+    """Why this one file is not in git as it stands: "" if the last commit holds it, a plain file, with the bytes it
+    has now. As the directories are held (host/s2_2_chain.py): the file is hashed here and held to the commit's own
+    tree; what git's index says of it is not asked."""
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(path.parent), *args], capture_output=True, text=True)
+    try:
+        if path.is_symlink() or not path.is_file():
+            return f"{path.name} is not there as a plain file"
+        if git("rev-parse", "--show-toplevel").returncode:
+            return f"{path.name} is not in a git repository"
+        tree = git("ls-tree", "-z", "HEAD", "--", path.name)
+        entries = [entry.split("\t", 1)[0].split() for entry in tree.stdout.split("\0") if entry] if not tree.returncode else []
+        if len(entries) != 1 or entries[0][0] not in ("100644", "100755"):
+            return f"{path.name} is not in the last commit as a plain file"
+        hashed = git("hash-object", "--no-filters", "--", str(path.resolve()))
+        if hashed.returncode or hashed.stdout.strip() != entries[0][2]:
+            return f"{path.name} is not in the last commit as it stands"
+        return ""
+    except OSError as e:
+        return f"git could not be asked about {path.name}: {e}"
+
+
+def committed(path: Path) -> str:
+    """Why `path` is not in git as it stands: of a file, that file alone; of anything else, the directory whole, as
+    the chains before these hold one — the last commit holds exactly the files under it, each with its bytes."""
+    return file_committed(path) if path.is_file() else directory_committed(path)
 IN_USE = f"{st.PARTS}, in use"                                   # the name of the one state of step 9s
 M32 = (1 << 32) - 1
 STEP_ARG = {st.NAME[s]: s for s in ORDER}
@@ -356,6 +389,7 @@ def close_10(frames: dict, runs: list[dict], table, known: dict) -> dict:
                         "frames_with_cells": len(syndromes), "frames_held_to_the_table": held}
     return {"problems": problems, "outcome": "; ".join(f"{name}: bit 5 after {s['bit_5_shown_after']} of {s['reads']} reads, "
                                                        + ("as the map says" if s["as_the_map_says"] else f"{s['reads_not_as_the_map_says']} not as the map says")
+                                                       + (f" (of {s['reads_the_map_does_not_say_of']} of them it says nothing)" if s["reads_the_map_does_not_say_of"] else "")
                                                        for name, s in states.items()),
             "states": states, "the_map_holds_on_this_side": all(s["as_the_map_says"] for s in states.values())}
 
@@ -597,8 +631,8 @@ def drive(step: int, root: Path, built: dict[str, dict], known: dict, runner, be
         if not why and step == 6 and a["runs"]:
             why = committed(root / "run00")
             why = why and f"no second run before the first is committed: {why}"
-        if not why and step == 10 and not a["runs"]:
-            why = committed(root)
+        if not why and step == 10 and not a["runs"]:       # the one file: this directory holds chain.json too, written just above, and
+            why = committed(root / st.Q.name)               # a chain that asked of its own state could never be let go on
             why = why and f"no run before the words and what is said of them are committed: {why}"
         if not why:
             why = ready(root, bases[name]) or refuses(name, out)
@@ -681,7 +715,7 @@ def main() -> int:
     try:
         known = known_of_the_device(committed if a.go else None)     # no run over a table of BRAM.2 that is not in git as it stands
         built = built_sets(step)
-        before, why = up_to(step, DIRS, known)
+        before, why = up_to(step, DIRS, known, committed if a.go else (lambda _: ""))   # looking asks git nothing
     except (OSError, ValueError) as e:
         print(f"REFUSED: the sets of the steps cannot be had: {e}"); return 2
     if not a.go:

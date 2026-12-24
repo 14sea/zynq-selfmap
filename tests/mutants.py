@@ -33,6 +33,7 @@ import os
 import queue
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -5993,6 +5994,22 @@ MUTANTS = [
     ('host/s1a_run.py', 'run bramb: a run of bram_b has shares', 'ONE_RUN.update({layout.KIND: f"{layout.KIND} is one run" for layout in bramb_judge.SETS.values()})', 'ONE_RUN.update({})'),
     ('host/s1a_run.py', 'run bramb: the sets are not told what CTL0 read in S2.2', '"chain_before": s2_3_states.CHAIN_OF_S2_2, "census": s2_2_shares.CENSUS, "bram": layout.KIND},', '"census": s2_2_shares.CENSUS, "bram": layout.KIND},'),
     ('host/s1a_run.py', 'run bramb: the sets of bram_b have no plan made at run time', 'PLANS_AT_RUN_TIME.update({name: layout.KIND for name, layout in bramb_judge.SETS.items()})', 'PLANS_AT_RUN_TIME.update({})'),
+    # BRAM.5 after the review of 2804bf3 (docs/bram_plan.md, section 26): the words of step 10 are asked of git as one file, and looking asks git nothing
+    ('host/bramb_chain.py', 'chain bramb: the words of step 10 are asked of git as the directory the chain writes in', '            why = committed(root / st.Q.name)', '            why = committed(root)'),
+    ('host/bramb_chain.py', 'chain bramb: looking asks git of the steps before', 'before, why = up_to(step, DIRS, known, committed if a.go else (lambda _: ""))', 'before, why = up_to(step, DIRS, known, committed)'),
+    ('host/bramb_chain.py', 'chain bramb: a run is sent over steps before that git is not asked of', 'before, why = up_to(step, DIRS, known, committed if a.go else (lambda _: ""))', 'before, why = up_to(step, DIRS, known, (lambda _: ""))'),
+    ('host/bramb_chain.py', 'chain bramb: a file is asked of git as a directory', '    return file_committed(path) if path.is_file() else directory_committed(path)', '    return directory_committed(path)'),
+    ('host/bramb_chain.py', 'chain bramb: a directory is asked of git as a file', '    return file_committed(path) if path.is_file() else directory_committed(path)', '    return file_committed(path)'),
+    ('host/bramb_chain.py', 'chain bramb: a link to a file is taken as the file in git', '        if path.is_symlink() or not path.is_file():\n            return f"{path.name} is not there as a plain file"', '        if not path.is_file():\n            return f"{path.name} is not there as a plain file"'),
+    ('host/bramb_chain.py', 'chain bramb: a file outside a repository is said to be in no commit', '        if git("rev-parse", "--show-toplevel").returncode:\n            return f"{path.name} is not in a git repository"', '        if False:\n            return f"{path.name} is not in a git repository"'),
+    ('host/bramb_chain.py', 'chain bramb: a link in the commit is taken as a file', '        if len(entries) != 1 or entries[0][0] not in ("100644", "100755"):', '        if len(entries) != 1:'),
+    ('host/bramb_chain.py', 'chain bramb: a file that is in no commit is taken', '        if len(entries) != 1 or entries[0][0] not in ("100644", "100755"):', '        if len(entries) == 1 and entries[0][0] not in ("100644", "100755"):'),
+    ('host/bramb_chain.py', 'chain bramb: the bytes of the file are not held to the commit', '        if hashed.returncode or hashed.stdout.strip() != entries[0][2]:', '        if hashed.returncode:'),
+    ('host/bramb_chain.py', 'chain bramb: the file is hashed as a filter of git would store it', '        hashed = git("hash-object", "--no-filters", "--", str(path.resolve()))', '        hashed = git("hash-object", "--", str(path.resolve()))'),
+    ('host/bramb_chain.py', 'chain bramb: the file is held to what the index has of it', '        tree = git("ls-tree", "-z", "HEAD", "--", path.name)', '        tree = git("ls-files", "-s", "-z", "--", path.name)'),
+    ('host/bramb_chain.py', 'chain bramb: the reads the map says nothing of are not told beside the outcome', 'if s["reads_the_map_does_not_say_of"] else "")', 'if False else "")'),
+    ('tests/suite_in_copies.py', 'copies: a signal does not end the making of the copies', '            if stopped.is_set():                    # a signal while the copies are made: no further copy, and no file is begun\n                break', '            if False:\n                break'),
+    ('tests/suite_in_copies.py', 'copies: a run stopped before its first copy asks a copy that is not there', '        found = how_many(trees[0]) if trees else None', '        found = how_many(trees[0])'),
 ]
 
 
@@ -6016,7 +6033,8 @@ def compiler() -> dict:
 COMPILER = compiler()                                # asked once, when the tool is loaded
 
 
-NEEDS_FREE = 8 << 30                                 # bytes free where the scratch copies go, or nothing is started
+SPARE = 1 << 30                                      # bytes wanted free for each scratch copy beyond its own size — what a suite writes while it runs — or nothing is started
+NOT_COPIED = (".git", "__pycache__", "prober", "ret2uboot", "board_*", "sdcard", "local")   # what a scratch copy leaves out: the repository, what the builds made (build/prober and the like; the two sources of those names are copied after), and the owner's local files
 
 
 # ---- the tests nearest to a mutant (docs/s3_plan.md, section 37)
@@ -6509,15 +6527,41 @@ def spans(text: str) -> list[tuple[int, int | None]]:
     return out
 
 
+def weight(root: Path) -> int:
+    """The bytes of a tree as `scratch` copies it, near enough: without its repository."""
+    total = 0
+    for d, dirs, files in os.walk(root):
+        dirs[:] = [n for n in dirs if n != ".git"]
+        total += sum(os.lstat(os.path.join(d, n)).st_size for n in files)
+    return total
+
+
 def scratch() -> Path:
     tree = Path(tempfile.mkdtemp(prefix="selfmap_mutants_")) / "tree"
-    shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns(".git", "__pycache__", "prober", "ret2uboot", "board_*", "sdcard"))
+    shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns(*NOT_COPIED))
     for sub in ("prober", "probes/ret2uboot"):
         shutil.copytree(ROOT / sub, tree / sub, dirs_exist_ok=True)
     return tree
 
 
 def main() -> int:
+    """The run, and whatever ends it — its last line, a refusal, a signal, an error — no scratch copy is left behind
+    (review of 2804bf3: a run that was interrupted left its copies, a tree each, where the scratch copies go). After
+    SIGINT or SIGTERM no further mutant is begun; those that are being judged are judged, and the rest are said NOT RUN."""
+    all_trees: list[Path] = []
+    stopped = threading.Event()
+    before = {s: signal.signal(s, lambda *_: stopped.set()) for s in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        return judge_all(all_trees, stopped)
+    finally:
+        for tree in all_trees:
+            MADE.pop(tree, None); HELD.pop(tree, None)
+            shutil.rmtree(tree.parent, ignore_errors=True)
+        for s, handler in before.items():
+            signal.signal(s, handler)
+
+
+def judge_all(all_trees: list[Path], stopped: threading.Event) -> int:
     only = sys.argv[1] if len(sys.argv) > 1 else ""       # an optional substring: run just the mutants whose name contains it
     start = int(os.environ.get("SM_MUTANT_FROM", "0"))    # a run that was stopped goes on: the first `start` are passed by
     end = int(os.environ["SM_MUTANT_TO"]) if os.environ.get("SM_MUTANT_TO") else None   # a batch: up to, not with, `end`
@@ -6537,9 +6581,9 @@ def main() -> int:
                   + (f"; the last is: {chosen[-1][1]}" if end is not None and chosen else ""))
     jobs = max(1, min(int(os.environ.get("SM_MUTANT_JOBS", "8")), len(chosen) or 1))
     free = shutil.disk_usage(tempfile.gettempdir()).free  # every worker has a copy of the tree and what one run of the suite writes
-    if free < NEEDS_FREE:
-        print(f"only {free >> 20} MB free in {tempfile.gettempdir()}; {NEEDS_FREE >> 20} MB wanted before the mutants are run"); return 2
-    all_trees: list[Path] = []
+    wanted = jobs * (weight(ROOT) + SPARE)
+    if free < wanted:
+        print(f"only {free >> 20} MB free in {tempfile.gettempdir()}; {wanted >> 20} MB wanted for {jobs} copies before the mutants are run"); return 2
 
     def copy() -> Path:                                   # a scratch copy, and what it is and holds as it is made
         tree = scratch()
@@ -6564,7 +6608,11 @@ def main() -> int:
         n_near[files] = count(summary)
     trees: queue.Queue = queue.Queue()                    # one scratch copy per worker; a mutant has a tree to itself while it runs
     for _ in range(jobs - 1):
-        copy()
+        if not stopped.is_set():
+            copy()
+    if stopped.is_set():
+        removed()
+        print("stopped by a signal before a mutant was judged: nothing is said of any"); return 2
     if any(HELD[tree] != HELD[first] for tree in all_trees):
         removed()
         print("the scratch copies were not made alike: the tree changed while they were made; nothing below would mean anything"); return 2
@@ -6587,6 +6635,8 @@ def main() -> int:
 
     def one(mutant) -> tuple[bool, str, str]:
         path, name, old, new, *which = mutant
+        if stopped.is_set():                              # a signal: what is being judged is judged, and nothing more is begun
+            return False, f"NOT RUN  {name}", "stopped"
         tree = trees.get()
         try:
             f = tree / path; original = f.read_text()
@@ -6623,12 +6673,12 @@ def main() -> int:
         return why
 
     survivors = 0
-    by = {"nearest": 0, "whole": 0, "none": 0}
+    by = {"nearest": 0, "whole": 0, "none": 0, "stopped": 0}
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for ok, line, which_tests in pool.map(one, chosen):   # in the order of the list, whatever order they finish in
             if which_tests == "whole" and not by["whole"]:
                 print(f"unmutated: {unmutated[0][1]}", flush=True)   # said before the first line the whole suite gave
-            survivors += not ok
+            survivors += not ok and which_tests != "stopped"
             by[which_tests] += 1
             print(line, flush=True)
         after = list(pool.map(as_it_was, all_trees))      # every scratch copy, restored, is what it was
@@ -6637,8 +6687,10 @@ def main() -> int:
           + (f"; the nearest tests pass in each ({len(n_near)} set(s))" if n_near else "")
           if not dirty else f"restored: BUT {len(dirty)} cop(ies) differ: {dirty[0][0]}")
     print(f"judged by their nearest tests alone: {by['nearest']}; by the whole suite: {by['whole']}")
-    print(f"{len(chosen)} mutants, {survivors} survived")
+    print(f"{len(chosen)} mutants, {survivors} survived" + (f"; {by['stopped']} NOT RUN: the run was stopped by a signal, and nothing is said of them" if by["stopped"] else ""))
     removed()
+    if by["stopped"]:
+        return 2
     if unmutated and (unmutated[0][0] or not passed(unmutated[0][1])):
         print("the whole suite does not pass without a mutant: what the nearest tests killed stands, and nothing else is judged"); return 2
     return 1 if survivors or dirty else 0

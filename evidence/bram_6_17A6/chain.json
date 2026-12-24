@@ -1077,6 +1077,1006 @@
     "one": 86
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run01",
+   "set": "bram_6_1",
+   "kind": "run 1 of BRAM.6",
+   "problems": [],
+   "result_sha256": "cd39131d690a84dfcec1395bad22700782a02d72b37a45d35aeee808c8752709",
+   "judge": "PASS",
+   "states": [
+    "as loaded",
+    "zero",
+    "one"
+   ],
+   "part": null,
+   "reads": 129,
+   "frames": 1152,
+   "first": "0x00800200",
+   "last": "0x00c000ff",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "as loaded",
+      "content": "w0",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 1543,
+       "moved_a": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
+       ],
+       "moved_b": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
+       ],
+       "logged": 64,
+       "log": [
+        {
+         "entry": 0,
+         "counter": "0x7778ca66",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 100,
+         "address": 0,
+         "shown_a": "0x290f6",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 1,
+         "counter": "0x7778ca67",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 101,
+         "address": 0,
+         "shown_a": "0x10b20",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 2,
+         "counter": "0x7778ca68",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 102,
+         "address": 0,
+         "shown_a": "0x1cd6a",
+         "shown_b": "0x009"
+        },
+        {
+         "entry": 3,
+         "counter": "0x7778ca69",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 103,
+         "address": 0,
+         "shown_a": "0x3e995",
+         "shown_b": "0x0b1"
+        },
+        {
+         "entry": 4,
+         "counter": "0x7778ca6a",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 104,
+         "address": 0,
+         "shown_a": "0x14ad9",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 5,
+         "counter": "0x7778ca6b",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 105,
+         "address": 0,
+         "shown_a": "0x165e5",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 6,
+         "counter": "0x7778ca6c",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 106,
+         "address": 0,
+         "shown_a": "0x1a738",
+         "shown_b": "0x00a"
+        },
+        {
+         "entry": 7,
+         "counter": "0x7778ca6d",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 107,
+         "address": 0,
+         "shown_a": "0x0753d",
+         "shown_b": "0x04d"
+        },
+        {
+         "entry": 8,
+         "counter": "0x7778ca6e",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 108,
+         "address": 0,
+         "shown_a": "0x32812",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 9,
+         "counter": "0x7778ca6f",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 109,
+         "address": 0,
+         "shown_a": "0x0df31",
+         "shown_b": "0x002"
+        },
+        {
+         "entry": 10,
+         "counter": "0x7778ca70",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 110,
+         "address": 0,
+         "shown_a": "0x2307e",
+         "shown_b": "0x00b"
+        },
+        {
+         "entry": 11,
+         "counter": "0x7778ca71",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 111,
+         "address": 0,
+         "shown_a": "0x31ecf",
+         "shown_b": "0x167"
+        },
+        {
+         "entry": 12,
+         "counter": "0x7778ca72",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 112,
+         "address": 0,
+         "shown_a": "0x0fe6b",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 13,
+         "counter": "0x7778ca73",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 113,
+         "address": 0,
+         "shown_a": "0x18997",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 14,
+         "counter": "0x7778ca74",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 114,
+         "address": 0,
+         "shown_a": "0x18406",
+         "shown_b": "0x00e"
+        },
+        {
+         "entry": 15,
+         "counter": "0x7778ca75",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 115,
+         "address": 0,
+         "shown_a": "0x0b630",
+         "shown_b": "0x099"
+        },
+        {
+         "entry": 16,
+         "counter": "0x7778ca76",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 116,
+         "address": 0,
+         "shown_a": "0x11314",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 17,
+         "counter": "0x7778ca77",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 117,
+         "address": 0,
+         "shown_a": "0x342f8",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 18,
+         "counter": "0x7778ca78",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 118,
+         "address": 0,
+         "shown_a": "0x24bbe",
+         "shown_b": "0x005"
+        },
+        {
+         "entry": 19,
+         "counter": "0x7778ca79",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 119,
+         "address": 0,
+         "shown_a": "0x09f5e",
+         "shown_b": "0x0c5"
+        },
+        {
+         "entry": 20,
+         "counter": "0x7778cae6",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 100,
+         "address": 0,
+         "shown_a": "0x1eae9",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 21,
+         "counter": "0x7778cae7",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 101,
+         "address": 0,
+         "shown_a": "0x2bd7a",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 22,
+         "counter": "0x7778cae8",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 102,
+         "address": 0,
+         "shown_a": "0x09ca0",
+         "shown_b": "0x005"
+        },
+        {
+         "entry": 23,
+         "counter": "0x7778cae9",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 103,
+         "address": 0,
+         "shown_a": "0x1df09",
+         "shown_b": "0x028"
+        },
+        {
+         "entry": 24,
+         "counter": "0x7778caea",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 104,
+         "address": 0,
+         "shown_a": "0x00e1e",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 25,
+         "counter": "0x7778caeb",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 105,
+         "address": 0,
+         "shown_a": "0x2c91a",
+         "shown_b": "0x002"
+        },
+        {
+         "entry": 26,
+         "counter": "0x7778caec",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 106,
+         "address": 0,
+         "shown_a": "0x27f33",
+         "shown_b": "0x00c"
+        },
+        {
+         "entry": 27,
+         "counter": "0x7778caed",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 107,
+         "address": 0,
+         "shown_a": "0x234bf",
+         "shown_b": "0x1be"
+        },
+        {
+         "entry": 28,
+         "counter": "0x7778caee",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 108,
+         "address": 0,
+         "shown_a": "0x1ce16",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 29,
+         "counter": "0x7778caef",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 109,
+         "address": 0,
+         "shown_a": "0x3a91f",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 30,
+         "counter": "0x7778caf0",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 110,
+         "address": 0,
+         "shown_a": "0x107b7",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 31,
+         "counter": "0x7778caf1",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 111,
+         "address": 0,
+         "shown_a": "0x1706a",
+         "shown_b": "0x101"
+        },
+        {
+         "entry": 32,
+         "counter": "0x7778caf2",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 112,
+         "address": 0,
+         "shown_a": "0x2556b",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 33,
+         "counter": "0x7778caf3",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 113,
+         "address": 0,
+         "shown_a": "0x1cfba",
+         "shown_b": "0x002"
+        },
+        {
+         "entry": 34,
+         "counter": "0x7778caf4",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 114,
+         "address": 0,
+         "shown_a": "0x0d8dd",
+         "shown_b": "0x00b"
+        },
+        {
+         "entry": 35,
+         "counter": "0x7778caf5",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 115,
+         "address": 0,
+         "shown_a": "0x343e2",
+         "shown_b": "0x09b"
+        },
+        {
+         "entry": 36,
+         "counter": "0x7778caf6",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 116,
+         "address": 0,
+         "shown_a": "0x0eb15",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 37,
+         "counter": "0x7778caf7",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 117,
+         "address": 0,
+         "shown_a": "0x3b453",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 38,
+         "counter": "0x7778caf8",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 118,
+         "address": 0,
+         "shown_a": "0x3a75b",
+         "shown_b": "0x002"
+        },
+        {
+         "entry": 39,
+         "counter": "0x7778caf9",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 119,
+         "address": 0,
+         "shown_a": "0x08a37",
+         "shown_b": "0x033"
+        },
+        {
+         "entry": 40,
+         "counter": "0x777a77e6",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 100,
+         "address": 0,
+         "shown_a": "0x0f87b",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 41,
+         "counter": "0x777a77e7",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 101,
+         "address": 0,
+         "shown_a": "0x0d7f9",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 42,
+         "counter": "0x777a77e8",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 102,
+         "address": 0,
+         "shown_a": "0x1f45b",
+         "shown_b": "0x004"
+        },
+        {
+         "entry": 43,
+         "counter": "0x777a77e9",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 103,
+         "address": 0,
+         "shown_a": "0x3dfcd",
+         "shown_b": "0x08f"
+        },
+        {
+         "entry": 44,
+         "counter": "0x777a77ea",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 104,
+         "address": 0,
+         "shown_a": "0x31b36",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 45,
+         "counter": "0x777a77eb",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 105,
+         "address": 0,
+         "shown_a": "0x11b31",
+         "shown_b": "0x002"
+        },
+        {
+         "entry": 46,
+         "counter": "0x777a77ec",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 106,
+         "address": 0,
+         "shown_a": "0x27393",
+         "shown_b": "0x00d"
+        },
+        {
+         "entry": 47,
+         "counter": "0x777a77ed",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 107,
+         "address": 0,
+         "shown_a": "0x257a3",
+         "shown_b": "0x164"
+        },
+        {
+         "entry": 48,
+         "counter": "0x777a77ee",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 108,
+         "address": 0,
+         "shown_a": "0x294d0",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 49,
+         "counter": "0x777a77ef",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 109,
+         "address": 0,
+         "shown_a": "0x13573",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 50,
+         "counter": "0x777a77f0",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 110,
+         "address": 0,
+         "shown_a": "0x28519",
+         "shown_b": "0x00f"
+        },
+        {
+         "entry": 51,
+         "counter": "0x777a77f1",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 111,
+         "address": 0,
+         "shown_a": "0x389fc",
+         "shown_b": "0x1c8"
+        },
+        {
+         "entry": 52,
+         "counter": "0x777a77f2",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 112,
+         "address": 0,
+         "shown_a": "0x1470a",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 53,
+         "counter": "0x777a77f3",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 113,
+         "address": 0,
+         "shown_a": "0x0fec1",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 54,
+         "counter": "0x777a77f4",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 114,
+         "address": 0,
+         "shown_a": "0x1156d",
+         "shown_b": "0x00f"
+        },
+        {
+         "entry": 55,
+         "counter": "0x777a77f5",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 115,
+         "address": 0,
+         "shown_a": "0x1572b",
+         "shown_b": "0x180"
+        },
+        {
+         "entry": 56,
+         "counter": "0x777a77f6",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 116,
+         "address": 0,
+         "shown_a": "0x047c4",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 57,
+         "counter": "0x777a77f7",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 117,
+         "address": 0,
+         "shown_a": "0x30e5d",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 58,
+         "counter": "0x777a77f8",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 118,
+         "address": 0,
+         "shown_a": "0x0e03b",
+         "shown_b": "0x00b"
+        },
+        {
+         "entry": 59,
+         "counter": "0x777a77f9",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 119,
+         "address": 0,
+         "shown_a": "0x2402c",
+         "shown_b": "0x18e"
+        },
+        {
+         "entry": 60,
+         "counter": "0x777a7866",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 100,
+         "address": 0,
+         "shown_a": "0x30735",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 61,
+         "counter": "0x777a7867",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 101,
+         "address": 0,
+         "shown_a": "0x2c6fb",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 62,
+         "counter": "0x777a7868",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 102,
+         "address": 0,
+         "shown_a": "0x20506",
+         "shown_b": "0x00d"
+        },
+        {
+         "entry": 63,
+         "counter": "0x777a7869",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 103,
+         "address": 0,
+         "shown_a": "0x341a6",
+         "shown_b": "0x12a"
+        }
+       ]
+      },
+      "counter": [
+       "0x7777f3e4",
+       "0x7850ef14"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "zero",
+      "content": "zero",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x795c4f30",
+       "0x7a354b28"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "one",
+      "content": "one",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x7b40aa25",
+       "0x7c19a58c"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [
+     "as loaded"
+    ],
+    "halves_whose_output_moved": {
+     "as loaded": {
+      "A": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       100,
+       101,
+       102,
+       103,
+       104,
+       105,
+       106,
+       107,
+       108,
+       109,
+       110,
+       111,
+       112,
+       113,
+       114,
+       115,
+       116,
+       117,
+       118,
+       119
+      ],
+      "B": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       100,
+       101,
+       102,
+       103,
+       104,
+       105,
+       106,
+       107,
+       108,
+       109,
+       110,
+       111,
+       112,
+       113,
+       114,
+       115,
+       116,
+       117,
+       118,
+       119
+      ]
+     },
+     "zero": {
+      "A": [],
+      "B": []
+     },
+     "one": {
+      "A": [],
+      "B": []
+     }
+    }
+   },
+   "bit_5_shown_after_reads": {
+    "as loaded": 43,
+    "zero": 43,
+    "one": 43
+   },
+   "decision": "go on"
   }
  ],
  "set_aside": [],
@@ -1086,6 +2086,6 @@
   "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
  },
  "state": "go on",
- "next_run": 1,
- "next_set": "bram_6_1"
+ "next_run": 2,
+ "next_set": "bram_6_2"
 }

@@ -6,8 +6,6 @@ import contextlib
 import hashlib
 import io
 import json
-import os
-import re
 import shutil
 import subprocess
 import sys
@@ -228,7 +226,11 @@ class Chains(unittest.TestCase):
         self.assertEqual(c["said_beforehand_and_whether_it_held"], {f"{name}: {self.GUESS}": held for name, held in zip(st.EDGE_NAMES, (True, False, False))})
         (e,) = c["parts"][2]["log"]
         self.assertEqual((sorted(e), e["half"], e["port_a"], e["port_b"], 0 < e["of_the_time_between_the_counter_s_two_readings"] < 1),
-                         (["counter", "entry", "half", "of_the_time_between_the_counter_s_two_readings", "port_a", "port_b", "shown_a", "shown_b"], 1, True, False, True))
+                         (["a_cell_of_theirs_lies_in_a_frame_after", "a_cell_of_theirs_lies_in_a_frame_read", "addresses_of_the_half_that_hold_what_port_a_showed", "counter", "entry", "half",
+                           "of_the_time_between_the_counter_s_two_readings", "port_a", "port_b", "shown_a", "shown_b", "the_first"], 1, True, False, True))
+        content = st.words_of(M.design(), "w3")                         # what it showed is a word of its own memory, whose cells lie in the frames that were read
+        self.assertEqual((e["addresses_of_the_half_that_hold_what_port_a_showed"], content[8 + e["the_first"][0]] == int(e["shown_a"], 16),
+                          e["a_cell_of_theirs_lies_in_a_frame_read"], e["a_cell_of_theirs_lies_in_a_frame_after"]), (1, True, True, False))
         self.assertEqual(c["outcome"], "; ".join(f"{name}: {n} output(s) of port A moved and 0 of port B" for name, n in zip(st.EDGE_NAMES, (0, 0, 1))))
         self.assertEqual((c["the_reads_left_the_memories_alone"], c["an_output_moved"], c["halves_whose_output_moved"]), (True, {"w3": {"runs": 1, "of": 3}}, {"w3": {"A": [1], "B": []}}))
         wrote = json.loads((at / "9e" / "last_read.json").read_text())
@@ -266,12 +268,18 @@ class Chains(unittest.TestCase):
         row, halves 2 and 3 in the next."""
         table, row = M.table_of(), M.ROWS[0][1]
         every = [int(e["far"], 16) for e in self.KNOWN["census"]["entries"]]
+        content = st.words_of(M.design(), "w3")
+        word = content[1 * M.WORDS + 2]                                 # the word of address 2 of half 1, and the frames its cells lie in
+        cells = {M.at(1 << 15 | 2 << 5 | bit)[0] for bit in range(M.WIDTH)}
+        self.assertEqual(([a for a in range(M.WORDS) if content[M.WORDS + a] == word], cells <= {row + 0x100 + f for f in range(6)}, [a for a in range(M.WORDS) if content[a] == word]),
+                         ([2], True, []))
+        shown = {"entry": 0, "counter": "0x00000028", "half": 1, "port_a": True, "port_b": False, "shown_a": f"{word:#07x}", "shown_b": "0x00000", "more": 1}
+        by_b = {"entry": 1, "counter": "0x00000030", "half": 1, "port_a": False, "port_b": True, "shown_a": f"{word:#07x}", "shown_b": "0x00001"}
 
         def closed(reads, a, b=()):
             run = {"dir": "run00", "part": "a part", "_reads": reads, "first": "f", "last": "l",
                    "memory": {"states": [{"counter": ["0x00000010", "0x00000030"],
-                                          "outputs": {"events": len(a) + len(b), "logged": 1, "moved_a": list(a), "moved_b": list(b),
-                                                      "log": [{"entry": 0, "counter": "0x00000028", "half": 1, "port_a": True, "port_b": False, "shown_a": "0x00001", "shown_b": "0x00000", "more": 1}]}}]}}
+                                          "outputs": {"events": len(a) + len(b), "logged": 2, "moved_a": list(a), "moved_b": list(b), "log": [shown, by_b]}}]}}
             c = C.close_9e([run], table, self.KNOWN)
             (p,), (said,) = c["parts"], c["said_beforehand_and_whether_it_held"].items()
             self.assertEqual((said[0], c["problems"], "_holds" in p), (f"a part: {self.GUESS}", [], False))
@@ -280,6 +288,7 @@ class Chains(unittest.TestCase):
                     [int(f, 16) - row for f in p["frames_after_the_last_frame_of_a_read_that_were_not_read"]]), p
 
         before = [(row + 0x86, 1)]                                      # the last frame of a column without memories; the next column has those of halves 0 and 1
+        lies = set()
         for reads, a, b, want in (
                 (before, [0, 1], [1], (True, [], [0, 1], [], [], [], [0x100])),          # their outputs moved, and no other: as the guess says
                 (before, [0, 1], [], (True, [], [0, 1], [], [], [], [0x100])),           # port B's need not
@@ -298,10 +307,18 @@ class Chains(unittest.TestCase):
                 ([(row + 0x100, 3), (row + 0x103, 3), (row + 0x106, 1)], [0, 1], [], (False, [0, 1], [2, 3], [], [], [2, 3], [0x180]))):
             got, p = closed(reads, a, b)
             self.assertEqual(got, want, (reads, a, b))
+            e, other = p["log"]                                         # of the word port A showed: where it is in its memory, and whether its cells lie in a frame read or after
+            read = {far + j for far, n in reads for j in range(n)}
+            self.assertEqual((e["addresses_of_the_half_that_hold_what_port_a_showed"], e["the_first"], e["a_cell_of_theirs_lies_in_a_frame_read"], e["a_cell_of_theirs_lies_in_a_frame_after"]),
+                             (1, [2], bool(cells & read), bool(cells & {row + x for x in want[6]})), reads)
+            lies.add((e["a_cell_of_theirs_lies_in_a_frame_read"], e["a_cell_of_theirs_lies_in_a_frame_after"]))
+            self.assertEqual(other, dict(by_b, of_the_time_between_the_counter_s_two_readings=1.0), "of what port B showed nothing more is asked")
+        self.assertTrue({(False, True), (True, False), (False, False)} <= lies, lies)
         self.assertEqual((p["run"], p["part"], p["reads"], p["frames"], p["first"], p["last"], p["events"], p["logged"], p["halves_whose_output_moved"]),
-                         ("run00", "a part", 3, 7, "f", "l", 2, 1, {"A": [0, 1], "B": []}))
-        self.assertEqual(p["log"], [{"entry": 0, "counter": "0x00000028", "half": 1, "port_a": True, "port_b": False, "shown_a": "0x00001", "shown_b": "0x00000",
-                                     "of_the_time_between_the_counter_s_two_readings": 0.75}])
+                         ("run00", "a part", 3, 7, "f", "l", 2, 2, {"A": [0, 1], "B": []}))
+        self.assertEqual(p["log"][0], {"entry": 0, "counter": "0x00000028", "half": 1, "port_a": True, "port_b": False, "shown_a": f"{word:#07x}", "shown_b": "0x00000",
+                                       "of_the_time_between_the_counter_s_two_readings": 0.75, "addresses_of_the_half_that_hold_what_port_a_showed": 1, "the_first": [2],
+                                       "a_cell_of_theirs_lies_in_a_frame_read": True, "a_cell_of_theirs_lies_in_a_frame_after": False})
         got, p = closed([(every[-1], 1)], [], [])                       # the census has no address after its last: nothing is said to follow it
         self.assertEqual((got[0], got[6], p["frames_after_the_last_frame_of_a_read_that_were_not_read"]), (True, [], []))
         two = C.close_9e([dict(r, dir=d, part=n) for d, n, r in (("run00", "one", {"_reads": before, "first": "", "last": "", "memory": {"states": [{"counter": ["0x0", "0x8"], "outputs":
@@ -564,6 +581,12 @@ class Chains(unittest.TestCase):
                     mock.patch.object(sys, "argv", ["bramb_chain.py", st.NAME[step]]), contextlib.redirect_stdout(out):
                 rc = C.main()
             self.assertEqual((rc, out.getvalue().strip().splitlines()[-1]), (0, f"{n} run(s) stored of {n}; the chain: complete"), st.NAME[step])
+        for go, said in (((), (0, "0 run(s) stored of 3; the chain: go on")), (("--go",), (1, "HELD: no run of step 9e: 6 is not in a git repository"))):   # the seventh, of which nothing is stored
+            out = io.StringIO()
+            with mock.patch.dict(C.DIRS, self.dirs(at)), mock.patch.object(C, "known_of_the_device", lambda committed=None: self.KNOWN), mock.patch.object(C, "board_runner", no_board), \
+                    mock.patch.object(sys, "argv", ["bramb_chain.py", "9e", *go]), contextlib.redirect_stdout(out):
+                rc = C.main()
+            self.assertEqual((rc, out.getvalue().strip().splitlines()[-1], (at / "9e").exists()), (*said, False), go)
         out = io.StringIO()                                             # and no run is made over steps that git cannot be asked of
         with mock.patch.dict(C.DIRS, self.dirs(at)), mock.patch.object(C, "known_of_the_device", lambda committed=None: self.KNOWN), mock.patch.object(C, "board_runner", no_board), \
                 mock.patch.object(sys, "argv", ["bramb_chain.py", "8", "--go"]), contextlib.redirect_stdout(out):
@@ -748,26 +771,6 @@ class Chains(unittest.TestCase):
         self.assertEqual(C.close_6(fewer, self.KNOWN), {"problems": [f"under {m} 69 addresses were read; block type 1 has 70 in the census" for m in ("as loaded", "zero", "one")]})
 
     # ------------------------------------------------------------------------------------------ the program at the prompt
-    def test_looking_writes_nothing_and_touches_no_board(self) -> None:
-        """Over what is stored of the steps, whatever that is today: looking says where each chain stands, counts the
-        runs that are there, and leaves every file as it is."""
-        M.prepared()
-        def held() -> dict:
-            return {str(p): (p.read_bytes() if p.is_file() else None) for d in C.DIRS.values() if d.exists() for p in sorted(d.rglob("*"))}
-        was = held()
-        env = dict(os.environ, SELFMAP_NO_BOARD="1")
-        for step in C.ORDER:
-            r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramb_chain.py"), st.NAME[step]], capture_output=True, text=True, env=env)
-            last = (r.stdout.strip().splitlines() or [""])[-1]
-            m = re.fullmatch(r"(\d+) run\(s\) stored of (\d+|None); the chain: (go on|complete|waits|halted)", last)
-            self.assertTrue(m, last + r.stderr[-300:])
-            there = len([p for p in C.DIRS[step].glob("run[0-9][0-9]") if p.is_dir()]) if C.DIRS[step].exists() else 0
-            self.assertEqual((int(m[1]), r.returncode), (there, 0 if m[3] in ("complete", "go on") else 1), last)
-            self.assertNotEqual(m[3], "halted", f"no chain of these halted: {last}")
-            if step == 6:
-                self.assertEqual(m[2], "3")
-        self.assertEqual(held(), was)
-
     def test_no_run_of_a_step_is_begun_where_the_step_before_does_not_stand(self) -> None:
         """Asked to go with nothing stored of the step before: held, in one line, and neither a board nor a file touched.
         Over directories of its own, not the stored ones — there a chain asked to go would go."""

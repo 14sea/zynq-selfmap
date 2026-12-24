@@ -204,7 +204,7 @@ it takes no anomaly budget and stops at the first anomaly.
 | S3 | Flip-flop state through GCAPTURE | no | flip-flop bit table (closed-book); optional — *Status: done in five steps, graded, and closed by the owner on 2026-12-04; the capture is made by `CAPTUREE2` in the design, not by GCAPTURE; no measured place differs, and the rule is wrong at 700 sites that were not measured* |
 | S4 | LUT-level read-modify-write with read-after-write, **writing only bits that S2 located** | yes | the first configuration write; confirms the located bits are LUT content — *Status: done, 2026-12-05 to 2026-12-14, and closed (`docs/s4_plan.md`, section 77); a device takes whole frames, so only located bits are changed and every other bit of a frame is sent as it was read a moment before* |
 | S5 | Ordinary LUTs (SLICEL): known INIT values with locked pins in our design, searched for in readback; then pin-connectivity probing | yes | bit table for SLICEL LUTs (half-open); a connectivity graph — *Status: done in six steps on the board, 2026-12-16 to 2026-12-21, graded, and closed by the owner on 2026-12-21 (`docs/s5_plan.md`, section 27); nothing that was measured differs from the database; the rule's places at sites that were not measured are held to it in S6; the graph is that of the project's own probe design, held to the design's nets* |
-| BRAM | *(a row added by a note of 2026-12-21; the scope, section 2, has "Block RAM last", and this table had no row for it. The stages are not numbered again: it comes after S5 and before S6.)* Block RAM: a probe design writes known contents into its block RAMs; read back; whether the reading leaves the memory as it was, and where the contents land | no (only user logic writes); a write to a located cell would be a proposal of its own | bit table for block RAM (half-open) — *Status: plan agreed by the owner on 2026-12-21 (`docs/bram_plan.md`); the reading part, BRAM.0 to BRAM.4, done on the board by 2026-12-23 (sections 11 to 21 there): a place for every cell of the design, confirmed on the device, not graded; the two halves of a site, other widths and the write side not begun (section 22)* |
+| BRAM | *(a row added by a note of 2026-12-21; the scope, section 2, has "Block RAM last", and this table had no row for it. The stages are not numbered again: it comes after S5 and before S6.)* Block RAM: a probe design writes known contents into its block RAMs; read back; whether the reading leaves the memory as it was, and where the contents land | no (only user logic writes); a write to a located cell would be a proposal of its own | bit table for block RAM (half-open) — *Status: plan agreed by the owner on 2026-12-21 (`docs/bram_plan.md`); the reading part, BRAM.0 to BRAM.4, done on the board by 2026-12-23 (sections 11 to 21 there): a place for every cell of the design, confirmed on the device, not graded; the two halves of a site and the other widths of a port, BRAM.5 to BRAM.10, done on the board on 2026-12-24 (sections 23 to 28 there): 24 runs, a place for every cell of the 120 halves of the second design, not graded; the grader and the write side not begun* |
 | S6 | Grading against prjxray-db; the report | no | a list of differences |
 
 S1–S3 never write configuration memory. They are finished and reviewed before S4 is decided.
@@ -290,6 +290,10 @@ The count is made again in S6.
   *Status (2026-12-23):* in block type 1 the same map held at each of the 12,728 reads of BRAM.1 to BRAM.4:
   11,868 said and shown, 860 said not and not shown (`docs/bram_plan.md`, sections 18 to 21). On the side that
   raises no bit there were all-zero frames only.
+  *Status (2026-12-24):* and at each of the 8,944 reads of BRAM.6 to BRAM.10: 7,718 said and shown, 1,226 said not
+  and not shown. The side that raises no bit has frames with cells in it now: with words the host wrote so that a
+  frame's check is what its content gives, bit 5 followed none of 258 reads, and with one cell more in some frames
+  it followed the 64 reads that deliver them, as said beforehand (BRAM.10; section 28 there).
 - From S4 on configuration memory is written, and only at LUT bits that the project located
   itself and that belong to the probe circuit.
   *Status (2026-12-21):* the owner widened this to the content cells of a block RAM that the project located itself
@@ -327,8 +331,11 @@ To be settled from documents or on the board:
 5. **Must the design be stopped for readback?** Attia and Betz say UltraScale does not support
    readback with clocks running; zynq-psmap's non-perturbation result covers only its few
    frames.
-   *Status:* for LUT RAM that is not being written at that moment, no (S2.2). Not shown: a RAM
-   written while it is read, block RAM. Flip-flop state was read after a capture (S3).
+   *Status:* for LUT RAM that is not being written at that moment, no (S2.2). For block RAM the
+   reading leaves every cell as it was, but not the design: outputs of memories move while their
+   frames are read, and a design that reads its memories meanwhile is given wrong words (173 in
+   BRAM.4, 81 in BRAM.9s; `docs/bram_plan.md`, sections 21 and 28). Not shown: a RAM written
+   while it is read. Flip-flop state was read after a capture (S3).
 6. **Does GCAPTURE work through PCAP, and does it disturb the design?** Never used by us;
    zynq-xpart established only that GRESTORE disturbs a running design.
    *Status:* not asked. S3 made its captures by `CAPTUREE2` in the design, not by GCAPTURE

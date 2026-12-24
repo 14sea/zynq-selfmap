@@ -341,9 +341,11 @@ def close_9(runs: list[dict], table, known: dict) -> dict:
 def close_9e(runs: list[dict], table, known: dict) -> dict:
     """Whether an output moves because a read goes on into the frame after its last (section 30). Part by part: the
     halves with a cell in a frame that was read; the halves with none there and one in a frame that follows the last
-    frame of a read, in the census's order, and was not read itself; and the halves whose output moved. What was said
-    beforehand is the one guess, of each part, and halts nothing."""
-    of_half = frames_by_half(known, table)
+    frame of a read, in the census's order, and was not read itself; and the halves whose output moved. Of a word
+    port A showed the log says, as that of step 9, which addresses of the half hold it, and whether a cell of theirs
+    lies in a frame read or in such a frame after. What was said beforehand is the one guess, of each part, and
+    halts nothing."""
+    content, of_half = st.words_of(known, st.PARTS), frames_by_half(known, table)
     order = [int(e["far"], 16) for e in known["census"]["entries"]]
     after = dict(zip(order, order[1:]))
     parts = []
@@ -359,6 +361,11 @@ def close_9e(runs: list[dict], table, known: dict) -> dict:
         span = (then - before) & M32
         log = [dict({k: e[k] for k in ("entry", "counter", "half", "port_a", "port_b", "shown_a", "shown_b")},
                     of_the_time_between_the_counter_s_two_readings=round(((int(e["counter"], 16) - before) & M32) / span, 4)) for e in o["log"]]
+        for item in log:                                    # of a word port A showed: where in its memory it is, and in which frames those cells lie
+            if item["port_a"]:
+                at, lie = holders(known, table, content, item["half"], int(item["shown_a"], 16))
+                item.update(addresses_of_the_half_that_hold_what_port_a_showed=len(at), the_first=at[:LISTED], a_cell_of_theirs_lies_in_a_frame_read=bool(lie & read),
+                            a_cell_of_theirs_lies_in_a_frame_after=bool(lie & beyond))
         parts.append({"run": r["dir"], "part": r["part"], "reads": len(r["_reads"]), "frames": len(read), "first": r["first"], "last": r["last"],
                       "frames_after_the_last_frame_of_a_read_that_were_not_read": [f"{far:#010x}" for far in sorted(beyond)],
                       "halves_with_a_cell_in_a_frame_read": sorted(there), "halves_with_a_cell_in_a_frame_after_and_in_none_read": sorted(next_to),
@@ -610,7 +617,8 @@ def product(step: int, a: dict, known: dict) -> tuple[dict, bytes | None]:
         return {**head, "what": "the content and the states of step 9, the reads of a state those of a part of step 9 without the read that ends with the last "
                                 "frame of a column, or that read alone (docs/bram_plan.md, section 30): which halves' outputs moved, by port, beside the halves "
                                 "with a cell in a frame that was read and those with a cell in a frame that follows the last frame of a read and was not read "
-                                "itself (the frame after is the one the census has next), and what the design's log holds of each event. "
+                                "itself (the frame after is the one the census has next), and what the design's log holds of each event — for a word port A "
+                                "showed, the addresses of that half that hold it and whether a cell of theirs lies in a frame read or in such a frame after. "
                                 "`said_beforehand_and_whether_it_held`: one guess, said of each part; it halts nothing.", **plain}, None
     return {**head, "what": "words the host wrote over a content of zero so that every frame with cells has the check its content gives by the map of S5 "
                             "(q.json beside this), those words with a cell more in some frames, and zero: after how many reads bit 5 of the status showed, "

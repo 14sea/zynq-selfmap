@@ -2919,6 +2919,34 @@ class StoredBoardResults(unittest.TestCase):
         self.assertGreater(seen["md.l"], 700)
         self.assertGreaterEqual(headers, 145)
 
+    def test_looking_at_the_chains_of_bram_b_writes_nothing_and_touches_no_board(self) -> None:
+        """Over what is stored of the steps of bram_b, whatever that is today: looking (`bramb_chain.py STEP`) says where
+        each chain stands, counts the runs that are there, and leaves every file as it is. Each look takes every run
+        of the steps before again from its raw words, which is why this stands here and not with the tests of the
+        chains (docs/bram_plan.md, section 32): no mutant has this file for its nearest."""
+        import os, re, subprocess
+        import bramb_chain as C
+        import bramb_states as st
+        if str(ROOT / "tests") not in sys.path:
+            sys.path.insert(0, str(ROOT / "tests"))
+        import bramb_made_up
+        bramb_made_up.prepared()                                        # the sets as the build writes them: a look holds the sets kept with the runs to them
+        def held() -> dict:
+            return {str(p): (p.read_bytes() if p.is_file() else None) for d in C.DIRS.values() if d.exists() for p in sorted(d.rglob("*"))}
+        was = held()
+        env = dict(os.environ, SELFMAP_NO_BOARD="1")
+        for step in C.ORDER:
+            r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramb_chain.py"), st.NAME[step]], capture_output=True, text=True, env=env)
+            last = (r.stdout.strip().splitlines() or [""])[-1]
+            m = re.fullmatch(r"(\d+) run\(s\) stored of (\d+|None); the chain: (go on|complete|waits|halted)", last)
+            self.assertTrue(m, last + r.stderr[-300:])
+            there = len([p for p in C.DIRS[step].glob("run[0-9][0-9]") if p.is_dir()]) if C.DIRS[step].exists() else 0
+            self.assertEqual((int(m[1]), r.returncode), (there, 0 if m[3] in ("complete", "go on") else 1), last)
+            self.assertNotEqual(m[3], "halted", f"no chain of these halted: {last}")
+            if step == 6:
+                self.assertEqual(m[2], "3")
+        self.assertEqual(held(), was)
+
     def test_a_stored_result_with_one_word_changed_does_not_pass(self) -> None:
         for judge, run, expected, _ in RUNS:
             with self.subTest(run=run):

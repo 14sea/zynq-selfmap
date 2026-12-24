@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, and its host side, built: section 31**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, and a review of that: section 32**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -1823,3 +1823,74 @@ The tests of the plans and of the sets have the seventh in them. The two program
 again for the same fault; 38 are new, 18 of the plan and 20 of the chain. None is stale. They are judged by the tool
 before the board, with all of the batch of BRAM.5 (the programs of `bram_b`, whose test files are changed) and the
 21 of `host/status_seen.py` (section 28): what the tool says is set down below.
+
+## 32. A review of the host side of BRAM.9e, and a run of the mutant tool that was stopped (2026-12-24)
+
+A review from outside, of `867ebf7` and the working tree as it then was (the host side of section 31 before its
+commit), given by the owner while the mutant tool ran on `2845219`. Each point was held to the source. **The owner,
+2026-12-24**: as proposed below.
+
+### 1. (high) One test made every mutant of the chain slow — so; and my estimate was wrong
+
+`tests/test_bramb_chain.py` had a test that asks the chain's command of every step where it stands, over what is
+stored. Each such look takes every run of the steps before again from its raw words: 3 + 15 + 18 + 21 + 22 + 24 + 24
+= 127 runs judged for the seven steps. Before the 24 runs of section 28 were stored that was seconds; since then it
+is most of the file's time, and the mutant tool runs the whole file for each mutant of the chain.
+
+I had said about two hours for the batch (section 30), by the batches made before those runs were stored. After 72
+minutes 215 of 341 were judged — all those of the plan, the judge, the decoding, the words and `host/status_seen.py`
+— and of the 98 of the chain nine; one had then been 15 minutes in work.
+
+- **The test is moved, whole, to `tests/test_board_evidence.py`** — all seven steps, as it was. That file is the
+  nearest of no mutant (it judges every stored run again and is near to nothing), and no mutant of `bram_b` in the
+  tool's records was killed by this test alone. The review's other way, to look at the first and the last step only,
+  is not taken: a step in between that halted would show in the last as "waits", and the test would pass.
+- `tests/test_bramb_chain.py` alone now: 35 tests in 66 s. `tests/test_board_evidence.py`: 53 tests in 350 s.
+- `tests/test_bram_chain.py` has the same test over the runs of BRAM.1 to BRAM.4. It is left as it is: no mutant of
+  `bram_a` is due now, and moving it would make them due. It is to be moved when they next are.
+
+### 2. (medium) What port A showed was not looked up in step 9e — so; mended
+
+The closing of step 9 says of a word port A showed which addresses of the half hold it and whether a cell of theirs
+lies in a frame that was read. The closing of step 9e had the word and no more. It says both now, and besides
+**whether a cell of theirs lies in a frame after the last frame of a read** — which is the question of the step.
+
+What is stored answers it already for the first run of BRAM.9 (worked out from `outputs.json` and the table of
+BRAM.7, in no program): all twenty events of port A there showed the word of address 6 of their half, and the cells
+of that address lie in one frame, `0x00800100` — the frame after the last one read. The cells of addresses 0 to 7 of
+those halves lie there. So the run that gave the guess gave more than the moment of the events: what the outputs
+came to show is content of the frame the read went on into. The three runs of BRAM.9e are still what tests it.
+
+### 3. (low) Two small things
+
+- A file that is not there is said to be "not there as a directory" by `committed()`: so, and left. Where the review
+  points — the words of step 10 before its first run — it cannot be reached (a chain whose words are not written
+  waits before it asks), and a test holds what it says.
+- The test of looking where there is no repository has step 9e in it now: a look says "0 run(s) stored of 3; the
+  chain: go on", and no run is sent.
+
+### 4. (low) Documents not in step — so; mended
+
+`proposal.md`: the row of the stage in section 7, the note on bit 5 in section 10, and question 5 of section 11,
+which still had block RAM as not shown. `docs/roadmap.md`: the row of the suite in one process, which had not the run
+on `60ef7b1`. `README.md`: the count of tests was right in `2845219`; its entry for this plan names sections 29 to 32.
+
+### The run of the tool that was stopped
+
+Begun 16:28Z on `2845219`, stopped by SIGTERM at 17:41Z when point 2 was accepted — it changes
+`host/bramb_chain.py`, so every mutant of the chain was due again whatever this run said. The tool judged those in
+work, said the rest not run, and held its copies to what they were (`evidence/host_checks/
+mutants_2026-12-24_bram_9e_stopped.txt`): **341 taken, 223 killed by their nearest tests, none survived, 118 not
+run.** Killed: the 21 of `host/status_seen.py`; of `bram_b` the 74 of the plan that were there before section 31, 35
+of the decoding, 34 of the judge, 19 of the words, 21 of the generator, 4 of the staging; and 15 of the chain. Not
+run: 83 of the chain, the 18 new ones of the plan, 10 of the prediction, 7 of the run script.
+
+What stands of it: the mutants whose program and whose nearest test file are today what they were then — the plan's
+74, the judge's, the decoding's, 17 of the words', the generator's, the staging's, and the 21 of
+`host/status_seen.py`: 206. Due on the tree as it is now: all of the chain (104 with the six new ones of point 2),
+the two of the words whose nearest file is the chain's, the 7 of the run script, the 10 of the prediction and the 18
+new ones of the plan — **141**, set down below when the tool has judged them.
+
+### In numbers
+
+2,865 tests (one moved, none added). 5,837 mutants in the list: six more, of the lookup of point 2; none stale.

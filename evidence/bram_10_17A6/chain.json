@@ -1,0 +1,164 @@
+{
+ "step": "bram_10",
+ "runs_planned": 2,
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_10_0",
+   "kind": "run 0 of BRAM.10",
+   "problems": [],
+   "result_sha256": "b35eea0a5a1773f17265f48cc80892edbd1202808bac6ef4c01acb38e950d14f",
+   "judge": "PASS",
+   "states": [
+    "q",
+    "q, a cell more",
+    "zero"
+   ],
+   "part": null,
+   "reads": 129,
+   "frames": 1152,
+   "first": "0x00800100",
+   "last": "0x0080027f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "q",
+      "content": "zero",
+      "in_use": false,
+      "words_written": 768,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 1,
+       "moved_a": [
+        104
+       ],
+       "moved_b": [],
+       "logged": 1,
+       "log": [
+        {
+         "entry": 0,
+         "counter": "0x94639f6a",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 104,
+         "address": 0,
+         "shown_a": "0x00000",
+         "shown_b": "0x000"
+        }
+       ]
+      },
+      "counter": [
+       "0x93bdff47",
+       "0x9496d82e"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "q, a cell more",
+      "content": "zero",
+      "in_use": false,
+      "words_written": 832,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x95baf825",
+       "0x9693e427"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     },
+     {
+      "name": "zero",
+      "content": "zero",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x979f45c6",
+       "0x98785ddc"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [
+     "q"
+    ],
+    "halves_whose_output_moved": {
+     "q": {
+      "A": [
+       104
+      ],
+      "B": []
+     },
+     "q, a cell more": {
+      "A": [],
+      "B": []
+     },
+     "zero": {
+      "A": [],
+      "B": []
+     }
+    }
+   },
+   "bit_5_shown_after_reads": {
+    "q": 0,
+    "q, a cell more": 32,
+    "zero": 129
+   },
+   "decision": "go on"
+  }
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_sha256": "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3",
+  "image_from": "kept with the runs",
+  "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
+ },
+ "state": "go on",
+ "next_run": 1,
+ "next_set": "bram_10_1"
+}

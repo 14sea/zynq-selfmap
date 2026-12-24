@@ -1364,13 +1364,14 @@ program that finds the cells reads it.
 - One of `test_mutants_tool.py`: a line added to `host/s1a_run.py` held the text an older mutant is found by, so that
   text stood twice. The added line is written otherwise; the older line is as it was.
 
-What the suite gives after these is set down below, when it has run.
+After these (`1107207`): the suite in eight copies passed in all 96 test files, 2,849 tests; and **the one run of the
+whole suite in one process passed: 2,849 tests** (2 skipped), 2 h 42 min. No program has changed since.
 
 ### The mutants
 
 269 are added, numbers 5,509 to 5,777 of the list: 25 of the design's generator and its staging, and 244 of the host
 side — the states and lists 74, the judge 34, the decoding 35, the words 19, the chains 65, the prediction 10, the
-sets of the run script 7. **The tool has judged none of them.** A screen of mine, each against its nearest test files
+sets of the run script 7. Before the tool had them, a screen of mine, each against its nearest test files
 in a copy: three lived at first. One was no mutant — the parameter it changed did nothing, so the line is written
 without it and another mutant stands there; two showed tests that did not reach (which of two pairs of cells is
 taken first; an output of port B that moves alone), and those tests are mended. After that each of the 269 fails its
@@ -1379,10 +1380,14 @@ nearest tests. A screen of mine is not the tool's verdict.
 `host/stage_designs.py` had one older line changed for `bram_b` (the list of what is staged), so its 13 older mutants
 are to be judged again with the new ones: 282 for the tool.
 
+**Judged by the tool (2026-12-24, on this machine, eight at a time, the owner's word): 282 of 282 killed, none
+survived**, every one by its nearest tests alone; the eight copies were what they had been when made and the nearest
+tests pass in each. Run on `1107207` after the one run of the suite had passed, 2 h 11 min. The record is
+`evidence/host_checks/mutants_2026-12-24_bram_5.txt`.
+
 ### What waits for the owner
 
 - **A word for the card**: `bram_b.bit` copied to it in a reader, and, read only, the five result files of November
   (item 5 of the list).
 - **A word for BRAM.6's first run**, which is made alone, committed and read; and how the steps after it go on.
-- **The mutants**: where and when the tool judges them.
 - **The push** of what is committed here.

@@ -150,6 +150,242 @@
     "zero": 129
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run01",
+   "set": "bram_10_1",
+   "kind": "run 1 of BRAM.10",
+   "problems": [],
+   "result_sha256": "f6acc5cab67606de104cb7ba1a87fb5794bfc4ec1bc458bd1eba69f8058ad5f3",
+   "judge": "PASS",
+   "states": [
+    "q",
+    "q, a cell more",
+    "zero"
+   ],
+   "part": null,
+   "reads": 129,
+   "frames": 1152,
+   "first": "0x00c00100",
+   "last": "0x00c0027f",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "q",
+      "content": "zero",
+      "in_use": false,
+      "words_written": 768,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 6,
+       "moved_a": [
+        4,
+        44,
+        84
+       ],
+       "moved_b": [],
+       "logged": 6,
+       "log": [
+        {
+         "entry": 0,
+         "counter": "0x93722f06",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 4,
+         "address": 0,
+         "shown_a": "0x00000",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 1,
+         "counter": "0x9395c606",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 4,
+         "address": 0,
+         "shown_a": "0x00000",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 2,
+         "counter": "0x93a9e42e",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 44,
+         "address": 0,
+         "shown_a": "0x00000",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 3,
+         "counter": "0x93f5ebd6",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 84,
+         "address": 0,
+         "shown_a": "0x00000",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 4,
+         "counter": "0x940377d6",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 84,
+         "address": 0,
+         "shown_a": "0x00000",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 5,
+         "counter": "0x9412b656",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 84,
+         "address": 0,
+         "shown_a": "0x00000",
+         "shown_b": "0x000"
+        }
+       ]
+      },
+      "counter": [
+       "0x93512a8a",
+       "0x942b1a72"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "q, a cell more",
+      "content": "zero",
+      "in_use": false,
+      "words_written": 832,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 2,
+       "moved_a": [
+        84
+       ],
+       "moved_b": [],
+       "logged": 2,
+       "log": [
+        {
+         "entry": 0,
+         "counter": "0x9612acd6",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 84,
+         "address": 0,
+         "shown_a": "0x00000",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 1,
+         "counter": "0x96203856",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 84,
+         "address": 0,
+         "shown_a": "0x00000",
+         "shown_b": "0x000"
+        }
+       ]
+      },
+      "counter": [
+       "0x954f5c91",
+       "0x96295d9b"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     },
+     {
+      "name": "zero",
+      "content": "zero",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x9734c195",
+       "0x980eef44"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [
+     "q",
+     "q, a cell more"
+    ],
+    "halves_whose_output_moved": {
+     "q": {
+      "A": [
+       4,
+       44,
+       84
+      ],
+      "B": []
+     },
+     "q, a cell more": {
+      "A": [
+       84
+      ],
+      "B": []
+     },
+     "zero": {
+      "A": [],
+      "B": []
+     }
+    }
+   },
+   "bit_5_shown_after_reads": {
+    "q": 0,
+    "q, a cell more": 32,
+    "zero": 129
+   },
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -158,7 +394,119 @@
   "image_from": "kept with the runs",
   "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
  },
- "state": "go on",
- "next_run": 1,
- "next_set": "bram_10_1"
+ "closing": {
+  "problems": [],
+  "outcome": "q: bit 5 after 0 of 258 reads, as the map says; q, a cell more: bit 5 after 64 of 258 reads, as the map says; zero: bit 5 after 258 of 258 reads, as the map says",
+  "states": {
+   "q": {
+    "words_written": 768,
+    "reads": 258,
+    "bit_5_shown_after": 0,
+    "the_map_says_it_shows_after": 0,
+    "reads_the_map_does_not_say_of": 0,
+    "reads_not_as_the_map_says": 0,
+    "the_first": [],
+    "as_the_map_says": true,
+    "frames_with_cells_whose_check_is_what_their_content_gives": 768,
+    "frames_with_cells": 768,
+    "frames_held_to_the_table": {
+     "content": "q",
+     "cells": 2211840,
+     "as_the_table_says": 2211840,
+     "wrong": 0,
+     "not_read": 0,
+     "wrong_first": [],
+     "not_read_first": [],
+     "holds": true
+    }
+   },
+   "q, a cell more": {
+    "words_written": 832,
+    "reads": 258,
+    "bit_5_shown_after": 64,
+    "the_map_says_it_shows_after": 64,
+    "reads_the_map_does_not_say_of": 0,
+    "reads_not_as_the_map_says": 0,
+    "the_first": [],
+    "as_the_map_says": true,
+    "frames_with_cells_whose_check_is_what_their_content_gives": 704,
+    "frames_with_cells": 768,
+    "frames_held_to_the_table": {
+     "content": "q, a cell more",
+     "cells": 2211840,
+     "as_the_table_says": 2211840,
+     "wrong": 0,
+     "not_read": 0,
+     "wrong_first": [],
+     "not_read_first": [],
+     "holds": true
+    }
+   },
+   "zero": {
+    "words_written": 0,
+    "reads": 258,
+    "bit_5_shown_after": 258,
+    "the_map_says_it_shows_after": 258,
+    "reads_the_map_does_not_say_of": 0,
+    "reads_not_as_the_map_says": 0,
+    "the_first": [],
+    "as_the_map_says": true,
+    "frames_with_cells_whose_check_is_what_their_content_gives": 0,
+    "frames_with_cells": 768,
+    "frames_held_to_the_table": {
+     "content": "zero",
+     "cells": 2211840,
+     "as_the_table_says": 2211840,
+     "wrong": 0,
+     "not_read": 0,
+     "wrong_first": [],
+     "not_read_first": [],
+     "holds": true
+    }
+   }
+  },
+  "the_map_holds_on_this_side": true,
+  "bit_5_shown_after_reads": {
+   "q": 0,
+   "q, a cell more": 64,
+   "zero": 258
+  },
+  "the_reads_left_the_memories_alone": true,
+  "an_output_moved": {
+   "q": {
+    "runs": 2,
+    "of": 2
+   },
+   "q, a cell more": {
+    "runs": 1,
+    "of": 2
+   },
+   "zero": {
+    "runs": 0,
+    "of": 2
+   }
+  },
+  "halves_whose_output_moved": {
+   "q": {
+    "A": [
+     4,
+     44,
+     84,
+     104
+    ],
+    "B": []
+   },
+   "q, a cell more": {
+    "A": [
+     84
+    ],
+    "B": []
+   },
+   "zero": {
+    "A": [],
+    "B": []
+   }
+  }
+ },
+ "state": "complete"
 }

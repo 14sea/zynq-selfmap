@@ -1,0 +1,140 @@
+{
+ "schema": "bram_10_bit_5",
+ "schema_version": 1,
+ "label": "half-open",
+ "design": "bram_b",
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_10_0",
+   "states": [
+    "q",
+    "q, a cell more",
+    "zero"
+   ],
+   "result_sha256": "b35eea0a5a1773f17265f48cc80892edbd1202808bac6ef4c01acb38e950d14f"
+  },
+  {
+   "dir": "run01",
+   "set": "bram_10_1",
+   "states": [
+    "q",
+    "q, a cell more",
+    "zero"
+   ],
+   "result_sha256": "f6acc5cab67606de104cb7ba1a87fb5794bfc4ec1bc458bd1eba69f8058ad5f3"
+  }
+ ],
+ "outcome": "q: bit 5 after 0 of 258 reads, as the map says; q, a cell more: bit 5 after 64 of 258 reads, as the map says; zero: bit 5 after 258 of 258 reads, as the map says",
+ "the_reads_left_the_memories_alone": true,
+ "an_output_moved": {
+  "q": {
+   "runs": 2,
+   "of": 2
+  },
+  "q, a cell more": {
+   "runs": 1,
+   "of": 2
+  },
+  "zero": {
+   "runs": 0,
+   "of": 2
+  }
+ },
+ "halves_whose_output_moved": {
+  "q": {
+   "A": [
+    4,
+    44,
+    84,
+    104
+   ],
+   "B": []
+  },
+  "q, a cell more": {
+   "A": [
+    84
+   ],
+   "B": []
+  },
+  "zero": {
+   "A": [],
+   "B": []
+  }
+ },
+ "bit_5_shown_after_reads": {
+  "q": 0,
+  "q, a cell more": 64,
+  "zero": 258
+ },
+ "what": "words the host wrote over a content of zero so that every frame with cells has the check its content gives by the map of S5 (q.json beside this), those words with a cell more in some frames, and zero: after how many reads bit 5 of the status showed, state by state, beside what the map said of every read before the runs.",
+ "states": {
+  "q": {
+   "words_written": 768,
+   "reads": 258,
+   "bit_5_shown_after": 0,
+   "the_map_says_it_shows_after": 0,
+   "reads_the_map_does_not_say_of": 0,
+   "reads_not_as_the_map_says": 0,
+   "the_first": [],
+   "as_the_map_says": true,
+   "frames_with_cells_whose_check_is_what_their_content_gives": 768,
+   "frames_with_cells": 768,
+   "frames_held_to_the_table": {
+    "content": "q",
+    "cells": 2211840,
+    "as_the_table_says": 2211840,
+    "wrong": 0,
+    "not_read": 0,
+    "wrong_first": [],
+    "not_read_first": [],
+    "holds": true
+   }
+  },
+  "q, a cell more": {
+   "words_written": 832,
+   "reads": 258,
+   "bit_5_shown_after": 64,
+   "the_map_says_it_shows_after": 64,
+   "reads_the_map_does_not_say_of": 0,
+   "reads_not_as_the_map_says": 0,
+   "the_first": [],
+   "as_the_map_says": true,
+   "frames_with_cells_whose_check_is_what_their_content_gives": 704,
+   "frames_with_cells": 768,
+   "frames_held_to_the_table": {
+    "content": "q, a cell more",
+    "cells": 2211840,
+    "as_the_table_says": 2211840,
+    "wrong": 0,
+    "not_read": 0,
+    "wrong_first": [],
+    "not_read_first": [],
+    "holds": true
+   }
+  },
+  "zero": {
+   "words_written": 0,
+   "reads": 258,
+   "bit_5_shown_after": 258,
+   "the_map_says_it_shows_after": 258,
+   "reads_the_map_does_not_say_of": 0,
+   "reads_not_as_the_map_says": 0,
+   "the_first": [],
+   "as_the_map_says": true,
+   "frames_with_cells_whose_check_is_what_their_content_gives": 0,
+   "frames_with_cells": 768,
+   "frames_held_to_the_table": {
+    "content": "zero",
+    "cells": 2211840,
+    "as_the_table_says": 2211840,
+    "wrong": 0,
+    "not_read": 0,
+    "wrong_first": [],
+    "not_read_first": [],
+    "holds": true
+   }
+  }
+ },
+ "the_map_holds_on_this_side": true
+}

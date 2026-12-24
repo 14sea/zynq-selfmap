@@ -1902,3 +1902,13 @@ tests pass in each after. With the 206 that stand of the run that was stopped, e
 ### In numbers
 
 2,865 tests (one moved, none added). 5,837 mutants in the list: six more, of the lookup of point 2; none stale.
+
+### The suites, after the tool
+
+Both on `37dda39`, which is `d83d617` and the tool's record and its lines above; no program differs.
+
+- In eight copies, 19:45Z to 20:42Z: `PASSED: 2865 tests in 96 of 96 files, 6 skipped`, 3,400 s.
+- **In one process**, 20:42Z to 22:45Z: `Ran 2865 tests in 7195.522s`, `OK (skipped=2)`. This is the one run of
+  point 3 of section 30: it serves for the board runs of BRAM.9e, and for the push if no program is changed between.
+
+What is left before the board is the owner's word for it.

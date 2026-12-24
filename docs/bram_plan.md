@@ -1450,3 +1450,13 @@ the chain program (the two faults, the function that asks of one file, the outco
 `suite_in_copies.py`. A screen of mine of the twelve of the two faults, each against `tests/test_bramb_chain.py` in a
 copy: all twelve fail it. The test of the twin's faults fails on the twin as it was and passes on it as it is. A
 screen of mine is not the tool's verdict; the suite and the tool's run are set down below when they are made.
+
+**The suite in eight copies** on `4b63314` (2026-12-24): `PASSED: 2861 tests in 96 of 96 files, 6 skipped`, 3,521 s.
+
+**The mutants, judged by the tool** on `4b63314` (2026-12-24, on this machine, eight at a time, the owner's word):
+the 78 of `host/bramb_chain.py` — the 65 of section 25 again, since the program was changed, and the thirteen new —
+and the 30 of `tests/suite_in_copies.py`, 28 older and two new: **108 of 108 killed, none survived**, every one by
+its nearest tests alone; the eight copies were what they had been when made (5,127 files each: `local/` is no longer
+copied) and the nearest tests pass in each. 08:58Z to 09:39Z. The record is
+`evidence/host_checks/mutants_2026-12-24_bram_5_review.txt`. The tool has no mutants of itself; what was changed in
+it is held by its tests alone (`tests/test_mutants_tool.py`).

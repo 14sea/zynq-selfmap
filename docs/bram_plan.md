@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, and a proposal for the grading, of which nothing is built and for which the database is not opened: section 34**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, and what the owner decided of it: section 35**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2168,3 +2168,25 @@ Each as recommended unless said otherwise.
 
 The grading itself is not asked here: it is on the owner's call when the mutants are judged, as section 22 has it,
 and so is the look at the form if point 3 is taken.
+
+## 35. The grading of block RAM: decided (the owner, 2026-12-25)
+
+The owner took the six points of section 34 the same day, **all as recommended**, and said to begin the grader. This
+section is committed before the grader is written and before anything of the database for block RAM is looked at.
+
+1. **The five comparisons**: the cells of `bram_b`, the sense, the cells of `bram_a` through the rule of halves, the
+   database's lines the other way round, and the pairs.
+2. **The number of a cell** is tied to the database's by the primitive's `INIT` and `INITP` values as the designs'
+   generators lay them.
+3. **The form of the files is looked at before the grading**, numbers struck out, as a step of its own.
+4. **The ten places of bit 17 and the other lines of those frames are asked of the database**, as its word and no
+   grade.
+5. **The grading does not wait for the second board**; that step is to say in a note that it was made after the
+   author saw the database's lines for block RAM.
+6. **The mutants on this machine**, and one run of the suite in one process after the grader is built, which serves
+   the push.
+
+Not given by this: the look at the form, and the grading. Each is on the owner's call when the mutants are judged.
+
+So the order is: this section; the grader, its tests and its mutants, with made-up files in the form expected; the
+tool; the suites; then, each on a word, the form and the one grading; the results in a section of their own.

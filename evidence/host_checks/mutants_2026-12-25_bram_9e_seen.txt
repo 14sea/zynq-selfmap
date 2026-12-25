@@ -1,0 +1,29 @@
+begun 2026-12-25T06:22:29Z on 8ae99d6
+from mutant 582 up to 591, and from 2515 up to 2516, and from 2686 up to 2697 of the 5837 in the list (21 taken); the first is: seen: a bit the judges take for an error is listed too; the last is: seen: the listing names no bit after a record
+unmutated, test_status_seen.py: Ran 19 OK; 0 test(s): 
+KILLED   seen: a bit the judges take for an error is listed too         Ran 19 FAILED (failures=2); 2 test(s): a_bit_that_is_an_error_is_the_judges_busine, no_other_stored_run_has_such_a_bit [test_status_seen.py]
+KILLED   seen: bit 5 is taken for usual                                 Ran 19 FAILED (failures=10, errors=6); 16 test(s): a_bit_a_transfer_of_the_record_showed_too_a, a_bit_that_shows_after_a_record_and_in_no_s [test_status_seen.py]
+KILLED   seen: the header's readings are passed over                    Ran 19 FAILED (failures=2, errors=1); 3 test(s): a_run_within_the_usual_lists_nothing, the_headers_readings_count_too [test_status_seen.py]
+KILLED   seen: the header's last reading is passed over                 Ran 19 FAILED (failures=2, errors=1); 3 test(s): a_run_within_the_usual_lists_nothing, the_headers_readings_count_too [test_status_seen.py]
+KILLED   seen: only the last status word of a record is looked at       Ran 19 FAILED (failures=5); 5 test(s): a_bit_that_shows_after_a_record_and_in_no_s, a_run_within_the_usual_lists_nothing [test_status_seen.py]
+KILLED   seen: a bit that went away again is said to have stayed        Ran 19 FAILED (failures=5); 5 test(s): the_first_run_of_s4_1_has_bit_5_and_no_othe, the_headers_readings_count_too [test_status_seen.py]
+KILLED   seen: the bit is said to be there at the end whenever it showed Ran 19 FAILED (failures=3); 3 test(s): the_one_run_of_block_type_0_that_has_it, the_singles_of_s2_3_show_it_exactly_where_t [test_status_seen.py]
+KILLED   seen: every directory inside a directory is taken for a run    Ran 19 FAILED (failures=1); 1 test(s): files_and_directories [test_status_seen.py]
+KILLED   seen: nothing to read exits 0                                  Ran 19 FAILED (failures=1); 1 test(s): files_and_directories [test_status_seen.py]
+KILLED   seen: a status written as one word is read letter by letter    Ran 19 FAILED (failures=3); 3 test(s): it_is_one_status_word, no_other_stored_run_has_such_a_bit [test_status_seen.py]
+KILLED   seen: the listing does not have what showed after the records  Ran 19 FAILED (failures=1); 1 test(s): the_listing_from_the_command_line_says_whic [test_status_seen.py]
+KILLED   seen: the status read after a record is not looked at          Ran 19 FAILED (failures=5); 5 test(s): a_bit_a_transfer_of_the_record_showed_too_a, a_bit_that_shows_after_a_record_and_in_no_s [test_status_seen.py]
+KILLED   seen: the status read after bit 5 was cleared is not looked at Ran 19 FAILED (failures=3); 3 test(s): a_bit_a_transfer_of_the_record_showed_too_a, a_bit_that_shows_after_a_record_and_in_no_s [test_status_seen.py]
+KILLED   seen: after a record, a bit the judges take for an error is listed too Ran 19 FAILED (failures=1); 1 test(s): an_error_bit_and_a_usual_bit_are_not_listed [test_status_seen.py]
+KILLED   seen: after a record, a usual bit is listed too                Ran 19 FAILED (failures=5); 5 test(s): a_bit_a_transfer_of_the_record_showed_too_a, a_bit_that_shows_after_a_record_and_in_no_s [test_status_seen.py]
+KILLED   seen: a bit that shows only after the clearing is not listed   Ran 19 FAILED (failures=1); 1 test(s): a_bit_a_transfer_of_the_record_showed_too_a [test_status_seen.py]
+KILLED   seen: a bit a transfer of the record showed is said to show after it alone Ran 19 FAILED (failures=2); 2 test(s): a_bit_a_transfer_of_the_record_showed_too_a, no_stored_run_has_a_bit_after_a_record_that [test_status_seen.py]
+KILLED   seen: after a record, the status of a write written as one word is read letter by letter Ran 19 FAILED (failures=1); 1 test(s): a_bit_a_transfer_of_the_record_showed_too_a [test_status_seen.py]
+KILLED   seen: the status after the clearing is taken for the status after the record Ran 19 FAILED (failures=3); 3 test(s): a_bit_a_transfer_of_the_record_showed_too_a, a_bit_that_shows_after_a_record_and_in_no_s [test_status_seen.py]
+KILLED   seen: the listing names no run with a bit after a record       Ran 19 FAILED (failures=1); 1 test(s): the_listing_from_the_command_line_says_whic [test_status_seen.py]
+KILLED   seen: the listing names no bit after a record                  Ran 19 FAILED (failures=1); 1 test(s): the_listing_from_the_command_line_says_whic [test_status_seen.py]
+restored: 8 cop(ies), every file of each (5408) what it was when the copy was made; the nearest tests pass in each (1 set(s))
+judged by their nearest tests alone: 21; by the whole suite: 0
+21 mutants, 0 survived
+rc=0
+ended 2026-12-25T06:23:55Z

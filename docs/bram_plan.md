@@ -1993,3 +1993,17 @@ list of block type 0 alone moved no output (BRAM.9, third part).
   set down above — the parts, the lookup of each logged word, and the two parts of BRAM.9 beside it
   (`tests/test_board_evidence.py`).
 - No program is changed. 2,866 tests, one more. What was run on this tree is set down below.
+
+**What was run on the tree of the closing** (`8ae99d6`; before it, the same files uncommitted), 2026-12-25:
+
+- The test files that read the stored runs, each whole and alone: `test_evidence_audit.py` (8 tests),
+  `test_status_seen.py` (19), `test_board_evidence.py` (54, the new one among them), `test_s1a_run.py` (50) — all
+  pass. `test_bramb_chain.py` (35) and `test_bramb_host.py` (38) pass with the three runs stored.
+- The 21 mutants of `host/status_seen.py`, whose nearest test file is changed, by the tool
+  (`evidence/host_checks/mutants_2026-12-25_bram_9e_seen.txt`): **21 killed, none survived.**
+- Not the whole suite: its run in one process on `37dda39` (section 32) stands for the programs, none of which is
+  changed since; what is changed since is these counts, the one test, the stored runs and documents.
+
+**Not done, each the owner's**: the push, asked first; the grader, on a proposal of its own, the database's lines
+for block RAM unopened until it is built and its mutants judged; the proposal for the image (section 26) before a
+second board; the write side; items 4, 6 and 7 of section 22.

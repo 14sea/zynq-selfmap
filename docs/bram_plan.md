@@ -2347,5 +2347,14 @@ mutant is due.
 which the project has located none; anything of a second die. The second board's proposal carries the note that
 its author has seen the database's lines for block RAM.
 
-**Left for the stage**, in the owner's order: the one run of the suite in one process (section 36), then the push
-on a word of its own; then the write side, with a proposal of its own.
+**The owner, on the count of 60** (2026-12-25): the grader is not changed. The count stays in `grade.json` as it
+came, with what `RESULT.md` and this section say of it.
+
+**The suite in one process** on `ce44552`, the tree clean, 08:54Z to 11:03Z: `Ran 2925 tests in 7426.259s`,
+`OK (skipped=2)`. The database lay beside the repository, so the two tests that hold the stored grade and the stored
+form to the grader ran and passed in it. This is the one run of section 35, point 6, made after the grading as
+section 36 has it; nothing but this record is changed after it.
+
+**The push**: the owner's word, the same day, for when the suite had passed.
+
+**Left for the stage**, in the owner's order: the write side, with a proposal of its own.

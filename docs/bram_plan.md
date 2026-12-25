@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, and the form of the database's files, looked at: section 37**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, and the grading: section 38**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2298,3 +2298,54 @@ and the names are. The second file of each pair costs nothing but the count of w
 will explain. No mutant is due again.
 
 **Not done**: the grading — on the owner's word, once.
+
+## 38. The grading (2026-12-25): nothing differs
+
+On the owner's word for the grading (2026-12-25), given after section 37 was put to them: `python3 -B host/grade_bram.py`, once, begun
+08:48:37Z, exit 0, on `707e98b`, the tree clean; prjxray-db at `0a0adde`, nothing changed in it. What it printed is
+stored as it came (`evidence/bram_grade_2026-12-25/grade.json`), and `RESULT.md` beside it says what it holds. This
+was not a run of the board.
+
+| | compared | agree |
+|---|---|---|
+| 1. the cells of the 120 halves (`bram_b`) | 2,211,840 | 2,211,840 |
+| 2. the sense of those cells | 2,211,840 | 2,211,840 |
+| 3. the cells of the 60 sites of 36 Kb (`bram_a`), through the rule of halves | 2,211,840 | 2,211,840 |
+| 4. the database's lines of content, held to the table | 2,211,840 | 2,211,840 at a place of the table |
+| 5. the pairs of halves | 60 | 60 |
+
+- **The cells**: every half agrees at every place — data and parity, both types of tile, both halves of a tile, the
+  three columns. None has the database's places in another order. The number of a cell is the database's through
+  the relation of the `INIT` values written beforehand, with no exchange.
+- **The sense**: no cell of the table inverted, no line of the database marked.
+- **The second table** agrees through the rule BRAM.8 confirmed, so the rule is held by the database also, and the
+  two tables count alike.
+- **The other way round**: no line of content at no place of the table, no two at one place, no place of the table
+  without a line, no half the table has not, no line passed by. The table is the database's content of block RAM
+  for this device, neither less nor more.
+- **The pairs**: the first half the description names for a site is the first of the database's tile.
+
+**What section 37 left open.** The files named `origin_info` are their fellows with one more word on each line, the
+name of what the line came from — seen by looking at them after the grading. The 74,640 words not read are those.
+
+**No grade: the 7,680 places that read one whatever the memories held.** The files of content have no line at any:
+they name 288 bits of each of a tile's frames, and these places are not among them. `grade.json` counts 60, one a
+tile, under the files that hold no content. **That count is not a finding.** The grader reads a line of those files
+as if of block type 1 — its description says so — and they are of block type 0: they name only frames 26 and 27 of
+the 28 of a tile's other entry. A bit of theirs with the number of such a place says nothing of the place. I should
+have had the listing leave those files' bits out, as it leaves their names out; I did not see it when I wrote it.
+The count is left as it came, and the grader is not changed: the listing is no grade, and a change would make the
+stored grade no longer what the grader says (a test holds the two together). So the database says nothing of these
+places, and what they are is not known here.
+
+**Tests**: five more in `tests/test_grade_bram.py` (59): the stored grade and the stored form are what the grader
+says, where the database lies beside the repository; what the stored grade says; that the 60 are under files with
+no content; that `RESULT.md` names the two files by their sha256. The suite has 2,925. No program is changed and no
+mutant is due.
+
+**What it does not show**: that a write to these places changes a cell; anything of the settings of a memory, of
+which the project has located none; anything of a second die. The second board's proposal carries the note that
+its author has seen the database's lines for block RAM.
+
+**Left for the stage**, in the owner's order: the one run of the suite in one process (section 36), then the push
+on a word of its own; then the write side, with a proposal of its own.

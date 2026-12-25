@@ -1,0 +1,222 @@
+{
+ "what": "the descriptions of block RAM held against prjxray-db after the fact (docs/bram_plan.md, sections 34 and 35); nothing here is part of a description",
+ "database_files": {
+  "xc7z010/tilegrid.json": "db16874f2827fc05248ad4a7ef5769deaa8e70158a60c8dd40194c48713479ee",
+  "segbits_bram_l.block_ram.db": "8a2136e564ac92c06b226ef8715a122050fcabbb063f69eeaf46cfee5c89670f",
+  "segbits_bram_l.block_ram.origin_info.db": "0cb9b3fb3c7627b1c16330f28fc212188441e087c30b0aefd506883676cde42f",
+  "segbits_bram_l.db": "3957476dee60377d1050b3c2ad7c2fcdfc8319e3b8243f3ab61646c3596e02de",
+  "segbits_bram_l.origin_info.db": "3d653fa0a19725c84e2a874db849e6b43724a74df865d04a508e1b6dc28c2e63",
+  "segbits_bram_r.block_ram.db": "a635577b55878c69df492c16b67a1dfbd1d4b786a695abe3e95a62d9540ecea5",
+  "segbits_bram_r.block_ram.origin_info.db": "217912bce67c76dbcff4960facaed240204d230884ce91da298c16a7c88f5ead",
+  "segbits_bram_r.db": "0d491a52d82a694c927bc1112e657d8b40d93abf8a12426d47f5ca7106473ab0",
+  "segbits_bram_r.origin_info.db": "07d64878cbfaecac83cf7cc922a6c9aea7b7ba9eb02b3d5182c7d7b58e140cd6"
+ },
+ "words_of_the_database_s_lines_not_read": 74640,
+ "names_that_do_not_fit_the_builds": [],
+ "the_memory": {
+  "words": 1024,
+  "width": 18,
+  "data_bits": 16,
+  "as_the_grader_takes_it": true
+ },
+ "cells": {
+  "entries": 2211840,
+  "halves": 120,
+  "agree": 2211840,
+  "differ": 0,
+  "halves_the_database_does_not_have": [],
+  "cells_the_table_has_no_place_for": 0,
+  "cells_the_database_has_no_line_for": 0,
+  "differences": [],
+  "by_data_and_parity": {
+   "data": {
+    "cells": 1966080,
+    "agree": 1966080
+   },
+   "parity": {
+    "cells": 245760,
+    "agree": 245760
+   }
+  },
+  "by_column_of_sites": {
+   "0": {
+    "cells": 737280,
+    "agree": 737280
+   },
+   "1": {
+    "cells": 737280,
+    "agree": 737280
+   },
+   "2": {
+    "cells": 737280,
+    "agree": 737280
+   }
+  },
+  "by_type_of_tile_and_half": {
+   "BRAM_L.RAMB18_Y0": {
+    "cells": 737280,
+    "agree": 737280
+   },
+   "BRAM_L.RAMB18_Y1": {
+    "cells": 737280,
+    "agree": 737280
+   },
+   "BRAM_R.RAMB18_Y0": {
+    "cells": 368640,
+    "agree": 368640
+   },
+   "BRAM_R.RAMB18_Y1": {
+    "cells": 368640,
+    "agree": 368640
+   }
+  },
+  "halves_compared": {
+   "halves": 120,
+   "every place agrees": 120,
+   "the same places in another order": 0,
+   "the places of the tile's other half": 0,
+   "neither": 0
+  },
+  "orders_in_which_a_half_s_places_would_be_the_database_s": {},
+  "entries_that_would_agree_under_another_reading_of_the_database": {
+   "the bits of a word counted from the other end": 0,
+   "the words of a frame counted from the other end": 0,
+   "both: words and bits counted from the other end": 0
+  }
+ },
+ "sense": {
+  "cells": 2211840,
+  "compared": 2211840,
+  "agree": 2211840,
+  "differ": 0,
+  "not_compared": 0,
+  "cells_the_description_has_inverted": 0,
+  "lines_marked": 0,
+  "differences": []
+ },
+ "sites": {
+  "what": "the cells of the sites of 36 Kb, each held to the database's place for the cell of a half that the rule of BRAM.8 makes it; a check of the grader and of the rule against the cells of the halves, and no second grade",
+  "entries": 2211840,
+  "sites": 60,
+  "agree": 2211840,
+  "differ": 0,
+  "sites_the_rule_names_no_halves_for": [],
+  "bits_of_a_word_the_rule_says_nothing_of": [],
+  "differences": []
+ },
+ "lines": {
+  "halves_the_database_has": 120,
+  "halves_the_database_has_and_the_table_has_not": [],
+  "lines_of_content": 2211840,
+  "at_a_place_of_the_table": 2211840,
+  "at_no_place_of_the_table": 0,
+  "the_first_of_those": [],
+  "at_a_place_another_line_has": 0,
+  "places_of_the_table": 2211840,
+  "places_of_the_table_no_line_names": 0,
+  "passed_by": {
+   "lines_of_content_with_more_or_fewer_than_one_bit": 0,
+   "lines_of_content_numbered_beyond_a_memory": 0,
+   "cells_that_two_lines_put_at_two_places": 0,
+   "lines_of_content_for_a_half_the_tile_has_not": 0
+  },
+  "lines_used_by_file": {
+   "segbits_bram_l.block_ram.db": 36864,
+   "segbits_bram_l.block_ram.origin_info.db": 36864,
+   "segbits_bram_l.db": 0,
+   "segbits_bram_l.origin_info.db": 0,
+   "segbits_bram_r.block_ram.db": 36864,
+   "segbits_bram_r.block_ram.origin_info.db": 36864,
+   "segbits_bram_r.db": 0,
+   "segbits_bram_r.origin_info.db": 0
+  }
+ },
+ "pairs": {
+  "pairs": 60,
+  "agree": 60,
+  "differ": 0,
+  "differences": []
+ },
+ "what_else": {
+  "what": "what the database has beside the content, as its word and no grade (docs/bram_plan.md, section 35, point 4)",
+  "places_that_read_one_whatever_the_memories_held": 7680,
+  "of_them_at_a_bit_of_a_line_of_the_database": 60,
+  "the_lines_at_such_places": {
+   "segbits_bram_l.db": {
+    "BRAM_ADDRARDADDRL10.BRAM_CASCINBOT_ADDRARDADDRU10": 40,
+    "BRAM_ADDRARDADDRL10.BRAM_CASCINTOP_ADDRARDADDRU10": 40,
+    "BRAM_ADDRARDADDRL10.BRAM_IMUX_ADDRARDADDRL10": 40
+   },
+   "segbits_bram_l.origin_info.db": {
+    "BRAM_ADDRARDADDRL10.BRAM_CASCINBOT_ADDRARDADDRU10": 40,
+    "BRAM_ADDRARDADDRL10.BRAM_CASCINTOP_ADDRARDADDRU10": 40,
+    "BRAM_ADDRARDADDRL10.BRAM_IMUX_ADDRARDADDRL10": 40
+   },
+   "segbits_bram_r.db": {
+    "BRAM_ADDRARDADDRL10.BRAM_CASCINBOT_ADDRARDADDRU10": 20,
+    "BRAM_ADDRARDADDRL10.BRAM_CASCINTOP_ADDRARDADDRU10": 20,
+    "BRAM_ADDRARDADDRL10.BRAM_R_IMUX_ADDRARDADDRL10": 20
+   },
+   "segbits_bram_r.origin_info.db": {
+    "BRAM_ADDRARDADDRL10.BRAM_CASCINBOT_ADDRARDADDRU10": 20,
+    "BRAM_ADDRARDADDRL10.BRAM_CASCINTOP_ADDRARDADDRU10": 20,
+    "BRAM_ADDRARDADDRL10.BRAM_R_IMUX_ADDRARDADDRL10": 20
+   }
+  },
+  "by_file": {
+   "segbits_bram_l.block_ram.db": {
+    "lines_of_content_used": 36864,
+    "other_lines": 0,
+    "names_of_the_other_lines_numbers_struck_out": {}
+   },
+   "segbits_bram_l.block_ram.origin_info.db": {
+    "lines_of_content_used": 36864,
+    "other_lines": 0,
+    "names_of_the_other_lines_numbers_struck_out": {}
+   },
+   "segbits_bram_l.db": {
+    "lines_of_content_used": 0,
+    "other_lines": 456
+   },
+   "segbits_bram_l.origin_info.db": {
+    "lines_of_content_used": 0,
+    "other_lines": 456
+   },
+   "segbits_bram_r.block_ram.db": {
+    "lines_of_content_used": 36864,
+    "other_lines": 0,
+    "names_of_the_other_lines_numbers_struck_out": {}
+   },
+   "segbits_bram_r.block_ram.origin_info.db": {
+    "lines_of_content_used": 36864,
+    "other_lines": 0,
+    "names_of_the_other_lines_numbers_struck_out": {}
+   },
+   "segbits_bram_r.db": {
+    "lines_of_content_used": 0,
+    "other_lines": 456
+   },
+   "segbits_bram_r.origin_info.db": {
+    "lines_of_content_used": 0,
+    "other_lines": 456
+   }
+  }
+ },
+ "agrees": [
+  "the cells of the halves: 2211840 of 2211840 of 120 halves lie where the database puts that cell of that half",
+  "the sense: 2211840 of 2211840 cells read as the database's lines say, 0 of the lines marked and 0 of the cells inverted",
+  "the cells of the sites of 36 Kb, through the rule of halves: 2211840 of 2211840 of 60 sites lie where the database puts the cell of the half",
+  "the two tables count alike: 2211840 of 2211840 through the rule, 2211840 of 2211840 of the halves",
+  "the other way round: 2211840 of the database's 2211840 lines of content for 120 halves lie at a place of the table",
+  "the pairs: 60 of 60 sites of 36 Kb are in the database's grid the two halves the description names, the first of them the first of the tile"
+ ],
+ "differs": [],
+ "not_compared": [
+  "the widths of port B and every other setting of a memory: not located by this project",
+  "that outputs move when frames are read, and of which memories (sections 28 and 33); the wrong words given to a design in use (sections 21 and 28): what the device does",
+  "bit 5 of the status and the map of the check bits: what the device does; the database has no lines for them",
+  "that the reads left the cells alone: what the device does",
+  "the candidates of BRAM.1 and BRAM.6 and the predictions of 2026-12-22 and 2026-12-23: steps on the way, held to what the device showed",
+  "the places that read one whatever the memories held: listed with what the database has there, as its word (`what_else`), and no grade"
+ ]
+}

@@ -99,7 +99,20 @@ The grading was on 2026-12-21. Before the grading, a document gave the compariso
 - A cell that contains one reads one. The database gives the same sense.
 - The database has SLICEL sites in six positions in its tiles. The 128 measured sites include all six positions.
 - The grading did not examine the rule at the 2,772 SLICEL sites that were not measured. That comparison is for S6.
-- A count without the database: the project has located 62,960 of the 16,625,408 bits of block types 0 and 1 by measurement. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured.
+- A count without the database (2026-12-21, before block RAM): the project has located 62,960 of the 16,625,408 bits of block types 0 and 1 by measurement. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured.
+
+## Grading of BRAM
+
+The grading was on 2026-12-25. Before the grading, a document gave the comparisons (`docs/bram_plan.md`, sections 34 and 35), and the grader was made and its 91 mutants were killed (section 36). Before the grading, the form of the database's files was examined with all numbers removed (section 37); the grader was not changed. The result is in `evidence/bram_grade_2026-12-25/`.
+
+- All the cells agree with prjxray-db: the 2,211,840 cells of the 120 halves of `bram_b`. This includes the 245,760 parity cells. The two types of tile and the two halves of a tile each agree.
+- The number of a cell is the same as in the database, through the relation of UG473 between a word of the memory and the `INIT` and `INITP` values. No half has its cells in a different sequence.
+- A cell that contains one reads one. The database gives the same sense.
+- The table of `bram_a` agrees also: the 2,211,840 cells of the 60 memories of 36 Kb, through the rule of BRAM.8 for the two halves.
+- In the opposite direction, each of the 2,211,840 lines of the database for the content of block RAM is at a position of the table. No position of the table is without a line.
+- The 60 pairs of halves agree with the tiles of the database.
+- The database has no line of block type 1 at the 7,680 bits that read one for all contents. The grader counts 60 of these bits below lines of the other files. Those lines are of block type 0, and the grader reads them as block type 1; `RESULT.md` gives the explanation. The count is not a result.
+- The grading did not examine the settings of a memory, the effect of a read on the outputs, or a write. The project has not written to block RAM through the configuration memory.
 
 ## S4, step by step
 
@@ -182,7 +195,7 @@ The design `s5b` has 64 LUTs at 16 sites in eight columns. Each of the 384 input
 
 ## Results of BRAM (block RAM; in progress)
 
-The record of each step is in `docs/bram_plan.md`. The stage is not closed, and its table is not graded.
+The record of each step is in `docs/bram_plan.md`. The stage is not closed. Its two tables were graded on 2026-12-25 ("Grading of BRAM", below the grading of S5).
 
 ### BRAM.1 to BRAM.3: the position of each cell
 
@@ -244,5 +257,4 @@ Three runs on 2026-12-25, all passed (section 33 of the plan). The content and t
 
 ### Not done
 
-- The grading of the two tables.
 - Writes to block RAM.

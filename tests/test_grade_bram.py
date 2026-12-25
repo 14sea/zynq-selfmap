@@ -654,5 +654,67 @@ class TheCommand(unittest.TestCase):
             self.assertEqual((rc, f["database_files"], sorted(f)), (0, ["segbits_bram_l.db", "xc7z010/tilegrid.json"], ["database_files", "files", "types_of_tile_that_hold_a_half", "what", "words_of_lines_not_read"]))
 
 
+class TheGradeThatIsStored(unittest.TestCase):
+    """The grade and the form stored with the evidence are what this grader says of the stored descriptions. Held
+    only where the database lies beside the repository: it is no part of it."""
+
+    STORED = ROOT / "evidence" / "bram_grade_2026-12-25"
+
+    def said_by(self, *args: str) -> tuple:
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = G.main(["grade_bram.py", *args])
+        return rc, json.loads(out.getvalue())
+
+    def test_the_grade_is_what_the_grader_says(self) -> None:
+        if not (G.DEFAULT_DB / "xc7z010" / "tilegrid.json").is_file():
+            self.skipTest("no checkout of the database beside the repository")
+        self.assertEqual(self.said_by(), (0, json.loads((self.STORED / "grade.json").read_text())))
+
+    def test_the_form_is_what_the_grader_says(self) -> None:
+        if not (G.DEFAULT_DB / "xc7z010" / "tilegrid.json").is_file():
+            self.skipTest("no checkout of the database beside the repository")
+        self.assertEqual(self.said_by("--form"), (0, json.loads((self.STORED / "form.json").read_text())))
+
+    def test_what_the_stored_grade_says(self) -> None:
+        g = json.loads((self.STORED / "grade.json").read_text())
+        files = [f"segbits_bram_{t}{kind}{twice}.db" for t in "lr" for kind in ("", ".block_ram") for twice in ("", ".origin_info")]
+        self.assertEqual(sorted(g["database_files"]), sorted([*files, "xc7z010/tilegrid.json"]))
+        self.assertTrue(all(len(v) == 64 for v in g["database_files"].values()))
+        c = g["cells"]
+        self.assertEqual((c["entries"], c["halves"], c["agree"], c["differ"], c["cells_the_table_has_no_place_for"], c["cells_the_database_has_no_line_for"]),
+                         (2211840, 120, 2211840, 0, 0, 0))
+        self.assertEqual(c["halves_compared"], {"halves": 120, "every place agrees": 120, "the same places in another order": 0, "the places of the tile's other half": 0, "neither": 0})
+        self.assertEqual(set(c["entries_that_would_agree_under_another_reading_of_the_database"].values()), {0})
+        self.assertEqual(c["by_data_and_parity"], {"data": {"cells": 1966080, "agree": 1966080}, "parity": {"cells": 245760, "agree": 245760}})
+        self.assertEqual({k: (v["cells"], v["agree"]) for k, v in c["by_type_of_tile_and_half"].items()},
+                         {"BRAM_L.RAMB18_Y0": (737280, 737280), "BRAM_L.RAMB18_Y1": (737280, 737280), "BRAM_R.RAMB18_Y0": (368640, 368640), "BRAM_R.RAMB18_Y1": (368640, 368640)})
+        self.assertEqual({k: (v["cells"], v["agree"]) for k, v in c["by_column_of_sites"].items()}, {str(x): (737280, 737280) for x in range(3)})
+        self.assertEqual((g["sense"]["compared"], g["sense"]["agree"], g["sense"]["not_compared"], g["sense"]["lines_marked"], g["sense"]["cells_the_description_has_inverted"]),
+                         (2211840, 2211840, 0, 0, 0))
+        self.assertEqual((g["sites"]["entries"], g["sites"]["sites"], g["sites"]["agree"], g["sites"]["differ"]), (2211840, 60, 2211840, 0))
+        n = g["lines"]
+        self.assertEqual((n["halves_the_database_has"], n["lines_of_content"], n["at_a_place_of_the_table"], n["at_no_place_of_the_table"], n["at_a_place_another_line_has"],
+                          n["places_of_the_table"], n["places_of_the_table_no_line_names"], set(n["passed_by"].values()), n["halves_the_database_has_and_the_table_has_not"]),
+                         (120, 2211840, 2211840, 0, 0, 2211840, 0, {0}, []))
+        self.assertEqual({f: k for f, k in n["lines_used_by_file"].items()}, {f: 36864 if "block_ram" in f else 0 for f in files})
+        self.assertEqual((g["pairs"]["pairs"], g["pairs"]["agree"], g["pairs"]["differ"]), (60, 60, 0))
+        self.assertEqual((g["differs"], len(g["agrees"]), g["names_that_do_not_fit_the_builds"], g["the_memory"]["as_the_grader_takes_it"], g["words_of_the_database_s_lines_not_read"]),
+                         ([], 6, [], True, 74640))
+
+    def test_the_places_that_read_one_are_at_no_line_of_content(self) -> None:
+        """RESULT.md: the 60 the grader counts are under files that hold no content, read as if of block type 1; the
+        files of content have none."""
+        w = json.loads((self.STORED / "grade.json").read_text())["what_else"]
+        self.assertEqual((w["places_that_read_one_whatever_the_memories_held"], w["of_them_at_a_bit_of_a_line_of_the_database"]), (7680, 60))
+        self.assertEqual({f: w["by_file"][f]["lines_of_content_used"] for f in w["the_lines_at_such_places"]}, {f: 0 for f in w["the_lines_at_such_places"]})
+        self.assertEqual({(v["lines_of_content_used"], v["other_lines"]) for v in w["by_file"].values()}, {(36864, 0), (0, 456)})
+
+    def test_the_result_names_the_stored_files(self) -> None:
+        text = (self.STORED / "RESULT.md").read_text()
+        for name in ("grade.json", "form.json"):
+            h = hashlib.sha256((self.STORED / name).read_bytes()).hexdigest()
+            self.assertIn(f"`{name}` (sha256 `{h[:8]}…{h[-4:]}`)", text)
+
+
 if __name__ == "__main__":
     unittest.main()

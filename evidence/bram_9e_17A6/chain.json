@@ -1,0 +1,78 @@
+{
+ "step": "bram_9e",
+ "runs_planned": 3,
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_9e_0",
+   "kind": "run 0 of BRAM.9e",
+   "problems": [],
+   "result_sha256": "dfa65e87c87e612389117cff8d680d9be4cb42ac5f1dd6e25c2e478e694849f1",
+   "judge": "PASS",
+   "states": [
+    "w3"
+   ],
+   "part": "the columns of a row that have no candidate, less their last read",
+   "reads": 85,
+   "frames": 254,
+   "first": "0x00800000",
+   "last": "0x008000fd",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "w3",
+      "content": "w3",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 0,
+       "moved_a": [],
+       "moved_b": [],
+       "logged": 0,
+       "log": []
+      },
+      "counter": [
+       "0x70e18be0",
+       "0x71715612"
+      ],
+      "an_output_moved": {
+       "the state": false
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [],
+    "halves_whose_output_moved": {
+     "w3": {
+      "A": [],
+      "B": []
+     }
+    }
+   },
+   "bit_5_shown_after_reads": {
+    "w3": 0
+   },
+   "decision": "go on"
+  }
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_sha256": "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3",
+  "image_from": "kept with the runs",
+  "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
+ },
+ "state": "go on",
+ "next_run": 1,
+ "next_set": "bram_9e_1"
+}

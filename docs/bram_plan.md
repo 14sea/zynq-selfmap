@@ -2240,3 +2240,20 @@ block RAM beside it does.
 **Mutants**: 91 new, all of the grader; the list has 5,928. A screen of mine in scratch copies had each fail a test;
 that is not the tool's verdict. They are judged by the tool before anything of the database is opened, from 5,837
 on; what the tool says, and the suites, are set down below.
+
+**The tool** (`evidence/host_checks/mutants_2026-12-25_grade_bram.txt`), begun 07:38Z on `a4ac393`, ended 08:20Z,
+eight at a time: **91 taken, 91 killed by their nearest tests, none survived.** The copies were held to what they
+were. It took longer than I said (twenty to thirty minutes): eight runs of the test file together are each slower
+than one alone.
+
+**The suite, and the order from here** (the owner, 2026-12-25, on my asking whether the whole suite is needed now):
+not now. No program that was there is changed; the grader is used by nothing; what the whole suite could add is a
+test that walks every program of the host or every test file and trips on the new ones. Those are thirteen test
+files, and all pass on `a4ac393`: the grader's own, `test_grade_s1b1`, `test_grade_s2`, `test_grade_s3`,
+`test_grade_s5`, `test_s1b2`, `test_mutants_tool`, `test_scratch_dirs`, and after the tool `test_bram_predict`,
+`test_bramb_predict`, `test_s2_numbers`, `test_s5_6_chain` and `test_stage_designs`. **The one run of the suite in
+one process is made after the grading**, when the grade and the test that holds it are stored, and before the push —
+one run still, as section 35, point 6, has it, and later than it said. The run in copies is left out.
+
+**The owner, the same message: when the mutants are judged, the form may be looked at.** That is the first of the
+two steps of section 34 and not the second: the grading waits for a word of its own.

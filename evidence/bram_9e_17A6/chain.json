@@ -428,6 +428,860 @@
     "w3": 0
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run02",
+   "set": "bram_9e_2",
+   "kind": "run 2 of BRAM.9e",
+   "problems": [],
+   "result_sha256": "eb8a333764976f31f42f3e0e3cc3ddba8ead24ccefff6d8e40295c919b962da1",
+   "judge": "PASS",
+   "states": [
+    "w3"
+   ],
+   "part": "one column with candidates, less its last read",
+   "reads": 42,
+   "frames": 126,
+   "first": "0x00800100",
+   "last": "0x0080017d",
+   "ctl0": "0x00000501",
+   "die": "0x160b5c163258854",
+   "memory": {
+    "states": [
+     {
+      "name": "w3",
+      "content": "w3",
+      "in_use": false,
+      "words_written": 0,
+      "before": {
+       "held": true,
+       "unlike": []
+      },
+      "after": {
+       "held": true,
+       "unlike": []
+      },
+      "outputs": {
+       "events": 1494,
+       "moved_a": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+       ],
+       "moved_b": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+       ],
+       "logged": 64,
+       "log": [
+        {
+         "entry": 0,
+         "counter": "0x70fbdd96",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 20,
+         "address": 0,
+         "shown_a": "0x29cec",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 1,
+         "counter": "0x70fbdd97",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 21,
+         "address": 0,
+         "shown_a": "0x3deee",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 2,
+         "counter": "0x70fbdd98",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 22,
+         "address": 0,
+         "shown_a": "0x24eb9",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 3,
+         "counter": "0x70fbdd99",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 23,
+         "address": 0,
+         "shown_a": "0x0aa23",
+         "shown_b": "0x145"
+        },
+        {
+         "entry": 4,
+         "counter": "0x70fbdd9a",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 24,
+         "address": 0,
+         "shown_a": "0x3f26c",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 5,
+         "counter": "0x70fbdd9b",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 25,
+         "address": 0,
+         "shown_a": "0x0e744",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 6,
+         "counter": "0x70fbdd9c",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 26,
+         "address": 0,
+         "shown_a": "0x0ce41",
+         "shown_b": "0x009"
+        },
+        {
+         "entry": 7,
+         "counter": "0x70fbdd9d",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 27,
+         "address": 0,
+         "shown_a": "0x1a0dd",
+         "shown_b": "0x111"
+        },
+        {
+         "entry": 8,
+         "counter": "0x70fbdd9e",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 28,
+         "address": 0,
+         "shown_a": "0x34233",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 9,
+         "counter": "0x70fbdd9f",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 29,
+         "address": 0,
+         "shown_a": "0x388e1",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 10,
+         "counter": "0x70fbdda0",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 30,
+         "address": 0,
+         "shown_a": "0x210c4",
+         "shown_b": "0x005"
+        },
+        {
+         "entry": 11,
+         "counter": "0x70fbdda1",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 31,
+         "address": 0,
+         "shown_a": "0x0cf0f",
+         "shown_b": "0x16e"
+        },
+        {
+         "entry": 12,
+         "counter": "0x70fbdda2",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 32,
+         "address": 0,
+         "shown_a": "0x16e46",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 13,
+         "counter": "0x70fbdda3",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 33,
+         "address": 0,
+         "shown_a": "0x0d3fb",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 14,
+         "counter": "0x70fbdda4",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 34,
+         "address": 0,
+         "shown_a": "0x13b86",
+         "shown_b": "0x007"
+        },
+        {
+         "entry": 15,
+         "counter": "0x70fbdda5",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 35,
+         "address": 0,
+         "shown_a": "0x01a0d",
+         "shown_b": "0x04d"
+        },
+        {
+         "entry": 16,
+         "counter": "0x70fbdda6",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 36,
+         "address": 0,
+         "shown_a": "0x2c058",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 17,
+         "counter": "0x70fbdda7",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 37,
+         "address": 0,
+         "shown_a": "0x2fea3",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 18,
+         "counter": "0x70fbdda8",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 38,
+         "address": 0,
+         "shown_a": "0x0b752",
+         "shown_b": "0x007"
+        },
+        {
+         "entry": 19,
+         "counter": "0x70fbdda9",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 39,
+         "address": 0,
+         "shown_a": "0x3969b",
+         "shown_b": "0x190"
+        },
+        {
+         "entry": 20,
+         "counter": "0x70fbde16",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 20,
+         "address": 0,
+         "shown_a": "0x12eab",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 21,
+         "counter": "0x70fbde17",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 21,
+         "address": 0,
+         "shown_a": "0x39faa",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 22,
+         "counter": "0x70fbde18",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 22,
+         "address": 0,
+         "shown_a": "0x2184e",
+         "shown_b": "0x00d"
+        },
+        {
+         "entry": 23,
+         "counter": "0x70fbde19",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 23,
+         "address": 0,
+         "shown_a": "0x1959f",
+         "shown_b": "0x051"
+        },
+        {
+         "entry": 24,
+         "counter": "0x70fbde1a",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 24,
+         "address": 0,
+         "shown_a": "0x1d80f",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 25,
+         "counter": "0x70fbde1b",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 25,
+         "address": 0,
+         "shown_a": "0x009f0",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 26,
+         "counter": "0x70fbde1c",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 26,
+         "address": 0,
+         "shown_a": "0x14ca2",
+         "shown_b": "0x00c"
+        },
+        {
+         "entry": 27,
+         "counter": "0x70fbde1d",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 27,
+         "address": 0,
+         "shown_a": "0x143e3",
+         "shown_b": "0x17b"
+        },
+        {
+         "entry": 28,
+         "counter": "0x70fbde1e",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 28,
+         "address": 0,
+         "shown_a": "0x041d4",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 29,
+         "counter": "0x70fbde1f",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 29,
+         "address": 0,
+         "shown_a": "0x1fce5",
+         "shown_b": "0x002"
+        },
+        {
+         "entry": 30,
+         "counter": "0x70fbde20",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 30,
+         "address": 0,
+         "shown_a": "0x1fa2e",
+         "shown_b": "0x00f"
+        },
+        {
+         "entry": 31,
+         "counter": "0x70fbde21",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 31,
+         "address": 0,
+         "shown_a": "0x142f9",
+         "shown_b": "0x1b9"
+        },
+        {
+         "entry": 32,
+         "counter": "0x70fbde22",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 32,
+         "address": 0,
+         "shown_a": "0x32c71",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 33,
+         "counter": "0x70fbde23",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 33,
+         "address": 0,
+         "shown_a": "0x3891a",
+         "shown_b": "0x002"
+        },
+        {
+         "entry": 34,
+         "counter": "0x70fbde24",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 34,
+         "address": 0,
+         "shown_a": "0x2f0f7",
+         "shown_b": "0x007"
+        },
+        {
+         "entry": 35,
+         "counter": "0x70fbde25",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 35,
+         "address": 0,
+         "shown_a": "0x36bee",
+         "shown_b": "0x0d8"
+        },
+        {
+         "entry": 36,
+         "counter": "0x70fbde26",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 36,
+         "address": 0,
+         "shown_a": "0x1aaf8",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 37,
+         "counter": "0x70fbde27",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 37,
+         "address": 0,
+         "shown_a": "0x34f58",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 38,
+         "counter": "0x70fbde28",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 38,
+         "address": 0,
+         "shown_a": "0x351c3",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 39,
+         "counter": "0x70fbde29",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 39,
+         "address": 0,
+         "shown_a": "0x1cea6",
+         "shown_b": "0x0bd"
+        },
+        {
+         "entry": 40,
+         "counter": "0x70fd9216",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 20,
+         "address": 0,
+         "shown_a": "0x332fa",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 41,
+         "counter": "0x70fd9217",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 21,
+         "address": 0,
+         "shown_a": "0x13985",
+         "shown_b": "0x002"
+        },
+        {
+         "entry": 42,
+         "counter": "0x70fd9218",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 22,
+         "address": 0,
+         "shown_a": "0x2417e",
+         "shown_b": "0x00e"
+        },
+        {
+         "entry": 43,
+         "counter": "0x70fd9219",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 23,
+         "address": 0,
+         "shown_a": "0x2962d",
+         "shown_b": "0x021"
+        },
+        {
+         "entry": 44,
+         "counter": "0x70fd921a",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 24,
+         "address": 0,
+         "shown_a": "0x0764c",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 45,
+         "counter": "0x70fd921b",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 25,
+         "address": 0,
+         "shown_a": "0x1bd0a",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 46,
+         "counter": "0x70fd921c",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 26,
+         "address": 0,
+         "shown_a": "0x16f97",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 47,
+         "counter": "0x70fd921d",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 27,
+         "address": 0,
+         "shown_a": "0x1e1e0",
+         "shown_b": "0x0ac"
+        },
+        {
+         "entry": 48,
+         "counter": "0x70fd921e",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 28,
+         "address": 0,
+         "shown_a": "0x27c86",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 49,
+         "counter": "0x70fd921f",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 29,
+         "address": 0,
+         "shown_a": "0x11d86",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 50,
+         "counter": "0x70fd9220",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 30,
+         "address": 0,
+         "shown_a": "0x3a967",
+         "shown_b": "0x009"
+        },
+        {
+         "entry": 51,
+         "counter": "0x70fd9221",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 31,
+         "address": 0,
+         "shown_a": "0x3900b",
+         "shown_b": "0x1e0"
+        },
+        {
+         "entry": 52,
+         "counter": "0x70fd9222",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 32,
+         "address": 0,
+         "shown_a": "0x2827a",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 53,
+         "counter": "0x70fd9223",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 33,
+         "address": 0,
+         "shown_a": "0x316e2",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 54,
+         "counter": "0x70fd9224",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 34,
+         "address": 0,
+         "shown_a": "0x1e3f0",
+         "shown_b": "0x00b"
+        },
+        {
+         "entry": 55,
+         "counter": "0x70fd9225",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 35,
+         "address": 0,
+         "shown_a": "0x26fc6",
+         "shown_b": "0x0ee"
+        },
+        {
+         "entry": 56,
+         "counter": "0x70fd9226",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": false,
+         "half": 36,
+         "address": 0,
+         "shown_a": "0x0bd9b",
+         "shown_b": "0x001"
+        },
+        {
+         "entry": 57,
+         "counter": "0x70fd9227",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 37,
+         "address": 0,
+         "shown_a": "0x1c567",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 58,
+         "counter": "0x70fd9228",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 38,
+         "address": 0,
+         "shown_a": "0x226d7",
+         "shown_b": "0x009"
+        },
+        {
+         "entry": 59,
+         "counter": "0x70fd9229",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 39,
+         "address": 0,
+         "shown_a": "0x13abd",
+         "shown_b": "0x139"
+        },
+        {
+         "entry": 60,
+         "counter": "0x70fd9296",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 20,
+         "address": 0,
+         "shown_a": "0x2f6b8",
+         "shown_b": "0x000"
+        },
+        {
+         "entry": 61,
+         "counter": "0x70fd9297",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 21,
+         "address": 0,
+         "shown_a": "0x15092",
+         "shown_b": "0x003"
+        },
+        {
+         "entry": 62,
+         "counter": "0x70fd9298",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 22,
+         "address": 0,
+         "shown_a": "0x0f4d0",
+         "shown_b": "0x005"
+        },
+        {
+         "entry": 63,
+         "counter": "0x70fd9299",
+         "found_by_the_sweep": false,
+         "port_a": true,
+         "port_b": true,
+         "half": 23,
+         "address": 0,
+         "shown_a": "0x26991",
+         "shown_b": "0x1db"
+        }
+       ]
+      },
+      "counter": [
+       "0x70fb058c",
+       "0x7142407c"
+      ],
+      "an_output_moved": {
+       "the state": true
+      }
+     }
+    ],
+    "left_alone_by_the_reads": true,
+    "in_use": null,
+    "an_output_moved_in": [
+     "w3"
+    ],
+    "halves_whose_output_moved": {
+     "w3": {
+      "A": [
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39
+      ],
+      "B": [
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39
+      ]
+     }
+    }
+   },
+   "bit_5_shown_after_reads": {
+    "w3": 42
+   },
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -436,7 +1290,1618 @@
   "image_from": "kept with the runs",
   "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
  },
- "state": "go on",
- "next_run": 2,
- "next_set": "bram_9e_2"
+ "closing": {
+  "problems": [],
+  "outcome": "the columns of a row that have no candidate, less their last read: 0 output(s) of port A moved and 0 of port B; that last read alone: 20 output(s) of port A moved and 17 of port B; one column with candidates, less its last read: 20 output(s) of port A moved and 20 of port B",
+  "parts": [
+   {
+    "run": "run00",
+    "part": "the columns of a row that have no candidate, less their last read",
+    "reads": 85,
+    "frames": 254,
+    "first": "0x00800000",
+    "last": "0x008000fd",
+    "frames_after_the_last_frame_of_a_read_that_were_not_read": [
+     "0x008000fe"
+    ],
+    "halves_with_a_cell_in_a_frame_read": [],
+    "halves_with_a_cell_in_a_frame_after_and_in_none_read": [],
+    "events": 0,
+    "halves_whose_output_moved": {
+     "A": [],
+     "B": []
+    },
+    "moved_with_no_cell_in_a_frame_read_or_after": [],
+    "port_a_did_not_move": {
+     "with_a_cell_in_a_frame_read": [],
+     "with_a_cell_in_a_frame_after": []
+    },
+    "logged": 0,
+    "log": []
+   },
+   {
+    "run": "run01",
+    "part": "that last read alone",
+    "reads": 1,
+    "frames": 2,
+    "first": "0x008000fe",
+    "last": "0x008000ff",
+    "frames_after_the_last_frame_of_a_read_that_were_not_read": [
+     "0x00800100"
+    ],
+    "halves_with_a_cell_in_a_frame_read": [],
+    "halves_with_a_cell_in_a_frame_after_and_in_none_read": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "events": 20,
+    "halves_whose_output_moved": {
+     "A": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "B": [
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      38,
+      39
+     ]
+    },
+    "moved_with_no_cell_in_a_frame_read_or_after": [],
+    "port_a_did_not_move": {
+     "with_a_cell_in_a_frame_read": [],
+     "with_a_cell_in_a_frame_after": []
+    },
+    "logged": 20,
+    "log": [
+     {
+      "entry": 0,
+      "counter": "0x70c67616",
+      "half": 20,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x29cec",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.5488,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 1,
+      "counter": "0x70c67617",
+      "half": 21,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x3deee",
+      "shown_b": "0x003",
+      "of_the_time_between_the_counter_s_two_readings": 0.5488,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 2,
+      "counter": "0x70c67618",
+      "half": 22,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x24eb9",
+      "shown_b": "0x003",
+      "of_the_time_between_the_counter_s_two_readings": 0.5488,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 3,
+      "counter": "0x70c67619",
+      "half": 23,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0aa23",
+      "shown_b": "0x145",
+      "of_the_time_between_the_counter_s_two_readings": 0.5488,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 4,
+      "counter": "0x70c6761a",
+      "half": 24,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x3f26c",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.5488,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 5,
+      "counter": "0x70c6761b",
+      "half": 25,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0e744",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.5489,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 6,
+      "counter": "0x70c6761c",
+      "half": 26,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0ce41",
+      "shown_b": "0x009",
+      "of_the_time_between_the_counter_s_two_readings": 0.5489,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 7,
+      "counter": "0x70c6761d",
+      "half": 27,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1a0dd",
+      "shown_b": "0x111",
+      "of_the_time_between_the_counter_s_two_readings": 0.5489,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 8,
+      "counter": "0x70c6761e",
+      "half": 28,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x34233",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.5489,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 9,
+      "counter": "0x70c6761f",
+      "half": 29,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x388e1",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.5489,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 10,
+      "counter": "0x70c67620",
+      "half": 30,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x210c4",
+      "shown_b": "0x005",
+      "of_the_time_between_the_counter_s_two_readings": 0.5489,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 11,
+      "counter": "0x70c67621",
+      "half": 31,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0cf0f",
+      "shown_b": "0x16e",
+      "of_the_time_between_the_counter_s_two_readings": 0.5489,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 12,
+      "counter": "0x70c67622",
+      "half": 32,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x16e46",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.5489,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 13,
+      "counter": "0x70c67623",
+      "half": 33,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0d3fb",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.5489,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 14,
+      "counter": "0x70c67624",
+      "half": 34,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x13b86",
+      "shown_b": "0x007",
+      "of_the_time_between_the_counter_s_two_readings": 0.549,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 15,
+      "counter": "0x70c67625",
+      "half": 35,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x01a0d",
+      "shown_b": "0x04d",
+      "of_the_time_between_the_counter_s_two_readings": 0.549,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 16,
+      "counter": "0x70c67626",
+      "half": 36,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x2c058",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.549,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 17,
+      "counter": "0x70c67627",
+      "half": 37,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x2fea3",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.549,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 18,
+      "counter": "0x70c67628",
+      "half": 38,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0b752",
+      "shown_b": "0x007",
+      "of_the_time_between_the_counter_s_two_readings": 0.549,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     },
+     {
+      "entry": 19,
+      "counter": "0x70c67629",
+      "half": 39,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x3969b",
+      "shown_b": "0x190",
+      "of_the_time_between_the_counter_s_two_readings": 0.549,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": false,
+      "a_cell_of_theirs_lies_in_a_frame_after": true
+     }
+    ]
+   },
+   {
+    "run": "run02",
+    "part": "one column with candidates, less its last read",
+    "reads": 42,
+    "frames": 126,
+    "first": "0x00800100",
+    "last": "0x0080017d",
+    "frames_after_the_last_frame_of_a_read_that_were_not_read": [
+     "0x0080017e"
+    ],
+    "halves_with_a_cell_in_a_frame_read": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "halves_with_a_cell_in_a_frame_after_and_in_none_read": [],
+    "events": 1494,
+    "halves_whose_output_moved": {
+     "A": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "B": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+     ]
+    },
+    "moved_with_no_cell_in_a_frame_read_or_after": [],
+    "port_a_did_not_move": {
+     "with_a_cell_in_a_frame_read": [],
+     "with_a_cell_in_a_frame_after": []
+    },
+    "logged": 64,
+    "log": [
+     {
+      "entry": 0,
+      "counter": "0x70fbdd96",
+      "half": 20,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x29cec",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 1,
+      "counter": "0x70fbdd97",
+      "half": 21,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x3deee",
+      "shown_b": "0x003",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 2,
+      "counter": "0x70fbdd98",
+      "half": 22,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x24eb9",
+      "shown_b": "0x003",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 3,
+      "counter": "0x70fbdd99",
+      "half": 23,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0aa23",
+      "shown_b": "0x145",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 4,
+      "counter": "0x70fbdd9a",
+      "half": 24,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x3f26c",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 5,
+      "counter": "0x70fbdd9b",
+      "half": 25,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0e744",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 6,
+      "counter": "0x70fbdd9c",
+      "half": 26,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0ce41",
+      "shown_b": "0x009",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 7,
+      "counter": "0x70fbdd9d",
+      "half": 27,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1a0dd",
+      "shown_b": "0x111",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 8,
+      "counter": "0x70fbdd9e",
+      "half": 28,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x34233",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 9,
+      "counter": "0x70fbdd9f",
+      "half": 29,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x388e1",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 10,
+      "counter": "0x70fbdda0",
+      "half": 30,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x210c4",
+      "shown_b": "0x005",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 11,
+      "counter": "0x70fbdda1",
+      "half": 31,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0cf0f",
+      "shown_b": "0x16e",
+      "of_the_time_between_the_counter_s_two_readings": 0.0118,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 12,
+      "counter": "0x70fbdda2",
+      "half": 32,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x16e46",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 13,
+      "counter": "0x70fbdda3",
+      "half": 33,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0d3fb",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 14,
+      "counter": "0x70fbdda4",
+      "half": 34,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x13b86",
+      "shown_b": "0x007",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 15,
+      "counter": "0x70fbdda5",
+      "half": 35,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x01a0d",
+      "shown_b": "0x04d",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 16,
+      "counter": "0x70fbdda6",
+      "half": 36,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x2c058",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 17,
+      "counter": "0x70fbdda7",
+      "half": 37,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x2fea3",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 18,
+      "counter": "0x70fbdda8",
+      "half": 38,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0b752",
+      "shown_b": "0x007",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 19,
+      "counter": "0x70fbdda9",
+      "half": 39,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x3969b",
+      "shown_b": "0x190",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       6
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 20,
+      "counter": "0x70fbde16",
+      "half": 20,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x12eab",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 21,
+      "counter": "0x70fbde17",
+      "half": 21,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x39faa",
+      "shown_b": "0x003",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 22,
+      "counter": "0x70fbde18",
+      "half": 22,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x2184e",
+      "shown_b": "0x00d",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 23,
+      "counter": "0x70fbde19",
+      "half": 23,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1959f",
+      "shown_b": "0x051",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 24,
+      "counter": "0x70fbde1a",
+      "half": 24,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x1d80f",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 25,
+      "counter": "0x70fbde1b",
+      "half": 25,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x009f0",
+      "shown_b": "0x003",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 26,
+      "counter": "0x70fbde1c",
+      "half": 26,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x14ca2",
+      "shown_b": "0x00c",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 27,
+      "counter": "0x70fbde1d",
+      "half": 27,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x143e3",
+      "shown_b": "0x17b",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 28,
+      "counter": "0x70fbde1e",
+      "half": 28,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x041d4",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 29,
+      "counter": "0x70fbde1f",
+      "half": 29,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1fce5",
+      "shown_b": "0x002",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 30,
+      "counter": "0x70fbde20",
+      "half": 30,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1fa2e",
+      "shown_b": "0x00f",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 31,
+      "counter": "0x70fbde21",
+      "half": 31,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x142f9",
+      "shown_b": "0x1b9",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 32,
+      "counter": "0x70fbde22",
+      "half": 32,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x32c71",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 33,
+      "counter": "0x70fbde23",
+      "half": 33,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x3891a",
+      "shown_b": "0x002",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 34,
+      "counter": "0x70fbde24",
+      "half": 34,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x2f0f7",
+      "shown_b": "0x007",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 35,
+      "counter": "0x70fbde25",
+      "half": 35,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x36bee",
+      "shown_b": "0x0d8",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 36,
+      "counter": "0x70fbde26",
+      "half": 36,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1aaf8",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 37,
+      "counter": "0x70fbde27",
+      "half": 37,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x34f58",
+      "shown_b": "0x003",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 38,
+      "counter": "0x70fbde28",
+      "half": 38,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x351c3",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 39,
+      "counter": "0x70fbde29",
+      "half": 39,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1cea6",
+      "shown_b": "0x0bd",
+      "of_the_time_between_the_counter_s_two_readings": 0.0119,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       30
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 40,
+      "counter": "0x70fd9216",
+      "half": 20,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x332fa",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 41,
+      "counter": "0x70fd9217",
+      "half": 21,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x13985",
+      "shown_b": "0x002",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 42,
+      "counter": "0x70fd9218",
+      "half": 22,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x2417e",
+      "shown_b": "0x00e",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 43,
+      "counter": "0x70fd9219",
+      "half": 23,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x2962d",
+      "shown_b": "0x021",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 44,
+      "counter": "0x70fd921a",
+      "half": 24,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0764c",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 45,
+      "counter": "0x70fd921b",
+      "half": 25,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1bd0a",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 46,
+      "counter": "0x70fd921c",
+      "half": 26,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x16f97",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 47,
+      "counter": "0x70fd921d",
+      "half": 27,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1e1e0",
+      "shown_b": "0x0ac",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 48,
+      "counter": "0x70fd921e",
+      "half": 28,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x27c86",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 49,
+      "counter": "0x70fd921f",
+      "half": 29,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x11d86",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 50,
+      "counter": "0x70fd9220",
+      "half": 30,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x3a967",
+      "shown_b": "0x009",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 51,
+      "counter": "0x70fd9221",
+      "half": 31,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x3900b",
+      "shown_b": "0x1e0",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 52,
+      "counter": "0x70fd9222",
+      "half": 32,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x2827a",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 53,
+      "counter": "0x70fd9223",
+      "half": 33,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x316e2",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 54,
+      "counter": "0x70fd9224",
+      "half": 34,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1e3f0",
+      "shown_b": "0x00b",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 55,
+      "counter": "0x70fd9225",
+      "half": 35,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x26fc6",
+      "shown_b": "0x0ee",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 56,
+      "counter": "0x70fd9226",
+      "half": 36,
+      "port_a": true,
+      "port_b": false,
+      "shown_a": "0x0bd9b",
+      "shown_b": "0x001",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 57,
+      "counter": "0x70fd9227",
+      "half": 37,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x1c567",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 58,
+      "counter": "0x70fd9228",
+      "half": 38,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x226d7",
+      "shown_b": "0x009",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 59,
+      "counter": "0x70fd9229",
+      "half": 39,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x13abd",
+      "shown_b": "0x139",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       38
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 60,
+      "counter": "0x70fd9296",
+      "half": 20,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x2f6b8",
+      "shown_b": "0x000",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       54
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 61,
+      "counter": "0x70fd9297",
+      "half": 21,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x15092",
+      "shown_b": "0x003",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       54
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 62,
+      "counter": "0x70fd9298",
+      "half": 22,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x0f4d0",
+      "shown_b": "0x005",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       54
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     },
+     {
+      "entry": 63,
+      "counter": "0x70fd9299",
+      "half": 23,
+      "port_a": true,
+      "port_b": true,
+      "shown_a": "0x26991",
+      "shown_b": "0x1db",
+      "of_the_time_between_the_counter_s_two_readings": 0.0358,
+      "addresses_of_the_half_that_hold_what_port_a_showed": 1,
+      "the_first": [
+       54
+      ],
+      "a_cell_of_theirs_lies_in_a_frame_read": true,
+      "a_cell_of_theirs_lies_in_a_frame_after": false
+     }
+    ]
+   }
+  ],
+  "said_beforehand_and_whether_it_held": {
+   "the columns of a row that have no candidate, less their last read: the outputs of port A that moved are those of the memories with a cell in a frame read or in the frame after the last frame of a read, and those of port B that moved are among them": true,
+   "that last read alone: the outputs of port A that moved are those of the memories with a cell in a frame read or in the frame after the last frame of a read, and those of port B that moved are among them": true,
+   "one column with candidates, less its last read: the outputs of port A that moved are those of the memories with a cell in a frame read or in the frame after the last frame of a read, and those of port B that moved are among them": true
+  },
+  "bit_5_shown_after_reads": {
+   "w3": 42
+  },
+  "the_reads_left_the_memories_alone": true,
+  "an_output_moved": {
+   "w3": {
+    "runs": 2,
+    "of": 3
+   }
+  },
+  "halves_whose_output_moved": {
+   "w3": {
+    "A": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "B": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ]
+   }
+  }
+ },
+ "state": "complete"
 }

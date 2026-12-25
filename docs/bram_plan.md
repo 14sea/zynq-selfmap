@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, and the grading: section 38**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, and a proposal for the write side, of which nothing is built: section 39**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2358,3 +2358,174 @@ section 36 has it; nothing but this record is changed after it.
 **The push**: the owner's word, the same day, for when the suite had passed.
 
 **Left for the stage**, in the owner's order: the write side, with a proposal of its own.
+
+## 39. The write side: a proposal (2026-12-25; nothing of it is built, nothing of it on a board)
+
+Section 7 kept the write side out and gave three reasons. Each has been answered since: the owner widened the
+sentence of the proposal's section 10 to *a content cell of a block RAM that this project located itself and that
+belongs to the probe design* (section 10 here); BRAM.1 to BRAM.10 showed what reading does to a block RAM and that
+the frames read are the same every time; and whether a frame of block type 1 takes the stream is the first thing
+this proposal asks. **It is a proposal. Nothing is agreed by it, and each step on the board waits for a word of its
+own.**
+
+### 39.1 What it is to deliver
+
+1. **Whether a frame of block type 1 takes the one write stream this project has** — sent back as read first, with
+   no bit changed.
+2. **Whether a located cell follows a write**: the bit at the table's place turned over through PCAP, and the
+   design reads that word with that bit turned, at that address of that half, and no other word of any memory
+   changed; and back.
+3. **The same over a sample of the table**, chosen by a rule fixed beforehand: every one of the 120 halves, data
+   and parity, each of the five words of a frame a half lies in.
+
+It does for block RAM what S4 did for LUT RAM and S5.4 for the LUTs: the table held from the side it was not made
+from. The table was made by reading (BRAM.6, BRAM.7), confirmed by reading another content (BRAM.8) and agrees with
+the database (section 38). None of the three shows that the place takes a write.
+
+### 39.2 What is there already, and what is not known
+
+**There already, and not to be changed:**
+
+- **The image** (sha256 `0276edae…`). Its stage 10 is the write of S4: readings A and B of the frame at F and the
+  one after it, the stream of `docs/s4_plan.md`, section 6, with one bit turned, reading C, the status. **Its guard
+  and its bounds know no block type**: an address may be written if the host lists it and it lies in the read
+  envelope. So the image as it is can send the stream to block type 1. Its bounds for a run: 4 addresses, 8 places
+  (an address, a word of the frame, a mask of its bits), 128 writes, one bit a write.
+- **The design `bram_b`, on the card** (section 27). It reads one word of one half on command, through port A or
+  port B (`WORD`, `DATA`, `PARITY`); it checks every memory against a content and counts the words that differ; it
+  records which outputs moved. Nothing of it has to be built again and nothing goes to the card.
+- **The table** (`evidence/bram_7_17A6/table.bin`). By it a half lies in 128 frames, eight addresses to a frame, the
+  18 bits of an address all in that frame; of the ten words of a frame that are its tile's, five are the first
+  half's and five the second's; the parity cells stand in one of the five (the third of the first half's, the
+  third of the second's) beside data cells. So one place of the image's — one word of one frame — reaches up to 32
+  cells of one half.
+
+**Not known:**
+
+- **Whether block type 1 takes the stream.** It was only ever sent to block type 0. UG470 gives one form of write
+  for all block types; nothing on this board has shown it.
+- **Whether a frame sent back as read is the frame that was there.** Reading is faithful for the cells: BRAM.8
+  held them to another content. Of the bits of a frame that are no cell — the ten places that read one, the word
+  in the middle with the check bits — nothing says that what is read is what is stored. S4.1 asked this of block
+  type 0 before any bit was turned, and so does the first step here.
+- **Whether the second frame of the stream is written.** In block type 0 it is not, at the one place asked (S4, section 74 there). In
+  block type 1 a read counts, for the outputs, as one frame more than it delivers (section 33); whether a write
+  has a like habit is not known.
+- **What a write does to the outputs.** The image puts nothing between reading B, the write and reading C, and each
+  of the three readings moves outputs by itself. So this proposal cannot tell the write's part from the readings',
+  and says so.
+
+**A guess of mine, labelled as one** (general knowledge of the family, in no program): the configuration logic
+reaches the cells of a block RAM through the memory's own ports, which is why a read moves an output. If so, a
+write may want the memory's clock in some state. The design can stop that clock (BRAM.1's fourth state); the second
+step asks with the clock going and with it stopped.
+
+### 39.3 The method
+
+The method is S4's, and nothing of the discipline is new (section 8 of `docs/s4_plan.md`):
+
+- **A write is the image's write**: readings A and B must agree; the stream is reading B with one bit turned; the
+  prober itself holds reading C to what it sent and ends the run on any difference; **after a stop in a run that
+  has sent a write nothing more is written — no second try, no writing back — and the board is switched off and on
+  before anything else** (the owner's hands).
+- **Only located cells.** The host makes the list of places from the table and from nothing else; a test holds that
+  every bit a list may turn is the table's place of a cell of `bram_b`, and that the ten places that read one, the
+  word with the check bits and every bit of block type 0 are in no list.
+- **Never the last frame of a column** as F, so that the frame after it is of the same column.
+- **Said beforehand, stored and committed before the first run of a step**: for every write the word the design
+  must read after it, through port A and through port B; what the check of all memories must count; and for every
+  reading whether bit 5 shows, by the rule and the map of S5 that held at the 21,672 reads of BRAM.1 to BRAM.10.
+- **What the design is asked around a write**: the word before; the write; the word after, through both ports; a
+  check of every memory against the content, which must count exactly one word unlike; the write back; the word
+  again; the check, which must count none.
+- **The outputs that moved** are told and are no failure (sections 16 and 33). The judge says them as BRAM.9e's
+  does; nothing is held to them.
+- **The judge works from the raw words**, as every judge here: it derives the frame that was sent from reading B
+  and the list, and holds the recorded stream, reading C, and every reading through the design to it.
+
+### 39.4 The steps
+
+| step | what | runs | writes |
+|---|---|---|---|
+| BRAM.11 | the host side: the lists, the predictions, the judge and the chain; the twin's model of a write to block type 1 | – | – |
+| BRAM.12 | **a frame sent back as read**: no bit turned. Run 0: one frame. Run 1: four frames, of four of the six columns of frames, both rows among them. After each write a pass over all 768 frames, held to the pass before it bit for bit, and the check of every memory | 2 | 5 |
+| BRAM.13 | **one cell, there and back.** Run 0: a data cell that holds 0 and one that holds 1, then a parity cell, each turned and turned back, the clock going; a pass over the 768 frames after the first write, which must differ from the pass before in that one bit. Run 1: the same with the clock of the memories stopped for the write and started for the reading. Run 2: a cell of the second frame of the stream turned — said beforehand: it is not written, as in block type 0 | 3 | about 14 |
+| BRAM.14 | **the sample**: every half once, eight halves a run. For a half one frame and one of its five words, and in it four cells, each turned and turned back. The frame, the word and the cells by a rule fixed beforehand, so that each of the five words is taken for 24 halves and parity cells are among the cells of the 24 whose word has them; half of the cells hold 0 and half 1. The content is one filled through the design and not the one loaded | 15 | 960 |
+
+BRAM.12 and BRAM.13 are under the content as loaded. A step is begun only when the one before it is stored and
+judged, and on a word of its own. **480 cells of 2,211,840 are turned in BRAM.14**: it is a sample, and the results
+will say so.
+
+### 39.5 What can come, and what each is
+
+Said now, so that nothing that comes is taken for an accident:
+
+- **The guard or the bounds refuse the buffer**: nothing was sent. A fault of the host side; found and mended on
+  the host, the run made again.
+- **Reading C is not what was sent** — in BRAM.12, a frame of block type 1 does not come back as it was sent; in
+  BRAM.13, a cell does not keep a write. **A result, and the end of that chain**: stored as it came, the board
+  switched off and on, brought to the owner. I do not know which is likelier; S4 found that half of the places of
+  a shift register keep no write, and nobody had said so beforehand.
+- **Reading C is as sent and the design does not read the change**, or reads a change elsewhere, or the check
+  counts another number: a result of the same kind. It would say that the bit read back is not the cell the design
+  uses, which the three confirmations by reading make unlikely.
+- **The interface does not complete the transfer, or an error bit stands**: the run ends; switched off and on; a
+  result. By the proposal's own words (section 10 there) no damage: a content cell is a memory cell and no
+  switch, and UG470 has block type 1 as the content of block RAM and nothing else.
+- **Bit 5 not as said**: the run is stored and the chain halts, as it would in any step of this stage.
+
+### 39.6 What has to be built, and what it costs
+
+- **No image, no bitstream, no card.** If block type 1 wants another stream than this one, the write side ends at
+  BRAM.12 with that as its result; another stream would be a change of the image, which the owner has put before
+  the second board and not before (2026-12-24).
+- **On the host**: a program that makes the write lists from the table and the predictions with them; the judge of
+  a write on `bram_b` and the chain of the three steps; the twin's model of a block RAM taught to take a write,
+  with a switch for each outcome of 39.5; their tests. The twin is no part of the image.
+- **Mutants**: of the new files, all, by the tool on this machine before the first run. I reckon some hundreds (S4.2
+  had 112, S4.3 423, S5.4 448) and will say the number and time the nearest test file before the run.
+- **Board time**: twenty runs. A run of S5.4 with writes took four to four and a half minutes; these have the
+  passes of 768 frames in BRAM.12 and BRAM.13 beside. An hour and a half to two hours in all, over four words of
+  the owner.
+- **The suite in one process** once, when the three steps are stored, before the push.
+
+### 39.7 What it will not show
+
+- That every cell takes a write: 480 are asked, of 120 halves.
+- Anything of `bram_a` from the write side. Its table is tied to this one on the device (BRAM.8) and by the
+  grading; it is not written to.
+- A write while the design uses the memories; what the write itself does to the outputs; any other stream.
+- What the ten places that read one are (point 8).
+- Anything of a memory's settings — the lines of block type 0 the database has, of which this project has located
+  none and writes none.
+- Anything of a second die.
+
+### 39.8 For the owner
+
+Each with what I recommend.
+
+1. **The three steps of 39.4 and their order** — recommended as written.
+2. **The image as it is, and the write side ended at BRAM.12 if block type 1 does not take its stream** —
+   recommended. The other way is an image change now, against the order of 2026-12-24.
+3. **A cell that does not keep its write ends the run**, as a result brought to the owner, and is not written
+   around — recommended: the first form of the image's write block, which holds every bit of reading C. The second
+   form could set such a bit down and go on; I would not use it before a first halt has shown that it is wanted.
+4. **The sample: every half, four cells, 15 runs** — recommended. Less (every tile, 8 runs) leaves one half of each
+   tile unasked; more (two words a half, 30 runs) doubles the board time for the parity cells of every half, which
+   24 halves already give.
+5. **`bram_a` not written to** — recommended.
+6. **Run 2 of BRAM.13, the second frame** — recommended: one run, a located cell, and it says whether what S4
+   found of block type 0 is so in block type 1. It needs the second form of the write block for that one run.
+7. **The mutants of the prober are not judged again**: its source and its image are not changed, and a test holds
+   the image's sha256. The rule of 2026-12-05 for a step that writes has the prober's mutants in its scope; then
+   the prober changed with each step, and here it does not. Recommended; if the owner wants them judged, it is
+   about a day on this machine.
+8. **The ten places that read one are not written to in this proposal** — recommended. They are no located cell, so
+   the owner's sentence does not reach them, and what could be seen is thin: whether such a bit keeps a 0, and
+   whether any cell changes. After BRAM.14 it is known how block type 1 takes a write; then one run can be put to
+   the owner by itself, with the sentence it needs widened by one bit, or left.
+9. **The push** of this proposal and of the host side: as before, on a word of its own; I will ask when the host
+   side is built and its mutants judged.
+
+**Not asked by this**: any word for the board. BRAM.12's first run waits for the host side, its mutants, and the
+owner.

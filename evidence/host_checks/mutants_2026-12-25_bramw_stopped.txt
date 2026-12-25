@@ -1,0 +1,303 @@
+begun 2026-12-25T14:27:22Z on c35fecc
+from mutant 5928 of the 6220 in the list (292 taken); the first is: states bramw: the sample has fourteen runs
+unmutated, test_bramw_chain.py: Ran 23 OK; 0 test(s): 
+unmutated, test_bramw_host.py: Ran 49 OK; 0 test(s): 
+unmutated, test_bramw_host.py test_bramw_chain.py: Ran 72 OK; 0 test(s): 
+unmutated, test_bramw_predict.py: Ran 8 OK; 0 test(s): 
+KILLED   states bramw: the sample has fourteen runs                     Ran 49 FAILED (failures=5, errors=1); 6 test(s): no_list_holds_a_place_that_is_not_a_cell_s, the_cells_as_the_stored_table_gives_them [test_bramw_host.py]
+KILLED   states bramw: the sample is made under the content as loaded   Ran 49 FAILED (failures=5); 5 test(s): the_cells_as_the_stored_table_gives_them, the_list_of_accesses [test_bramw_host.py]
+KILLED   states bramw: a run numbered True is a run                     Ran 49 FAILED (failures=1); 1 test(s): what_is_refused [test_bramw_host.py]
+KILLED   states bramw: a run one beyond the last is a run               Ran 49 FAILED (failures=2); 2 test(s): the_sample_takes_every_memory_once, what_is_refused [test_bramw_host.py]
+KILLED   states bramw: a run numbered 1.0 is a run                      Ran 49 FAILED (failures=1); 1 test(s): what_is_refused [test_bramw_host.py]
+KILLED   states bramw: a step that is none is asked for its runs        Ran 49 FAILED (errors=1); 1 test(s): what_is_refused [test_bramw_host.py]
+KILLED   states bramw: the memories left over have no run               Ran 49 FAILED (failures=1); 1 test(s): the_frame_the_word_and_the_cells_of_the_rul [test_bramw_host.py]
+KILLED   states bramw: the sets of the sample are named with one digit  Ran 49 FAILED (failures=1, errors=2); 3 test(s): the_numbers_of_the_made_up_runs, the_order_and_the_pairs [test_bramw_host.py]
+KILLED   states bramw: the table need not be the file its description names Ran 49 FAILED (failures=1); 1 test(s): what_is_refused [test_bramw_host.py]
+KILLED   states bramw: a table of another length is taken               Ran 49 FAILED (failures=1); 1 test(s): what_is_refused [test_bramw_host.py]
+KILLED   states bramw: a table that names a frame not listed is taken   Ran 49 FAILED (errors=1); 1 test(s): what_is_refused [test_bramw_host.py]
+BROKEN   states bramw: the highest bit of a place is dropped            Ran 46 FAILED (errors=15); 15 test(s): Class, it_judges_a_stored_result [test_bramw_host.py: 49 without it]
+KILLED   states bramw: a table of another number of places is laid out  Ran 49 FAILED (failures=1, errors=1); 2 test(s): what_is_not_given, what_is_refused [test_bramw_host.py]
+KILLED   states bramw: a cell without a place is passed over            Ran 49 FAILED (failures=1); 1 test(s): what_is_refused [test_bramw_host.py]
+KILLED   states bramw: two cells at one place are passed over           Ran 49 FAILED (failures=1); 1 test(s): what_is_refused [test_bramw_host.py]
+KILLED   states bramw: two cells at one place are two places if one reads inverted Ran 49 FAILED (failures=1); 1 test(s): what_is_refused [test_bramw_host.py]
+KILLED   states bramw: the lowest word of a memory is counted in half words Ran 49 FAILED (failures=1); 1 test(s): the_order_and_the_pairs [test_bramw_host.py]
+NOT RUN  states bramw: the memories are ordered by their word before their frame
+NOT RUN  states bramw: the first parity bit is a data bit
+NOT RUN  states bramw: the bit of an inverted cell is said as the cell holds it
+NOT RUN  states bramw: word and bit of a flip are exchanged
+NOT RUN  states bramw: a cell in a frame that is no address of block type 1 is passed over
+NOT RUN  states bramw: the last frame of a column may be written
+NOT RUN  states bramw: the first frame of a column may be the second of a stream
+NOT RUN  states bramw: the frames of the rule are taken in steps of 36
+NOT RUN  states bramw: the frames of the rule begin at the tenth
+NOT RUN  states bramw: no frame of the rule is an error of the index
+NOT RUN  states bramw: run 1 of BRAM.12 reads the first column too
+NOT RUN  states bramw: run 0 of BRAM.12 reads every column
+NOT RUN  states bramw: a run of BRAM.12 with no column to write in is made
+NOT RUN  states bramw: run 0 of BRAM.12 writes in each of its columns
+NOT RUN  states bramw: the cells of a word are taken from the g-th on
+NOT RUN  states bramw: three cells of a word hold one
+NOT RUN  states bramw: a parity cell is not counted among the two of its value
+NOT RUN  states bramw: no parity cell is taken
+NOT RUN  states bramw: a parity cell is taken twice
+NOT RUN  states bramw: the cells of the rule are in the order they were taken
+NOT RUN  states bramw: the word of the rule is the first of the frame
+NOT RUN  states bramw: a word with no cell that is wanted is taken
+NOT RUN  states bramw: the run on the second frame takes the memory a third of the way
+NOT RUN  states bramw: the cell of the run on the second frame may lie in the first frame of a column
+NOT RUN  states bramw: the frame before is the frame after
+NOT RUN  states bramw: run 1 of BRAM.13 takes the memories of run 0
+NOT RUN  states bramw: the second cell of a run of BRAM.13 holds 0
+NOT RUN  states bramw: the third cell of a run of BRAM.13 is any cell
+NOT RUN  states bramw: a run of the sample takes seven memories
+NOT RUN  states bramw: a run beyond the sample is an error of the index
+NOT RUN  states bramw: every pair of a run is given the frame of the first
+NOT RUN  states bramw: a cell turned over twice stays turned over
+NOT RUN  states bramw: a parity cell turned over turns a data bit
+NOT RUN  states bramw: two cells of one word turned over are two words unlike
+NOT RUN  states bramw: what the checks say is remembered from before a cell was turned
+NOT RUN  states bramw: the check through port B is held to the words as they are turned
+NOT RUN  states bramw: the other content is the content itself
+NOT RUN  states bramw: a data bit shows through port B at nine bits where it would at eighteen
+NOT RUN  states bramw: a parity cell shows through port B at every width
+NOT RUN  states bramw: the second parity cell is read beside data bit 0
+NOT RUN  states bramw: every cell of a run of BRAM.13 is turned in its last state
+NOT RUN  states bramw: the last cells of the sample are turned back before the frames are read
+NOT RUN  states bramw: the flips in the second frame are those of the writes 0 and 2
+NOT RUN  states bramw: the clock is never stopped
+NOT RUN  states bramw: what is to be shown is not said
+NOT RUN  states bramw: in the run on the second frame the prober compares after a write too
+NOT RUN  states bramw: a reading of which nothing is known is compared
+NOT RUN  states bramw: the record of the outputs is not asked after a write
+NOT RUN  states bramw: the outputs of port B are asked where those of port A are
+NOT RUN  states bramw: the word of a cell is asked at the address above
+NOT RUN  states bramw: the parity bits of a word are held to its data
+NOT RUN  states bramw: port B is asked for the word of data bit 0 whatever the cell
+NOT RUN  states bramw: port B is asked through port A
+NOT RUN  states bramw: the parity bit of port B is not read
+NOT RUN  states bramw: the check through port B is not made
+NOT RUN  states bramw: the check against another content is made against the content
+NOT RUN  states bramw: what was recorded is not forgotten before a write
+NOT RUN  states bramw: the clock is not set going again after a write
+NOT RUN  states bramw: the clock is stopped in every run of BRAM.13
+NOT RUN  states bramw: a cell of the second frame is taken as turned over
+NOT RUN  states bramw: the answer that the second frame is written turns no cell
+NOT RUN  states bramw: the word of a cell is not read after its write
+NOT RUN  states bramw: the check after a write is held to no word unlike
+NOT RUN  states bramw: the cells are not read before any write
+NOT RUN  states bramw: the state before the frames is compared by the prober
+NOT RUN  states bramw: the content as loaded is filled again
+NOT RUN  states bramw: a frame written outside the columns with cells is an error of the index
+NOT RUN  states bramw: BRAM.13 reads the columns of BRAM.12
+NOT RUN  states bramw: the sample reads the frame written and the one after it only
+NOT RUN  states bramw: the sample reads every seventh read
+NOT RUN  states bramw: every run of the sample reads the same share
+NOT RUN  states bramw: a frame sent back as read is sent with a bit turned
+NOT RUN  states bramw: the run on the second frame names no place
+NOT RUN  states bramw: the question is asked at the frame itself
+NOT RUN  states bramw: a place of the block allows every bit of its word
+NOT RUN  states bramw: the header is counted without half of the log
+NOT RUN  states bramw: the records are counted with one for a write
+NOT RUN  states bramw: a plan of a kind that is none is an error of the key
+NOT RUN  states bramw: the clock is said to be stopped in run 0
+NOT RUN  states bramw: the address after a frame written is said to be the frame
+NOT RUN  states bramw: a frame sent back is printed with nothing said of it
+NOT RUN  judge bramw: the log of run 0 of BRAM.12 is counted one short
+NOT RUN  judge bramw: the frames of the content w19 are those BRAM.6 stored
+NOT RUN  judge bramw: the header of a set is counted without the fixed block
+NOT RUN  judge bramw: every set is judged as run 0 of its step
+NOT RUN  judge bramw: a content of which no runs are stored is an error of the key
+NOT RUN  judge bramw: a stored run of another step is taken
+NOT RUN  judge bramw: a stored run that failed is taken
+NOT RUN  judge bramw: a stored result that is not the board's is taken
+NOT RUN  judge bramw: two stored reads of one frame that differ are taken
+NOT RUN  judge bramw: no stored frame is no error
+NOT RUN  judge bramw: a frame that is not stored is said to raise nothing
+NOT RUN  judge bramw: the bits turned over are not put into the frames asked of the map
+NOT RUN  judge bramw: a bit turned over is put into every frame asked of the map
+NOT RUN  judge bramw: a bit of the second frame is turned whatever the answer
+NOT RUN  judge bramw: a bit of the second frame is said of the first
+NOT RUN  judge bramw: a bit of the second frame is never turned
+NOT RUN  judge bramw: a register read is counted as no record
+NOT RUN  judge bramw: reading C is said of the frame as before the write
+NOT RUN  judge bramw: a write is counted as four records
+NOT RUN  judge bramw: nothing is said of reading B
+NOT RUN  judge bramw: the halves of every map are counted from 0
+NOT RUN  judge bramw: a run without the table of BRAM.7 is asked for its plan
+NOT RUN  judge bramw: a plan that cannot be made ends the judge in an error
+NOT RUN  judge bramw: the frames of another content are taken
+NOT RUN  judge bramw: the map of the check bits need not be given
+NOT RUN  judge bramw: the list of reads need not be the step's
+NOT RUN  judge bramw: the list of accesses need not be the step's
+NOT RUN  judge bramw: the write block need not be the step's
+NOT RUN  judge bramw: the word of what a run may write need not be the step's
+NOT RUN  judge bramw: the number of writes need not be the step's
+NOT RUN  judge bramw: a run that came to no reading that tells is given an answer
+NOT RUN  judge bramw: the answer is always that the second frame is not written
+NOT RUN  judge bramw: the answer is always that the second frame is written
+NOT RUN  judge bramw: readings that fit neither answer are given one
+NOT RUN  judge bramw: with the answer that it is written the readings are still held to the other
+NOT RUN  judge bramw: every reading is counted as one that tells
+NOT RUN  judge bramw: a reading of the design unlike the list is no problem
+NOT RUN  judge bramw: without an answer every reading unlike the first is listed
+NOT RUN  judge bramw: a counter that stood is no problem
+NOT RUN  judge bramw: a counter that began again is no problem
+NOT RUN  judge bramw: the high word of the die's number is said as the low
+NOT RUN  judge bramw: the clock is said stopped by the bit of an output that moved
+NOT RUN  judge bramw: an output that moved is not said
+NOT RUN  judge bramw: a parity cell is read from the data too
+NOT RUN  judge bramw: a parity cell is read at the bit of its number
+NOT RUN  judge bramw: a cell is read through port B at bit 0
+NOT RUN  judge bramw: the clock is counted as stopped at every write that stops it
+NOT RUN  judge bramw: the words a run was given need not be what was read before
+NOT RUN  judge bramw: a register that reads otherwise than before is no problem
+NOT RUN  judge bramw: RBCRC_EN set is no problem
+NOT RUN  judge bramw: what S4.0 read of COR1 need not be given
+NOT RUN  judge bramw: a frame the read side did not store is passed over
+NOT RUN  judge bramw: a bit turned over that reads as it was is no problem
+NOT RUN  judge bramw: a frame other than stored is no problem
+NOT RUN  judge bramw: the bits turned over count as other than stored
+NOT RUN  judge bramw: a write the step has not at that place is taken
+NOT RUN  judge bramw: reading C is held to the frame as before the write
+NOT RUN  judge bramw: readings A and B are held to the frame as after the write
+NOT RUN  judge bramw: the frame after is not held at a write
+NOT RUN  judge bramw: a reading of a write other than it must be is no problem
+NOT RUN  judge bramw: the bit before a write is held to the content alone
+NOT RUN  judge bramw: the bit before a write need not be as said
+NOT RUN  judge bramw: the bit after a write need not be turned over
+NOT RUN  judge bramw: a frame is as it was though the frames of the two states differ
+NOT RUN  judge bramw: a frame is as it was though a reading of the design was unlike
+NOT RUN  judge bramw: a frame whose readings differ is as it was
+NOT RUN  judge bramw: a cell follows whatever its bit read before and after its writes
+NOT RUN  judge bramw: a cell follows whatever port A read
+NOT RUN  judge bramw: a cell follows whatever port B read
+NOT RUN  judge bramw: a cell that port B does not show must be read through it
+NOT RUN  judge bramw: with the answer that it is written the bit of the question is not turned
+NOT RUN  judge bramw: what a cell must read is what it holds whatever its bit
+NOT RUN  judge bramw: an edge of INIT before the run is no problem
+NOT RUN  judge bramw: an edge of INIT in the run is no problem
+NOT RUN  judge bramw: an edge that stood before the run is an edge of the run
+NOT RUN  judge bramw: records of which nothing is said are said not to show
+NOT RUN  judge bramw: bit 5 not shown where it was said is as said
+NOT RUN  judge bramw: bit 5 shown where it was said not to is as said
+NOT RUN  judge bramw: bit 5 is as said where nothing was said
+NOT RUN  judge bramw: the clock read as going before a write that stops it is no problem
+NOT RUN  judge bramw: a run that did not complete is not said to have stopped
+NOT RUN  judge bramw: a run with problems passes
+NOT RUN  judge bramw: the reads are held to the census as block type 0
+NOT RUN  judge bramw: the command judges a set that is none
+NOT RUN  judge bramw: a result that cannot be read ends the command in a traceback
+NOT RUN  judge bramw: a result that is no whole number of words is judged
+NOT RUN  judge bramw: the command ends in 0 whatever the verdict
+NOT RUN  chain bramw: the sets kept with the runs are not read
+NOT RUN  chain bramw: runs without their sets are taken
+NOT RUN  chain bramw: two of three kept sets are enough
+NOT RUN  chain bramw: a kept set may be any set
+NOT RUN  chain bramw: a kept set of another image is refused
+NOT RUN  chain bramw: the kept sets may name several images
+NOT RUN  chain bramw: a run of another set is taken
+NOT RUN  chain bramw: what the record shows of image and lists is not asked
+NOT RUN  chain bramw: a restart is passed over
+NOT RUN  chain bramw: a run that was not started is taken
+NOT RUN  chain bramw: a run that stopped is taken
+NOT RUN  chain bramw: the run script's verdict is not asked
+NOT RUN  chain bramw: the card copy need not be verified
+NOT RUN  chain bramw: the stored result need not be the board's
+NOT RUN  chain bramw: the stored verdict need not be the judge's
+NOT RUN  chain bramw: a result of another run is taken
+NOT RUN  chain bramw: a result of another step is taken
+NOT RUN  chain bramw: lines that do not hold are passed over
+NOT RUN  chain bramw: a run without a table is taken
+NOT RUN  chain bramw: the lines of BRAM.12 are asked whether a cell follows
+NOT RUN  chain bramw: another bit of the status is passed over
+NOT RUN  chain bramw: bit 5 other than said is passed over
+NOT RUN  chain bramw: records of which nothing could be said are passed over
+NOT RUN  chain bramw: COR0 may read otherwise in another run
+NOT RUN  chain bramw: STAT may read otherwise in another run
+NOT RUN  chain bramw: of two registers that read otherwise only the first is named
+NOT RUN  chain bramw: every run is held to the set of run 0
+NOT RUN  chain bramw: the tables need not be the lines of the rule
+NOT RUN  chain bramw: the tables need not hold
+NOT RUN  chain bramw: the run on the second frame need give no answer
+NOT RUN  chain bramw: the answer is asked of run 0
+NOT RUN  chain bramw: the sample is closed over the board's fifteen runs
+NOT RUN  chain bramw: a frame that is not as it was is counted as one that is
+NOT RUN  chain bramw: a file with the name of a run is passed over
+NOT RUN  chain bramw: a gap in the runs is passed over
+NOT RUN  chain bramw: more runs than planned are taken
+NOT RUN  chain bramw: an image that is not the declared one is taken
+NOT RUN  chain bramw: the runs after a halt are not named
+NOT RUN  chain bramw: a chain whose tables do not close is complete
+NOT RUN  chain bramw: a product that no longer stands is left
+NOT RUN  chain bramw: the product is labelled closed-book
+NOT RUN  chain bramw: a step that is not complete is asked for its product
+NOT RUN  chain bramw: the product need not be what the runs give
+NOT RUN  chain bramw: a step stands whatever git says of it
+NOT RUN  chain bramw: the stored runs the frames are held to need not be in git
+NOT RUN  chain bramw: the read side stands whatever git says of it
+NOT RUN  chain bramw: what is said beforehand need not be what the program gives
+NOT RUN  chain bramw: what is said beforehand need not be in git
+NOT RUN  chain bramw: a step waits for itself
+NOT RUN  chain bramw: a step waits for the first step only
+NOT RUN  chain bramw: run 1 is made before run 0 is committed
+NOT RUN  chain bramw: a run is made where the step before does not stand
+NOT RUN  chain bramw: the run script's refusal is not asked
+NOT RUN  chain bramw: the image of the build is not asked before a run
+NOT RUN  chain bramw: the sets are not kept
+NOT RUN  chain bramw: the image is not kept
+NOT RUN  chain bramw: a run that could not begin ends the chain in an error
+NOT RUN  chain bramw: a run that left nothing is made again
+NOT RUN  chain bramw: the chain goes on beyond the runs it was to add
+NOT RUN  chain bramw: a chain with runs to go is closed
+NOT RUN  chain bramw: the command returns 0 at a halt
+NOT RUN  chain bramw: looking asks git
+NOT RUN  chain bramw: going on does not ask whether the read side is in git
+NOT RUN  chain bramw: going on does not ask what is said beforehand
+NOT RUN  chain bramw: going on does not ask the steps before
+NOT RUN  chain bramw: sets that cannot be had end the command in a traceback
+NOT RUN  chain bramw: the command looks in the step's directory whatever it is given
+NOT RUN  chain bramw: a chain that is held is not said to be
+NOT RUN  chain bramw: the run script is given the set of run 0
+NOT RUN  chain bramw: a refusal of the run script is not seen
+NOT RUN  predict bramw: the second frame of a stream is said to be written
+NOT RUN  predict bramw: what the design reads after a write is said of the write after it
+NOT RUN  predict bramw: the parity bits are said in the place of the data
+NOT RUN  predict bramw: the word of port B is said as that of port A
+NOT RUN  predict bramw: a frame sent as read is said to turn a bit
+NOT RUN  predict bramw: the word of a bit in the second frame is said as the stream counts it
+NOT RUN  predict bramw: no bit is said to lie in the second frame
+NOT RUN  predict bramw: every write is said to turn its cell over
+NOT RUN  predict bramw: bit 5 is said as if the second frame were written
+NOT RUN  predict bramw: bit 5 of the other answer is said as of the first
+NOT RUN  predict bramw: the writes of the other answer are said as of the first
+NOT RUN  predict bramw: records of which nothing can be said are not listed
+NOT RUN  predict bramw: every record something is said of is said to show bit 5
+NOT RUN  predict bramw: frames of another content are taken
+NOT RUN  predict bramw: the runs of the sample are not said
+NOT RUN  predict bramw: every run is held to the frames as loaded
+NOT RUN  predict bramw: the table is not among what it rests on
+NOT RUN  predict bramw: the command ends in 0 where nothing can be said
+NOT RUN  run bramw: the sets are held to the design bram_a
+NOT RUN  run bramw: the sets are given no word for COR1
+NOT RUN  run bramw: the sets are given no census
+NOT RUN  run bramw: the judge is given nothing of the read side
+NOT RUN  run bramw: every run is held to the frames as loaded
+NOT RUN  run bramw: every set is judged as that of run 0 of BRAM.12
+NOT RUN  run bramw: the judge is given no map of the check bits
+NOT RUN  states bramw: the counter is not read after a write
+NOT RUN  judge bramw: the counter may go on only as far as the stage lets it
+NOT RUN  judge bramw: the counter may go on twice as far
+NOT RUN  judge bramw: a step of the counter as long as the bound is a problem
+NOT RUN  judge bramw: a counter that went round is said to have begun again
+NOT RUN  judge bramw: the die's number is said with its words exchanged
+NOT RUN  judge bramw: stored runs of two dies are taken
+NOT RUN  judge bramw: stored runs that name no die are taken
+NOT RUN  judge bramw: a frame is as it was though it is not what the read side stored
+NOT RUN  chain bramw: a run of another die is taken
+NOT RUN  chain bramw: the die is held to that of run 0 alone
+NOT RUN  chain bramw: a set that cannot be given its word for COR1 ends the command in a traceback
+restored: 8 cop(ies), every file of each (5425) what it was when the copy was made; the nearest tests pass in each (4 set(s))
+judged by their nearest tests alone: 17; by the whole suite: 0
+292 mutants, 1 survived; 275 NOT RUN: the run was stopped by a signal, and nothing is said of them
+rc=2
+ended 2026-12-25T14:48:57Z

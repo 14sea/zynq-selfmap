@@ -399,8 +399,7 @@ class TheLists(unittest.TestCase):
 
 
 class TheSets(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self):                                      # in each test and not once for the class: a test that cannot be prepared is then a test that ran and failed
         import test_s2_3_host as H9
         once("the sets are built", H9.prepared)
 

@@ -326,10 +326,10 @@ class ClosedBook(unittest.TestCase):
     def test_no_program_but_a_grader_names_the_database_or_a_file_of_it(self) -> None:
         """Every program of the host and every source of the prober, of whatever stage — the lists of words above and
         in the tests of the other graders are each of the programs of one stage, and those of S4 and of block RAM were
-        in none (review of 2804bf3). A grader is a file host/grade_*.py; the six there are are the six known, so a
-        seventh is seen here before it is passed over."""
+        in none (review of 2804bf3). A grader is a file host/grade_*.py; the seven there are are the seven known (that of block RAM since
+        2026-12-25), so an eighth is seen here before it is passed over."""
         graders = sorted(p.name for p in (ROOT / "host").glob("grade_*.py"))
-        self.assertEqual(graders, ["grade_s1b1.py", "grade_s1b2.py", "grade_s1b3.py", "grade_s2.py", "grade_s3.py", "grade_s5.py"])
+        self.assertEqual(graders, ["grade_bram.py", "grade_s1b1.py", "grade_s1b2.py", "grade_s1b3.py", "grade_s2.py", "grade_s3.py", "grade_s5.py"])
         looked = [p for p in sorted((ROOT / "host").glob("*.py")) + sorted((ROOT / "prober").glob("*.[ch]")) if p.name not in graders]
         self.assertGreater(len(looked), 130)
         self.assertTrue({"bram_chain.py", "bramb_chain.py", "bramb_predict.py", "s4_3_chain.py", "s1a_run.py", "sm_core.c", "twin_hal.c"} <= {p.name for p in looked})

@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, and what the owner decided of it: section 35**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, and the grader as built, the database not opened: section 36**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2190,3 +2190,53 @@ Not given by this: the look at the form, and the grading. Each is on the owner's
 
 So the order is: this section; the grader, its tests and its mutants, with made-up files in the form expected; the
 tool; the suites; then, each on a word, the form and the one grading; the results in a section of their own.
+
+## 36. The grader as built (2026-12-25; the database not opened, nothing graded)
+
+**`host/grade_bram.py`** makes the five comparisons of section 34 and the two listings that are no grade, and with
+`--form` the look at the form and nothing else. It takes the database's reading of tiles and lines from
+`host/grade_s2.py` and nothing from a judge or a chain; it writes nothing, and the grade is what it prints. It is 558
+lines, twice what section 34 reckoned: the other way round, the listings and the form are most of the difference.
+
+- **The tile of a half** is the tile of the grid that names it; the tile's halves are its sites named as the builds
+  name a memory of 18 Kb, the first of the tile the one of lower number. The tile's entry for block type 1 is taken
+  by the block type of its first frame address; a tile with none or with two has no lines.
+- **The files** are every `segbits` file of a type of tile that holds a half — the type's name, a dot, anything, `db`
+  — and no other file. Of each it says how many lines it used.
+- **A line of content** is one named for a half of the tile, `INIT_yy` or `INITP_yy`, and a bit. A line of that form
+  with more or fewer than one bit, numbered beyond a memory, for a half the tile has not, or putting a cell where
+  another line of it does not, is passed by, counted, and a difference.
+- **The cells** (1): by half, with the counts by data and parity, by column of sites, and by type of tile and which
+  half of it. A half that differs is said to have the database's places in another order — named where it is the
+  address from the other end, the bits of a word from the other end, or the parity before the data — or the places
+  of the tile's other half, or neither.
+- **The sense** (2): the table's mark of a cell that reads inverted against the database's mark of its line.
+- **The sites of 36 Kb** (3): each cell of the table of `bram_a` against the database's place for the cell of the
+  half that the rule of BRAM.8 makes it; and a sentence that says whether the two tables count alike.
+- **The other way round** (4): each line of content of each half the grid has, against the places of the table of
+  `bram_b`: at a place of the table, at none, at a place another line has; the places of the table that no line
+  names; the halves the table has not.
+- **The pairs** (5): the two halves of a site of 36 Kb against the halves of its tile, in their order.
+- **No grade**: the lines that have a bit at one of the 7,680 places that read one whatever the memories held, by
+  file; and, of a file in which lines of content stand, the names of its other lines with their numbers struck out.
+  Of a file with no line of content only the count is said — its lines may be of block type 0, and their names are
+  not this stage's to list.
+- **The form** (`--form`): the types of tile that hold a half, with their sites and the entries of a tile by name,
+  block type and the names of what they hold; and each file's lines by name with every number struck out, with how
+  many bits a line has and whether one is marked. No frame, no word, no bit, no first address: a test holds that the
+  form of another device, with every line and every tile elsewhere, is the same.
+
+**Held to the stored descriptions without any database**: given a database that holds nothing, the grader reads the
+two tables, the builds' records, the rule and the places as the grading will — 2,211,840 cells of 120 halves and of
+60 sites, each with a place of its own, no name that is not the build's, no cell inverted, a rule for each of the 36
+bits, 60 pairs, 7,680 places — and says that everything differs. A test holds this.
+
+**Tests**: `tests/test_grade_bram.py` (54) on a made-up device and a made-up database in the form expected: two
+types of tile, three tiles, six halves of the real size (110,592 cells), their places by a rule that is no order of
+the address. The suite has 2,920. The grader is added to the three lists of the programs that may name the database
+(`tests/test_grade_s1b1.py`, `tests/test_s1b2.py`, `tests/test_grade_s5.py`), and a test holds that no program of
+block RAM beside it does.
+
+**Mutants**: 91 new, all of the grader; the list has 5,928. A screen of mine in scratch copies had each fail a test;
+that is not the tool's verdict. They are judged by the tool before anything of the database is opened, from 5,837
+on; what the tool says, and the suites, are set down below.

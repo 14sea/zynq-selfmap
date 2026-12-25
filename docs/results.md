@@ -4,7 +4,7 @@ This file contains the results of each stage in more detail than `README.md`.
 Until 2026-12-14, this text was in `README.md`. It is here without change, but for the headings of the part about S4, the division of that part into paragraphs, and the notes that have a date.
 The record of each step, with all its numbers, is in the plan of its stage (`docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`).
 The results of S5 and its grading were added on 2026-12-21. The record of S5 is `docs/s5_plan.md`.
-The results of BRAM.1 to BRAM.10 were added on 2026-12-24. The record of BRAM is `docs/bram_plan.md`.
+The results of BRAM.1 to BRAM.10 were added on 2026-12-24, those of BRAM.9e and of the grading of block RAM on 2026-12-25. The record of BRAM is `docs/bram_plan.md`.
 
 ## Results of S1b
 

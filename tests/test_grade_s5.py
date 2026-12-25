@@ -332,7 +332,7 @@ class ClosedBook(unittest.TestCase):
         self.assertEqual(graders, ["grade_bram.py", "grade_s1b1.py", "grade_s1b2.py", "grade_s1b3.py", "grade_s2.py", "grade_s3.py", "grade_s5.py"])
         looked = [p for p in sorted((ROOT / "host").glob("*.py")) + sorted((ROOT / "prober").glob("*.[ch]")) if p.name not in graders]
         self.assertGreater(len(looked), 130)
-        self.assertTrue({"bram_chain.py", "bramb_chain.py", "bramb_predict.py", "s4_3_chain.py", "s1a_run.py", "sm_core.c", "twin_hal.c"} <= {p.name for p in looked})
+        self.assertTrue({"bram_chain.py", "bramb_chain.py", "bramb_predict.py", "bramw_chain.py", "bramw_judge.py", "bramw_predict.py", "bramw_states.py", "s4_3_chain.py", "s1a_run.py", "sm_core.c", "twin_hal.c"} <= {p.name for p in looked})
         for path in looked:
             text = path.read_text().lower()
             for word in ("prjxray", "segbits", "tilegrid", "baseaddr"):

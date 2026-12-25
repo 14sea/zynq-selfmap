@@ -583,7 +583,7 @@ class ClosedBook(unittest.TestCase):
         tree = ast.parse(text)
         imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         self.assertEqual(imported - {"__future__", "array", "hashlib", "json", "re", "sys", "pathlib"}, {"grade_s2"}, "of the project's programs: S2's grading, for its reading of the database")
-        for word in ("write_text", "write_bytes", "open(", "subprocess", ".rpt", ".ll\"", "bramb_", "bram_chain", "bram_judge", "bram_decode", "bram_states"):
+        for word in ("write_text", "write_bytes", "open(", "subprocess", ".rpt", ".ll\"", ".bit", "bramb_", "bram_chain", "bram_judge", "bram_decode", "bram_states"):
             self.assertNotIn(word, text, word)
 
     def test_what_it_is_given_is_left_as_it_was(self) -> None:

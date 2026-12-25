@@ -210,7 +210,8 @@
  * other.) A written bit that is a place of the RAM (SM_RAMMAP) or of a shift register's output (SM_SRLMAP, registers
  * 0 to 3) sets that cell; every other bit is kept and read back. An IDCODE word that is not the device's sets
  * ID_ERROR in STAT and the frames are not written. Under s2b (S5.5, docs/s5_plan.md) the same of its cells (SM_BMAP), and
- * under s5a (S5.4) of its (SM_EMAP), a place of one cell setting that cell; with
+ * under s5a (S5.4) of its (SM_EMAP), a place of one cell setting that cell; under bram_b (BRAM.11, docs/bram_plan.md,
+ * sections 39 and 40) of its (SM_HMAP), the same; with
  * SM_BIT5=rule a frame with cells of s2b raises bit 5 where they hold neither all zero nor all one, which is how S2.5
  * read them. Faults, K the number of the
  * write, from 1:
@@ -222,7 +223,7 @@
  *   wstray@K                         the last frame of the data is written too, to the address one below the first: a second
  *                                    frame that went astray (S4.3, docs/s4_plan.md, section 31)
  *   wother@K wnext@K wfar@K          a bit of the frame written / of the frame after it / of the frame two after that changes with it
- *   wram@K wsrl@K wcount@K           a cell of the RAM (s2b: of site 7; s5a: address 9 of LUT 5; s5b: address 0 of LUT 5) / an output of a shift register changes / the design's count of writes moves
+ *   wram@K wsrl@K wcount@K           a cell of the RAM (s2b: of site 7; s5a: address 9 of LUT 5; s5b: address 0 of LUT 5; bram_b: bit 5 of address 3 of half 1) / an output of a shift register changes / the design's count of writes moves
  *   wstat@K winit@K wbit5@K          STAT reads otherwise afterwards / INT_STS records a falling edge of INIT / bit 5 of INT_STS shows
  *   werr@K wdrop@K wtimeout@K        the transfer ends with an error bit / takes PCFG_DONE away / never completes
  *   wctl0@K                          CTL0 reads otherwise afterwards
@@ -502,6 +503,7 @@ static uint32_t h_out_a[H_HALVES], h_out_b[H_HALVES], h_held_a[H_HALVES], h_held
 static uint32_t h_events, h_moved_a[4], h_moved_b[4], h_logged, h_log[H_LOG][3];
 static uint32_t h_first; static unsigned h_frames;                            /* the frames of the last read: the first, and how many */
 static struct gplace h_place[MAX_HPLACES]; static unsigned n_hplaces;         /* SM_HMAP, in the order of their frames */
+static unsigned char h_deaf[MAX_HPLACES], h_shows[MAX_HPLACES];              /* the write side of bram_b, the fault wdeaf: as place_deaf and place_shows */
 static uint32_t h_check[FRAME_WORDS * 32]; static int h_checked;              /* SM_HCHECK: a number for each place of a frame */
 static uint32_t h_of[MAX_HCELLS]; static unsigned n_hcells;
 static void h_frames_read(unsigned r);                                       /* below, with the registers */
@@ -683,6 +685,7 @@ static const uint32_t *frame(uint32_t far)
                 uint32_t c = h_of[h_place[i].first + j];
                 v ^= (h_mem[c >> 15][(c >> 5) & 1023u] >> (c & 31u)) & 1u;
             }
+            if (h_deaf[i]) v = h_shows[i];
             if (!shown++) memcpy(changed, f, sizeof changed);
             changed[h_place[i].word] = (changed[h_place[i].word] & ~(1u << h_place[i].bit)) | v << h_place[i].bit;
         }
@@ -745,6 +748,14 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
             e_deaf[i] = (unsigned char)(deaf != 0);
             e_shows[i] = (unsigned char)shows;
             if (!deaf) e_cell[e_of[e_place[i].first]] = (unsigned char)(shows ^ e_place[i].inv);
+        }
+    for (i = 0; i < n_hplaces; i++)                      /* BRAM.11: and of the cells of bram_b. Only a place of one cell can be written; one that is a sum shows its cells still */
+        if (h_place[i].far == far && h_place[i].n == 1u) {
+            uint32_t shows = (words[h_place[i].word] >> h_place[i].bit) & 1u, c = h_of[h_place[i].first];
+            uint32_t *word = &h_mem[c >> 15][(c >> 5) & 1023u];
+            h_deaf[i] = (unsigned char)(deaf != 0);
+            h_shows[i] = (unsigned char)shows;
+            if (!deaf) *word = (*word & ~(1u << (c & 31u))) | (shows ^ h_place[i].inv) << (c & 31u);
         }
     for (i = 0; i < n_srl_places; i++)                   /* a place of a shift register that is written other than it reads: turned over */
         if (srl_place[i].far == far && (turned[srl_place[i].word] >> srl_place[i].bit & 1u)) {
@@ -832,7 +843,7 @@ static void engine_write(const uint32_t *d, uint32_t count)
     if (fault_at("wother", n_w)) frame_flip(first, 3u, 16u);
     if (fault_at("wnext", n_w))  frame_flip(succ(first), 3u, 16u);
     if (fault_at("wfar", n_w))   frame_flip(succ(succ(first)), 3u, 16u);
-    if (fault_at("wram", n_w))   { if (design_f) e_cell[RAM_DEPTH * 5u] ^= 1u; else if (design_e) e_cell[RAM_DEPTH * 5u + 9u] ^= 1u; else if (design_b) b_ram[7][9] ^= 0x4u; else pl_ram[9] ^= 0x4u; }
+    if (fault_at("wram", n_w))   { if (design_h) h_mem[1][3] ^= 0x20u; else if (design_f) e_cell[RAM_DEPTH * 5u] ^= 1u; else if (design_e) e_cell[RAM_DEPTH * 5u + 9u] ^= 1u; else if (design_b) b_ram[7][9] ^= 0x4u; else pl_ram[9] ^= 0x4u; }
     if (fault_at("wsrl", n_w))   pl_srl[3] ^= 0x1u;
     if (fault_at("wcount", n_w)) pl_ram_writes = (pl_ram_writes + 1u) & 0xFFFFu;
     if (fault_at("wstat", n_w))  creg_stat |= 0x00000001u;

@@ -787,6 +787,35 @@ class Image(unittest.TestCase):
                 wblk=[f"{w:08x}" for w in plan_54["wblk"]], records=plan_54["records"], result_words=plan_54["result_words"],
                 console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_54["records"], plan_54["result_words"])]),
                 indent=1) + "\n")
+        # BRAM.12 to BRAM.14 (docs/bram_plan.md, sections 39 to 41): twenty sets, stage 10 under bram_b — the three lists
+        # from host/bramw_states.py for each run, made from the table of BRAM.7. The envelope and the reference frame are
+        # those of the sets of BRAM.6 to BRAM.10.
+        import bramw_states
+        table_w = bramw_states.stored_table(design_h)
+        for name_w, (step_w, run_w) in bramw_states.SETS.items():
+            plan_w = bramw_states.plan_of(step_w, run_w, design_h, census, table_w)
+            pw = [0] * 32
+            pw[0:10] = [0x31504D53, 1, 10, min(block0), ph[4], 0xB99, 0, len(plan_w["states"]), 0, 0x00200000]
+            pw[15] = 2 << 8
+            pw[16], pw[18], pw[19] = len(plan_w["reads"]), len(plan_w["entries"]), plan_w["may_write"]
+            pw[20], pw[21], pw[22] = plan_w["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+            pw[24], pw[25], pw[26] = PL_BASE, PL_BASE + 0x1F, int(design_h["id"], 16)
+            pw[28:32] = slcr
+            self.assertEqual([pw[k] for k in (0, 1, 3, 4, 5, 6, 8, 9, 15, 24, 25, 26, 28, 29, 30, 31)], [ph[k] for k in (0, 1, 3, 4, 5, 6, 8, 9, 15, 24, 25, 26, 28, 29, 30, 31)],
+                             "a set of the write side differs from the sets of the read side in more than the stage and its lists")
+            what_w = ("a frame sent back as it was read: " + ", ".join(f"{w['address']:#010x}" for w in plan_w["write"]) if step_w == 12 else
+                      f"{len(plan_w['cells'])} cell(s) of " + ", ".join(dict.fromkeys(c["name"] for c in plan_w["cells"])) + ", each turned over by a write and turned back by another"
+                      + (" — the clock of the memories stopped for each write" if plan_w["clock_stopped_for_a_write"] else "")
+                      + (" — the first two writes with the cell in the second frame of their stream" if plan_w["second_frame"] else ""))
+            (BUILD / f"expected_{name_w}.json").write_text(json.dumps(dict(
+                e22, stage=f"BRAM.{step_w}, run {run_w}: under bram_b, the memories holding {plan_w['content']} — {what_w}",
+                params=[f"{w:08x}" for w in pw],
+                pl_design={"sha256": built_h["bitstream"]["sha256"], "bytes": built_h["bitstream"]["bytes"], "file": "build/pl/bram_b.bit", "card_name": "bram_b.bit",
+                           "note": "the probe design bram_b (pl/bram_b), built here and loaded as an opaque file"},
+                list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_w["reads"])], acc=[f"{w:08x}" for w in plan_w["acc"]],
+                wblk=[f"{w:08x}" for w in plan_w["wblk"]], records=plan_w["records"], result_words=plan_w["result_words"],
+                console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_w["records"], plan_w["result_words"])]),
+                indent=1) + "\n")
         # S5.6 (docs/s5_plan.md, sections 21 and 22): thirty sets, stage 10 under the family s5b — six that write nothing, one a
         # member, and 24 of sixteen LUTs each; the three lists from host/s5_6_states.py. None has what hangs on what.
         import s5_6_states

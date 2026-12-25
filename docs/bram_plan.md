@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, and what the owner decided of it: section 40**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2552,3 +2552,233 @@ are not judged again** (point 7), and **the ten places that read one are not wri
 
 **Given by this**: the building of BRAM.11 on the host. **Not given**: any run on the board. BRAM.12's first run
 waits for the host side, its mutants judged, and the owner's word.
+
+## 41. BRAM.11: the host side of the write side, as built (2026-12-25; nothing of it on a card or a board)
+
+Built on the host alone. No serial port was opened and no card was written. **The prober's source and its image are
+not changed** (sha256 `0276edae…`, which tests hold), and `host/grade_bram.py` is not changed. Section 41.4 says
+where what was built is not what section 39.4 said.
+
+### 41.1 The files
+
+| file | what |
+|---|---|
+| `host/bramw_states.py` | the rule — which frames, which memories, which word and which cells — and from it, for each of the twenty runs, the list of accesses, the list of reads and the write block |
+| `host/bramw_judge.py` | the judge of a run: the stage's judge (`host/s4_judge.py`, unchanged, with the census read as block type 1) and what the step holds its run to |
+| `host/bramw_predict.py` | what is said beforehand, stored in `evidence/bramw_prediction_2026-12-25` |
+| `host/bramw_chain.py` | the three chains, `bramw_chain.py 12`, `13`, `14` |
+| `host/s1a_run.py` | twenty sets, `bram_12_0`, `bram_12_1`, `bram_13_0` to `bram_13_2`, `bram_14_00` to `bram_14_14`, and what their judge is given |
+| `tests/test_prober_image.py` | writes the twenty sets beside the image, which it does not change |
+| `prober/twin_hal.c` | the twin's model of a write to a frame with cells of `bram_b`; the twin is no part of the image |
+| `tests/bramw_made_up.py` | a made-up device: sixteen memories of eight words, in six columns of seven frames |
+| `tests/test_bramw_host.py`, `tests/test_bramw_chain.py`, `tests/test_bramw_predict.py` | 80 tests |
+
+Everything a run is given is made from the design's record, the census, and **the table of BRAM.7**
+(`evidence/bram_7_17A6`), and from nothing else. The judge makes the lists again from the same and holds the run's
+to them word for word.
+
+### 41.2 The rule
+
+The memories are put in an order: by their lowest frame, then their lowest word of a frame, then their number.
+Two that follow one another lie in the same 128 frames, five words apart: a pair. *The frame of the rule*, for a
+number p and some frames: of those frames that are not the last of their column, the ((37 p + 11) mod their
+number)-th.
+
+- **BRAM.12.** Run 0 reads the first four of the six columns with cells whole and sends one frame of the first
+  back as it read it (`0x0080010b`). Run 1 reads the last four whole and sends back one frame of each
+  (`0x00800255`, `0x00c0017a`, `0x00c001a0`, `0x00c00245`): both rows are among them. Five writes, no bit turned.
+- **BRAM.13.** Runs 0 and 1 each take three cells of three memories a third of the order apart — a data cell that
+  holds 0, a data cell that holds 1, a parity cell — and turn each over and back. In run 1 the clock of the
+  memories is stopped while each write is made and set going for the reading. Run 2 takes one data cell, in a
+  frame that is neither the first nor the last of its column, and makes four writes: the question (the stream is
+  sent at the frame before, with the bit turned in its second frame, the place named in the block as S4.4e's run
+  did: `docs/s4_plan.md`, section 69), the same again, the check (the bit turned at the frame itself), and back;
+  its column is read before the first and after each of the four. Sixteen writes; the proposal said about
+  fourteen.
+
+  | run | memory | address | bit of the word | at | holds |
+  |---|---|---|---|---|---|
+  | 0 | `RAMB18_X0Y20` | 88 | 0 | `0x0080010b`, word 0, bit 0 | 0 |
+  | 0 | `RAMB18_X2Y20` | 758 | 9 | `0x0080025e`, word 0, bit 27 | 1 |
+  | 0 | `RAMB18_X1Y0` | 404 | 16, a parity bit | `0x00c001b2`, word 2, bit 2 | 0 |
+  | 1 | `RAMB18_X1Y20` | 931 | 9 | `0x008001f4`, word 0, bit 29 | 0 |
+  | 1 | `RAMB18_X0Y0` | 577 | 0 | `0x00c00148`, word 0, bit 4 | 1 |
+  | 1 | `RAMB18_X2Y0` | 231 | 16, a parity bit | `0x00c0021c`, word 2, bit 7 | 0 |
+  | 2 | `RAMB18_X1Y30` | 916 | 8 | `0x008001f2`, word 51, bit 10 | 0 |
+
+- **BRAM.14.** Fifteen runs of eight memories, four pairs, in the order. For a pair one frame, the frame of the
+  rule. For a memory the word: of its five words in that frame the (g mod 5)-th, g its place in the order — so
+  each of the five is taken for 24 memories. In the word up to four cells: the parity cell that holds 0 and the
+  one that holds 1, where the word has them, and data cells from the (7 g)-th on, until two hold 0 and two hold 1.
+  480 cells of 120 memories, 48 of them parity cells; 960 writes. The content is `w19`, filled through the design.
+  A run has three states, and reads its frames in each: before any write; with the last cell of each of the four
+  pairs standing turned over, four bits in four frames — the other 28 cells are turned over and at once back
+  before that; and after the four are turned back.
+
+A test holds the cells of BRAM.13 as the table above has them and the 480 of BRAM.14 by a checksum, and holds for
+every run that **every bit a list may turn over is the table's place of a cell of `bram_b`; that none is bit 17
+of the words 4, 14, 24, 34, 44, 55, 65, 75, 85, 95, none in word 50, none in block type 0; that no frame written
+is the last of its column; and that the block allows no bit that no write of the run turns.**
+
+### 41.3 A run
+
+A run is stage 10 of the image, as every write since S4. Around each write the design is told to forget what it
+recorded of its outputs; the write is made; then the design is asked for its state, for what it recorded of its
+outputs (told, and held to nothing), for the word of the cell through port A and through port B, for its check
+of every word of every memory against the content — how many differ — and for its counter. Before any write each cell's word is read
+through both ports. Before and after the frames of every state come the checks of every word through both ports
+— the count and the signature — and against a second content. The prober itself compares every reading that
+depends on what a memory holds with the value in the list and ends the run where one differs; in run 2 of
+BRAM.13, after its first write, it compares none, since either answer is a result, and the judge holds the
+readings to both.
+
+| set | cells | writes | accesses in the log | reads a state | states | records | words of the result |
+|---|---|---|---|---|---|---|---|
+| `bram_12_0` | – | 1 | 109 | 172 | 2 | 361 | 173,578 |
+| `bram_12_1` | – | 4 | 181 | 172 | 2 | 376 | 180,922 |
+| `bram_13_0` | 3 | 6 | 323 | 129 | 3 | 429 | 206,646 |
+| `bram_13_1` | 3 | 6 | 341 | 129 | 3 | 429 | 206,682 |
+| `bram_13_2` | 1 | 4 | 331 | 43 | 5 | 247 | 119,302 |
+| `bram_14_00` to `bram_14_14` | 32 | 64 | 2,238 | 46 to 50 | 3 | 470 to 482 | 235,916 at most |
+
+981 writes in all. The area of a result holds 262,144 words.
+
+### 41.4 Where this is not what section 39.4 said
+
+1. **No run reads all 768 frames after a write.** Section 39.4 had "a pass over all 768 frames" after each write
+   of BRAM.12 and after the first write of BRAM.13. A run's list holds 178 reads and its result 262,144 words; the
+   six columns are 258 reads, and two states of them do not fit. What is read instead, once in every state and not
+   after every write:
+   - BRAM.12: four of the six columns, whole — the first four in run 0, the last four in run 1.
+   - BRAM.13: the columns the run writes in, whole — three, and one in run 2.
+   - BRAM.14: the reads that deliver a frame written or one of the two after it in its column, and every sixth
+     read of the six columns, another sixth in each run; the fifteen runs together read every one of the 768.
+
+   Every frame that is read is held, bit for bit, to what BRAM.6 or BRAM.8 stored of it, but for the bits that
+   then stand turned over. **A frame a run does not read is seen in that run through the design alone**: its check
+   of every word of every memory. So a bit that is no cell, in a frame the run did not read, could change and the
+   run would not show it. The products say so (`not_said`).
+2. **BRAM.12 does not show that a write takes.** A frame sent back as it was read reads the same whether the
+   device wrote it or let the stream pass. What BRAM.12 can show is that a stream sent to block type 1 does no
+   harm: the frames read, the memories, the registers, the status and INIT are as before. Whether a write takes is
+   BRAM.13's to show.
+3. BRAM.13 makes sixteen writes, not about fourteen: its run 2 is four writes, as S4.4e's run on the second frame.
+4. In BRAM.13 the frames are read once with a cell standing turned over — the first of the run's three; the other
+   two are turned over and back with only the design's readings between.
+
+### 41.5 What is said beforehand
+
+`host/bramw_predict.py` prints it and `evidence/bramw_prediction_2026-12-25/prediction.json` holds it: for every
+write of every run the frame, the bit, the cell, and what the design must then read — the word through port A and
+through port B, and how many words its check counts as unlike the content — and for every record that reads
+frames whether bit 5 of the status shows after it, by the map of the check bits asked of the stored frames with
+the bits that then stand turned over. **For these runs the map gives "shows" at every such record, 6,801 in
+all**: by it the check bits of none of the frames read fit their content, as loaded or with the bits turned. The
+map held at the 21,672 reads of BRAM.1 to BRAM.10. Of the second frame of a stream both answers are set down,
+and **it is said that the frame is not written**, as in block type 0; nothing measured says so of block type 1.
+
+The judge works all of it out again; the chain sends no run while the stored file is not what the program gives,
+or is not in git as it stands.
+
+### 41.6 The judge and the chains
+
+Beyond the stage's own judging a run must have: the three lists and the block the step's own; every reading of the
+design as the content and the writes before it make it; every frame read as stored but for the bits standing
+turned over; at each write the two frames of readings A, B and C so too; the five registers and the words the
+write is held to as S4.0 and S3.0 read them, COR1 without `RBCRC_EN`; no edge of INIT; the design's counter gone
+on between any two readings of it, and by no more than 2^26 (section 42.1). The run's table has a line
+a frame (BRAM.12: *as it was*) or a line a cell (*follows*: both writes whole, the bit at its place as it must be
+before and after each, and the design read the cell as the content has it, the opposite, and as the content has
+it again, through port A and, where port B shows the cell, through port B). Bit 5 is held to what was said and
+fails no run.
+
+A chain goes on while each run passes with every line holding, bit 5 as said, no other new bit of the status, and
+STAT and COR0 as in the step's run 0, and the die's number the one the stored runs of the read side name. **Anything else halts it and nothing is run again; a cell that does not
+follow is a result, and what follows is the owner's to say.** Run 0 of a step is made alone, and no further run
+before its `run00` is committed. A step is run only when the step before is complete when taken again, its
+product what its runs give, and its directory, the table of BRAM.7, the stored runs the frames are held to and
+the prediction in git as they stand. Looking (`bramw_chain.py 12` without `--go`) asks git nothing and writes
+nothing. The products: `sent_back.json`, `cells.json`, `write_table.json`.
+
+### 41.7 What was checked, on the host
+
+- All seven kinds of run pass on the twin over the made-up device, and three through the run script on the pretend
+  board. The twin was given the outcomes of section 39.5 and the judge says of each what it is: a gate that does
+  not hold (`RBCRC_EN` set: nothing is written); a write that is ignored; another bit of the frame, or of the frame
+  after it, changed with it; a cell that does not follow its bit; a memory changed elsewhere; STAT changed by a
+  write; an edge of INIT; a second frame that is written (both times: the other answer, and a passing run; once: a
+  run that fits neither answer); bit 5 not as said (a passing run, on which the chain halts). A transfer that
+  does not complete is the image's own stop, tested with the image in S4 and not again here.
+- **The frames BRAM.6 and BRAM.8 stored, 1,280 each, hold what the table and the contents say at every one of the
+  2,211,840 cells**, for both contents.
+- What the lists hold the design's readings to where no cell is turned over — the two signatures, the words unlike
+  the content and unlike a second content, the state before the frames — is what the lists of BRAM.6 (as loaded)
+  and BRAM.8 (`w19`) held them to in the runs that passed on the board.
+- **New on the board**: the design `bram_b` with the clock of its memories stopped (run 1 of BRAM.13). `bram_a` had
+  it in BRAM.1; `bram_b` has the same in its source and on the twin, and has not been asked for it on the device.
+- The whole suite and the tool's judgement of the mutants: section 43.
+
+### 41.8 What is not done, and what is not asked
+
+- Six refusals of `host/bramw_states.py` have no test and no mutant: two cells of a run of BRAM.13 in one frame; a
+  memory with no cell of the rule in its frame; a run that would write one frame twice; an address after a frame
+  that is not the next of its column; a list or a result longer than the prober takes. None is reached with the
+  stored table. They refuse on the host, before anything is sent.
+- Nothing of this is a word for the board. **BRAM.12's first run waits for the owner's word**, and so does the
+  push.
+
+## 42. A review of BRAM.11 before it was committed (2026-12-25), and what was mended
+
+The owner had the uncommitted tree reviewed and passed the review on. Each point was taken to the source. **The
+first was a fault that would have failed runs on the board**; it is the author's, and no test of the host side
+could have shown it.
+
+### 42.1 The bound on the design's counter
+
+The judge held the design's counter to the stage's bound: no more than 2^24 clocks, 16,777,216, between two
+readings of it. The lists read the counter before the frames of a state and after them, with the three checks of
+every word in between, and nowhere else. **On the board the frames alone take longer**: the stored verdict of run 0
+of BRAM.6 has the counter 19,055,568 on over the 172 reads of a state, and that of run 1 has it 14,220,080 on over
+129. So both runs of BRAM.12 would have been judged FAIL after their writes were sent; the first two of BRAM.13
+too if the three checks take 2.6 million clocks or more, which was not measured; and very likely every run of
+BRAM.14, where sixty writes lay between two readings. The chain would have halted
+on a run that had nothing wrong with it. The twin's counter goes on by 37 at a reading and by nothing else, so
+every test passed.
+
+Mended, with the lists changed and not the image:
+
+- **The counter is read after every write**, as the lists of S5.5 have it (after each of a run's 32 writes and
+  around its frames, 76 readings; the largest step of its run 0 on the board was 10,265,370). No step of a list is now longer than the frames of a state, or one write,
+  with the checks after it; a test holds that for all twenty lists.
+- **The judge has a bound of its own, 2^26** (67,108,864), the bound S4.4 had for a pass over frames
+  (`host/s4_4_judge.py`). The longest step is the frames of 172 reads and three checks. What the checks take was
+  not measured alone; a whole change of state of BRAM.6 — a fill, eight checks, four of them through port B, and
+  the reading of its log — took 17,523,363, and the two together are 36.6 million. A test holds the bound to these stored numbers, and holds a step of the bound
+  itself, one more, and a counter that goes round its 32 bits.
+- The verdict gives the largest step (`counter_largest_step`), so the first run says how much room there is.
+
+A design that began again would, besides, read its state without the bit that says the die's number is in, and
+its memories as loaded.
+
+**What this leaves**: the twin models no time. Section 41.7 now names what was compared with stored runs and what
+is new on the board.
+
+### 42.2 The other points
+
+| point | taken? | what was done |
+|---|---|---|
+| the mutants of BRAM.11 are not in the list | yes; it was the next step | section 43 |
+| the chain records the die and does not hold the runs to one | yes | every run must name the die the stored runs of the read side name — the table and the frames a write goes by are that die's; the judge gives the number as the read side's verdicts do; the stored runs must name one die |
+| a line of BRAM.12 says *as it was* where both states read a frame alike and not as stored | yes | the line also needs every frame read to be what the read side stored. The run failed either way, and the chain asks the verdict first |
+| a set that cannot be given its word for COR1 ends the command in a traceback | yes | refused in words, before anything is assessed. Nothing had been sent either way |
+| run 1 of BRAM.13 sends one command twice after a write | left | harmless, as the review says |
+| an assertion of a test that could not fail | yes | it now holds the writes the device was sent to the write list |
+| a run on the second frame whose cell does not follow the write that checks | yes | a test: it fits neither answer |
+| `host/grade_bram.py`: places beyond a frame, a missing place counted | **not touched** | the owner has it that the grader is not changed, and the review says the stored grading is not affected. Not checked here. For S6, if the grader is used again |
+| the documents are behind | yes | with this commit |
+| the closed-book walk names the write side's programs; the grader's test forbids `.bit` | yes | both |
+| the times the review measured | not as measured | they were taken while eight copies of the tree ran tests on this machine. Alone, the program of what is said beforehand takes 14 s, which the chain spends once before it goes on, and a look at a chain with no run under a second |
+
+One mutant had survived the author's own screen and has a test now: with no map of the check bits and bit 5
+shown after no record, the judge said the bit was as said.
+

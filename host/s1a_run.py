@@ -109,6 +109,8 @@ import bram_judge  # noqa: E402
 import bram_states  # noqa: E402
 import bramb_judge  # noqa: E402
 import bramb_states  # noqa: E402
+import bramw_judge  # noqa: E402
+import bramw_states  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 # S4: what earlier steps stored and a run of S4 is held to (docs/s4_plan.md, section 14)
@@ -394,6 +396,11 @@ STAGES.update({name: dict({"judge": layout, "expected": ROOT / "build" / "prober
                            "chain_before": s2_3_states.CHAIN_OF_S2_2, "census": s2_2_shares.CENSUS, "bram": layout.KIND},
                           **({"candidates": bramb_states.Q} if layout.step == 10 else {"candidates": bramb_states.CANDIDATES} if layout.step not in (6, 8) else {}))
                for name, layout in bramb_judge.SETS.items()})
+# BRAM.12 to BRAM.14 (docs/bram_plan.md, sections 39 to 41): stage 10 under bram_b — a set for each run, with its three lists
+# from host/bramw_states.py, made from the table of BRAM.7; a write is held to what S4.0 read of COR1, as every write since.
+STAGES.update({name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": bramw_states.DESIGN,
+                      "census": s2_2_shares.CENSUS, "bramw": layout.RUN, "s4_0": S4_0_VERDICT}
+               for name, layout in bramw_judge.SETS.items()})
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -494,6 +501,11 @@ def known_for(stage: str) -> dict:
     if "s5_4" in STAGES[stage]:                      # S5.4: S5.2's table, every frame as S5.3 read it of the member, the map of the check bits, the registers of S3.0 and S4.0
         known = dict(known, table=json.loads(s5_4_states.TABLE.read_text()), as_loaded_in_s5_3=s5_4_judge.stored_as_loaded(s5_4_judge.READ_IN),
                      check_word=json.loads(check_word.MAP.read_text()),
+                     registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),
+                     cor1_in_s4_0=cor1_read(stage))
+    if "bramw" in STAGES[stage]:                     # BRAM.12 to BRAM.14: the table of BRAM.7, every frame as the read side stored it with the run's content, the map of the check bits, the registers of S3.0 and S4.0
+        frames = bramw_judge.stored_base(bramw_states.CONTENT[STAGES[stage]["bramw"][0]])
+        known = dict(known, table=bramw_states.stored_table(known), as_stored=frames, check_word=json.loads(check_word.MAP.read_text()),
                      registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),
                      cor1_in_s4_0=cor1_read(stage))
     if "s5_6" in STAGES[stage]:                      # S5.6: S5.2's table, the map of the check bits, the registers of S3.0 and S4.0; for part 2, what part 1 stored

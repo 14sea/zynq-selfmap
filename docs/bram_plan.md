@@ -2809,6 +2809,21 @@ Of the screen itself: 279 of the first 280 failed a test; one did not, and has a
 twelve mutants added with the mending of section 42 and the six it changed were screened again, and all failed
 one.
 
-The whole suite in one process, due before a board run of programs that were changed: begun on this commit, and
-its result is set down here when it has ended.
+**The whole suite in one process** on `424c35f`, the tree clean, 21:03Z to 23:45Z: `Ran 3006 tests in 9622.980s`,
+`OK (skipped=2)`, the two that are skipped in every run. The image is what it was (sha256 `0276edae…`).
 
+That was its second run. The first, on `835380f`, was stopped by the author after four and a quarter hours, with
+1,896 of 3,005 tests run and none failed: **since BRAM.11 the image's tests made the twenty plans of the write side
+each time they wrote the sets, 14 seconds**, and the tests ask for the sets some hundreds of times in one run,
+each time in a process of its own. Mended in the tests alone (`424c35f`): the plans are kept beside the sets under
+a key of everything they are made from — every program under `host/`, the design's record, the census, the table
+— and made anew under another key; a call takes 4.6 s where it took 17.5 s. A test holds the key and the keeping,
+and holds what the build has kept to the plans as they are made now; the test that holds each set to the plan of
+its run stands as it was. No program was changed by it, so the mutants were not judged again: their record is of
+`889618b`, no mutant is of a test file, and a mutant in a program under `host/` changes the key.
+
+The machine was held up once during the first run (a soft lockup in the kernel's log at about 18:10Z, as WSL has
+when its host pauses it); nothing of the kind is in the log for the second.
+
+**Where this leaves the write side**: the host side is built, reviewed, its mutants judged and the suite passed.
+Not pushed. No run on the board; BRAM.12's first run waits for the owner's word.

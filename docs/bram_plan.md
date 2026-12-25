@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42, and the mutants of BRAM.11 judged by the tool, all killed, after a first run that was stopped: section 43**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2781,4 +2781,34 @@ is new on the board.
 
 One mutant had survived the author's own screen and has a test now: with no map of the check bits and bit 5
 shown after no record, the judge said the bit was as said.
+
+## 43. The mutants of BRAM.11, judged by the tool (2026-12-25)
+
+**292 of 292 killed, each by its nearest tests** (`evidence/host_checks/mutants_2026-12-25_bramw.txt`, on
+`889618b`, eight copies, 14:51Z to 16:40Z): 99 of the plans, 95 of the judge, 73 of the chains, 18 of what is said
+beforehand and 7 of the run script. None was given the whole suite. The eight copies were at the end what they
+were when they were made, and their nearest tests passed in each. The prober's mutants were not judged again
+(section 40, point 7); the twin has none.
+
+Before that, two things that were not right, both the author's:
+
+- **The author's own screen called sixteen mutants killed that the tool does not.** The screen, made in scratch
+  copies before the list went into the tool, took any failing run for a kill. With each of the sixteen, three
+  tests of `tests/test_bramw_host.py` did not run at all: the class that holds the sets to the plans prepared
+  them in `setUpClass`, and where a mutant makes the preparation fail, unittest runs none of the class's tests.
+  The tool takes a run with another number of tests for no judgement, BROKEN, and does not go on to the whole
+  suite with it.
+- **The first run of the tool was stopped by the author** when that was seen, after 17 of the 292
+  (`evidence/host_checks/mutants_2026-12-25_bramw_stopped.txt`, on `c35fecc`): 16 killed, 1 BROKEN — 46 tests
+  where 49 run without the mutant — and 275 not run. Its copies were put back and the tree was not touched. It
+  was brought to the owner and not mended in passing; with the owner's word the preparation was moved into
+  `setUp` — a test that cannot be prepared is then a test that ran and failed — and the whole list was judged
+  again from its first mutant (`889618b`).
+
+Of the screen itself: 279 of the first 280 failed a test; one did not, and has a test since (section 42); the
+twelve mutants added with the mending of section 42 and the six it changed were screened again, and all failed
+one.
+
+The whole suite in one process, due before a board run of programs that were changed: begun on this commit, and
+its result is set down here when it has ended.
 

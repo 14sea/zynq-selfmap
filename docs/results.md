@@ -220,8 +220,20 @@ The design `bram_b` has 120 memories of 18 Kb. Each has one port of 18 bits and 
 - The prober read only the columns that have no memory cells (one run). The outputs of 20 memories changed. These memories have no cell in the frames that were read. The changes were at the end of the reads.
 - The prober read only one column with cells of 20 memories (one run). The outputs of those 20 memories changed, and the outputs of 20 other memories changed also.
 - The prober read only block type 0 (one run). No output changed.
-- The prediction was that an output changes only when a frame with a cell of its memory is read. This was incorrect. A possible cause is that a read at the end of a column continues into the first frame of the next column. This was not tested.
+- The prediction was that an output changes only when a frame with a cell of its memory is read. This was incorrect. A possible cause is that a read at the end of a column continues into the first frame of the next column. BRAM.9e tested this.
 - The design read its memories while the prober read the frames (BRAM.9s, one run). 81 words were not the contents. Each incorrect word was a word of the same memory at a different address, and its cells were in a frame that was read. No cell was changed.
+
+### BRAM.9e: the frame after the last frame of a read
+
+Three runs on 2026-12-25, all passed (section 33 of the plan). The content and the design are those of BRAM.9.
+
+- The prober read the columns that have no memory cells, without the last read (85 reads, 254 frames). No output changed.
+- The prober made only that last read (two frames, `0x008000fe` and `0x008000ff`; no memory has a cell in them). The outputs of 20 memories changed. These are the memories that have a cell in `0x00800100`, the first frame of the next column. Each output of the wide port showed the word of address 6 of its memory. The cells of that address are in `0x00800100`.
+- The prober read one column with cells of 20 memories, without the last read (42 reads, 126 frames). The outputs of those 20 memories changed. No output of another memory changed. In BRAM.9, with the last read, the outputs of the 20 memories of the next column changed also.
+- The statement made before the runs was correct for each of the three: an output changes if its memory has a cell in a frame that is read, or in the frame after the last frame of a read.
+- It is not known why a read has an effect one frame further. It is not known why the word of address 6 shows. The second column end was tested only by removing the last read.
+- Bit 5 did not show after the read of `0x008000fe` and `0x008000ff`. The frame after the last frame has no effect on bit 5.
+- No cell changed.
 
 ### BRAM.10: bit 5 with the correct check value
 

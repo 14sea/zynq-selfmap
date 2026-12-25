@@ -2886,6 +2886,52 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual(([b for b in range(36) if was[b] == found[b]], sum(was[b][1] == found[b][1] for b in range(36))), ([0, 31, 32, 35], 36))
         self.assertEqual([(len(p["halves_with_a_cell_in_a_frame_read"]), q["halves_with_a_cell_in_a_frame_read"]) for p, q in zip(said["the_outputs"], nine["parts"])], [(0, 0), (20, 20), (0, 0)])
 
+    def test_the_three_runs_of_the_last_read_of_a_column(self) -> None:
+        """BRAM.9e (2026-12-25; docs/bram_plan.md, sections 30 and 33): the chain of the last read taken again from
+        the raw words of its three runs, over the six chains before it; it is complete and its product is the one
+        stored beside the runs. What was said beforehand held of each part: with the last read of the columns that
+        have no candidate taken away no output moved; that read alone, of two frames with no cell in them, moved
+        the outputs of the twenty halves with a cell in the frame after it, and each showed on port A the word of
+        the one address whose cells lie in that frame; and a column with candidates, less its last read, moved its
+        own twenty and no other. Beside step 9: the twenty that moved under the columns without a candidate were
+        the last read's, and the twenty more that moved under the column with candidates are not there without
+        its last read. Git is asked nothing here."""
+        import bramb_chain as C
+        free = lambda _: ""    # noqa: E731
+        known = C.known_of_the_device()
+        chains, why = C.up_to(C.EDGE, C.DIRS, known, free)
+        self.assertEqual((why, sorted(chains, key=C.ORDER.index)), ("", list(C.ORDER[:6])))
+        a = C.assess(C.EDGE, C.DIRS[C.EDGE], C.built_sets(C.EDGE), known, chains)
+        self.assertEqual(C.stands(C.EDGE, C.DIRS[C.EDGE], a, known, free), "")
+        self.assertEqual((a["state"], len(a["runs"]), a["runs_planned"], a["closing"]["problems"]), ("complete", 3, 3, []))
+        self.assertEqual([r["decision"] for r in a["runs"]], ["go on", "go on", "complete"])
+        for k in range(3):
+            v = json.loads((C.DIRS[C.EDGE] / f"run{k:02d}" / "verdict.json").read_text())
+            self.assertEqual((v["verdict"], v["problems"], v["pl"]["die"], v["registers"]["CTL0"]["value"]), ("PASS", [], "0x160b5c163258854", "0x00000501"), k)
+        e = a["closing"]
+        own, b17 = list(range(20, 40)), [h for h in range(20, 40) if h not in (24, 36, 37)]
+        self.assertEqual([(p["part"], p["reads"], p["frames"], p["first"], p["last"], p["frames_after_the_last_frame_of_a_read_that_were_not_read"], p["halves_with_a_cell_in_a_frame_read"],
+                           p["halves_with_a_cell_in_a_frame_after_and_in_none_read"], p["events"], p["halves_whose_output_moved"], p["moved_with_no_cell_in_a_frame_read_or_after"],
+                           p["port_a_did_not_move"], p["logged"]) for p in e["parts"]],
+                         [("the columns of a row that have no candidate, less their last read", 85, 254, "0x00800000", "0x008000fd", ["0x008000fe"], [], [], 0, {"A": [], "B": []}, [],
+                           {"with_a_cell_in_a_frame_read": [], "with_a_cell_in_a_frame_after": []}, 0),
+                          ("that last read alone", 1, 2, "0x008000fe", "0x008000ff", ["0x00800100"], [], own, 20, {"A": own, "B": b17}, [],
+                           {"with_a_cell_in_a_frame_read": [], "with_a_cell_in_a_frame_after": []}, 20),
+                          ("one column with candidates, less its last read", 42, 126, "0x00800100", "0x0080017d", ["0x0080017e"], own, [], 1494, {"A": own, "B": own}, [],
+                           {"with_a_cell_in_a_frame_read": [], "with_a_cell_in_a_frame_after": []}, 64)])
+        self.assertEqual(list(e["said_beforehand_and_whether_it_held"].values()), [True, True, True])
+        self.assertEqual((e["the_reads_left_the_memories_alone"], e["an_output_moved"], e["bit_5_shown_after_reads"]), (True, {"w3": {"runs": 2, "of": 3}}, {"w3": 42}))
+        alone, less = e["parts"][1]["log"], e["parts"][2]["log"]
+        self.assertEqual(([x["half"] for x in alone], {x["port_a"] for x in alone}), (own, {True}), "the last read alone: one event a half, each on port A")
+        self.assertEqual({(x["addresses_of_the_half_that_hold_what_port_a_showed"], tuple(x["the_first"]), x["a_cell_of_theirs_lies_in_a_frame_read"], x["a_cell_of_theirs_lies_in_a_frame_after"])
+                          for x in alone}, {(1, (6,), False, True)}, "what each showed is the word of address 6, whose cells lie in the frame after the read and in none read")
+        self.assertEqual({(x["port_a"], x["addresses_of_the_half_that_hold_what_port_a_showed"], x["a_cell_of_theirs_lies_in_a_frame_read"]) for x in less}, {(True, 1, True)})
+        nine = chains[9]["closing"]["parts"]                # beside step 9, whose first two parts are these with their last reads
+        self.assertEqual((nine[0]["events"], nine[0]["halves_whose_output_moved"]), (e["parts"][1]["events"], e["parts"][1]["halves_whose_output_moved"]),
+                         "all that moved under the columns without a candidate moved under their last read alone")
+        self.assertEqual((sorted(set(nine[1]["halves_whose_output_moved"]["A"]) - set(e["parts"][2]["halves_whose_output_moved"]["A"])), nine[1]["events"] - e["parts"][2]["events"]),
+                         (list(range(60, 80)), 116), "the halves of the next column moved in step 9 and do not without the column's last read")
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

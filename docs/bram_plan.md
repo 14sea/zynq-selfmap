@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, and a review of that: section 32**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -1912,3 +1912,84 @@ Both on `37dda39`, which is `d83d617` and the tool's record and its lines above;
   point 3 of section 30: it serves for the board runs of BRAM.9e, and for the push if no program is changed between.
 
 What is left before the board is the owner's word for it.
+
+## 33. BRAM.9e on the board (2026-12-25): three runs, all passed; a read moves the outputs of the frame after its last
+
+**The owner, 2026-12-25**: look at the device, and if nothing is wrong the three runs, one after another.
+
+**Before the first run.** The serial adapter alone was attached to the host. The chain of step 9e stood at "go on",
+next run 0, nothing stored; the run script's dry run refused nothing. One session at the prompt, read only, nothing
+loaded, written or reset: the U-Boot of every run before answered, the status read `a802000b`, and the card gave the
+sizes of `carrier.bit`, of `bram_a.bit` and of `bram_b.bit`. The tree was `5dd76b0`, on which the suites of section
+32 stand (it is `37dda39` and their results).
+
+**The runs.** Each was made by `host/bramb_chain.py 9e --go --max-new 1` and committed as stored before the next was
+begun, and before anything of it was read beyond the chain's own lines. No program changed between them.
+
+| run | part | from, to (Z) | reads | frames | records | stored as |
+|---|---|---|---|---|---|---|
+| 0 | the columns of a row that have no candidate, less their last read | 05:49:12, 05:51:59 | 85 | 254 (`0x00800000` to `0x008000fd`) | 89 | `560b9f7` |
+| 1 | that last read alone | 05:51:59, 05:53:43 | 1 | 2 (`0x008000fe`, `0x008000ff`) | 5 | `df3ec15` |
+| 2 | one column with candidates, less its last read | 05:53:43, 05:55:59 | 42 | 126 (`0x00800100` to `0x0080017d`) | 46 | `f75339b` |
+
+**Three of three PASS by the run script and by the judge; the chain says "complete"; nothing halted and nothing was
+run again.** Every run is whole: no anomaly, return code 0, the board's crc32 on the card and as pulled, no piece
+pulled again, no word of a fault or a restart in a console log. All name the die of every run before
+(`160b5c163258854`) and read CTL0 `0x00000501`. In each the memories were, after the frames were read, what they had
+been before. The product is `evidence/bram_9e_17A6/last_read.json`.
+
+### What the runs say
+
+| run | halves with a cell in a frame read | halves with a cell in the frame after the last frame of a read, and in none read | events | outputs of port A that moved | of port B |
+|---|---|---|---|---|---|
+| 0 | none | none (`0x008000fe` has no cell) | 0 | none | none |
+| 1 | none | 20 to 39 (`0x00800100`) | 20 | 20 to 39 | 17 of them |
+| 2 | 20 to 39 | none more (`0x0080017e` is of the same column) | 1,494 | 20 to 39 | 20 to 39 |
+
+- **What was said beforehand held of each part** (section 30): the outputs of port A that moved are those of the
+  memories with a cell in a frame read or in the frame after the last frame of a read, and those of port B that moved
+  are among them. No half moved that has no cell in either, and no half with a cell in either stayed.
+- **Run 1 is the plain case.** One read of two frames in which no memory has a cell: the outputs of twenty memories
+  moved, each once — twenty events, all within two ten-thousandths of the time between the counter's two readings
+  of one another. Each of the twenty showed on port A a word that one address of its half holds, address 6, and the
+  cells of that address lie in `0x00800100`, the frame after the read, and in no frame read. (Addresses 0 to 7 of
+  those halves have cells in that frame; why it is the word of address 6 that shows is not known.)
+- **Run 0**: the 85 reads before that one moved nothing. So all that moved in the first part of BRAM.9 (section 28:
+  20 events, port A of halves 20 to 39, port B of 17) was the last read's: run 1 has the same count of events, the
+  same twenty and the same seventeen.
+- **Run 2**: a column with candidates, without its last read, moved the outputs of its own twenty memories and of no
+  other. In BRAM.9 the same column with its last read (`0x0080017e`, two frames, which ends the column) moved those of
+  the twenty memories of the next column too (halves 60 to 79), in 116 events more. That last read alone was not
+  made, so of the second column this is by taking away and not by itself; of the first it is both.
+- **Bit 5** showed after none of the 86 reads of runs 0 and 1 and after each of the 42 of run 2, and was cleared each
+  time: the frames the first two deliver are of columns without memories, those of the third of a column with them
+  (sections 21 and 28). The frame after the last of a read does not count here: run 1 did not raise it.
+
+**What this settles of section 28.** The question BRAM.9 left — outputs move of memories no frame of which was read —
+has this answer on the device: a read counts, for the outputs, as a read of one frame more than it delivers, the one
+the census names next. At the end of a column that frame is the first of the next column, and so the memories of
+that column are touched by a list that names no frame of theirs. What was said before BRAM.9, that an output moves
+only when a frame with a cell of its memory is read, holds when "read" is taken to that one frame further.
+
+**What it does not say.**
+
+- Why a read goes one frame further. Nothing here opens the device's words to see; it is what the outputs do.
+- Whether it is so inside a column also. There the frame after is of the same memories, and these runs cannot tell a
+  read of n frames from one of n + 1.
+- Anything of the end of the last column of the block type, or of another row: one boundary was tested by itself
+  (`0x008000ff` to `0x00800100`), one by taking away (`0x0080017f` to `0x00800180`).
+- Why port B of three halves (24, 36 and 37) did not move in run 1 — the same three as in BRAM.9. Their port A did.
+- One design, one content (w3), one die, each part once.
+
+**For a design in use** (section 22, item 1): to leave the outputs of a column's memories alone it is not enough that
+a list names no frame of that column — its reads must not end with the frame before the column's first either. A
+list of block type 0 alone moved no output (BRAM.9, third part).
+
+### The closing on the host
+
+- The tests that count the stored runs count the three: 497 records in the audit, 490 with a result of their own,
+  446 PASS as stored; 305 verdicts with status words after records, 192 with bit 5 among them (the one more is run 2).
+- A test takes the chain again from the raw words of its three runs, over the six chains before it, and holds what is
+  set down above — the parts, the lookup of each logged word, and the two parts of BRAM.9 beside it
+  (`tests/test_board_evidence.py`).
+- No program is changed. 2,866 tests, one more. What was run on this tree is set down below.

@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, and a proposal for the write side, of which nothing is built: section 39**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, and what the owner decided of it: section 40**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2529,3 +2529,26 @@ Each with what I recommend.
 
 **Not asked by this**: any word for the board. BRAM.12's first run waits for the host side, its mutants, and the
 owner.
+
+## 40. The write side: decided (the owner, 2026-12-25)
+
+**All nine points of section 39.8 as recommended**, and two of them said again by name: **the mutants of the prober
+are not judged again** (point 7), and **the ten places that read one are not written to** (point 8). So:
+
+1. The steps are BRAM.11 (the host side), BRAM.12 (a frame sent back as read, 2 runs), BRAM.13 (one cell there and
+   back, 3 runs) and BRAM.14 (the sample, 15 runs), in that order, each begun when the one before is stored and
+   judged.
+2. The image stays as it is. If block type 1 does not take its stream, the write side ends at BRAM.12 with that as
+   its result.
+3. A cell that does not keep its write ends the run: a result, brought to the owner, not written around.
+4. The sample is every half once, four cells, 15 runs.
+5. `bram_a` is not written to.
+6. Run 2 of BRAM.13 asks of the second frame of the stream.
+7. The prober's mutants stand as judged: its source and its image are not changed, and a test holds the image's
+   sha256. The mutants of what BRAM.11 adds or changes are judged by the tool before the first run.
+8. No list holds a place that is not the table's place of a cell of `bram_b`. Whether one of the ten places is
+   asked later is a question for after BRAM.14.
+9. The push waits for a word of its own.
+
+**Given by this**: the building of BRAM.11 on the host. **Not given**: any run on the board. BRAM.12's first run
+waits for the host side, its mutants judged, and the owner's word.

@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, and the grader as built, the database not opened: section 36**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, and the form of the database's files, looked at: section 37**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2257,3 +2257,44 @@ one run still, as section 35, point 6, has it, and later than it said. The run i
 
 **The owner, the same message: when the mutants are judged, the form may be looked at.** That is the first of the
 two steps of section 34 and not the second: the grading waits for a word of its own.
+
+## 37. The form of the database's files for block RAM, looked at (2026-12-25; nothing graded)
+
+On the owner's word of section 36, after the tool: `python3 -B host/grade_bram.py --form`, once, 08:22Z, exit 0, on
+`29b2317`; prjxray-db at `0a0adde`, nothing changed in it. What it printed is stored as it came
+(`evidence/bram_grade_2026-12-25/form.json`). It shows names with every number struck out and counts — no frame, no
+word, no bit, no first address — and nothing else of the database was looked at.
+
+**As section 34 expected:**
+
+- Two types of tile hold halves, `BRAM_L` (40 tiles) and `BRAM_R` (20): 60 tiles, as there are 60 sites. Each names
+  three sites — two that the builds call a memory of 18 Kb and one of 36 Kb — and each has one entry of block type 1
+  beside one of block type 0.
+- The content of a half stands as lines named for the half of the tile and `INIT_yy` or `INITP_yy` with the number of
+  a bit: 32,768 and 4,096 lines a type of tile, which is 16,384 and 2,048 a half; one bit each; none marked. **Every
+  one of the 36,864 lines of a type is a line the grader takes for content**, and none is passed by: none with more
+  than one bit, none numbered beyond a memory, no cell put at two places.
+- The lines of content stand in files of their own, `segbits_bram_l.block_ram.db` and `segbits_bram_r.block_ram.db`,
+  which hold nothing else.
+
+**Not expected:**
+
+- **Each file is there twice**: beside `segbits_bram_l.db` a `segbits_bram_l.origin_info.db`, and so for the other
+  three. By their names struck out and their counts the two of a pair are the same. The grader reads both, as it
+  reads every file of the type. Where both give a cell the same place that is one line to it; where they did not, it
+  would be counted as a cell put at two places, and there is none.
+- **74,640 words of lines were not read as a frame and a bit** — as many as the four files named `origin_info` have
+  lines (2 × (36,864 + 456)). I take them to be one word more on each line of those files, and have not looked: the
+  form does not say which words, and after the grading the files are open and it can be said.
+
+**Beside the content** (the files `segbits_bram_l.db` and `segbits_bram_r.db`, 456 lines each, 62 names struck out):
+settings of a memory — the widths of the ports, the modes of writing, the output registers, the initial and reset
+values of the outputs — and lines named for address inputs and their sources. These are, I expect, of block type 0;
+the grader counts them and lists none of their names in the grade (section 36). They are named here only as the
+form gave them.
+
+**What follows for the grader: nothing is changed.** Section 34 had a change only where a name is not as expected,
+and the names are. The second file of each pair costs nothing but the count of words not read, which the result
+will explain. No mutant is due again.
+
+**Not done**: the grading — on the owner's word, once.

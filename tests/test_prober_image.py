@@ -14,6 +14,42 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 import stage_designs  # noqa: E402
 BUILD = ROOT / "build" / "prober"
+
+# The plans of the twenty runs of BRAM.12 to BRAM.14 take a quarter of a minute to make, and the tests ask for the sets
+# some hundreds of times in one run of the suite, each time in a process of its own. So the plans are kept beside the
+# sets, under a key of everything they are made from — every program under host/, the design's record, the census and
+# the table — and made anew where the key is another. A test of the write side holds every set to the plan of its run
+# made there and then (tests/test_bramw_host.py), so a plan kept wrongly does not pass for one.
+OF_A_PLAN_W = ("states", "reads", "entries", "may_write", "writes", "write", "cells", "clock_stopped_for_a_write", "second_frame", "content", "acc", "wblk",
+               "records", "result_words")
+
+
+def key_w(design: dict, census: dict, table, sources: list[Path] | None = None) -> str:
+    """One word for everything a plan of the write side is made from."""
+    h = hashlib.sha256()
+    for path in sorted((ROOT / "host").glob("*.py")) if sources is None else sources:
+        raw = path.read_bytes()
+        h.update(f"{path.name}\0{len(raw)}\0".encode() + raw)
+    for part in (json.dumps(design, sort_keys=True).encode(), json.dumps(census, sort_keys=True).encode(), bytes(memoryview(table))):
+        h.update(f"{len(part)}\0".encode() + part)
+    return h.hexdigest()
+
+
+def kept(path: Path, key: str, make):
+    """What `make` gives: read from the file where it was kept under this key, else made and kept under it."""
+    import pickle
+    try:
+        was = pickle.loads(path.read_bytes())
+        if isinstance(was, dict) and was.get("key") == key:
+            return was["made"]
+    except Exception:                                     # no file, or one that cannot be read: made anew
+        pass
+    made = make()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".part")
+    tmp.write_bytes(pickle.dumps({"key": key, "made": made}))
+    tmp.replace(path)
+    return made
 DEVICE_ADDRESSES = {0xF8007000, 0xF800700C, 0xF8007014, 0xF8007018, 0xF800701C, 0xF8007020, 0xF8007024, 0xF8007080,
                     0xE000102C, 0xE0001030, 0xE0001000}
 # S2.1 (docs/s2_plan.md, section 7): four registers of the SLCR, read as gates and never written. Until 2026-11-20 the
@@ -792,8 +828,11 @@ class Image(unittest.TestCase):
         # those of the sets of BRAM.6 to BRAM.10.
         import bramw_states
         table_w = bramw_states.stored_table(design_h)
+        plans_w = kept(BUILD / "bramw_plans.pickle", key_w(design_h, census, table_w),
+                       lambda: {name: {k: v for k, v in bramw_states.plan_of(step, run, design_h, census, table_w).items() if k in OF_A_PLAN_W}
+                                for name, (step, run) in bramw_states.SETS.items()})
         for name_w, (step_w, run_w) in bramw_states.SETS.items():
-            plan_w = bramw_states.plan_of(step_w, run_w, design_h, census, table_w)
+            plan_w = plans_w[name_w]
             pw = [0] * 32
             pw[0:10] = [0x31504D53, 1, 10, min(block0), ph[4], 0xB99, 0, len(plan_w["states"]), 0, 0x00200000]
             pw[15] = 2 << 8

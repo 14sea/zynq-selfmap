@@ -42,6 +42,9 @@ def table():
     return once("the stored table of BRAM.7", lambda: st.stored_table(DESIGN))
 
 
+table_ = table
+
+
 def real(step: int, index: int) -> dict:
     return once(("the plan of the board's run", step, index), lambda: st.plan_of(step, index, DESIGN, CENSUS, table()))
 
@@ -402,6 +405,37 @@ class TheSets(unittest.TestCase):
     def setUp(self):                                      # in each test and not once for the class: a test that cannot be prepared is then a test that ran and failed
         import test_s2_3_host as H9
         once("the sets are built", H9.prepared)
+
+    def test_the_plans_are_kept_only_under_what_they_were_made_from(self):
+        """The image's tests keep the twenty plans from one call to the next (tests/test_prober_image.py)."""
+        import test_prober_image as I
+        d = Path(scratch_dirs.mkdtemp(prefix="smkeptbramw_"))
+        a, b = d / "a.py", d / "b.py"
+        a.write_text("x = 1\n"); b.write_text("y = 2\n")
+        table = array("I", [1, 2, 3])
+        key = I.key_w({"id": 1}, {"rows": 2}, table, [a, b])
+        self.assertEqual(key, I.key_w({"id": 1}, {"rows": 2}, array("I", [1, 2, 3]), [a, b]))
+        others = [I.key_w({"id": 2}, {"rows": 2}, table, [a, b]), I.key_w({"id": 1}, {"rows": 3}, table, [a, b]), I.key_w({"id": 1}, {"rows": 2}, array("I", [1, 2, 4]), [a, b]),
+                  I.key_w({"id": 1}, {"rows": 2}, table, [a]), I.key_w({"id": 1}, {"rows": 2}, table, [b, a])]
+        a.write_text("x = 2\n")
+        others.append(I.key_w({"id": 1}, {"rows": 2}, table, [a, b]))
+        a.write_text("x = 1\n")
+        (d / "c.py").write_text("x = 1\n")
+        others.append(I.key_w({"id": 1}, {"rows": 2}, table, [d / "c.py", b]))
+        self.assertEqual(len({key, *others}), 8, "another design, census, table, a program fewer, their order, a program changed, one of another name")
+        self.assertEqual(len([p for p in (ROOT / "host").glob("*.py")]) > 130 and I.key_w({"id": 1}, {"rows": 2}, table) != key, True, "by itself it takes every program under host/")
+        made: list[int] = []
+        make = lambda: made.append(1) or {"n": len(made)}                                            # noqa: E731
+        at = d / "kept" / "plans.pickle"
+        self.assertEqual([I.kept(at, "k1", make), I.kept(at, "k1", make), I.kept(at, "k2", make), I.kept(at, "k2", make), I.kept(at, "k1", make)],
+                         [{"n": 1}, {"n": 1}, {"n": 2}, {"n": 2}, {"n": 3}], "made once under a key, and anew under another")
+        at.write_bytes(b"not what was kept")
+        self.assertEqual((I.kept(at, "k1", make), I.kept(at, "k1", make), sorted(p.name for p in at.parent.iterdir())), ({"n": 4}, {"n": 4}, ["plans.pickle"]))
+        self.assertEqual(set(I.OF_A_PLAN_W) - set(real(12, 0)), set())
+        kept = __import__("pickle").loads((I.BUILD / "bramw_plans.pickle").read_bytes())             # and what the build has kept is what the plans are now
+        self.assertEqual(kept["key"], I.key_w(DESIGN, CENSUS, table_()))
+        for step, index in EVERY:
+            self.assertEqual(kept["made"][st.set_name(step, index)], {k: real(step, index)[k] for k in I.OF_A_PLAN_W}, (step, index))
 
     def test_each_set_is_the_plan_of_its_run(self):
         import s1a_run

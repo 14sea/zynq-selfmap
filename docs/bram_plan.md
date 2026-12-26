@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42, and the mutants of BRAM.11 judged by the tool, all killed, after a first run that was stopped: section 43, BRAM.12 on the board, complete, and BRAM.13's first run, in which a cell did not keep its write and the chain halted: section 44, a proposal for one run more: section 45, and what the owner decided of it: section 46**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42, and the mutants of BRAM.11 judged by the tool, all killed, after a first run that was stopped: section 43, BRAM.12 on the board, complete, and BRAM.13's first run, in which a cell did not keep its write and the chain halted: section 44, a proposal for one run more: section 45, what the owner decided of it: section 46, that run, in which a second cell did not keep its write, an experiment outside the plan in which six writes were kept once one bit that is no cell was sent as zero, and what the two say together: section 47, and a proposal for the write side made again with that, of which nothing is built or run: section 48**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2972,3 +2972,292 @@ is asked for then.
 3. The directory is `evidence/bram_13_1_17A6`, the run in it `run01`.
 
 The chain of BRAM.13 stays halted. Section 45.4 stands as what was said beforehand.
+
+## 47. The run with the clock stopped; an experiment outside the plan; what the two say together (2026-12-26)
+
+### 47.1 The run with the clock stopped, as stored
+
+Made alone as section 46 decided (`evidence/bram_13_1_17A6`, commit `faf967f`, 05:57 UTC). Its first write turned
+bit 29 of word 0 of frame `0x008001f4` over — a data cell of `RAMB18_X1Y20` (index 931, bit 9 of its word) that
+holds 0 — with the clock of the memories stopped. **Reading C had the frame as it was before the write**: other
+than what was sent in that one bit and in no other. The prober stopped there: status `0xb42`, 139 records, one
+anomaly, one write sent of six; the result 67,482 words, crc32 `8dccc8b0` on the board and on the host. The
+registers and the status were as in every stored run; bit 5 was as said. Nothing was run again; the owner
+switched the board off.
+
+This is the second of the outcomes section 45.4 set down: two cells of two memories did not keep a write, the
+clock going for one and standing for the other; "block type 1 does not take the stream as this image sends it".
+
+### 47.2 The owner asked for the failure to be looked at
+
+Read from what is stored, nothing run. Both records of a write are those of a write that took: code 0, the guard
+word 0, the interrupt status `50033004` before and after, 37 and 38 polls (the 64 writes of the first run of S5.4
+have 36 to 38; block type 0 kept them), STAT as it was. Reading C is the frame before the write, bit for bit.
+
+From the table of BRAM.7: a memory's cells of one frame are 144 bits; two memories lie side by side in ten words
+of a frame, and between the 144 bits of the one and the 144 of the other are **thirty-two bits without a cell** —
+the upper sixteen of the fifth word and the lower sixteen of the sixth. The place that reads one (section 14) is
+the second of the thirty-two. The other thirty-one read zero in all 7,680 such stretches of the 768 stored frames.
+
+An argument from the check word was made and withdrawn: word 50 reads zero in all 1,280 frames of block type 1
+whatever they hold, so it says nothing of what was loaded at the ten places.
+
+**A guess was made, and it did not come from this device.** Hofmann, Tang, Orgill, Nelson, Glanzman, Nelson and
+DeHon, "XBERT: Xilinx Logical-Level Bitstream Embedded RAM Transfusion", FCCM 2021 (DOI
+`10.1109/FCCM51124.2021.00009`), of another family of devices, says: "There is a write enable bit for each 144b
+RAMB36 group in a frame roughly in the middle of the 240b block. The write enables allow updates of a single
+BRAM36 at a time". The guess: the place that reads one is such a bit here, and one means *not written*. Every
+write this project had sent to block type 1 had it as one, because every write sends back what was read.
+
+No source on this family of devices was opened for it, no bitstream was looked into, and the database was not
+asked again (section 38 has what it says of the ten places: nothing).
+
+### 47.3 The experiment, BRAM.13m
+
+**Not a step of this plan**, and not made with its weight. The owner, 2026-12-26: a test on the board is allowed;
+for this test, as long as the board cannot be damaged, the whole suite and the mutants need not be run. And
+later that day, that the board was attached and the run might be made.
+
+It lives on a branch, `exp/bram-mask` (`30cff54` what was built, `0e9bf3a` the run as stored, `63319e7` what it
+said), which is not merged and not pushed. `evidence/bram_13m_17A6/README.md` there has all of it: what was said
+before the run, what was built, how it was checked and how it was not, why the board could not be damaged. In
+short: an image built beside the project's (`4c27f50f…`, 24,176 bytes; the project's image, `0276edae…`, is byte
+for byte what it was and no set, test or stored run of this tree was touched); run 0 of BRAM.13 made again with
+one thing other — **in every write, bit 17 of word 4 of the frame written was sent as zero.**
+
+It departs from section 40 in two points, on the owner's word for that one run: point 2 (the image stays as it
+is — the run was made with another, built for it) and point 8 (no list holds a place that is not a cell's — the
+block names the place; section 39.8, point 8, foresaw one such run, "with the sentence it needs widened by one
+bit").
+
+**What the board gave** (one run, 07:19 to 07:26 UTC; result 206,646 words, crc32 `3fb46cc8` on the board and on
+the host, sha256 `b5e30e1d…`):
+
+- The run went through: status 1, 429 records, no anomaly, six writes of six.
+- **Each of the six writes was kept.** Reading C has the cell as it was sent, and is other than reading B in that
+  one bit and in no other. The place, sent as zero, reads one again. Each transfer ended as every transfer does:
+  `50033004` before and after, 36 to 38 polls, STAT as it was.
+- **The same cell as section 44, one bit of the stream other.** Run 0 of BRAM.13 and the first write of this run
+  are of the same address (`0x0080010b`), the same cell, and found the same reading B. The two streams of 231
+  words differ in one bit: bit 17 of word 4 of the frame written. With one there, reading C was reading B and the
+  prober stopped with `0xb42`; with zero, the cell was kept.
+- The design read each cell turned over between its two writes, through both ports where port B shows the bit,
+  and as loaded before and after; its check of every word found none unlike.
+- Of 384 frames read in each of three states, from the raw words: the state between is other than the state
+  before in one bit, the first cell; the state after in none. The ten places read one in all 11,520 places of
+  those frames.
+
+Three memories were asked (`RAMB18_X0Y20`, `RAMB18_X2Y20`, `RAMB18_X1Y0`), twice each, the clock going.
+
+### 47.4 What the two say together
+
+They do not contradict one another as measurements:
+
+    a frame of block type 1, sent with the place of a memory as ONE:   the memory does not take it   (sections 44, 47.1)
+    the same frame, sent with that place as ZERO:                      the memory takes it           (section 47.3)
+
+Section 45.4 said "as this image sends it", and that stands. What was wrong is what was built on it, and it is
+the author's:
+
+1. **A frame that was read was taken for a frame that can be sent.** Every write of this project is reading B
+   with one bit turned. In block type 0 that was measured to be so (S4, S5). In block type 1 it was not asked, and
+   it is not so: the place reads one whatever is sent there, and what must be sent for a memory to take the frame
+   is zero. What is read at such a place is not what a write needs.
+2. **The caution that kept the ten places out of every list built the failure in.** Section 40, point 8: no list
+   holds a place that is not a cell's. So the places were sent as they read, on the thought that a bit sent back
+   as it reads changes nothing. For a bit that says what is to be done with a frame, "as it reads" is a command
+   like any other; here it was *do not write*.
+3. **BRAM.12 could not tell.** A frame sent back as read reads the same whether it was written or passed by.
+   Section 41.4 said so, and section 44 again. Its passing was still the only sign this plan had that the stream
+   does anything in block type 1, and it was none.
+4. **"Another form of stream" was taken to be far away** — another sequence of commands, and so a change for
+   after the second board (section 39.6). It was one bit of the data.
+5. **The place had been seen since section 14** and set aside three times as a thing whose meaning is not known
+   (sections 22, 38, 39.8). Nothing in the method asked of a bit that is no cell whether it matters to a write.
+
+What is shown of cause: for the cell of run 0, that one bit and nothing else. For the cell of the run with the
+clock stopped (47.1) it is likely the same and has not been asked.
+
+### 47.5 What is not known
+
+- Anything of the other nine places of a frame: every cell written lies in words 0 to 2, and the place was
+  word 4's.
+- Whether one place is of both memories of its ten words, or of the one on its low side alone: each cell written
+  was of the memory on the low side.
+- Whether any other of the thirty-two bits matters: none of the thirty-one that read zero was sent as one.
+- Whether, with the place as zero, the memory's whole share of the frame is written or only what differs.
+- Whether the frame after it in the stream is written; whether the clock matters.
+- That the place *is* what that paper calls a write enable. What is measured is what this device did with zero
+  and with one there.
+
+### 47.6 How such a result is named, and what was decided (the owner, 2026-12-26)
+
+Three things, asked of the owner after the run:
+
+1. **The way into the plan: a proposal, made with the project's usual weight; the branch is not merged.** It is
+   section 48.
+2. **The name.** "Say it honestly; where the answer was not read, it is still closed-book." So: of a result,
+   two things are said and kept apart — *where the question came from*, and *where the evidence comes from*. For
+   47.3: the question came with a hint from outside (the paper of 47.2, on another family); the evidence is this
+   device's alone — where the place is (section 14, before any hint), that it reads one, and what the device did
+   with zero and with one there. Nothing of that paper's device is in any program or stands for a measurement.
+
+   The author's note to this: the plan as it stood had ended the write side, and it was the owner's question and
+   a sentence from outside that turned it. That the method would have found the place by itself is so far a
+   belief. Section 48 has a search that does not use the hint, so that it need not stay one.
+3. **This record**, with the cause of what looked like a contradiction: 47.4.
+
+Not decided by this: whether the branch is pushed; anything of section 48; any run on the board. The chain of
+BRAM.13 stays halted and its stored runs are as they were.
+
+## 48. A proposal: the write side made again, with what a write to block type 1 needs (2026-12-26; nothing of it is built or run)
+
+Asked for by section 47.6, point 1. Left as it is put; what the owner decides of it goes in a section of its own.
+No line of it is a word for a card or a board.
+
+### 48.1 What it is to deliver
+
+What section 39 set out to deliver and BRAM.13 could not: that the cells of block RAM this project located by
+reading take a write, as the design reads it — of one cell there and back, and of a sample of every memory. And
+before that, the one thing the experiment of 47.3 did not do: **let the device say which bit decides**, asked of
+all the candidates and not of the one a paper pointed at.
+
+### 48.2 The search (new)
+
+The candidates are given by the project's own table and nothing else: the thirty-two bits without a cell that lie
+between the cells of two memories in ten words of a frame. Of one such stretch, for a cell of the memory on its
+low side and for a cell of the memory on its high side:
+
+    thirty-two writes: the cell turned, and ONE of the thirty-two sent other than it reads; every other bit as read
+    reading C says of each whether the cell kept its write
+
+- Said beforehand for the low side: the cell is kept in one of the thirty-two, the write that sends bit 17 of the
+  fifth word as zero, and in none of the thirty-one that send a bit as one. That is 47.3 and its other half.
+- For the high side nothing is said beforehand: no cell of such a memory has been written. One place may be of
+  both memories; the high side may have a bit of its own among the thirty-two that reads zero; or none of the
+  thirty-two may do it alone. Each is a result. **BRAM.14 writes every memory, so this has to be known before its
+  lists are made** — the search is not only for the name.
+- A cell that does not keep its write is here the expected answer in most writes, so the run must go on: the cell
+  is named in the block as well as turned (the second form allows both, as run 2 of BRAM.13 has it), and reading
+  C sets it down. Each write turns the cell from what reading B has, so a write that is kept is undone by the next
+  that is kept; a last write, with the place as zero and the cell held, puts it back where an odd number were.
+- Two runs, one for each side, some thirty-three writes each, under the content as loaded, in a frame that is not
+  the last of its column.
+
+What it needs that does not exist: a write in which a bit that is no cell is sent other than it reads. That is
+48.3.
+
+**Thirty-one bits would be sent as one that this project has never sent so**, and of which nothing is known but
+that they read zero in every frame stored. The bounds are those of 47.3: frames of block type 1 only, between the
+cells of two memories of `bram_b`, which has no pin of the device; nothing that stays when the power goes. The
+worst that is expected is a memory with other contents or a configuration port that stops answering, and the
+board switched off and on. It is for the owner to say whether that is enough.
+
+### 48.3 The rule, and where it lives
+
+**A third kind of place in the write block**: a place whose bits an entry may name *to be sent as the other value
+than reading B has*; like a named bit it is set down at reading C and not held. The bounds of the image hold
+every other bit of the stream to reading B, as now: one cell turned, and at most the three bits an entry can
+name.
+
+- The image knows nothing of where such places lie. The host makes them from the table, as it makes every place:
+  for a memory, the bit or bits the search found for its side of its stretch, and no other.
+- The word of what a run may write gets a bit for it, so that no set built before can do it.
+- **The block has room for eight places, and a run of BRAM.14 already has eight** — one for the word of each of
+  its eight memories. The places beside them need room of their own: a third form of the block, as the second was
+  made for S4.4e. It is part of the image's change (48.4).
+- A test holds, as section 41.2's does for the cells: every bit a list sends other than it reads is a cell's place
+  or a place the search's product names for that memory, and nothing else.
+
+The other way is the experiment's: the ten places written into the image, a named one sent as zero. It is
+smaller. It cannot make the search, it puts a measurement of this device into the image, and it would have to be
+changed again if the high side needs another bit. Not recommended.
+
+### 48.4 The image
+
+Its source changes, so section 40's points 2 and 7 no longer hold for what follows: a new image, and the
+prober's mutants judged again (section 39.8, point 7: about a day on this machine).
+
+Section 26 put four things together as one change of the image, to be proposed before the second board: the
+barriers before a transfer, the L2 word at the prompt, a list word held again when it is used, and RBCRC_EN and
+`SEU_EN` held by the prober itself. **Recommended: one change of the image that carries those and this**, so that
+the prober's mutants are judged once and the second board gets the image the write side was made with. The four
+have no proposal yet; it would be written next, with the block's third kind set out word for word, and nothing
+is built before both are agreed. What a new image costs the stored chains, whose sets name the image by its hash,
+is to be set out there.
+
+### 48.5 The steps
+
+| step | what | runs | writes |
+|---|---|---|---|
+| BRAM.15 | the host side and the image: the third kind of place; the plans with the place of each memory from the search's product; the twin's model of `bram_b` made what the device was found to be (a memory takes a frame only where its place is sent as zero; the place reads one), with a switch for each other outcome; the judge and the chains; tests and mutants | – | – |
+| BRAM.16 | **the search** of 48.2: the low side, then the high side. Its product: for each side, which of the thirty-two bits, sent as what, lets a cell keep its write | 2 | about 66 |
+| BRAM.17 | **one cell, there and back**: the three runs of BRAM.13 as section 41.2 has them — the clock going, the clock stopped, the second frame of the stream — each write with the place of its memory as the search found it | 3 | 16 |
+| BRAM.14 | **the sample**, as section 41.2 has it and with the same 480 cells of 120 memories: each write with the place of its memory | 15 | 960 |
+
+Each is begun when the one before is stored and judged, and on a word of its own. BRAM.13 keeps its name for
+what was run under it; its chain stays halted and its stored runs are not touched. BRAM.14 was never run and
+keeps its name. What BRAM.11 built for the sets of BRAM.13 stays as long as its stored runs are judged by it.
+
+The code of the experiment's branch is not taken over as it is. What it showed to work is built again here, with
+tests.
+
+### 48.6 What it revises
+
+- Section 40, point 2 (the image stays as it is) and point 7 (the prober's mutants stand as judged): 48.4.
+- Section 40, point 8 (no list holds a place that is not a cell's): a list may hold, beside the cell, the place
+  the search's product names for the cell's memory; in BRAM.16, any of the thirty-two of one stretch.
+- Section 40, point 3 (a cell that does not keep its write ends the run) stands for BRAM.17 and BRAM.14. In
+  BRAM.16 a cell that does not keep its write is an answer, and the run goes on.
+- The order of 2026-12-24 (the image is changed before the second board and not before): the change comes now,
+  inside this stage, and is the one the second board gets.
+- Section 39.7, "what the ten places that read one are": after BRAM.16 and BRAM.14, what a write does with each.
+
+### 48.7 What it will not show
+
+- That every cell takes a write: 480 of 2,211,840 are asked.
+- Whether, with its place as zero, a memory's whole share of a frame is written or only what differs from what
+  it holds: every write sends the other cells as they read. To ask it a write would have to send cells other than
+  reading B has them, which no rule here allows.
+- What any of the thirty-two bits *is*. What is shown is what the device does when each is sent other than it
+  reads, with one cell turned.
+- Anything of two of the thirty-two sent other than they read together; anything of `bram_a` from the write
+  side; anything of a memory's settings in block type 0; anything of a second die.
+
+### 48.8 What it costs
+
+- **On the host**: about what BRAM.11 was — the plans, the judge, the chains, the twin, their tests — and the
+  image with it. BRAM.11 had 292 mutants, judged in under two hours on eight copies; this will be of that order,
+  and the prober's about a day beside. I will say the numbers and time the nearest test file before they are run.
+- **On the board**: twenty runs. The run of 47.3, with six writes and three states of 384 frames, took six and a
+  half minutes; two hours and a half in all, over the owner's words for each step.
+- **The suite in one process** when the steps are stored, before the push: two hours and forty minutes.
+
+### 48.9 For the owner
+
+Each with what I recommend.
+
+1. **The four steps of 48.5 and their order** — recommended.
+2. **The search, both sides** (48.2) — recommended. Without it BRAM.14's lists for the memories on the high side
+   are made on a belief, and the name closed-book rests on the label alone. It sends thirty-one bits as one that
+   were never sent so; the bounds are in 48.2.
+3. **The rule as a third kind of place in the block, nothing of the device's layout in the image** (48.3) —
+   recommended. The other way is the experiment's.
+4. **One change of the image, carrying the four things of section 26** (48.4) — recommended; its own proposal is
+   written next and nothing is built before. The other way is two changes and the prober's mutants twice.
+5. **Section 40 revised as 48.6 says** — goes with points 1 to 4.
+6. **BRAM.14 keeps its 480 cells**; what was said beforehand of them (`evidence/bramw_prediction_2026-12-25`)
+   is made again for the new lists and stored before the first run — recommended.
+7. **The experiment's branch** stays as the record of 47.3 and is not merged — recommended. Whether it is pushed
+   is not decided: I would push it with this tree's next push, so that section 47 has its raw run beside it in
+   public, on a word of its own.
+8. **The two lines of 47.6** — where the question came from, where the evidence comes from — are said of every
+   result from here on, in `docs/results.md` and README — recommended.
+9. **The closing of what is stored now** (BRAM.12, both runs of BRAM.13: the counts the tests hold, the tests
+   that read what is stored, README, the roadmap, the suite in one process) is made before BRAM.15 is begun —
+   recommended: the tests that count stored runs fail on the tree as it stands (section 44).
+10. **The push** of sections 47 and 48 with that closing: on a word of its own, asked for when the suite has
+    passed.
+
+**Not asked by this**: any word for the board, and nothing is built. No source on this family of devices is
+opened for any of it.

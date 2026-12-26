@@ -40,6 +40,57 @@
     "still_set_after_clearing": []
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run01",
+   "run": 1,
+   "set": "bram_12_1",
+   "problems": [],
+   "result_sha256": "0e730fd397a000f16bb74025e7c3e5517a46a5d1699a6ac32906852c232f0243",
+   "judge": "PASS",
+   "written": [
+    {
+     "address": "0x00800255",
+     "address_after": "0x00800256"
+    },
+    {
+     "address": "0x00c0017a",
+     "address_after": "0x00c0017b"
+    },
+    {
+     "address": "0x00c001a0",
+     "address_after": "0x00c001a1"
+    },
+    {
+     "address": "0x00c00245",
+     "address_after": "0x00c00246"
+    }
+   ],
+   "lines": 4,
+   "lines_that_hold": 4,
+   "writes": 4,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "die": "0x160b5c163258854",
+   "an_output_moved_in": 6,
+   "the_second_frame_of_a_stream": null,
+   "status_bits_other_than_bit_5": [],
+   "bit_5": {
+    "as_said": true,
+    "shown_after": 356,
+    "said_after": 356,
+    "nothing_said_of": 0,
+    "shown_where_nothing_was_said": 0,
+    "shown_where_it_was_said_not_to": [],
+    "not_shown_where_it_was_said": [],
+    "still_set_after_clearing": []
+   },
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -52,6 +103,11 @@
   "design_crc32": "8c427549",
   "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
  },
- "state": "go on",
- "next_run": 1
+ "closing": {
+  "problems": [],
+  "frames": 5,
+  "in_a_table": 5,
+  "as_they_were": 5
+ },
+ "state": "complete"
 }

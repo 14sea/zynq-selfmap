@@ -1,0 +1,132 @@
+{
+ "schema": "bram_12_sent_back",
+ "schema_version": 1,
+ "label": "half-open",
+ "design": "bram_b",
+ "content": "w0",
+ "what": "frames of block type 1, each sent back through the configuration port as it was read a moment before, with the frame after it: the three readings of both frames around the write were alike and what the read side stored, every frame the run read was afterwards what it was before, and the design's check of every word of every memory found none changed",
+ "not_said": "anything of a cell that was not turned over, but that the design's check found it as the content has it; anything of the ten places of a frame that read one, of the word with the check bits, or of the columns of block type 1 without cells: no write was sent there; what a frame the run did not read holds",
+ "counts": {
+  "frames": 5,
+  "in_a_table": 5,
+  "as_they_were": 5
+ },
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_12_0",
+   "written": [
+    {
+     "address": "0x0080010b",
+     "address_after": "0x0080010c"
+    }
+   ],
+   "result_sha256": "8a5f6daeaed365056e4dd2bf42ae960e305fba1c48b06fe773b5ea20d03271e9"
+  },
+  {
+   "dir": "run01",
+   "set": "bram_12_1",
+   "written": [
+    {
+     "address": "0x00800255",
+     "address_after": "0x00800256"
+    },
+    {
+     "address": "0x00c0017a",
+     "address_after": "0x00c0017b"
+    },
+    {
+     "address": "0x00c001a0",
+     "address_after": "0x00c001a1"
+    },
+    {
+     "address": "0x00c00245",
+     "address_after": "0x00c00246"
+    }
+   ],
+   "result_sha256": "0e730fd397a000f16bb74025e7c3e5517a46a5d1699a6ac32906852c232f0243"
+  }
+ ],
+ "entries": [
+  {
+   "frame": "0x0080010b",
+   "the_frame_after": "0x0080010c",
+   "write": 0,
+   "records": [
+    178,
+    179,
+    180,
+    181,
+    182
+   ],
+   "whole": true,
+   "the_three_readings_alike_and_as_stored": true,
+   "as_it_was": true,
+   "run": "run00"
+  },
+  {
+   "frame": "0x00800255",
+   "the_frame_after": "0x00800256",
+   "write": 0,
+   "records": [
+    178,
+    179,
+    180,
+    181,
+    182
+   ],
+   "whole": true,
+   "the_three_readings_alike_and_as_stored": true,
+   "as_it_was": true,
+   "run": "run01"
+  },
+  {
+   "frame": "0x00c0017a",
+   "the_frame_after": "0x00c0017b",
+   "write": 1,
+   "records": [
+    183,
+    184,
+    185,
+    186,
+    187
+   ],
+   "whole": true,
+   "the_three_readings_alike_and_as_stored": true,
+   "as_it_was": true,
+   "run": "run01"
+  },
+  {
+   "frame": "0x00c001a0",
+   "the_frame_after": "0x00c001a1",
+   "write": 2,
+   "records": [
+    188,
+    189,
+    190,
+    191,
+    192
+   ],
+   "whole": true,
+   "the_three_readings_alike_and_as_stored": true,
+   "as_it_was": true,
+   "run": "run01"
+  },
+  {
+   "frame": "0x00c00245",
+   "the_frame_after": "0x00c00246",
+   "write": 3,
+   "records": [
+    193,
+    194,
+    195,
+    196,
+    197
+   ],
+   "whole": true,
+   "the_three_readings_alike_and_as_stored": true,
+   "as_it_was": true,
+   "run": "run01"
+  }
+ ]
+}

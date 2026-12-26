@@ -1,0 +1,14 @@
+the result: status 0x1, 429 records; the block has 6 writes, the result has the records of 6
+write 0 at 0x0080010b (record 137, code 0x0): sent other than reading B: word 0 bit 0 0 -> 1; word 4 bit 17 1 -> 0. Reading C (code 0x0): the cell reads 1 — KEPT; the place word 4 bit 17 reads 1; reading C is other than what was sent in 1 bit(s), other than reading B in 1
+write 1 at 0x0080010b (record 271, code 0x0): sent other than reading B: word 0 bit 0 1 -> 0; word 4 bit 17 1 -> 0. Reading C (code 0x0): the cell reads 0 — KEPT; the place word 4 bit 17 reads 1; reading C is other than what was sent in 1 bit(s), other than reading B in 1
+write 2 at 0x0080025e (record 276, code 0x0): sent other than reading B: word 0 bit 27 1 -> 0; word 4 bit 17 1 -> 0. Reading C (code 0x0): the cell reads 0 — KEPT; the place word 4 bit 17 reads 1; reading C is other than what was sent in 1 bit(s), other than reading B in 1
+write 3 at 0x0080025e (record 281, code 0x0): sent other than reading B: word 0 bit 27 0 -> 1; word 4 bit 17 1 -> 0. Reading C (code 0x0): the cell reads 1 — KEPT; the place word 4 bit 17 reads 1; reading C is other than what was sent in 1 bit(s), other than reading B in 1
+write 4 at 0x00c001b2 (record 286, code 0x0): sent other than reading B: word 2 bit 2 0 -> 1; word 4 bit 17 1 -> 0. Reading C (code 0x0): the cell reads 1 — KEPT; the place word 4 bit 17 reads 1; reading C is other than what was sent in 1 bit(s), other than reading B in 1
+write 5 at 0x00c001b2 (record 291, code 0x0): sent other than reading B: word 2 bit 2 1 -> 0; word 4 bit 17 1 -> 0. Reading C (code 0x0): the cell reads 0 — KEPT; the place word 4 bit 17 reads 1; reading C is other than what was sent in 1 bit(s), other than reading B in 1
+of 6 write(s) with a reading C: 6 KEPT, 0 NOT KEPT
+
+the judge, held to the experiment: PASS, 0 problem(s)
+  RAMB18_X0Y20 address 88 bit 0 at 0x0080010b/0/0 (holds 0): in the frames write 0: 0 -> 1, write 1: 1 -> 0; the design read port A: 0 1 0; port B: 0 1 0; follows: True
+  RAMB18_X2Y20 address 758 bit 9 at 0x0080025e/0/27 (holds 1): in the frames write 2: 1 -> 0, write 3: 0 -> 1; the design read port A: 1 0 1; port B: 1 0 1; follows: True
+  RAMB18_X1Y0 address 404 bit 16 at 0x00c001b2/2/2 (holds 0): in the frames write 4: 0 -> 1, write 5: 1 -> 0; the design read port A: 0 1 0; port B: None None None; follows: True
+the verdict stored by the run script is this one

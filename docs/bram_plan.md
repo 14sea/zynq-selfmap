@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42, and the mutants of BRAM.11 judged by the tool, all killed, after a first run that was stopped: section 43**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42, and the mutants of BRAM.11 judged by the tool, all killed, after a first run that was stopped: section 43, BRAM.12 on the board, complete, and BRAM.13's first run, in which a cell did not keep its write and the chain halted: section 44, and a proposal for one run more, of which nothing is run: section 45**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -2827,3 +2827,136 @@ when its host pauses it); nothing of the kind is in the log for the second.
 
 **Where this leaves the write side**: the host side is built, reviewed, its mutants judged and the suite passed.
 Not pushed. No run on the board; BRAM.12's first run waits for the owner's word.
+
+## 44. BRAM.12 on the board, complete; BRAM.13's first run: a cell did not keep its write (2026-12-26)
+
+The owner's words of 2026-12-26: the push of BRAM.11 (`6a9eaff`), BRAM.12's first run, and then "the three steps,
+twenty runs, one after the other if nothing is wrong; if something is, we talk". Three runs were made. Only the
+CH340 was attached; the board answered at the prompt, the card held `bram_b.bit`; nothing heavy ran on the host.
+
+| run | time (UTC) | writes | what the chain said | commit |
+|---|---|---|---|---|
+| BRAM.12 run 0 | 05:31 to 05:37 | 1 | PASS, 1 of 1 lines hold, bit 5 as said | `090d188` |
+| BRAM.12 run 1 | 05:38 to 05:44 | 4 | PASS, 4 of 4 lines hold, bit 5 as said; complete | `813fc24` |
+| BRAM.13 run 0 | 05:44 to 05:47 | 1 sent of 6 | **FAIL, 0 of 3 lines hold; halted** | `b9c405d` |
+
+**BRAM.12.** Five frames of block type 1 (`0x0080010b`; `0x00800255`, `0x00c0017a`, `0x00c001a0`, `0x00c00245`),
+each sent back as it was read: the three readings around every write alike and as the read side stored them, 512
+frames read in each of two states with no bit other, the design's check finding no word changed, the die, IDCODE,
+CTL0, STAT, COR0 and COR1 as in the stored runs of the read side, no fault word on the console. `sent_back.json`:
+5 frames, each in a table, each as it was. As section 41.4 said, this does not show that a write takes.
+
+The counter's largest step between two readings was 28,283,875 clocks in run 0 and 28,123,245 in run 1: over the
+stage's own bound of `1 << 24`, under the judge's `1 << 26`. The fault the review found (section 42) was a real
+one: with the bound as first written both runs would have been judged FAIL.
+
+**BRAM.13, run 0.** Its first write turned bit 0 of word 0 of frame `0x0080010b` over: a data cell of
+`RAMB18_X0Y20` (index 88, bit 0 of its word) that holds 0, the clock of the memories going.
+
+- Readings A and B were alike and as stored; the stream sent was the plan's; the record of the write has code 0,
+  the guard word 0, and the interrupt status before and after it `50033004`, as the record of the write to the
+  same frame in BRAM.12 has.
+- **Reading C had the frame as it was before the write**: it differs from what was sent in that one bit and in no
+  other, and the bit read 0. The frame after it was as before too.
+- The prober stopped there as it is built to: status `0xb42` (reading C was not what was sent), 139 records, one
+  anomaly, one write sent of six. The cells of the other two lines were not written to.
+- The chain halted. Nothing was run again. The owner switched the board off and on.
+
+This is the second of the results section 39 said beforehand: in BRAM.13, a cell does not keep a write.
+
+**What it says and does not.** One cell was asked, once, with the clock going. The same stream is kept by block
+type 0 (S4, S5.5). The run cannot tell apart: that block type 1 does not take this stream at all; that it does not
+take it while the clock of the memories goes; that this cell, or this frame, does not. BRAM.12 fits each of them:
+a frame sent back as read reads the same whether it was written or passed by.
+
+Not done yet: the counts the tests hold of stored runs, the tests that read what is stored, README. Until then
+the tests that count stored runs fail on the tree as it stands.
+
+## 45. A proposal: BRAM.13's run with the clock stopped, made alone (2026-12-26; nothing of it is run)
+
+The owner asked for it after section 44: how run 1 could be made though the chain is halted, before anything
+is decided.
+
+**45.1 What the chain allows.** Nothing. Its state is the run directories `run00`, `run01`, … without a gap, each
+holding the run of that number; a run that fails halts it, and it stays halted while that directory is there
+(`host/bramw_chain.py`, `assess`). Two ways round it, neither recommended:
+
+- *Move `run00` aside.* The chain then makes run 0 again: the same write to the same cell with the clock going.
+  That is the failed run made a second time, which the stop rule forbids, and it is not run 1.
+- *Change the chain so that it passes over a failed run.* A change to a program whose point is that it does not;
+  its tests and mutants again.
+
+**45.2 What is proposed.** One run, outside the chain, by the run script as it is:
+
+    host/s1a_run.py --stage bram_13_1 --out evidence/bram_13_1_17A6/run01 --go
+
+after a U-Boot `reset` and the usual fresh prompt (`came_up_fresh` of `host/s2_2_chain.py`, as the chain's own
+runner does it before every run).
+
+- **Nothing in the repository's programs changes**, and not the image (sha256 `0276edae…`). The set is
+  `bram_13_1` as it was built, reviewed and judged with its mutants in BRAM.11, and as it is kept beside the
+  halted run (`evidence/bram_13_17A6/expected_bram_13_1.json`). The verdict is the run script's, by
+  `host/bramw_judge.py` as it is.
+- **What stands in for the chain** is a script of about thirty lines, kept with the run as it was run (as
+  `evidence/card_2026-12-24/judge_sb01c6e6.py` is). Before: the tree clean and what the chain asks before a step
+  (the read side, the prediction and BRAM.12 in git as they stand); the build's image is the set's (`ready`);
+  the run script's own dry run does not refuse. It keeps the image and the set in the directory. After: it
+  takes the stored run again from its raw words with the chain's own `read_run` (step 13, run 1) and writes what
+  that gives beside it. It has no tests and no mutants: it decides nothing, and every judgement in it is a
+  call of a function that has them.
+- **The chain of BRAM.13 stays halted**, its `run00` where it is. This run is not a run of that chain and does not
+  mend it.
+
+**45.3 What the run does.** Three cells of three memories, each turned over and back, six writes at most:
+`0x008001f4/0/29` (`RAMB18_X1Y20`, a data cell holding 0), `0x00c00148/0/4` (`RAMB18_X0Y0`, a data cell holding
+1), `0x00c0021c/2/7` (`RAMB18_X2Y0`, a parity cell holding 0). Before each write the design is told to stop the
+clock of the memories and its state is read, which must say so; readings A and B, the stream, reading C and STAT
+are made with the clock standing; then the clock is set going and the design reads the word and checks every
+word of every memory. All within the bounds of section 40: content cells of memories of `bram_b` that this
+project located, none of the ten places that read one, no last frame of a column. The first write that reading C
+does not show ends the run, as in run 0.
+
+New on the board in it, as section 41.7 said: the design `bram_b` with the clock of its memories stopped.
+`bram_a` had it in BRAM.1; `bram_b` has the same in its source and on the twin, and has not been asked for it on
+the device. If the state does not read as stopped the judge fails the run.
+
+**45.4 What each outcome would say**, set down before it is run:
+
+1. **The run passes: three cells there and back, the design reading each turned over.** Cells of block type 1
+   keep a write made with the clock stopped. Beside run 0 it does **not** show that the clock is the cause: run 0's
+   cell and this run's first are different cells of different memories (`0x0080010b/0/0` of `RAMB18_X0Y20`;
+   `0x008001f4/0/29` of `RAMB18_X1Y20`). To part the two takes one of them written in the other's way: a new set,
+   so a change of a program, proposed then.
+2. **Reading C of the first write is the frame as it was, again.** Two cells of two memories did not keep a
+   write, the clock going for one and standing for the other. With section 40, point 2: block type 1 does not
+   take the stream as this image sends it, and the write side ends with that as its result. Another form of
+   stream is a change of the image, which the order of 2026-12-24 puts after the second board's proposal.
+3. **Reading C is as sent and the design does not read the change**, reads one elsewhere, or its check counts
+   another number: the bit read back is not the cell the design reads, or not it alone. A result of the kind
+   section 39 named.
+4. **The first cell keeps its write and a later one does not**: the run ends at that write. A result: some cells
+   and not others, with which ones.
+5. **Anything else** — the state does not read as stopped, a status bit no clean run has shown, bit 5 not as
+   said, a fault on the console: the run fails or is a passing run with a problem, and it is brought as it is.
+
+In every case: nothing is run again; if the run wrote and did not pass, the board is switched off and on by the
+owner before anything else; run 2 and BRAM.14 are not begun by this proposal. What follows is the owner's to say.
+
+**45.5 What it departs from.** Section 39 said of a cell that does not keep its write "a result, and the end of
+that chain", and section 40, point 3, that it is not written around. This run writes to no cell that failed and
+the chain does end where it halted; but it is one more run of the write side after the halt, and so the owner's
+decision and not a reading of section 40.
+
+**45.6 Cost.** Some four minutes on the board, on the owner's word for that run. No mutants and no suite before
+it: no program and no test changes. Afterwards, whatever it gives: the run committed as stored, a section here,
+the counts and the tests that read what is stored, README; the whole suite in one process before the push, which
+is asked for then.
+
+**45.7 For the owner to decide.**
+
+1. The run of 45.2, alone, outside the chain — recommended.
+2. The script that stands in for the chain kept with the run, without tests or mutants — recommended. The other
+   way is a program under `host/` with tests and mutants: half a day, for one run.
+3. The directory `evidence/bram_13_1_17A6`, the run in it as `run01` — recommended: the name of the set, and
+   `read_run` takes it as run 1.
+4. Or none of it: the write side ends at section 44, and the closing is done on what is stored.

@@ -2932,6 +2932,62 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual((sorted(set(nine[1]["halves_whose_output_moved"]["A"]) - set(e["parts"][2]["halves_whose_output_moved"]["A"])), nine[1]["events"] - e["parts"][2]["events"]),
                          (list(range(60, 80)), 116), "the halves of the next column moved in step 9 and do not without the column's last read")
 
+    def test_the_runs_of_the_write_side(self) -> None:
+        """BRAM.12 and BRAM.13 (2026-12-26; docs/bram_plan.md, sections 44 to 47): the two chains taken again from the
+        raw words of their runs. BRAM.12 is complete and its product is the one stored beside the runs: five frames
+        of block type 1, each sent back as it was read with the frame after it, read as before — which a frame sent
+        back as read does whether the device wrote it or not. BRAM.13 is halted at its first run: one cell was turned
+        over in the frame that was sent, the transfer ended in no error, and the reading after it has the cell as it
+        was; the prober stopped there, one write of six made, and none of the run's three lines holds. The run with
+        the clock of the memories stopped is no run of that chain: it was made alone and is stored apart, and taken
+        again it says the same of a cell of another memory. So BRAM.13 has no product, and a chain of BRAM.14 is held.
+        What the runs do not say is why. Git is asked nothing here."""
+        import bramw_chain as C
+        import bramw_states as st
+        import s1a_run
+        from s2_2_chain import declared
+        free = lambda _: ""    # noqa: E731
+        known = s1a_run.known_for(st.set_name(12, 0))
+        a = C.assess(12, C.DIRS[12], C.built_sets(12), known)
+        self.assertEqual(C.stands(12, C.DIRS[12], a, known, free), "")
+        self.assertEqual((a["state"], [r["decision"] for r in a["runs"]], a["closing"]), ("complete", ["go on", "complete"], {"problems": [], "frames": 5, "in_a_table": 5, "as_they_were": 5}))
+        self.assertEqual([(r["judge"], r["writes"], r["lines"], r["lines_that_hold"], r["status_bits_other_than_bit_5"], r["bit_5"]["as_said"]) for r in a["runs"]],
+                         [("PASS", 1, 1, 1, [], True), ("PASS", 4, 4, 4, [], True)])
+        rows = [row for r in a["runs"] for row in r["_table"]]
+        self.assertEqual([row["frame"] for row in rows], ["0x0080010b", "0x00800255", "0x00c0017a", "0x00c001a0", "0x00c00245"])
+        self.assertEqual({(row["whole"], row["the_three_readings_alike_and_as_stored"], row["as_it_was"]) for row in rows}, {(True, True, True)})
+        self.assertEqual(json.loads((C.DIRS[12] / C.PRODUCT[12]).read_text()), json.loads(json.dumps(C.product(12, a, known))))
+        self.assertEqual(json.loads((C.DIRS[12] / "chain.json").read_text()), json.loads(json.dumps(C.brief(a))))
+
+        known, built = s1a_run.known_for(st.set_name(13, 0)), C.built_sets(13)
+        b = C.assess(13, C.DIRS[13], built, known)
+        (r,) = b["runs"]
+        said = lambda far, bit: [f"write 0: reading C (record 138) has {far} other than it must be in 1 bit(s), word 0 bit {bit} the first: what the read side stored of it, with the bits "    # noqa: E731
+                                 "that stand turned over", "write 0: the bit at the place reads 0 after it; it was to be turned over to 1",
+                                 "the run did not complete: status 0xb42 (reading C was not what was sent)"]
+        self.assertEqual((b["state"], b["runs_planned"], r["decision"], b["why"]),
+                         ("halted", 3, "halt", ["run00: the run script's verdict is FAIL: []", f"run00: the judge says FAIL: {said('0x0080010b', 0)}"]))
+        self.assertEqual(json.loads((C.DIRS[13] / "chain.json").read_text()), json.loads(json.dumps(C.brief(b))))
+        self.assertFalse((C.DIRS[13] / C.PRODUCT[13]).exists())
+        self.assertEqual((C.up_to(13, C.DIRS, free), C.up_to(14, C.DIRS, free)),
+                         ("", "BRAM.13 is halted, not complete, when its stored runs are taken again: run00: the run script's verdict is FAIL: []"))
+        alone = ROOT / "evidence" / "bram_13_1_17A6"
+        again = C.read_run(alone / "run01", 13, 1, s1a_run.with_cor1(st.set_name(13, 1), built[1], known), known, declared(alone, built[1]))
+        self.assertEqual(json.loads((alone / "taken_again.json").read_text()), json.loads(json.dumps({k: v for k, v in again.items() if k != "_table"})))
+        for run, d, far, bit, name, stopped in ((r, C.DIRS[13] / "run00", "0x0080010b", 0, "RAMB18_X0Y20", False), (again, alone / "run01", "0x008001f4", 29, "RAMB18_X1Y20", True)):
+            self.assertEqual((run["judge"], run["writes"], run["lines"], run["lines_that_hold"], run["registers"]["STAT"], run["status_bits_other_than_bit_5"], run["bit_5"]["as_said"]),
+                             ("FAIL", 1, 3, 0, "0x46107ffc", [], True), d)
+            first = run["_table"][0]
+            self.assertEqual((first["name"], first["address"], first["holds"], first["bit"][0], first["follows"]), (name, f"{far}/0/{bit}", 0, {"write": 0, "before": 0, "after": 0}, False), d)
+            v, rec = json.loads((d / "verdict.json").read_text()), json.loads((d / "run.json").read_text())
+            self.assertEqual((v["verdict"], v["problems"], rec["return_code"], rec["problems"], rec["board_crc32"] == rec["host_crc32"]), ("FAIL", said(far, bit), "0xb42", [], True), d)
+            self.assertEqual((v["run"]["writes"], v["run"]["the_clock_stopped_for_a_write"], v["run"]["went_through"], len(v["writes"])), (6, stopped, False, 1), d)
+            (w,) = v["writes"]
+            self.assertEqual((w["address"], w["flip"], w["sent"], w["b_is_a"], w["stream_is_the_plan_s"], w["c_is_what_was_sent"], w["c_differs"], w["bit_at_the_place_before"], w["bit_at_the_place_after"]),
+                             (far, {"word": 0, "bit": bit}, True, True, True, False, [{"frame": "the one written", "word": 0, "bit": bit}], 0, 0), d)
+            self.assertEqual([(v["records"][i]["kind"], v["records"][i].get("op"), v["records"][i]["code"]) for i in w["records"]],
+                             [("target", "reading A", "0x0"), ("target", "reading B", "0x0"), ("write", None, "0x0"), ("target", "reading C", "0x42")], d)
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

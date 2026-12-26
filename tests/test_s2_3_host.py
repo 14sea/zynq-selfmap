@@ -22,6 +22,7 @@ import jsonschema
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
+import build_ready  # noqa: E402
 import scratch_dirs  # noqa: E402
 import s1a_run  # noqa: E402
 import s2_2_shares  # noqa: E402
@@ -945,7 +946,7 @@ class Board9(Board8):
 
 def prepared() -> None:
     """The sets are written by the image's tests; a test that reads them makes sure they are there."""
-    subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+    build_ready.ready()
 
 
 def run9(k: int, known: dict | None = None, fault: str = "", out: Path | None = None, cells=None, **quirks):

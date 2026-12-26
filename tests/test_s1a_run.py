@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_ready  # noqa: E402
 import scratch_dirs  # noqa: E402
 import s1a_run  # noqa: E402
 
@@ -196,7 +197,7 @@ class FakeUBoot:
 
 
 def run(fault: str = "", stage: str = "s1a", **quirks):
-    subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+    build_ready.ready()
     exp = json.loads(s1a_run.STAGES[stage]["expected"].read_text())
     pl = s1a_run.PL.read_bytes()
     out = Path(scratch_dirs.mkdtemp(prefix="smout_"))
@@ -724,7 +725,7 @@ class PortFails:
 
 
 def run_on(at, error: Exception | None = None):
-    subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+    build_ready.ready()
     exp = json.loads(s1a_run.STAGES["s1a"]["expected"].read_text())
     pl = s1a_run.PL.read_bytes()
     out = Path(scratch_dirs.mkdtemp(prefix="smout_"))

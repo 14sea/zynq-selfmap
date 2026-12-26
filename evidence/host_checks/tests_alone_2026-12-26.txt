@@ -1,0 +1,215 @@
+# Every test file alone, twice: as the tests were, and with the step that makes build/ ready run once for a state of the tree
+# (2026-12-26; docs/bram_plan.md, section 50). Nothing here ran on a board; SELFMAP_NO_BOARD=1 throughout; the development machine
+# (20 processors, Python 3.12.3).
+#
+# Why: the owner asked whether the tests and the mutants could be made lighter. Before anything was proposed, where the time goes was
+# measured.
+#
+# What was run: the script below, in six clones of the repository (`git clone` of 6cba3d6, with the three test files of the closing of
+# that day as they were committed in 92e5dd5: tests/test_evidence_audit.py, tests/test_status_seen.py, tests/test_board_evidence.py),
+# the designs staged once in each (host/stage_designs.py), the compiler named by XGCC. Each tests/test_*.py by itself
+# (python3 -B -m unittest discover -s tests -p <file>), up to six at a time, a file of many simulations counted for more. Every
+# subprocess.run of a test process and of what it started was written down by the few lines at the end (who, what, how long).
+#   BEFORE - the tree as it was. Stopped by hand when 77 of the 100 files had finished: another job of the owner's had the machine
+#            (load 37 to 46). 77 files, 2192 tests, all pass; 349.3 minutes of file time, of which 263.4 minutes (75%) are
+#            1075 runs of `python3 -B -m unittest tests.test_prober_image`, 14.7 s each.
+#   AFTER  - the same tree with an EARLIER FORM of tests/build_ready.py (then tests/image_ready.py) and the fourteen places that ran
+#            the command changed to ask it. 100 files, 3007 tests, all pass; 180.9 minutes of file time; 56 runs of the command,
+#            one in each file that asks, 22.3 s each. The 77 files of BEFORE: 139.4 minutes here.
+# The earlier form is not what was committed: it read five directories (prober, host, tests, data, pl), took three more by name, length
+# and the time a program can set (build, evidence, imported), and of the environment two words (XGCC, SM_DIRTY). census/ was in neither
+# list, and the image's tests read it. What was committed takes the whole tree (section 50). The times of AFTER are of the earlier
+# form; the number of runs of the command is what the form committed gives as well, where no test changes the tree between two that ask.
+# The times are of a machine that others were using: they are long, and the two columns were not measured under the same load. The
+# numbers of runs do not depend on the load.
+# Not run here: the whole suite as one run, and any mutant.
+#
+# file, tests, BEFORE seconds, BEFORE runs of the command, AFTER seconds, AFTER runs of the command ("-": not finished when BEFORE was stopped)
+test_board_evidence.py	55	1074	2	1502	1
+test_bram_chain.py	24	365	1	489	1
+test_bram_host.py	36	68	1	105	1
+test_bram_predict.py	5	0	0	1	0
+test_bramb_chain.py	35	194	1	286	1
+test_bramb_host.py	38	107	1	142	1
+test_bramb_predict.py	4	3	0	5	0
+test_bramw_chain.py	23	90	1	133	1
+test_bramw_host.py	50	115	1	125	1
+test_bramw_predict.py	8	40	0	54	0
+test_check_word.py	12	7	0	9	0
+test_diag.py	21	167	12	46	1
+test_evidence_audit.py	8	647	1	828	1
+test_grade_bram.py	59	172	0	195	0
+test_grade_s1b1.py	5	0	0	0	0
+test_grade_s2.py	30	4	0	4	0
+test_grade_s3.py	30	9	0	13	0
+test_grade_s5.py	36	24	0	29	0
+test_located.py	14	0	0	1	0
+test_mutants_tool.py	44	29	1	33	1
+test_pl_bram_a.py	21	221	0	288	0
+test_pl_bram_b.py	19	2	0	4	0
+test_pl_bram_b_bench.py	5	197	0	236	0
+test_pl_s2a.py	17	25	1	31	1
+test_pl_s2b.py	14	89	0	100	0
+test_pl_s3a.py	18	20	1	29	1
+test_pl_s3b.py	23	-	-	306	0
+test_pl_s5a.py	19	-	-	48	0
+test_pl_s5b.py	25	12	0	17	0
+test_prober_dirty.py	3	11	0	13	0
+test_prober_image.py	10	15	0	13	0
+test_prober_packets.py	18	2	0	3	0
+test_prober_s1b0.py	15	1	0	1	0
+test_prober_s1b0b.py	13	1	0	1	0
+test_prober_s1b1.py	22	3	0	3	0
+test_prober_s2.py	38	1	0	1	0
+test_prober_s2_2.py	57	4	0	6	0
+test_prober_s2_3.py	39	4	0	5	0
+test_prober_s3_0.py	14	18	1	23	1
+test_prober_s4.py	56	18	0	20	0
+test_prober_s4_block2.py	21	4	0	13	0
+test_prober_twin.py	23	1	0	1	0
+test_ps_look.py	13	4	0	4	0
+test_ret2uboot.py	11	1	0	1	0
+test_s1_census.py	27	48	2	56	1
+test_s1a_host.py	18	2	0	2	0
+test_s1a_run.py	50	2466	174	400	1
+test_s1b0_host.py	15	159	14	37	1
+test_s1b0b_host.py	20	123	12	42	1
+test_s1b1_host.py	27	178	14	77	1
+test_s1b2.py	28	47	1	89	1
+test_s1b2_closed.py	13	14	1	22	1
+test_s1b2_end.py	17	21	1	27	1
+test_s1b3.py	24	50	1	81	1
+test_s1b3a.py	24	16	1	31	1
+test_s1b4.py	23	33	1	60	1
+test_s1b4a.py	21	24	1	35	1
+test_s1b5.py	18	34	1	42	1
+test_s1b5a.py	18	24	1	34	1
+test_s1b6a.py	17	34	1	39	1
+test_s2_2_host.py	98	1532	121	204	1
+test_s2_3_host.py	121	1446	112	284	1
+test_s2_4_host.py	38	719	77	151	1
+test_s2_4_part2.py	39	1227	63	166	1
+test_s2_4_predict.py	19	20	0	13	0
+test_s2_4_states.py	14	1	0	1	0
+test_s2_5_host.py	45	1259	63	212	1
+test_s2_5_part2.py	40	1979	79	661	1
+test_s2_5_predict.py	9	1	0	1	0
+test_s2_host.py	46	405	21	38	1
+test_s2_numbers.py	5	1	0	2	0
+test_s3_1_host.py	48	920	49	72	1
+test_s3_2_host.py	42	1404	81	128	1
+test_s3_3_host.py	39	424	25	51	1
+test_s3_4_host.py	37	1474	83	136	1
+test_s3_4_part2.py	46	-	-	207	1
+test_s3_4_predict.py	15	3	0	2	0
+test_s3_4_states.py	19	45	0	48	0
+test_s4_3_host.py	79	624	28	229	1
+test_s4_4_host.py	70	432	22	77	1
+test_s4_4c_host.py	70	-	-	112	1
+test_s4_4e2_host.py	54	-	-	179	1
+test_s4_4e_host.py	66	-	-	176	1
+test_s4_4es_host.py	33	-	-	38	1
+test_s4_b5_host.py	52	-	-	38	1
+test_s4_host.py	122	-	-	107	1
+test_s5_4_chain.py	15	-	-	240	1
+test_s5_4_host.py	47	-	-	101	1
+test_s5_5_chain.py	13	-	-	186	1
+test_s5_5_host.py	43	-	-	128	1
+test_s5_6_chain.py	50	-	-	292	1
+test_s5_6_host.py	64	-	-	80	1
+test_s5_host.py	36	-	-	217	1
+test_s5_predict.py	5	-	-	0	0
+test_s5_rule.py	7	-	-	3	0
+test_scratch_dirs.py	3	-	-	0	0
+test_stage_designs.py	8	-	-	25	1
+test_status_seen.py	19	-	-	7	0
+test_suite_environment.py	2	-	-	0	0
+test_suite_in_copies.py	18	-	-	4	0
+#
+# (<scratch> below stands for the directory outside the tree in which this was made.)
+# ---- the script (AFTER; BEFORE differs in the files it copies in, which are the three of the closing alone, and in its names) ----
+#!/usr/bin/env python3
+"""Every test file of the tree, alone, in a clone made from git plus the test files changed and not yet committed:
+how long each takes, and whether it passes. Nothing here touches a board (SELFMAP_NO_BOARD=1 throughout) or the
+working tree; the clones are removed at the end. The files that run many simulations at once count for more, so
+that the machine is not given more than it has."""
+import os, queue, re, shutil, subprocess, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+SRC = Path("/home/test/zynq_selfmap")
+EDITED = Path("<scratch>/memo/tests")       # the experiment: the image step once for a state of the tree
+CHANGED = ("test_evidence_audit.py", "test_status_seen.py", "test_board_evidence.py", "image_ready.py", "test_diag.py", "test_pl_s2a.py", "test_pl_s3a.py",
+           "test_s1a_run.py", "test_s1b2.py", "test_s1b2_end.py", "test_s2_2_host.py", "test_s2_3_host.py", "test_s2_host.py", "test_stage_designs.py")
+WORK = Path(__file__).resolve().parent
+N, ROOM = 6, 14
+HEAVY = {"test_pl_bram_a.py": 7, "test_pl_bram_b_bench.py": 7, "test_pl_s2b.py": 7, "test_pl_s3b.py": 7, "test_pl_s5a.py": 7}
+env = dict(os.environ, SELFMAP_NO_BOARD="1", TMPDIR=str(WORK / "tmp4"), XGCC="/home/test/zynq_psoracle/toolchain/xpack-arm-none-eabi-gcc-14.2.1-1.1/bin/arm-none-eabi-gcc")
+(WORK / "tmp4").mkdir(exist_ok=True)
+shutil.rmtree(WORK / "sub4", ignore_errors=True)
+(WORK / "sub4").mkdir()
+head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=SRC, capture_output=True, text=True).stdout.strip()
+clones = queue.Queue()
+for i in range(N):
+    c = WORK / f"m{i}"
+    if c.exists():
+        shutil.rmtree(c)
+    subprocess.run(["git", "clone", "-q", "--local", str(SRC), str(c)], check=True)
+    for name in CHANGED:
+        shutil.copy2(EDITED / name, c / "tests" / name)
+    subprocess.run([sys.executable, "-B", "host/stage_designs.py"], cwd=c, env=env, capture_output=True, text=True)
+    clones.put(c)
+files = sorted((p.name for p in (SRC / "tests").glob("test_*.py")), key=lambda n: (-HEAVY.get(n, 0), n))
+out = WORK / "times4.txt"
+out.write_text(f"# every test file alone, in a clone of {head} with {', '.join(CHANGED)} as they will be committed; file, tests, wall s, unittest s, result, load at the end\n")
+room, used = threading.Condition(), [0]
+
+def one(name: str) -> None:
+    w = HEAVY.get(name, 2)
+    with room:
+        room.wait_for(lambda: used[0] + w <= ROOM)
+        used[0] += w
+    c = clones.get()
+    try:
+        t = time.time()
+        r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-p", name], cwd=c, capture_output=True, text=True,
+                           env=dict(env, PYTHONPATH="<scratch>/verify/site", SM_SUBLOG=str(WORK / "sub4" / (name + ".log"))))
+        wall = time.time() - t
+        tail = (r.stdout + r.stderr).strip().splitlines()
+        ran = next((re.search(r"Ran (\d+) tests? in ([\d.]+)s", ln) for ln in reversed(tail) if "Ran " in ln), None)
+        with open(out, "a") as f:
+            f.write(f"{name}\t{int(ran.group(1)) if ran else -1}\t{wall:.0f}\t{ran.group(2) if ran else '-'}\t{'OK' if r.returncode == 0 else 'rc=%d' % r.returncode}\t{os.getloadavg()[0]:.1f}\t{tail[-1][:70] if tail else ''}\n")
+        if r.returncode:
+            (WORK / f"failed4_{name}.txt").write_text(r.stdout + r.stderr)
+    finally:
+        clones.put(c)
+        with room:
+            used[0] -= w
+            room.notify_all()
+
+t0 = time.time()
+with ThreadPoolExecutor(N) as ex:
+    list(ex.map(one, files))
+with open(out, "a") as f:
+    f.write(f"# done: {len(files)} files in {time.time() - t0:.0f} s of wall time\n")
+for i in range(N):
+    shutil.rmtree(WORK / f"m{i}", ignore_errors=True)
+shutil.rmtree(WORK / "tmp4", ignore_errors=True)
+#
+# ---- sitecustomize.py, on PYTHONPATH of every test process ----
+# Logs every subprocess.run of a test run: who called, what, how long. Only for a measurement in a scratch clone.
+import os, subprocess, time
+_LOG = os.environ.get("SM_SUBLOG")
+if _LOG and not getattr(subprocess, "_sm_logged", False):
+    _run = subprocess.run
+    def run(*a, **k):
+        t = time.time()
+        try:
+            return _run(*a, **k)
+        finally:
+            argv = a[0] if a else k.get("args")
+            words = [str(x) for x in (argv if isinstance(argv, (list, tuple)) else [argv])]
+            with open(_LOG, "a") as f:
+                f.write(f"{os.getpid()}\t{os.getppid()}\t{time.time() - t:.3f}\t{' '.join(os.path.basename(w) if '/' in w else w for w in words[:7])[:160]}\n")
+    subprocess.run = run
+    subprocess._sm_logged = True

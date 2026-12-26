@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
+import build_ready  # noqa: E402
 import scratch_dirs  # noqa: E402
 
 PLD = ROOT / "pl" / "s2a"
@@ -167,7 +168,7 @@ class TheRecordOfTheBuild(unittest.TestCase):
         self.assertEqual((sha(bit), bit.stat().st_size), (BUILT["bitstream"]["sha256"], BUILT["bitstream"]["bytes"]))
 
     def test_the_set_of_s2_1_loads_that_bitstream(self) -> None:
-        subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+        build_ready.ready()
         exp = json.loads((ROOT / "build" / "prober" / "expected_s2_1.json").read_text())
         self.assertEqual((exp["pl_design"]["sha256"], exp["pl_design"]["bytes"], exp["pl_design"]["file"], exp["pl_design"]["card_name"]),
                          (BUILT["bitstream"]["sha256"], BUILT["bitstream"]["bytes"], "build/pl/s2a.bit", "s2a.bit"))

@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
+import build_ready  # noqa: E402
 import dx_judge  # noqa: E402
 import s1b0_judge  # noqa: E402
 import s1b0b_judge  # noqa: E402
@@ -381,8 +382,7 @@ class ThroughTheRunScript(unittest.TestCase):
     MODEL = {"far_rule": "skip", "frames": FRAMES}
 
     def setUp(self) -> None:                               # the parameter sets are written with the image: have them before reading one
-        import subprocess
-        subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+        build_ready.ready()
 
     def test_the_walk_kept_to_the_addresses_already_read(self) -> None:
         import test_s1a_run as fake

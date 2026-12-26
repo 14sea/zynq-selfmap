@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
+import build_ready  # noqa: E402
 import scratch_dirs  # noqa: E402
 import dx_judge  # noqa: E402
 import s1a_run  # noqa: E402
@@ -60,7 +61,7 @@ def once(name: str, make):
 
 def the_set(stage: str) -> dict:
     def make() -> dict:
-        subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+        build_ready.ready()
         return {s: json.loads(s1a_run.STAGES[s]["expected"].read_text()) for s in ("s1b2", "s1b2e", "s1b2c")}
     return json.loads(json.dumps(once("sets", make)[stage]))
 

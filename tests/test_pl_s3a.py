@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
+import build_ready  # noqa: E402
 import scratch_dirs  # noqa: E402
 import stage_designs  # noqa: E402
 
@@ -245,7 +246,7 @@ class TheRecordOfTheBuild(unittest.TestCase):
 
     def test_the_sets_of_s3_1_load_that_bitstream(self) -> None:
         stage_designs.stage()
-        subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+        build_ready.ready()
         for name in ("s3_1r", "s3_1c"):
             exp = json.loads((ROOT / "build" / "prober" / f"expected_{name}.json").read_text())
             self.assertEqual((exp["pl_design"]["sha256"], exp["pl_design"]["bytes"], exp["pl_design"]["file"], exp["pl_design"]["card_name"]),

@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
+import build_ready  # noqa: E402
 import scratch_dirs  # noqa: E402
 import s1a_run  # noqa: E402
 import stage_designs  # noqa: E402
@@ -37,7 +38,7 @@ class TheCopiesInGit(unittest.TestCase):
         known = json.loads((ROOT / "data" / "known_frames_17A6.json").read_text())["pl_design"]
         self.assertEqual((carrier["sha256"], carrier["bytes"]), (known["sha256"], known["bytes"]))
         # s2a: what its build recorded, which the sets of S2.1 and S2.2 declare, and the file that was on the board
-        subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+        build_ready.ready()
         for stage, d in (("s1b4", carrier), ("s2_0", carrier), ("s2_1", s2a), ("s2_2", s2a), ("s2_5f", s2b), ("s3_1r", s3a), ("s3_1c", s3a)):
             declared = json.loads(s1a_run.STAGES[stage]["expected"].read_text())["pl_design"]
             self.assertEqual((declared["sha256"], declared["bytes"]), (d["sha256"], d["bytes"]), stage)
@@ -75,16 +76,21 @@ class TheReadinessStep(unittest.TestCase):
         """The step that makes build/ ready is the image's own tests, run as a command that must succeed. A class that
         runs it in setUpClass loses all its tests when one test of the image fails: the suite then runs fewer tests,
         and the mutant tool, which counts them, calls the mutant one that did not build. One class did (found
-        2026-11-21, section 25 of the S2 plan); every mutant that only the image's tests catch was BROKEN for it."""
+        2026-11-21, section 25 of the S2 plan); every mutant that only the image's tests catch was BROKEN for it.
+        Since 2026-12-26 a test asks for the step through tests/build_ready.py, which runs it once for a state of
+        the tree (docs/bram_plan.md, section 50): asked for once for a class, it would lose the class's tests in
+        the same way, so it is held to the same."""
         import ast
         for path in sorted((ROOT / "tests").glob("test_*.py")):
             tree = ast.parse(path.read_text())
             for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):
                 for fn in (n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name in ("setUpClass", "tearDownClass")):
                     self.assertNotIn("test_prober_image", ast.unparse(fn), f"{path.name}: {cls.name}.{fn.name}")
+                    self.assertNotIn("build_ready", ast.unparse(fn), f"{path.name}: {cls.name}.{fn.name}")
                     self.assertNotIn("the_set(", ast.unparse(fn), f"{path.name}: {cls.name}.{fn.name}")    # the same step by another name: it runs
             for fn in (n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("setUpModule", "tearDownModule")):   # the image's tests
                 self.assertNotIn("test_prober_image", ast.unparse(fn), f"{path.name}: {fn.name}")
+                self.assertNotIn("build_ready", ast.unparse(fn), f"{path.name}: {fn.name}")
                 self.assertNotIn("the_set(", ast.unparse(fn), f"{path.name}: {fn.name}")
 
 

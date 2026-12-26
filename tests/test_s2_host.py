@@ -15,6 +15,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
+import build_ready  # noqa: E402
 import scratch_dirs  # noqa: E402
 import s1a_run  # noqa: E402
 import s2_0_judge  # noqa: E402
@@ -39,8 +40,7 @@ def sets_written() -> None:
     that source's (2026-12-06, docs/s4_plan.md, section 21: the mutant tool gave a mutant the failures of the mutant
     before it). Such a test has them written first. In the test and not once for the file or the class: a test of
     the image that fails must fail the test that asked, and not keep others from running (tests/test_stage_designs.py)."""
-    import subprocess
-    subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+    build_ready.ready()
 
 
 def judge6(r: Run, known=KNOWN, planned=None) -> dict:
@@ -384,8 +384,7 @@ class Board(FakeUBoot):
 
 
 def run(stage: str, fault: str = "", **quirks):
-    import subprocess
-    subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+    build_ready.ready()
     exp = json.loads(s1a_run.STAGES[stage]["expected"].read_text())
     pl = s1a_run.pl_file(exp).read_bytes()
     out = Path(scratch_dirs.mkdtemp(prefix="smout2_"))

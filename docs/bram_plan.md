@@ -3261,3 +3261,136 @@ Each with what I recommend.
 
 **Not asked by this**: any word for the board, and nothing is built. No source on this family of devices is
 opened for any of it.
+
+## 49. Section 48, and the tests made lighter: decided (the owner, 2026-12-26)
+
+"All as you recommend; the ten points of section 48 as you recommend as well." So, of 48.9:
+
+1. The four steps of 48.5, in that order: BRAM.15, BRAM.16, BRAM.17, BRAM.14. Each is begun when the one before
+   is stored and judged, and each run on the board is made on a word of its own.
+2. The search is made on both sides (48.2).
+3. The rule is a third kind of place in the block; nothing of the device's layout goes into the image (48.3).
+4. One change of the image, carrying the four things of section 26 (48.4). Its proposal is written next, and
+   nothing of the image is built before that is agreed.
+5. Section 40 is revised as 48.6 says.
+6. BRAM.14 keeps its 480 cells. What was said beforehand of them is made again for the new lists and stored
+   before the first run.
+7. The experiment's branch stays as the record of 47.3 and is not merged. It goes out with this tree's next push,
+   on a word of its own.
+8. The two lines of 47.6 — where the question came from, where the evidence comes from — are said of every result
+   from here on, in `docs/results.md` and README.
+9. The closing of what is stored now is made before BRAM.15 is begun. It was made the same day (`6cba3d6`,
+   `92e5dd5`: the counts the tests hold, a test that reads the four runs of the write side, README, the roadmap,
+   the results). The suite in one process is the part still owed; it is run once, after the change of section 50.
+10. The push is asked for when that suite has passed, on a word of its own.
+
+The same word decided a second matter. The owner had asked that day whether the tests and the mutants could be
+made lighter. What was found and recommended is in section 50; the owner's word was for all of it:
+
+- one change, to the step that makes build/ ready, and no other: no test and no mutant is taken out;
+- it is held by tests and mutants of its own, by the suite run both ways (in copies, and in one process), and by
+  the prober's mutants judged again by the tool through it, every one of which must still be killed.
+
+**Not decided by this**: no word for a card or a board, and no push.
+
+## 50. The step that makes build/ ready, run once for a state of the tree (2026-12-26; as built)
+
+### 50.1 What was asked, and what was found
+
+The owner asked whether the tests and the mutants could be made lighter. My first answer was five proposals made
+without a measurement. Three of its claims were wrong, and are corrected here as they were to the owner:
+
+- that judging the stored runs again is what costs an hour of the suite: `tests/test_evidence_audit.py` takes less
+  than four minutes in the working tree;
+- that the suite should be shared out over copies: it is, since 2026-12-15 (`tests/suite_in_copies.py`);
+- that the mutants could be ranked by risk and the lesser ones left: the plans decide what is sent to a board and
+  the chains decide whether a run goes on, so little of the list is lesser.
+
+Then where the time goes was measured: every test file alone, with every command a test starts written down
+(`evidence/host_checks/tests_alone_2026-12-26.txt`). In the 77 files that finished before the measurement was
+stopped (another job had the machine), 2,192 tests took 349 minutes of file time, and **263 of those minutes, 75%,
+were one command run 1,075 times**: `python3 -B -m unittest tests.test_prober_image`, a quarter of a minute each.
+
+That command is the step that makes build/ ready: the image built, the designs staged, the set of every stage
+written. A test that reads a set or the image runs it first, itself — not once for its class or its file, for the
+two reasons of section 25 of the S2 plan and section 21 of the S4 plan: a class that prepares once loses all its
+tests when a test of the image fails, and a test that does not prepare reads what the run before it left. Both
+reasons stand. Neither asks that the command be run again when nothing it reads or writes has changed.
+
+| File | Tests | Before | Runs of the command | After | Runs |
+|---|---|---|---|---|---|
+| `test_s1a_run.py` | 50 | 2,466 s | 174 | 400 s | 1 |
+| `test_s2_5_part2.py` | 40 | 1,979 s | 79 | 661 s | 1 |
+| `test_s2_2_host.py` | 98 | 1,532 s | 121 | 204 s | 1 |
+| `test_s3_4_host.py` | 37 | 1,474 s | 83 | 136 s | 1 |
+| `test_s2_3_host.py` | 121 | 1,446 s | 112 | 284 s | 1 |
+| `test_s3_2_host.py` | 42 | 1,404 s | 81 | 128 s | 1 |
+| `test_s2_5_host.py` | 45 | 1,259 s | 63 | 212 s | 1 |
+| `test_s2_4_part2.py` | 39 | 1,227 s | 63 | 166 s | 1 |
+| the 77 files | 2,192 | 349 min | 1,075 | 139 min | 41 |
+
+("After" is an earlier form of the program below, measured the same day on the same machine under another load:
+see the record. All 100 files, 3,007 tests, passed with it, in 181 minutes of file time and 56 runs of the
+command.)
+
+### 50.2 What was built
+
+`tests/build_ready.py`, and in it `ready()`. A test asks as before, in the test; `ready()` runs the command only
+where the state is not the one it last succeeded for.
+
+- **The state** is one word for the tree and the environment (`state()`):
+  - of every file of the tree, its name and every byte — the sources, the programs of the host, the test files,
+    the census, the designs, the documents, and whatever the tree comes to hold;
+  - of four directories that are too much to read at every look (`build`, `evidence`, `imported`, `local`: nearly
+    two gigabytes), each file's name and the time of its last change. That is the time the system keeps and no
+    program can set: a write, a rename, a change of the times that can be set, each moves it;
+  - every word of the environment, with its value;
+  - not the repository (`.git` at the top: git writes its index anew when it is only asked what has changed, and
+    tests ask it), and not what Python keeps of a program it has read (`__pycache__`).
+- **A run that failed is not kept.** It is made again for every test that asks, and fails each: a test of the
+  image that fails still fails every test that asked. After a run that failed, the state before it is ready no
+  longer either.
+- **The state is taken again after the run**, since the step itself writes build/. It is taken a twentieth of a
+  second after the step has ended: the time of a last change is no finer than the system's clock ticks, and a
+  change made in the tick of the step's own last write would not be seen.
+- **Nothing is kept from one process to the next.** A new process runs the step at its first asking, whatever is
+  in the tree. So the mutant tool, which puts a copy back as it was made before every run of tests and starts a
+  new process for each, gives every run a build/ made by that run from the sources of that mutant, as before.
+
+What `ready()` does not look at: what lies outside the tree — the compiler, the interpreter. It is the same from
+the beginning of a process to its end. And where a run keeps its scratch files inside the tree, every look sees
+another state and the step is run as often as before: slower, and not wrong.
+
+The fourteen places that ran the command now ask `build_ready.ready()`: in `tests/test_diag.py`,
+`test_pl_s2a.py`, `test_pl_s3a.py`, `test_s1a_run.py` (two), `test_s1b2.py`, `test_s1b2_end.py`,
+`test_s2_2_host.py` (three), `test_s2_3_host.py`, `test_s2_host.py` (two) and `test_stage_designs.py`. The
+other test files that ask do so through these. Nothing else of a test was changed.
+
+### 50.3 What holds it
+
+- `tests/test_build_ready.py`, 20 tests. Seventeen on a made-up tree with a made-up step that counts its runs:
+  once for a state; again for a byte of a file of the same length with its time put back (each directory that is
+  read, one the tree does not have yet, the files at the top), for a file under the four directories written in
+  place with its length and its time as before, for a file added, taken away or named anew, for a word of the
+  environment; a run that failed not kept; the four directories not read; the repository and `__pycache__` passed
+  by; a link not followed. Two on the tree itself: the real step run once and found ready at the next two askings,
+  and what is read at every look no more than 64 MB (it is 14 MB). One that no test file runs the command on its
+  own.
+- `tests/test_stage_designs.py` held every test file to asking in the test and not once for a class or a file. It
+  now holds the new name to the same.
+- 26 mutants of `tests/build_ready.py` in the list (now 6,246), with a rule that gives them
+  `tests/test_build_ready.py`. Screened by hand in a scratch copy, each is failed by the tests on the made-up
+  tree. That is not the tool's judgement, which is owed.
+
+There are 3,027 tests: the 3,007 and these 20.
+
+### 50.4 What is owed, and what is not claimed
+
+Owed, as the owner decided (section 49), and written down in a section of its own when it is done: the suite in
+copies and the suite in one process on this tree; the 26 mutants judged by the tool; the prober's mutants judged
+again by the tool through the new step, every one of which must still be killed.
+
+Not claimed: how long the suite and a batch of mutants take now. The figures of 50.1 are of an earlier form on a
+machine that others were using. A batch of mutants gains less than the suite does: the tool starts each file of
+nearest tests in a new process, in a copy put back as it was made, so each such file still pays the step once, and
+in full.

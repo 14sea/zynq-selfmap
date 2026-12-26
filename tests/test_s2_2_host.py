@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
+import build_ready  # noqa: E402
 import scratch_dirs  # noqa: E402
 import s1a_run  # noqa: E402
 import s2_2_chain  # noqa: E402
@@ -686,7 +687,7 @@ LIMIT = 10                                             # the made-up device in t
 
 
 def run8(share: int, census: dict | None = None, limit: int = s2_2_shares.LIST_MAX, fault: str = "", out: Path | None = None, cells=None, **quirks):
-    subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+    build_ready.ready()
     census = CENSUS if census is None else census
     base = json.loads(s1a_run.STAGES["s2_2"]["expected"].read_text())
     exp = s1a_run.with_share("s2_2", base, share, census, limit)
@@ -708,7 +709,7 @@ class WithAShare(unittest.TestCase):
         # that ran and failed. Made ready once for the class, none of them ran, the suite counted six tests fewer, and
         # the mutant tool took every mutant the image's tests are there to catch for one that did not build
         # (docs/s2_plan.md, section 25; tests/test_stage_designs.py holds every test file to this).
-        subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+        build_ready.ready()
         self.base = json.loads(s1a_run.STAGES["s2_2"]["expected"].read_text())
 
     def test_the_set_as_the_tests_write_it(self) -> None:
@@ -859,7 +860,7 @@ class Chain(unittest.TestCase):
     """The chain over the made-up device: three shares."""
 
     def setUp(self) -> None:
-        subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_prober_image"], cwd=ROOT, check=True, capture_output=True)
+        build_ready.ready()
         self.root = Path(scratch_dirs.mkdtemp(prefix="smchain8_")) / "chain"
         self.base = json.loads(s1a_run.STAGES["s2_2"]["expected"].read_text())
         self.known = dict(DESIGN, census=T.census())

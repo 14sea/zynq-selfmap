@@ -3394,3 +3394,179 @@ Not claimed: how long the suite and a batch of mutants take now. The figures of 
 machine that others were using. A batch of mutants gains less than the suite does: the tool starts each file of
 nearest tests in a new process, in a copy put back as it was made, so each such file still pays the step once, and
 in full.
+
+## 51. A proposal: one change of the image (2026-12-26; nothing of it is built)
+
+Section 49, point 4: one change of the image, proposed before anything of it is built. What follows is set out
+from the source as it stands (`prober/sm.h`, `prober/sm_core.c`, `prober/sm_board.c` at `9122132`) and from the
+outside review of 2026-12-24 as section 26 found it. **Nothing here is built, and no line of it is a word for a
+card or a board.**
+
+### 51.1 What the change carries
+
+Six things, so that there is one new image and the prober's mutants are judged once:
+
+| | what | from |
+|---|---|---|
+| A | the write block's third form, with a third kind of place | section 48.3 |
+| B | a barrier before a transfer is queued and after it has ended | section 26, point 3 |
+| C | the L2 cache's control word held | section 26, point 3 |
+| D | a word of the list of reads held again when it is used | section 26, point 4 |
+| E | RBCRC_EN and `SEU_EN` held by the prober itself | section 26, point 5 |
+| F | the guard after a DESYNC | section 26, point 8 |
+
+Section 48.4 named four things of section 26; its table has a fifth "with the image", F. It is of the same guard
+and the same judging, and it is small. It is the owner's to say whether it goes with the rest (51.9).
+
+No run has shown a fault that B to F would have prevented. They are hardening, asked for before a second board;
+A is what the write side needs.
+
+### 51.2 A: the block's third form, word for word
+
+The block stands where it does (`WBLK_ADDR`). A block that begins with the mark of the first or the second form
+is taken as it is today, every word. The third form begins with its own mark:
+
+    word 0          the mark, 0x33574D53 ("SMW3")
+    word 1          how many addresses the run may write, 1 to 4
+    words 2 to 5    the addresses
+    word 6          how many places, 0 to 24
+    words 7 to 78   the places, three words each: the address; the word of the two frames, with the place's kind;
+                    a mask of the word's bits
+    word 79         how many entries, 1 to 128
+    words 80 on     the entries, five words each: the address, the flip, three names           (720 words in all)
+
+It is the second form with two things other.
+
+- **Twenty-four places where the second form has eight.** A run of BRAM.14 has eight places for the cells of its
+  eight memories; each memory needs a place more, and one that needs a bit in a second word needs two. The search
+  needs one for its cell and up to ten for the thirty-two bits of a stretch.
+- **A third kind of place**, said in the place's second word beside the word's number as the kind WP_NAMED is:
+  `0x200`, a place whose bits may be named *to be sent other than reading B has them*. A place is of one kind:
+  a second word with both `0x100` and `0x200`, or with any bit beyond the kind and the word's number, cannot be,
+  and the block is refused before anything of the device is looked at.
+
+An entry is what it is in the second form: the address, one flip or none, and up to three names. What a name
+means is said by the place that lists it:
+
+- in a place of the kind `0x100`, as today: the bit is sent as reading B has it; at reading C it is set down and
+  not held;
+- in a place of the kind `0x200`: **the bit is sent as the other value than reading B has**; at reading C it is
+  set down and not held, the same;
+- in no place, or in a place whose bits may be flipped: the block is refused, as today.
+
+So of the 202 words of the two frames a write may send other than reading B has them: the one bit of its flip,
+where a place lets it be flipped, and at most three bits more, each where a place of the third kind lists it.
+**Every other bit is held to reading B before the transfer is queued, as now**, by the same function
+(`write_bounds`), which is given what the entry names. An entry whose flip is one of the bits it names, and an
+entry that names one bit twice, cannot be: refused with the block.
+
+The image knows nothing of where such places lie and nothing of block type 1. The address, the word and the mask
+of every place are the host's, made from the project's table and from what the search finds.
+
+**The word of what a run may write** (`P_PL_WRITE`, one bit for each register of the design the run may write;
+the image's bound for it is `0x01111010`) gets bit 31, which is the offset of no register: *this run may send a
+bit other than it reads*. In stage 10 the bound becomes `0x81111010`. A block with a place of the third kind in
+a run without the bit is refused; so is the bit in a run whose block is not of the third form, and in every other
+stage. No set built until now has the bit or the mark.
+
+The five records of a write are what they are. The record of the write holds the stream as it stood in the
+buffer, so what was sent at such a place is in it; reading C is in its record whole.
+
+### 51.3 B: the barriers
+
+The image has no `dsb` and no `dmb` (read in the disassembly). It stores a stream into memory and then writes the
+register that queues the transfer; the device reads that memory on its own. The data cache is off — a gate holds
+that — but nothing in the image says that a store has reached the memory before the transfer is queued, or that
+the processor reads what a transfer wrote and not something older.
+
+- A new door of the board side, beside the seven there are: `dsb sy`. The twin's is empty and is counted.
+- It is passed twice for every transfer: after the last store to the buffers and before the write that queues
+  the command; and after the wait has ended, before the first word of what was read is looked at.
+- The loop that waits is not changed. In the diagnostic modes it touches no memory but its own code between the
+  queueing and the end (docs/s1b_plan.md, section 17), and neither barrier lies inside it.
+- A test holds the order by the twin's count; a test reads the two instructions in the disassembly, where a test
+  reads the polling loop today.
+
+### 51.4 C: the L2 word
+
+The control word of the L2 cache (`0xF8F02100`, bit 0: the cache is on) read 0 on `17A6`
+(`evidence/pslook_17A6_2026-11-19/`). Another board's U-Boot may leave it on, and the image does not look.
+
+- The image reads the word with its other gates, before anything of the configuration port is looked at, and
+  ends the run where bit 0 is set: a status of its own, `S_GATE_L2` (`0x106`). One read of a register of the PS;
+  nothing is written.
+- The run script reads the same word at the prompt before the prober is started and refuses the run where bit 0
+  is set, so that the console's record has the word itself.
+
+The header of a result has no word added: the layout of every result stays what it is.
+
+### 51.5 D: a word of the list of reads, held again when it is used
+
+The list of reads is held to its bounds before anything of the device is looked at. Each word is read from memory
+again when its read is made, and the number of frames in it then sizes the read and is given to the guard as its
+bound. A word that changed between the two — memory changing under the run, not a host that asks wrongly — would
+make a read longer than a record.
+
+- At its use a word is held again to what the start held it to: the address in the envelope, the number of frames
+  no more than a record holds. A word that fails ends the run with a status of its own before a stream is built.
+- The guard is given what a record holds (404 words) as its bound, and not a number made from the word.
+
+The write block and the list of accesses are held again in this way already.
+
+### 51.6 E: the gates
+
+- **RBCRC_EN.** The word a run gives for COR1 is what COR1 must read before the first write. Only the host
+  refuses a word with bit 8 set. The image refuses it too: at the start with the parameters, and at every write
+  with the other gates.
+- **`SEU_EN`.** With it set, a status bit that a read of block type 1 raises locks the PS. Stages 6 to 10 end the
+  run where `devcfg.CTRL` has it; the stages before them do not look, and the walk among them reads block
+  type 1. Every stage holds it, at the place where it reads `devcfg.CTRL` at its start. The image still never writes that
+  register.
+
+### 51.7 F: the guard after a DESYNC
+
+The guard takes a command word after a DESYNC as it takes one before, and remembers the address and the RCFG it
+saw. No stream the prober builds has anything but NOOP words after its DESYNC. The guard, and the host's copy of
+it (`host/packets.py`), take nothing but NOOP words after a DESYNC. A test shows first that every stream in every
+stored record is of that form.
+
+### 51.8 What a new image costs
+
+- **The stored runs.** A set names the image by hash, length and checksum. The chains since S5 take a stored
+  set that differs from the build's in those three words and in nothing else; the chains before them hold a set
+  to the image kept with its runs, and to the build's where none is kept. 41 of the 46 directories
+  that hold a stored chain keep the image they were made with beside their runs (67 kept copies of eleven images;
+  25 are today's). Five keep none: `s1b2_17A6_2026-11-15`, and the four that were halted at a run
+  (`s1b3…/halted_at_run51`, `s2_2…/halted_at_run01`, `s4_4a…/halted_at_run00`, `s5_6a…/halted_at_run00`).
+  **Before the source is changed** a test runs every stored chain with another image in the build; where one is
+  then not taken as stored, today's image is kept beside its runs first.
+- **The sets.** No word of any set that exists may change but the image's three. Held by a list of every set
+  without those three words, stored before the change and compared after it.
+- **The prober's mutants**: all of them judged again by the tool, with those of what is new. That was "about a
+  day" (section 39.8); what it is now is measured first (section 50.4).
+- **The hash the tests hold** (`tests/test_prober_s4.py`): the new one, and today's kept by name as the one
+  before it is.
+- **The twin** is not the image. Its model of a write under `bram_b`, and the switches for the other outcomes of
+  the search, are BRAM.15's and are held by tests of their own.
+
+What is not changed: the console and the sender (section 26: after the board runs); the stream of a write but
+for the bits of 51.2; the commands that are never sent and the registers that are never written; the stages
+before stage 10 but for D, E and the two barriers and the gate that every stage passes.
+
+### 51.9 For the owner
+
+Each with what I recommend.
+
+1. **One change that carries A to E** — as section 49 has it.
+2. **F with them** — recommended: the same guard, and otherwise the prober's mutants a second time for it.
+3. **The third form as 51.2 sets it out**: twenty-four places; the kind `0x200`; a name carries it, so an entry
+   stays five words and at most three such bits a write; bit 31 of the word of what a run may write —
+   recommended.
+4. **The L2 word in both places** (51.4) — recommended: the image is then safe whatever starts it, and the
+   record has the word.
+5. **`SEU_EN` held in every stage** (51.6) — recommended over the walk alone.
+6. **The order within BRAM.15**: the two tests of 51.8 first, on the image as it is; then the source; then the
+   host side of section 48; then the mutants. Where the mutants are run is asked then.
+
+**Not asked by this**: any word for a card or a board, and no push. No source on this family of devices is opened
+for any of it.

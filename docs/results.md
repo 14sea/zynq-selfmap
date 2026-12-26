@@ -255,6 +255,27 @@ Three runs on 2026-12-25, all passed (section 33 of the plan). The content and t
 - With all cells zero, bit 5 showed after all 258 reads.
 - In BRAM.6 to BRAM.10 the relation was correct at all 8,944 reads of block type 1. The bit showed after 7,718 of them and after no other.
 
+### BRAM.12 and BRAM.13: writes to block type 1
+
+Three runs in the chains and one run alone, on 2026-12-26 (sections 44 to 47 of the plan). The design is `bram_b`. The stream is the one that writes block type 0: the frame at the address and the frame after it.
+
+- BRAM.12, two runs, passed. Five frames were sent back as they were read. The frames, the memories, the registers and the status were the same after the writes. This does not show that a write is taken: a frame that is sent back as read reads the same if the device wrote it or not.
+- BRAM.13, run 0, failed, and its chain halted. The first write changed one cell (`0x0080010b`, word 0, bit 0) in the frame that was sent. The transfer ended without an error. The frame read after the write was the frame before the write. The prober stopped with status `0xb42` after one write of six.
+- A run alone, with the clock of the memories stopped for the write (`evidence/bram_13_1_17A6`), failed in the same way for a cell of another memory (`0x008001f4`, word 0, bit 29).
+- So a frame of block type 1 that is sent back as read, with one cell changed, is not written to the memory. The chain of BRAM.13 is halted. BRAM.14 is not run.
+
+### An experiment that is not a step of the plan: the bit that reads 1, sent as 0
+
+One run on 2026-12-26 (section 47 of the plan). The run and what was built for it are on the branch `exp/bram-mask`, not in this tree. It did not have the tests and the mutants that a step has: the owner allowed one run, with checks only that the board could not be damaged.
+
+- Where the question came from: a paper about a different device family, which says that each memory has a write enable bit in a frame of its contents (section 47.2 has the reference). Where the evidence comes from: this device only.
+- Each frame with cells has ten bits that read 1 for all contents. They are not cells. Each is one of the 32 bits that are between the cells of two memories. The other 31 read 0.
+- The run was run 0 of BRAM.13 with one difference: in each write, the one of these bits that is next to the cells of the memory (word 4, bit 17) was sent as 0.
+- All six writes were kept: three cells of three memories, each changed and changed back. The design read the changed value through its ports between the two writes. The bit that was sent as 0 read 1 again.
+- The first write was to the same cell as the first write of BRAM.13, run 0, and the frame before the write was the same. The two streams of 231 words differ in one bit. With 1 the cell did not keep the write; with 0 it kept it.
+- The run read 384 frames in each of three states. The second state differs from the first in one bit, the first cell. The third state is equal to the first.
+- Not shown: the other nine of the ten bits; whether one bit is for both memories that are next to it; whether another of the 32 bits has an effect; whether the frame after the written frame is written.
+
 ### Not done
 
-- Writes to block RAM.
+- Writes to block RAM as a step of the plan, with its tests and mutants. Section 48 of the plan is a proposal for this. The owner has not decided it.

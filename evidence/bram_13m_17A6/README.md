@@ -148,4 +148,59 @@ halt, an exception or a restart seen on the console ends it where it is, with wh
 
 ## What the run said
 
-Not yet run.
+Made on 2026-12-26 from commit `30cff54`, on the owner's second word of that day that the board was attached and
+the run might be made. Stored as the board gave it in commit `0e9bf3a` before this section was written. One run;
+nothing was run again.
+
+**The guess held: six writes were made and six were kept.**
+
+- The run went through: status 1, 429 records, no anomaly; the console's line is the result's; the result has the
+  board's checksum (`3fb46cc8`, 206,646 words; card file `sb2f6a97.bin`, read back). The judge held to the
+  experiment says PASS with no problem. The live status afterwards is `50033004`.
+- **Every write** (`look.out`, from the raw words): the stream is reading B but for the cell and word 4 bit 17, which
+  was sent as zero; reading C has the cell as it was sent; reading C is other than reading B in that one bit and in
+  no other; the place reads one again, although zero was sent. Each transfer ended as every transfer does: no error
+  bit (`50033004` before and after), 36 to 38 polls, STAT as it was (`0x46107ffc`).
+
+  | write | address | the cell | sent | reading C | |
+  |---|---|---|---|---|---|
+  | 0 | `0x0080010b` | word 0 bit 0 | 0 -> 1 | 1 | kept |
+  | 1 | `0x0080010b` | word 0 bit 0 | 1 -> 0 | 0 | kept |
+  | 2 | `0x0080025e` | word 0 bit 27 | 1 -> 0 | 0 | kept |
+  | 3 | `0x0080025e` | word 0 bit 27 | 0 -> 1 | 1 | kept |
+  | 4 | `0x00c001b2` | word 2 bit 2 | 0 -> 1 | 1 | kept |
+  | 5 | `0x00c001b2` | word 2 bit 2 | 1 -> 0 | 0 | kept |
+
+- **The same cell, the same day, one bit of the stream other.** Run 0 of BRAM.13, made earlier on 2026-12-26
+  (`evidence/bram_13_17A6/run00`), and write 0 of this run are of the same address and found the same reading B. The
+  two streams of 231 words differ in one bit: word 4 bit 17 of the frame written, one then and zero now. Then reading
+  C was reading B and the run stopped with `0xb42`; now reading C has the cell turned over.
+- **The design read it.** Between a cell's two writes the design's ports gave the word with the cell turned over, and
+  before and after as loaded: port A 0 1 0, 1 0 1, 0 1 0 for the three cells; port B the same for the first two (the
+  third is a parity cell that port B does not show). The design's own check of every word found nothing unlike.
+- **Nothing else moved.** Of the 384 frames read in each of the three states, taken from the raw words: the state
+  between differs from the state before in one bit, the first cell; the state after differs from the state before in
+  none. The ten places read one in all 11,520 places of those frames. Bit 5 of the status showed where it was said to
+  and nowhere else (405 records).
+
+**What this shows.** On this device, under `bram_b`, with the memories' clock going: a frame of block type 1, sent by
+the stream that writes block type 0, is written into a memory where bit 17 of the word that lies between that
+memory's cells and its neighbour's is sent as zero, and is not written where it is sent as one. That was asked of
+three memories (`RAMB18_X0Y20`, `RAMB18_X2Y20`, `RAMB18_X1Y0`: three columns, and both values of bit 22 of the
+address), each in the first ten words of its frame, twice each.
+
+**What it does not show.**
+
+- Anything of the other nine places: every cell written lies in words 0 to 2 of its frame, and the place was word 4's.
+- Whether one place is of both memories that lie in its ten words or of one: each cell written was of the memory on
+  the low side of its place.
+- Whether, with the place as zero, every cell of the memory in that frame is written or only one that differs: the
+  others were sent as they read.
+- Whether the frame after it in the stream is written (the question of run 2 of BRAM.13), and whether the write
+  needs the clock going or stopped.
+- That the place *is* what the paper calls a write enable. What is measured is what the device did with zero and
+  with one there.
+
+**What it changes.** BRAM.13 ended the write side with "a frame of block type 1 does not take this stream". That is
+true of the stream as it was sent and is not the whole of it. Nothing of the plan, the sets, the image or the tests
+of the project was changed by this experiment; what is done with it is the owner's to say.

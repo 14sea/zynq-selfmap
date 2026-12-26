@@ -1192,6 +1192,32 @@ static uint32_t w_named(uint32_t far, uint32_t entry, uint32_t i)
     return mask;
 }
 
+#ifdef SM_X_MASK
+/* THE EXPERIMENT OF 2026-12-26 (evidence/bram_13m_17A6/README.md). Not in the image the project's runs are made with:
+ * this is compiled only with -DSM_X_MASK, and without it the image is the one it was, byte for byte.
+ *
+ * A frame of block type 1 has ten places that read one whatever the memories hold: bit 17 of the words 4, 14, 24,
+ * 34, 44, 55, 65, 75, 85 and 95 (docs/bram_plan.md, sections 14 and 22). The guess the experiment asks: such a place says, in a
+ * frame sent, that the memory it lies in is not to be written. So here a bit that an entry NAMES is, where it is one
+ * of these ten places of the frame at an address of block type 1, SENT AS ZERO whatever reading B has there. It is
+ * named, so reading C sets it down and does not hold it. Nothing else of a write is other, and the bound is the
+ * image's own: no block makes any other bit differ from reading B but the one flip.
+ * The block type is bits 25 to 23 of an address (UG470, the frame address register). */
+static uint32_t x_place(uint32_t far, uint32_t i)       /* the bit of word i of the two frames that may be sent as zero; 0 where none may */
+{
+    if (((far >> 23) & 7u) != 1u)
+        return 0u;                                      /* a word of the second frame (101 and on) is none of the ten either */
+    return (i == 4u || i == 14u || i == 24u || i == 34u || i == 44u || i == 55u || i == 65u || i == 75u || i == 85u || i == 95u) ? 1u << 17 : 0u;
+}
+
+/* The bits of word i of the two frames that entry `entry` has sent as zero: those it names among the ten places. */
+static uint32_t x_zeroed(uint32_t far, uint32_t entry, uint32_t i)
+{
+    uint32_t place = x_place(far, i);
+    return place ? w_named(far, entry, i) & place : 0u;
+}
+#endif
+
 /* is the second word of a place none: in the first form it is a word of the frame written; in the second a word of
  * the two frames, with the place's kind beside it and nothing else */
 static uint32_t w_place_word_bad(uint32_t w)
@@ -1240,7 +1266,11 @@ static uint32_t wblock_bad(uint32_t lo, uint32_t hi)
  * is one the block allows; the second frame is B's second, every bit — but that in a block of the second form the
  * one flip may be the second frame's, where the block allows it there. One flip, of one bit, in either form. Returns
  * 0, or (1 << 8) | reason — the reasons go on from the write guard's. */
-static uint32_t write_bounds(uint32_t far, uint32_t flip, uint32_t b, uint32_t lo, uint32_t hi)
+static uint32_t write_bounds(uint32_t far, uint32_t flip, uint32_t b, uint32_t lo, uint32_t hi
+#ifdef SM_X_MASK
+                             , uint32_t entry           /* the experiment: and but for the ten places the entry names, which stand as zero */
+#endif
+                             )
 {
     uint32_t i, was, now;
 
@@ -1255,6 +1285,9 @@ static uint32_t write_bounds(uint32_t far, uint32_t flip, uint32_t b, uint32_t l
         now = wbuf(WS_DATA + i);
         if ((i < FRAME_WORDS || wb_two()) && flip != FLIP_NONE && i == flip >> 8)
             was ^= 1u << (flip & 0xFFu);
+#ifdef SM_X_MASK
+        was &= ~x_zeroed(far, entry, i);
+#endif
         if (now != was)
             return REFUSE(0u, i < FRAME_WORDS ? 0x24u : 0x25u);
     }
@@ -1322,6 +1355,9 @@ static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t 
         v = r2_rd(b, REC2_DATA + FRAME_WORDS + i);
         if ((i < FRAME_WORDS || wb_two()) && flip != FLIP_NONE && i == flip >> 8 && (flip & 0xFFu) < 32u)   /* a bit that is none: nothing is flipped, and the bounds refuse it below */
             v ^= 1u << (flip & 0xFFu);
+#ifdef SM_X_MASK
+        v &= ~x_zeroed(far, entry, i);                  /* the experiment: one of the ten places, where the entry names it, sent as zero */
+#endif
         hal_mem_wr(WR_BUF + 4u * (WS_DATA + i), v);
     }
     for (i = 0; i < WSTREAM_WORDS - WS_TAIL; i++)
@@ -1329,7 +1365,11 @@ static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t 
     hal_watch(&polls);
     g = sm_guard_write(WSTREAM_WORDS, id, far);         /* the buffer the transfer is made from, and nothing between */
     if (g == 0u)
-        g = write_bounds(far, flip, b, lo, hi);
+        g = write_bounds(far, flip, b, lo, hi
+#ifdef SM_X_MASK
+                         , entry
+#endif
+                         );
     code = C_W_REFUSED;
     if (g == 0u)
         code = dma(WR_BUF | DMA_HOLD_TAG, PCAP_ENDPOINT, WSTREAM_WORDS, 0u, limit, &sts, &polls);

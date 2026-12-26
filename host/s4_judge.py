@@ -692,6 +692,15 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
                         bad(f"record {wr['i']}: A WRITE WAS SENT, OR A STREAM BUILT, ALTHOUGH A GATE DID NOT HOLD")
                     implied = (0xB00 | C_W_GATE, 1, i - 1); break
                 want = stream_of(regs_before[REG_IDCODE] & ID_MASK, far, b["frames"], flip)
+                if second_form and isinstance(known, dict) and known.get("x_mask"):
+                    # THE EXPERIMENT OF 2026-12-26 (host/x_mask.py; evidence/bram_13m_17A6/README.md), for a run that is given
+                    # "x_mask" and no other: the experiment's image sends as zero a bit the entry names where it is one of the
+                    # ten places of the frame at an address of block type 1. Set down with what reading B had there.
+                    import x_mask
+                    for name in sorted(block["names"][item[1]]):
+                        if x_mask.is_place(far, name >> 8, name & 0xFF):
+                            w.setdefault("sent_as_zero", []).append({"word": name >> 8, "bit": name & 0xFF, "reading_b_had": want[WS_DATA + (name >> 8)] >> (name & 0xFF) & 1})
+                            want[WS_DATA + (name >> 8)] &= ~(1 << (name & 0xFF))
                 wrong = [k for k in range(WS_WORDS) if wr["stream"][k] != want[k]]
                 policy = packets.write_problems(wr["stream"], set(block["fars"]), par[P_IDCODE])
                 w["stream_is_the_plan_s"] = not wrong and not policy

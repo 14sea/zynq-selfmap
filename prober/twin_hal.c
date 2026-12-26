@@ -505,6 +505,11 @@ static uint32_t h_first; static unsigned h_frames;                            /*
 static struct gplace h_place[MAX_HPLACES]; static unsigned n_hplaces;         /* SM_HMAP, in the order of their frames */
 static unsigned char h_deaf[MAX_HPLACES], h_shows[MAX_HPLACES];              /* the write side of bram_b, the fault wdeaf: as place_deaf and place_shows */
 static uint32_t h_check[FRAME_WORDS * 32]; static int h_checked;              /* SM_HCHECK: a number for each place of a frame */
+/* SM_HMASK (the experiment of 2026-12-26, evidence/bram_13m_17A6/README.md): the made-up device has the ten places of a
+ * frame of bram_b as the experiment's guess has them — a memory's cells of a frame are written only where the place of
+ * its ten words is sent as zero, and the place itself reads one whatever was sent. Without it a write is as it was. */
+static int h_masked;
+static unsigned h_mask_word(unsigned word) { unsigned t = (word < 50u ? word : word - 1u) / 10u; return t < 5u ? 10u * t + 4u : 10u * t + 5u; }
 static uint32_t h_of[MAX_HCELLS]; static unsigned n_hcells;
 static void h_frames_read(unsigned r);                                       /* below, with the registers */
 /* what the word at address i of half h holds in content k (pl/bram_b/design.json, "contents" and "arithmetic") */
@@ -753,6 +758,7 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
         if (h_place[i].far == far && h_place[i].n == 1u) {
             uint32_t shows = (words[h_place[i].word] >> h_place[i].bit) & 1u, c = h_of[h_place[i].first];
             uint32_t *word = &h_mem[c >> 15][(c >> 5) & 1023u];
+            if (h_masked && h_place[i].word != 50u && (words[h_mask_word(h_place[i].word)] >> 17 & 1u)) continue;   /* SM_HMASK: its place was sent as one: the cell is as it was */
             h_deaf[i] = (unsigned char)(deaf != 0);
             h_shows[i] = (unsigned char)shows;
             if (!deaf) *word = (*word & ~(1u << (c & 31u))) | (shows ^ h_place[i].inv) << (c & 31u);
@@ -768,6 +774,9 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
         f_far[n_frames++] = far;
     }
     memcpy(f_words[i], words, sizeof f_words[i]);
+    if (h_masked && design_h && ((far >> 23) & 7u) == 1u)                     /* SM_HMASK: the ten places read one whatever was sent */
+        for (k = 0; k < FRAME_WORDS; k++)
+            if (k != 50u && h_mask_word(k) == k) { f_words[i][k] |= 1u << 17; turned[k] &= ~(1u << 17); }
     for (k = 0; k < FRAME_WORDS; k++) f_turned[i][k] ^= turned[k];
 }
 /* SM_HCHECK: whether a read that takes in this frame, which has a place of bram_b, is followed by bit 5 */
@@ -1802,6 +1811,7 @@ int main(int argc, char **argv)
             qsort(g_place, n_gplaces, sizeof g_place[0], g_by_far);
         }
         design_h = getenv("SM_DESIGN") && !strcmp(getenv("SM_DESIGN"), "bram_b");
+        h_masked = design_h && getenv("SM_HMASK") != NULL;
         if (design_h) {
             unsigned h, w;
             if (getenv("SM_BRAM") && (sscanf(getenv("SM_BRAM"), "%u %u", &h_halves, &h_words) != 2 || !h_halves || h_halves > H_HALVES || !h_words || h_words > G_WORDS)) return 2;

@@ -192,7 +192,11 @@ def step(c: dict, s: int, index: int) -> dict:
             bad("the list of reads is not the one the step has for this run")
         if entries != [(k_, a - PL_BASE if k_ != st.A_MARK else 0, v) for k_, a, v in plan["entries"]]:
             bad("the list of accesses is not the one the step has for this run")
-        if c["planned"][32 + len(reads) + 2 * len(entries):] != plan["wblk"]:
+        the_block = plan["wblk"]
+        if known.get("x_mask"):                           # the experiment of 2026-12-26 (host/x_mask.py): the step's block in its second form, each write naming the place of its cell's ten words
+            import x_mask
+            the_block = x_mask.block(plan)
+        if c["planned"][32 + len(reads) + 2 * len(entries):] != the_block:
             bad("the write block is not the one the step has for this run: its addresses, the bits of its cells and no other, the writes in the step's order")
         if par[19] != plan["may_write"]:
             bad(f"the run's word of what it may write is {par[19]:#010x}; the step writes {plan['may_write']:#010x}")

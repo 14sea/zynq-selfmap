@@ -23,6 +23,7 @@ KNOWN = {int(k, 16): [int(w, 16) for w in v["words"]] for k, v in json.loads((RO
 CTRL, INT_STS, STATUS, SRC, DST, SLEN, DLEN, MCTRL = (0xF8007000, 0xF800700C, 0xF8007014, 0xF8007018, 0xF800701C,
                                                       0xF8007020, 0xF8007024, 0xF8007080)
 CMD_BUF, DST_BUF, PCAP = 0x10200000, 0x10300000, 0xFFFFFFFF
+L2C = 0xF8F02100                                      # the control word of the L2 cache: a gate of every stage since BRAM.15, read first and never written
 HDR, REC, FARBLK, DATA, H_WALK = 64, 480, 68, 76, 19
 LO, HI, REF, START = 0xB80, 0xBFF, 0xB99, 0xB80
 SUCC, CONTENT, TRIPLE, NO_OP = 0, 1, 2, 0xFFFFFFFF
@@ -163,7 +164,7 @@ class Normal(unittest.TestCase):
     def test_the_only_registers_touched(self) -> None:
         r = Run()
         self.assertEqual({a for k, a, _ in r.accesses if k == "W"}, {INT_STS, SRC, DST, SLEN, DLEN})
-        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {CTRL, MCTRL, INT_STS, STATUS})
+        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {L2C, CTRL, MCTRL, INT_STS, STATUS})
         self.assertEqual({v for k, a, v in r.accesses if k == "W" and a == INT_STS}, {0x00F4F840})
         self.assertEqual(len(r.dmas), 5 * r.n_records)
 

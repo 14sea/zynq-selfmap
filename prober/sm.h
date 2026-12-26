@@ -15,7 +15,13 @@
 #define DEVCFG_MCTRL       0xF8007080u
 #define CTRL_PCAP_MASK     0x0C000000u   /* PCAP_PR | PCAP_MODE, both required set */
 #define CTRL_SEU_EN        0x00000100u   /* UG585: "enables an automatic lockdown of the PS when a PL SEU is detected".
-                                            Never set by the prober; from stage 6 on a gate: nothing is sent if it is set */
+                                            Never set by the prober; a gate of every stage: nothing is sent if it is set
+                                            (of stages 6 to 10 until BRAM.15: docs/bram_plan.md, section 51.6) */
+/* The control word of the L2 cache (the PL310 at 0xF8F02000; its register 1). A gate of every stage, read before
+ * anything of the configuration port is: with the cache on, nothing here says that the device reads what the prober
+ * stored. Read, never written (docs/bram_plan.md, section 51.4). */
+#define L2C_CTRL           0xF8F02100u
+#define L2C_ENABLE         0x00000001u
 #define MCTRL_PCAP_LPBK    0x00000010u
 #define STS_PCFG_DONE      0x00000004u
 #define STS_D_P_DONE       0x00001000u
@@ -153,6 +159,8 @@ enum { PLC_OK, PLC_REFUSED, PLC_ID, PLC_SCRATCH, PLC_COUNT, PLC_RAM, PLC_SRL, PL
  * prober does no arithmetic on addresses; it holds each to the envelope, as every stage does. */
 #define LIST_ADDR          0x10180000u
 #define LIST_MAX           178u          /* with three states: 538 records, which the result area holds */
+/* A word of the list is read from memory again when its read is made, and is then held again to what the start
+ * held it to, before a stream is built: S_STOP_LIST where it is not (docs/bram_plan.md, section 51.5). */
 #define LIST_FAR(w)        ((w) & 0x0FFFFFFFu)
 #define LIST_N(w)          ((w) >> 28)
 #define P_LIST_N           16u           /* how many reads the list has */
@@ -255,6 +263,26 @@ enum { WB_MAGIC, WB_N_FARS, WB_FARS, WB_N_PLACES = WB_FARS + MAX_WRITE_FARS, WB_
 #define NAME_NONE          0xFFFFFFFFu   /* a name that names no bit; any other is (word << 8) | bit, the word of the two frames */
 #define WB2_ENTRY_WORDS    (2u + MAX_NAMES)                                               /* 5: the address, the flip, the names */
 #define WBLK2_WORDS        (WB_ENTRIES + WB2_ENTRY_WORDS * MAX_WRITES)                    /* 672 */
+/* The block's third form (BRAM.15: docs/bram_plan.md, sections 48.3 and 51.2), which begins with its own mark. It is
+ * the second form with two things other:
+ *   - Twenty-four places where the second form has eight; so the number of entries and the entries stand further on.
+ *   - A third kind of place (WP_OTHER): a place whose bits may be named *to be sent as the other value than reading B
+ *     has*. Like a bit named in a place of the kind WP_NAMED, such a bit is set down at reading C and not held. A
+ *     place is of one kind. A name is taken where places of one of the two kinds list it, and not where places of
+ *     both do.
+ * So of the 202 words of the two frames a write may send other than reading B has them: the one bit of its flip, and
+ * at most three bits more, each a name that a place of the third kind lists. An entry that names one bit twice
+ * cannot be, nor one whose flip is a bit it names to be sent other (the two would undo one another). A run sends
+ * such a bit only where its word of what it may write has PL_WRITE_OTHER, which is the offset of no register; a block
+ * of another form in a run with that bit is refused, and so is the bit in every other stage. */
+#define WBLK3_MAGIC_VALUE  0x33574D53u   /* "SMW3" */
+#define MAX_PLACES_W3      24u           /* places, third form */
+#define WP_OTHER           0x200u        /* in a place's second word, third form: its bits may be named to be sent other than read */
+enum { WB3_N_ENTRIES = WB_PLACES + 3u * MAX_PLACES_W3, WB3_ENTRIES };                     /* 79, 80.. */
+#define WBLK3_WORDS        (WB3_ENTRIES + WB2_ENTRY_WORDS * MAX_WRITES)                   /* 720 */
+#define PL_WRITE_OTHER     0x80000000u   /* in P_PL_WRITE, stage 10: this run may send a bit other than it reads */
+#define COR1_RBCRC_EN      0x00000100u   /* COR1, bit 8 (UG470, table 5-33, as docs/s4_plan.md has it): the readback CRC. A run's word for COR1 may not have
+                                            it, and no write is made where COR1 read it (docs/bram_plan.md, section 51.6) */
 #define P_WRITES           20u           /* how many MARK_WRITE the list of accesses has: exactly this many */
 #define P_IDCODE           21u           /* what the IDCODE register must read, without its four highest bits */
 #define P_CTL0             22u           /* what CTL0 must read before the first write */
@@ -322,7 +350,8 @@ enum { KIND_TARGET = 0, KIND_HEALTH = 1, KIND_BASELINE = 2, KIND_FINAL = 3 };
 #define S_GATE_LPBK        0x102u
 #define S_GATE_NOT_DONE    0x103u
 #define S_GATE_DCACHE      0x104u
-#define S_GATE_SEU         0x105u        /* stages 6 and 7: SEU_EN is set in devcfg.CTRL */
+#define S_GATE_SEU         0x105u        /* SEU_EN is set in devcfg.CTRL */
+#define S_GATE_L2          0x106u        /* the L2 cache is on (L2C_CTRL, bit 0) */
 #define S_GATE_SLCR        0x110u        /* | which of the four words; stage 7: the PS side of the PL is not as recorded */
 #define S_STOP_INTERFACE   0x200u        /* | record code */
 #define S_STOP_HEALTH      0x300u
@@ -334,6 +363,7 @@ enum { KIND_TARGET = 0, KIND_HEALTH = 1, KIND_BASELINE = 2, KIND_FINAL = 3 };
 #define S_STOP_STANDSTILLS 0x900u        /* stage 4: the register stood still at one address more than a pass may cross */
 #define S_STOP_PL          0xA00u        /* | PLC_*; stages 7 to 9: user logic did not answer as the design must, or as the list says */
 #define S_STOP_WRITE       0xB00u        /* | record code; stage 10: a write was not made, or was not as it must be. Nothing is written after it */
+#define S_STOP_LIST        0xC00u        /* stages 8 to 10: a word of the list of reads was, when its read was to be made, not what the start held it to. No stream was built for it */
 
 /* ---- hardware access: the only doors (board: sm_board.c, host twin: twin_hal.c) ---- */
 uint32_t hal_rd(uint32_t addr);                 /* device register read */
@@ -345,6 +375,9 @@ uint32_t hal_cpu(int which);
 void     hal_putc(char c);
 void     hal_watch(const uint32_t *polls);       /* the count a read's transfers store their polls to: the twin looks at it
                                                     while a transfer is polled; the board does nothing with it */
+void     hal_sync(void);                         /* a barrier: every store made before it has reached memory, and nothing read
+                                                    after it is older than it (board: `dsb sy`). Passed before a transfer is
+                                                    queued and after its wait has ended (docs/bram_plan.md, section 51.3) */
 
 /* ---- sm_core.c ---- */
 void     sm_readback_stream(uint32_t far, uint32_t out[STREAM_WORDS]);

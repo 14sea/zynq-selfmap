@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import scratch_dirs  # noqa: E402
 import packets  # noqa: E402
 import s2_judge  # noqa: E402
-from test_prober_s1b0 import CMD_BUF, CTRL, DLEN, DST, DST_BUF, FRAMES, INT_STS, MCTRL, PCAP, SLEN, SRC, STATUS, TWIN  # noqa: E402,F401
+from test_prober_s1b0 import CMD_BUF, CTRL, DLEN, DST, DST_BUF, FRAMES, INT_STS, L2C, MCTRL, PCAP, SLEN, SRC, STATUS, TWIN  # noqa: E402,F401
 
 REC, FARBLK, DATA = 480, 68, 76
 LO, HI, REF, NONE = 0xB98, 0xB9A, 0xB99, 15
@@ -130,7 +130,7 @@ class StageSix(unittest.TestCase):
     def test_the_only_registers_touched_are_those_of_every_stage_before(self) -> None:
         r = self.r
         self.assertEqual({a for k, a, _ in r.accesses if k == "W"}, {INT_STS, SRC, DST, SLEN, DLEN})
-        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {CTRL, MCTRL, INT_STS, STATUS})
+        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {L2C, CTRL, MCTRL, INT_STS, STATUS})
         self.assertEqual({v for k, a, v in r.accesses if k == "W" and a == INT_STS}, {0x00F4F840})
 
     def test_everything_sent_is_read_only_and_nothing_is_read_but_the_four_registers(self) -> None:
@@ -179,8 +179,8 @@ class StageSixGates(unittest.TestCase):
     def test_seu_en_set_stops_the_run_before_anything_is_sent(self) -> None:
         r = Run(6, "seu")
         self.assertEqual((r.status, r.rc, r.n_records, r.dmas), (0x105, 0x105, 0, []))
-        self.assertEqual([(k, a) for k, a, _ in r.accesses], [("R", CTRL), ("R", INT_STS), ("R", STATUS)],
-                         "the control register is read and found so; the two status words for the header; nothing is written")
+        self.assertEqual([(k, a) for k, a, _ in r.accesses], [("R", L2C), ("R", CTRL), ("R", INT_STS), ("R", STATUS)],
+                         "the cache's word; the control register is read and found so; the two status words for the header; nothing is written")
         self.assertTrue(r.words[8] & 0x100)
 
     def test_the_gates_of_every_stage_still_stop_it(self) -> None:
@@ -193,10 +193,20 @@ class StageSixGates(unittest.TestCase):
         self.assertEqual(Run(6, "ctrl,seu").status, 0x101)
         self.assertEqual(Run(6, "seu,lpbk").status, 0x105)
 
-    def test_the_older_stages_have_no_such_gate(self) -> None:
-        """The gate is in stages 6 and 7 only: stages 1 to 5 and their judges are as they were on the board."""
+    def test_the_older_stages_have_the_gate_as_well(self) -> None:
+        """Until BRAM.15 the gate was in stages 6 to 10 only. The walk among the older stages reads block type 1, where a
+        read raises the bit that locks the PS with SEU_EN set: every stage holds it now (docs/bram_plan.md, section
+        51.6), and ends as stage 6 does — the one word read and found so, nothing sent."""
+        from test_prober_s1b0 import Run as Run2
         from test_prober_s1b0b import Run as Run3
-        self.assertEqual(Run3("seu").status, 1)
+        from test_prober_s1b1 import Run as Run4
+        from test_prober_twin import Run as Run1
+        for name, run in (("1", Run1), ("2", Run2), ("3", Run3), ("4", Run4)):
+            with self.subTest(stage=name):
+                r = run("seu")
+                self.assertEqual((r.status, r.n_records, r.dmas, r.violations), (0x105, 0, [], []))
+                self.assertEqual(run("ctrl,seu").status, 0x101, "after the two bits of the port")
+                self.assertEqual(run("seu,lpbk").status, 0x105, "and before the loopback")
 
 
 class StageSixParameters(unittest.TestCase):
@@ -306,7 +316,7 @@ class StageSeven(unittest.TestCase):
         r = self.r
         reads = {a for k, a, _ in r.accesses if k == "R"}
         writes = {a for k, a, _ in r.accesses if k == "W"}
-        self.assertEqual(reads, {CTRL, MCTRL, INT_STS, STATUS, *SLCR, PL_ID, PL_SCRATCH, PL_COUNT, PL_RAM_DATA, PL_SRL_DATA, PL_WRITES})
+        self.assertEqual(reads, {L2C, CTRL, MCTRL, INT_STS, STATUS, *SLCR, PL_ID, PL_SCRATCH, PL_COUNT, PL_RAM_DATA, PL_SRL_DATA, PL_WRITES})
         self.assertEqual(writes, {INT_STS, SRC, DST, SLEN, DLEN, PL_SCRATCH, PL_RAM_ADDR, PL_RAM_DATA, PL_SRL_ADDR})
         self.assertEqual([a for k, a, _ in r.accesses if a in SLCR], list(SLCR), "each SLCR word read once, in order, and none written")
         self.assertNotIn(PL_SRL_DATA, writes, "a write there shifts: this prober never asks for it")

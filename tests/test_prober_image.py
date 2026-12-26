@@ -77,6 +77,12 @@ CONSTANTS_S3_0 = {0x28012001}
 CONSTANTS_S4 = {0x2801C001, 0x30018001, 0x30004000, 0x500000CA, 0xF7FD82BF, 0x31574D53}
 # S4.4e, round 2 (docs/s4_plan.md, section 69): the magic of the write block's second form
 CONSTANTS_S4_4E = {0x32574D53}
+# BRAM.15 (docs/bram_plan.md, section 51): the magic of the write block's third form; the complement of the bound on what
+# a run of stage 10 may write, which now has the bit that lets a bit be sent other than it reads (0x81111010); and the two
+# masks a place's second word is held to — everything but the word's number and the kind of the second form, and of the third
+CONSTANTS_BRAM_15 = {0x33574D53, 0x7EEEEFEF, 0xFFFFFE00, 0xFFFFFC00}
+# and one register more that is read and never written: the control word of the L2 cache, a gate of every stage
+L2_READ = {0xF8F02100}
 # and the buffer a write is built in, checked in and sent from: 231 words above the prober's four areas. The write guard
 # reads it word by word at fixed places, so the compiler holds addresses inside it; the one past its end is a loop's
 # bound; the buffer's address with the low bit set is the source of the write's one transfer
@@ -151,13 +157,14 @@ class Image(unittest.TestCase):
         self.assertEqual([x for x in waiting if x.startswith("bl ")][1:], ["bl 2000020 <hal_rd>"], "and the only call polls the status register")
 
     def test_the_wait_as_it_was_and_the_slot_the_quiet_one_is_given(self) -> None:
-        """dma(): its own loop still makes two stores through registers and one load from the caller's stack on every
-        poll; the place handed to the quiet wait for the limit is that same slot, and only for the variant that asks."""
-        b = self.body("dma")
+        """The transfer between the two barriers (dma_between, which was dma() until BRAM.15): its own loop still makes
+        two stores through registers and one load from the caller's stack on every poll; the place handed to the quiet
+        wait for the limit is that same slot, and only for the variant that asks."""
+        b = self.body("dma_between")
         pushed = len(re.match(r"^push \{(.*)\}$", b[0]).group(1).split(","))
         slot = f"[sp, #{4 * pushed}]"                      # the first argument passed on the stack: the poll limit
         target = lambda i: int(b[i].split("+0x")[1].rstrip(">"), 16) // 4  # noqa: E731
-        back = [i for i, x in enumerate(b) if x.startswith("b ") and "<dma+" in x and target(i) < i]
+        back = [i for i, x in enumerate(b) if x.startswith("b ") and "<dma_between+" in x and target(i) < i]
         last = max(back, key=target)                       # the others jump back to the common way out, which lies before the loop
         self.assertEqual([i for i in back if target(i) == target(last)], [last], "one loop")
         loop = b[target(last): last]
@@ -174,6 +181,37 @@ class Image(unittest.TestCase):
         self.assertIn(f"addeq r1, sp, #{4 * pushed}", before, "the variant that still loads the limit is given the slot dma()'s own loop reads")
         self.assertTrue([x for x in before if re.match(r"^movne r1, r\d$", x)], "the other is given none")
 
+    def test_a_barrier_stands_before_every_transfer_and_after_it(self) -> None:
+        """BRAM.15 (docs/bram_plan.md, section 51.3). Read from the machine code. The barrier is one instruction, in the
+        door of its own; that door is called from one function, twice: before the call of the transfer and after it,
+        with nothing else called between. The transfer is called from nowhere else, and the two places where a command
+        is queued — the write of the destination length — lie in it and in the quiet wait it calls. So no command is
+        queued but between the two."""
+        self.assertEqual(self.body("hal_sync"), ["dsb sy", "bx lr"])
+        self.assertEqual([i for i in self.insns if re.match(r"^(dsb|dmb|isb)\b", i)], ["dsb\tsy"], "one barrier in the image")
+        rows = re.findall(r"^\s*([0-9a-f]+):\s+[0-9a-f]{8}\s+(.*)$", self.dis, re.M)
+        who = lambda name: [self.function_of(int(at, 16)) for at, text in rows if re.search(rf"\bbl\s+[0-9a-f]+ <{name}>", text)]  # noqa: E731
+        self.assertEqual(who("hal_sync"), ["dma", "dma"])
+        self.assertEqual(who("dma_between"), ["dma"])
+        self.assertEqual(who("queue_and_wait_quiet"), ["dma_between"])
+        calls = [x.split("<")[1].rstrip(">") for x in self.body("dma") if x.startswith("bl ")]
+        self.assertEqual(calls, ["hal_sync", "dma_between", "hal_sync"])
+        queued = sorted({self.function_of(a) for a, v in self.literals_at.items() if v == 0xF8007024})
+        self.assertEqual(queued, ["dma_between", "queue_and_wait_quiet"], "who holds the address of the register whose write queues a command")
+        self.assertGreater(len(who("dma")), 5, "and the reads and the write come to it")
+        self.assertFalse([f for f in who("dma") if f in ("dma", "dma_between", "queue_and_wait_quiet")])
+
+    def test_the_l2_cache_s_word_is_read_in_one_place_and_never_written(self) -> None:
+        """BRAM.15 (section 51.4). Read from the machine code: the address is one literal, in the function of the gate,
+        which calls the door that reads and no other."""
+        at = [self.function_of(a) for a, v in self.literals_at.items() if v in L2_READ]
+        self.assertEqual(at, ["gate_l2"])
+        self.assertEqual([x.split("<")[1].rstrip(">") for x in self.body("gate_l2") if x.startswith("bl ")], ["hal_rd"])
+        rows = re.findall(r"^\s*([0-9a-f]+):\s+[0-9a-f]{8}\s+(.*)$", self.dis, re.M)
+        other = [text for at, text in rows if not text.strip().startswith(".word") and re.search(r"@ 0xf8f0[0-9a-f]{4}\b", text)
+                 and int(re.search(r"@ (0x[0-9a-f]+)", text).group(1), 16) not in L2_READ]
+        self.assertFalse(other, "no other address of the cache's controller is formed by an instruction")
+
     def test_every_literal_in_the_image_is_accounted_for(self) -> None:
         """Each word the compiler placed in a literal pool is one of: an address inside the image, an address inside
         the prober's four DDR areas, a device register on the list, or a known data constant. Nothing else. Since
@@ -183,10 +221,11 @@ class Image(unittest.TestCase):
         for value in self.literals:
             ok = (0x02000000 <= value < 0x02008000 or 0x10000000 <= value < 0x10400000
                   or value in DEVICE_ADDRESSES or value in SLCR_READ or value in CONSTANTS or value in CONSTANTS_S2 or value in CONSTANTS_S2_2
-                  or value in CONSTANTS_S2_3 or value in CONSTANTS_S3_0 or value in CONSTANTS_S4 or value in CONSTANTS_S4_4E or value in WRITE_BUFFER)
+                  or value in CONSTANTS_S2_3 or value in CONSTANTS_S3_0 or value in CONSTANTS_S4 or value in CONSTANTS_S4_4E or value in WRITE_BUFFER
+                  or value in CONSTANTS_BRAM_15 or value in L2_READ)
             self.assertTrue(ok, f"{value:#010x} is not accounted for")
         pl = [f"{v:#010x}" for v in self.literals if 0x40000000 <= v < 0xC0000000
-              and v not in CONSTANTS | CONSTANTS_S2 | CONSTANTS_S2_2 | CONSTANTS_S2_3 | CONSTANTS_S3_0 | CONSTANTS_S4 | CONSTANTS_S4_4E]
+              and v not in CONSTANTS | CONSTANTS_S2 | CONSTANTS_S2_2 | CONSTANTS_S2_3 | CONSTANTS_S3_0 | CONSTANTS_S4 | CONSTANTS_S4_4E | CONSTANTS_BRAM_15]
         self.assertFalse(pl, "no word of a literal pool is an address in the PL: the few that lie in that range are the data constants above")
 
     def function_of(self, address: int) -> str:
@@ -198,7 +237,8 @@ class Image(unittest.TestCase):
         an address of the PL or refuses to (since stage 9 it is asked from two places: by the function every access to
         the PL goes through, and by the check of a list before anything is touched); an address of the SLCR comes from one literal in each function that makes the four gate
         reads (the compiler derives the other three from it) — since S4 there are two such functions, the stages 2 to 7
-        being no longer compiled into the one the stages 8 to 10 are in — and neither writes any of them: every write it
+        being no longer compiled into the one the stages 8 to 10 are in, and since BRAM.15 three, stage 8 being compiled
+        into one of its own — and none writes any of them: every write it
         makes to a device register goes through hal_wr with an address that is not of the SLCR — which the twin's log
         holds for every run (tests/test_prober_s2.py)."""
         rows = re.findall(r"^\s*([0-9a-f]+):\s+[0-9a-f]{8}\s+(.*)$", self.dis, re.M)
@@ -209,8 +249,8 @@ class Image(unittest.TestCase):
         self.assertEqual(sorted(calls), ["pl_access", "sm_run"], "who asks for an address of the PL: the access, and stage 9's check of its list (the stages are compiled into sm_run)")
         self.assertRegex(pl[0][1].split("@")[0].strip(), r"^add\s+(r\d+|sl|fp|ip), (r\d+|sl|fp|ip), #1073741824$")   # a register by number or by its other name
         slcr = [int(at, 16) for at, text in rows if text.strip().startswith(".word") and int(text.split()[1], 16) in SLCR_READ]
-        self.assertEqual(sorted(self.function_of(a) for a in slcr), ["run_s2", "sm_run"], [f"{a:#x}" for a in slcr])
-        self.assertEqual({self.literals_at[a] for a in slcr}, {0xF800010C}, "the same one word in both; the other three are derived from it")
+        self.assertEqual(sorted(self.function_of(a) for a in slcr), ["run_s2", "run_s8", "sm_run"], [f"{a:#x}" for a in slcr])
+        self.assertEqual({self.literals_at[a] for a in slcr}, {0xF800010C}, "the same one word in each; the other three are derived from it")
         other = [text for at, text in rows if not text.strip().startswith(".word") and re.search(r"@ 0xf8000[0-9a-f]{3}\b", text)
                  and int(re.search(r"@ (0x[0-9a-f]+)", text).group(1), 16) not in SLCR_READ | {0xF8000000}]
         self.assertFalse(other, "no other address of the SLCR is formed by an instruction")
@@ -854,6 +894,49 @@ class Image(unittest.TestCase):
                 list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_w["reads"])], acc=[f"{w:08x}" for w in plan_w["acc"]],
                 wblk=[f"{w:08x}" for w in plan_w["wblk"]], records=plan_w["records"], result_words=plan_w["result_words"],
                 console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_w["records"], plan_w["result_words"])]),
+                indent=1) + "\n")
+        # BRAM.16, BRAM.17 and BRAM.14 made again (docs/bram_plan.md, sections 48 and 53): the two sets of the search, made from
+        # the table and the frames BRAM.6 stored; and, once the search's chain has written what it found, the three sets of
+        # BRAM.17 and the fifteen of BRAM.14, each write with the place of its memory. Until then there are no such sets.
+        import bramp_states
+        import bramw_judge
+        found_p = json.loads(bramp_states.PLACES.read_text()) if bramp_states.PLACES.is_file() else None
+
+        def plans_p_made() -> dict:
+            frames_p = bramw_judge.stored_base(bramp_states.CONTENT[bramp_states.SEARCH])["frames"]
+            places_p = None if found_p is None else bramp_states.places_from(found_p)
+            return {name: {k: v for k, v in bramp_states.plan_of(step, run, design_h, census, table_w, frames=frames_p, places=places_p).items()
+                           if k in OF_A_PLAN_W + ("kind", "side", "search", "gap", "the_places")}
+                    for name, (step, run) in bramp_states.SETS.items() if step == bramp_states.SEARCH or found_p is not None}
+        plans_p = kept(BUILD / "bramp_plans.pickle", key_w(design_h, census, table_w) + hashlib.sha256(json.dumps(found_p, sort_keys=True).encode()).hexdigest(), plans_p_made)
+        for stale_p in BUILD.glob("expected_bram_1[467]*_*.json"):          # a set of a search that is no longer stored is no set
+            if stale_p.stem[len("expected_"):] in bramp_states.SETS and stale_p.stem[len("expected_"):] not in plans_p:
+                stale_p.unlink()
+        for name_p, plan_p in plans_p.items():
+            step_p, run_p = bramp_states.SETS[name_p]
+            pp = [0] * 32
+            pp[0:10] = [0x31504D53, 1, 10, min(block0), ph[4], 0xB99, 0, len(plan_p["states"]), 0, 0x00200000]
+            pp[15] = 2 << 8
+            pp[16], pp[18], pp[19] = len(plan_p["reads"]), len(plan_p["entries"]), plan_p["may_write"]
+            pp[20], pp[21], pp[22] = plan_p["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+            pp[24], pp[25], pp[26] = PL_BASE, PL_BASE + 0x1F, int(design_h["id"], 16)
+            pp[28:32] = slcr
+            self.assertTrue(pp[19] >> 31, "a set of these steps may send a bit other than it reads, and its word says so")
+            c_p = plan_p["cells"][0]
+            what_p = (f"the search, the {plan_p['side']} side: one cell of {c_p['name']} turned over by each of {plan_p['writes']} writes, each with one bit of the "
+                      f"{len(plan_p['gap'])} between the cells of two memories sent other than it reads" if step_p == bramp_states.SEARCH else
+                      f"{len(plan_p['cells'])} cell(s) of " + ", ".join(dict.fromkeys(c["name"] for c in plan_p["cells"])) + ", each turned over by a write and turned back "
+                      "by another, each write with the place of its memory sent other than it reads"
+                      + (" — the clock of the memories stopped for each write" if plan_p["clock_stopped_for_a_write"] else "")
+                      + (" — the first two writes with the cell in the second frame of their stream" if plan_p["second_frame"] else ""))
+            (BUILD / f"expected_{name_p}.json").write_text(json.dumps(dict(
+                e22, stage=f"BRAM.{step_p}, run {run_p}: under bram_b, the memories holding {plan_p['content']} — {what_p}",
+                params=[f"{w:08x}" for w in pp],
+                pl_design={"sha256": built_h["bitstream"]["sha256"], "bytes": built_h["bitstream"]["bytes"], "file": "build/pl/bram_b.bit", "card_name": "bram_b.bit",
+                           "note": "the probe design bram_b (pl/bram_b), built here and loaded as an opaque file"},
+                list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_p["reads"])], acc=[f"{w:08x}" for w in plan_p["acc"]],
+                wblk=[f"{w:08x}" for w in plan_p["wblk"]], records=plan_p["records"], result_words=plan_p["result_words"],
+                console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_p["records"], plan_p["result_words"])]),
                 indent=1) + "\n")
         # S5.6 (docs/s5_plan.md, sections 21 and 22): thirty sets, stage 10 under the family s5b — six that write nothing, one a
         # member, and 24 of sixteen LUTs each; the three lists from host/s5_6_states.py. None has what hangs on what.

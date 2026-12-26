@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
 import packets  # noqa: E402
-from test_prober_s1b0 import CMD_BUF, CTRL, DLEN, DST, DST_BUF, FRAMES, INT_STS, MCTRL, PCAP, SLEN, SRC, STATUS, Run as Run2  # noqa: E402
+from test_prober_s1b0 import CMD_BUF, CTRL, DLEN, DST, DST_BUF, FRAMES, INT_STS, L2C, MCTRL, PCAP, SLEN, SRC, STATUS, Run as Run2  # noqa: E402
 
 HDR, REC, FARBLK, DATA = 64, 480, 68, 76
 LO, HI, REF, NONE = 0xB98, 0xB9A, 0xB99, 15
@@ -71,7 +71,7 @@ class Normal(unittest.TestCase):
     def test_the_only_registers_touched(self) -> None:
         r = Run()
         self.assertEqual({a for k, a, _ in r.accesses if k == "W"}, {INT_STS, SRC, DST, SLEN, DLEN})
-        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {CTRL, MCTRL, INT_STS, STATUS})
+        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {L2C, CTRL, MCTRL, INT_STS, STATUS})
         self.assertEqual({v for k, a, v in r.accesses if k == "W" and a == INT_STS}, {0x00F4F840})
 
     def test_an_operation_that_reads_nothing_sends_no_read_command(self) -> None:

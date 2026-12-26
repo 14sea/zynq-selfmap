@@ -270,6 +270,28 @@
  * proposed in section 49 and of nothing more: the board read such frames quiet in the code states as well, which
  * this does not give.
  *
+ * BRAM.15 (docs/bram_plan.md, sections 48 and 51).
+ * The barrier (hal_sync) is a door of its own. The twin counts the times it is passed and says the count at the end
+ * (SYNCS); and it holds the order: a transfer queued with a store to memory made since the last barrier, and a word
+ * of memory read after a transfer was queued with no barrier passed since, are each a VIOLATION.
+ * The control word of the L2 cache can be read: it reads zero, and with the fault `l2` it reads the cache on.
+ * The write block may be of the third form (720 words). More faults:
+ *   listlong@K listout@K             once a transfer has been made, word K of the list of reads (from 0) reads with a
+ *                                    count of four frames / with an address that is the highest there is: the list
+ *                                    changed after the prober held it to its form
+ *   blktwice                         once a transfer has been made, the first entry's second name reads what its first
+ *                                    does (a block of the third form)
+ *   parother parcor1                 once a transfer has been made, the run's word of what it may write reads without
+ *                                    the bit that lets a bit be sent other than it reads / the run's word for COR1 reads
+ *                                    with RBCRC_EN: the block of parameters changed after the prober held it
+ * SM_HGATE=<file>, under bram_b: what a write to a frame of that design's cells needs — made up after what the board
+ * showed on 2026-12-26 (section 47), with room for what it has not shown. A line for each gate, six numbers in
+ * decimal: the word and the bit of the gate; what the gate reads (whatever was sent there); what it must be sent as
+ * for a cell behind it to take the frame; and the first and the last position, 32 x word + bit, of the cells behind
+ * it. A cell behind several gates takes a frame where every one of them was sent as it must be; a cell behind none
+ * takes every frame, as without the file. Where a cell does not take it, it holds what it held and its place reads
+ * that. The file's gates are those of every frame written under that design.
+ *
  * SM_DIRTY=1 (review of 5936a8e): memory holds something when the prober starts, as on a board, where the result of
  * the run before lies where this run's will. Every word then holds a word of its own, and a result that takes in a
  * word neither the prober nor the engine wrote in this run is not written out: the twin says STALE and ends with 4.
@@ -506,6 +528,16 @@ static struct gplace h_place[MAX_HPLACES]; static unsigned n_hplaces;         /*
 static unsigned char h_deaf[MAX_HPLACES], h_shows[MAX_HPLACES];              /* the write side of bram_b, the fault wdeaf: as place_deaf and place_shows */
 static uint32_t h_check[FRAME_WORDS * 32]; static int h_checked;              /* SM_HCHECK: a number for each place of a frame */
 static uint32_t h_of[MAX_HCELLS]; static unsigned n_hcells;
+#define MAX_HGATES 64
+static struct { uint32_t word, bit, reads, takes, from, to; } h_gate[MAX_HGATES]; static unsigned n_hgates;   /* SM_HGATE */
+/* does the cell at this place of a frame take the frame as it was sent: every gate it lies behind was sent as it must be */
+static int h_takes(uint32_t word, uint32_t bit, const uint32_t *sent)
+{
+    unsigned g; uint32_t at = 32u * word + bit;
+    for (g = 0; g < n_hgates; g++)
+        if (at >= h_gate[g].from && at <= h_gate[g].to && ((sent[h_gate[g].word] >> h_gate[g].bit) & 1u) != h_gate[g].takes) return 0;
+    return 1;
+}
 static void h_frames_read(unsigned r);                                       /* below, with the registers */
 /* what the word at address i of half h holds in content k (pl/bram_b/design.json, "contents" and "arithmetic") */
 static uint32_t h_content(uint32_t k, uint32_t h, uint32_t i)
@@ -753,6 +785,7 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
         if (h_place[i].far == far && h_place[i].n == 1u) {
             uint32_t shows = (words[h_place[i].word] >> h_place[i].bit) & 1u, c = h_of[h_place[i].first];
             uint32_t *word = &h_mem[c >> 15][(c >> 5) & 1023u];
+            if (!h_takes(h_place[i].word, h_place[i].bit, words)) continue;   /* SM_HGATE: a gate of the cell was not sent as it must be: the cell is as it was */
             h_deaf[i] = (unsigned char)(deaf != 0);
             h_shows[i] = (unsigned char)shows;
             if (!deaf) *word = (*word & ~(1u << (c & 31u))) | (shows ^ h_place[i].inv) << (c & 31u);
@@ -768,6 +801,10 @@ static void frame_store(uint32_t far, const uint32_t *words, int deaf)
         f_far[n_frames++] = far;
     }
     memcpy(f_words[i], words, sizeof f_words[i]);
+    for (k = 0; design_h && k < n_hgates; k++) {         /* SM_HGATE: a gate reads what it reads, whatever was sent there */
+        f_words[i][h_gate[k].word] = (f_words[i][h_gate[k].word] & ~(1u << h_gate[k].bit)) | h_gate[k].reads << h_gate[k].bit;
+        turned[h_gate[k].word] &= ~(1u << h_gate[k].bit);
+    }
     for (k = 0; k < FRAME_WORDS; k++) f_turned[i][k] ^= turned[k];
 }
 /* SM_HCHECK: whether a read that takes in this frame, which has a place of bram_b, is followed by bit 5 */
@@ -998,6 +1035,11 @@ static void wait_over(void)
     polling = 0;
 }
 void hal_watch(const uint32_t *polls) { wait_over(); watch = polls; }
+
+/* The barrier: a door like the others, so it ends a wait. `stored`: memory was written since the last barrier;
+ * `unread`: a transfer was queued and no barrier has been passed since. */
+static unsigned n_sync; static int stored, unread;
+void hal_sync(void) { wait_over(); n_sync++; stored = 0; unread = 0; }
 
 /* s3a: a read of one of its eight registers */
 static uint32_t c_rd(uint32_t off)
@@ -1379,6 +1421,7 @@ uint32_t hal_rd(uint32_t a)
                          if (polling && watch) printf("WATCH %u %u\n", n_dma, *watch);
                          break;
     case DEVCFG_STATUS:  v = reg_status; break;
+    case L2C_CTRL:       v = fault_on("l2") ? L2C_ENABLE : 0u; break;
     case SLCR_LVL_SHFTR_EN:  v = slcr_word[0]; break;
     case SLCR_FPGA_RST_CTRL: v = slcr_word[1]; break;
     case SLCR_FPGA0_CLK:     v = slcr_word[2]; break;
@@ -1436,7 +1479,8 @@ void hal_wr(uint32_t a, uint32_t v)
     case DEVCFG_DMA_SRC:  dma_src = v; break;
     case DEVCFG_DMA_DST:  dma_dst = v; break;
     case DEVCFG_DMA_SLEN: dma_slen = v; break;
-    case DEVCFG_DMA_DLEN: dma_execute(v); polling = 1; break;
+    case DEVCFG_DMA_DLEN: if (stored) printf("VIOLATION a transfer queued with a store to memory that no barrier stands behind\n");
+                          dma_execute(v); polling = 1; unread = 1; break;
     case PL_BASE + PL_SCRATCH:  if (design_b) { b_site = v & 0x17Fu; break; }
                                 pl_scratch = fault_on("scratchstuck") ? v & ~0x00000080u : v; break;
     case PL_BASE + PL_RAM_ADDR: pl_ram_addr = v & (RAM_DEPTH - 1u); break;
@@ -1471,16 +1515,26 @@ void hal_wr(uint32_t a, uint32_t v)
 
 uint32_t hal_mem_rd(uint32_t a)
 {
+    uint32_t form = ddr[(WBLK_ADDR - DDR_BASE) / 4u];   /* the write block's mark: where its list of entries stands, and how long it is */
+    uint32_t entries = form == WBLK3_MAGIC_VALUE ? WB3_ENTRIES : WB_ENTRIES, n_entries = form == WBLK3_MAGIC_VALUE ? WB3_N_ENTRIES : WB_N_ENTRIES;
     wait_over();
+    if (unread) { printf("VIOLATION a word of memory read after a transfer with no barrier between\n"); unread = 0; }
     if (!(in(a, RESULT_ADDR, RESULT_MAX_WORDS) || in(a, PARAM_ADDR, PARAM_WORDS) || in(a, DST_BUF, DATA2_WORDS)
           || in(a, LIST_ADDR, LIST_MAX) || in(a, ACC_ADDR, 2u * ACC_MAX)
-          || (stage10 && (in(a, WBLK_ADDR, ddr[(WBLK_ADDR - DDR_BASE) / 4u] == WBLK2_MAGIC_VALUE ? WBLK2_WORDS : WBLK_WORDS) || in(a, WR_BUF, WSTREAM_WORDS)))))
+          || (stage10 && (in(a, WBLK_ADDR, form == WBLK3_MAGIC_VALUE ? WBLK3_WORDS : form == WBLK2_MAGIC_VALUE ? WBLK2_WORDS : WBLK_WORDS) || in(a, WR_BUF, WSTREAM_WORDS)))))
         { printf("VIOLATION memory read %08x\n", a); wild(); return 0; }
-    if (stage10 && n_dma && a == WBLK_ADDR + 4u * WB_ENTRIES && fault_on("blkfar")) return ddr[(a - DDR_BASE) / 4u] + 1u;
-    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (WB_ENTRIES + 1u) && fault_on("blkflip")) return 3u << 8 | 5u;
-    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (WB_ENTRIES + 1u) && fault_on("blkbit")) return 3u << 8 | 40u;
-    if (stage10 && n_dma && a == WBLK_ADDR + 4u * WB_N_ENTRIES && fault_on("blkn")) return 4096u;
-    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (WB_ENTRIES + 2u) && fault_on("blkname")) return (FRAME_WORDS + 3u) << 8 | 16u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * entries && fault_on("blkfar")) return ddr[(a - DDR_BASE) / 4u] + 1u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (entries + 1u) && fault_on("blkflip")) return 3u << 8 | 5u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (entries + 1u) && fault_on("blkbit")) return 3u << 8 | 40u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * n_entries && fault_on("blkn")) return 4096u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (entries + 2u) && fault_on("blkname")) return (FRAME_WORDS + 3u) << 8 | 16u;
+    if (stage10 && n_dma && a == WBLK_ADDR + 4u * (entries + 3u) && fault_on("blktwice")) return ddr[(WBLK_ADDR - DDR_BASE) / 4u + entries + 2u];
+    if (stage10 && n_dma && a == PARAM_ADDR + 4u * P_PL_WRITE && fault_on("parother")) return ddr[(a - DDR_BASE) / 4u] & ~PL_WRITE_OTHER;
+    if (stage10 && n_dma && a == PARAM_ADDR + 4u * P_COR1 && fault_on("parcor1")) return ddr[(a - DDR_BASE) / 4u] | COR1_RBCRC_EN;
+    if (n_dma && in(a, LIST_ADDR, LIST_MAX)) {                                /* the list of reads changed after it was held to its form */
+        if (fault_at("listlong", (a - LIST_ADDR) / 4u)) return (ddr[(a - DDR_BASE) / 4u] & 0x0FFFFFFFu) | 4u << 28;
+        if (fault_at("listout", (a - LIST_ADDR) / 4u))  return ddr[(a - DDR_BASE) / 4u] | 0x0FFFFFFFu;
+    }
     if (stage10 && n_dma && in(a, ACC_ADDR, 2u * ACC_MAX)) {                  /* S4: the list of accesses changed after it was held to its form */
         unsigned e = (a - ACC_ADDR) / 8u; int second = (a - ACC_ADDR) / 4u & 1u;
         if (fault_at("accmark", e))   return second ? MARK_WRITE : A_MARK;
@@ -1500,6 +1554,7 @@ void hal_mem_wr(uint32_t a, uint32_t v)
     if (stage10 && in(a, WR_BUF, WSTREAM_WORDS) && fault_at("wbuf", (a - WR_BUF) / 4u)) v ^= 0x00000100u;   /* S4: the buffer does not hold what was written to it */
     ddr[(a - DDR_BASE) / 4u] = v;
     wrote[(a - DDR_BASE) / 4u] = 1;
+    stored = 1;
     if (stage10 && a == WR_BUF + 4u * (WSTREAM_WORDS - 1u) && fault_at("wgone", ++n_built)) reg_sts = 0u;   /* S4: the buffer of a write is built, and the status is gone */
 }
 
@@ -1605,7 +1660,7 @@ int main(int argc, char **argv)
         if (load_words(argv[3], &ddr[(PARAM_ADDR - DDR_BASE) / 4u], PARAM_WORDS) < 0) return 2;
         if (getenv("SM_LIST") && load_words(getenv("SM_LIST"), &ddr[(LIST_ADDR - DDR_BASE) / 4u], LIST_MAX + 8u) < 0) return 2;
         if (getenv("SM_ACC") && load_words(getenv("SM_ACC"), &ddr[(ACC_ADDR - DDR_BASE) / 4u], 2u * ACC_MAX + 8u) < 0) return 2;
-        if (getenv("SM_WBLK") && load_words(getenv("SM_WBLK"), &ddr[(WBLK_ADDR - DDR_BASE) / 4u], WBLK2_WORDS + 8u) < 0) return 2;
+        if (getenv("SM_WBLK") && load_words(getenv("SM_WBLK"), &ddr[(WBLK_ADDR - DDR_BASE) / 4u], WBLK3_WORDS + 8u) < 0) return 2;
         stage10 = ddr[(PARAM_ADDR - DDR_BASE) / 4u + P_MAGIC] == PARAM_MAGIC && ddr[(PARAM_ADDR - DDR_BASE) / 4u + P_STAGE] == 10u;
         shifts_allowed = getenv("SM_SHIFTS") && !strcmp(getenv("SM_SHIFTS"), "allowed");
         if (getenv("SM_SRLW")) {                        /* S4.4c: what a write to a place of a shift register does; a word that is none of these is refused */
@@ -1831,6 +1886,19 @@ int main(int argc, char **argv)
             fclose(m);
             qsort(h_place, n_hplaces, sizeof h_place[0], g_by_far);
         }
+        if (design_h && getenv("SM_HGATE")) {
+            FILE *m = fopen(getenv("SM_HGATE"), "r"); unsigned long v[6];
+            if (!m) return 2;
+            for (;;) {
+                int r = fscanf(m, "%lu %lu %lu %lu %lu %lu", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
+                if (r == EOF) break;                     /* the end of the file, with no gate begun */
+                if (r != 6 || n_hgates >= MAX_HGATES) { fclose(m); return 2; }
+                if (v[0] >= FRAME_WORDS || v[1] >= 32u || v[2] > 1u || v[3] > 1u || v[4] > v[5] || v[5] >= 32u * FRAME_WORDS) { fclose(m); return 2; }
+                h_gate[n_hgates].word = (uint32_t)v[0]; h_gate[n_hgates].bit = (uint32_t)v[1]; h_gate[n_hgates].reads = (uint32_t)v[2];
+                h_gate[n_hgates].takes = (uint32_t)v[3]; h_gate[n_hgates].from = (uint32_t)v[4]; h_gate[n_hgates].to = (uint32_t)v[5]; n_hgates++;
+            }
+            fclose(m);
+        }
         if (design_h && getenv("SM_HCHECK")) {
             FILE *m = fopen(getenv("SM_HCHECK"), "r"); unsigned long c; unsigned k;
             if (!m) return 2;
@@ -1865,6 +1933,7 @@ int main(int argc, char **argv)
         }
         rc = sm_run();
         uart[uart_n] = 0;
+        printf("SYNCS %u\n", n_sync);
         printf("UART");
         for (i = 0; i < uart_n; i++) printf(" %02x", (unsigned char)uart[i]);
         printf("\nRC %lx\n", rc);

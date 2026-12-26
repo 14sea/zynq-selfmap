@@ -802,8 +802,10 @@ class OnTheTwin(unittest.TestCase):
         v = judged(UP, 0, p, r, kn=known(0, cor1_in_s4_0="0xf0000001"))
         self.assertTrue(has(v, "the COR1 word the run was given is f0000000; S4.0 read 0xf0000001"))
         self.assertTrue(has(v, "COR1 reads 0xf0000000; S4.0 read 0xf0000001"))
-        p2, r2 = twin(UP, 0, creg="cor1:f0000100", w23=0xF0000100)
+        p2, r2 = twin(UP, 0, creg="cor1:f0000100", w23=0xF0000100)     # since BRAM.15 the image refuses a word for COR1 with RBCRC_EN: nothing is written
         v = judged(UP, 0, p2, r2, kn=known(0, cor1_in_s4_0="0xf0000100"))
+        self.assertEqual((r2.status, r2.written, v["verdict"]), (0x500, [], "FAIL"))
+        v = judged(UP, 0, p, r, kn=known(0, cor1_in_s4_0="0xf0000100"))   # the step's own statement, of a run that was made
         self.assertTrue(has(v, "COR1 as S4.0 read it has RBCRC_EN set: no run that writes is made under it"))
         for missing, said in (("registers_under_s2a", "what IDCODE, CTL0, STAT and COR0 read under this design in S3.0 was not given"),
                               ("cor1_in_s4_0", "what COR1 read in S4.0 was not given"),

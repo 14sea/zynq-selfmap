@@ -926,10 +926,14 @@ class WhatTheJudgeIsGiven(unittest.TestCase):
 
     def test_no_run_that_writes_under_a_cor1_with_readback_crc_enabled(self):
         p, r = twin(st.LOADED, creg="cor1:f0000100", w23=0xF0000100)
-        self.assertEqual(r.status, 1, "the prober knows no bit of COR1: it holds the word it was given")
+        self.assertEqual((r.status, r.written), (0x500, []), "since BRAM.15 the prober refuses a run that may write and is given such a word for COR1 (docs/bram_plan.md, "
+                         "section 51.6); until then it knew no bit of COR1 and held the word it was given")
         v = judged(st.LOADED, p, r, known(st.LOADED, cor1_in_s4_0="0xf0000100"))
+        self.assertEqual((v["verdict"], v["problems"]), ("FAIL", ["the run stopped: bad parameters"]))
+        p0, r0, _ = clean(st.LOADED)                      # and a run that was made, where S4.0 is said to have read such a word: the judge's own word for it stands
+        v = judged(st.LOADED, p0, r0, known(st.LOADED, cor1_in_s4_0="0xf0000100"))
         self.assertEqual(v["verdict"], "FAIL")
-        self.assertTrue(has(v, "COR1 as S4.0 read it has RBCRC_EN set: no run of S4.1 is made under it"))
+        self.assertTrue(has(v, "COR1 as S4.0 read it has RBCRC_EN set: no run of S4.1 is made under it"), v["problems"][:4])
 
     def test_a_run_with_another_list_of_reads(self):
         p = plan(st.LOADED)

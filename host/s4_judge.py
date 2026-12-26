@@ -59,6 +59,7 @@ import s2_2_shares  # noqa: E402
 import s2_3_states as st9  # noqa: E402
 import s4_1_states as st  # noqa: E402
 import s4_block2  # noqa: E402
+import s4_block3  # noqa: E402
 from s1a_judge import CLEANUP, CTRL_MASK, ERR_MASK, KIND, MCTRL_LPBK, PCFG_DONE, SCTLR_C, SENTINEL, _command_outcome, return_code  # noqa: E402
 from s1b0_judge import DATA, DATA_WORDS, FARBLK, FRAME, MAX_READ_FRAMES, NO_OP, NONE, NOOP, POLLING, REC, describe, frames_stream, read_words  # noqa: E402
 from s2_judge import COR0_FIELDS, CTL0_BITS, GATE_STATUS, PL_BASE, PL_SPAN, PLB_MAGIC, SEU_EN, SLCR_NAMES  # noqa: E402
@@ -87,6 +88,7 @@ WRITE_CODES = {C_W_UNSTABLE: "reading B was not reading A: nothing was sent", C_
 C_W_MARK = 0x45                                        # in the header's status only: no record carries it
 MARK_STOP = "a write mark was met that the check at the start had not let through: the lists changed during the run; nothing was read for it, built or sent"
 GATES = {1: "IDCODE", 2: "CTL0", 3: "COR1"}
+COR1_RBCRC_EN = 0x100
 # configuration options register 1, as UG470's table 5-33 names its fields: (name, lowest bit, width). Reported;
 # RBCRC_EN is the finding of S4.0 (docs/s4_plan.md, section 5): whether the device reads itself back in the background.
 COR1_FIELDS = (("PERSIST_DEASSERT_AT_DESYNC", 17, 1), ("RBCRC_ACTION", 15, 2), ("RBCRC_NO_PIN", 9, 1), ("RBCRC_EN", 8, 1),
@@ -126,6 +128,10 @@ def console_line(status: int, records: int, anomalies: int, hdr: int) -> str:
 
 
 def params_valid(par: list[int]) -> bool:
+    if par[P_COR1] & COR1_RBCRC_EN:                       # BRAM.15 (docs/bram_plan.md, section 51.6): the image refuses a word for COR1 with RBCRC_EN
+        return False
+    if par[19] & s4_block3.PL_WRITE_OTHER and par[P_WRITES]:
+        par = par[:19] + [par[19] & ~s4_block3.PL_WRITE_OTHER] + par[20:]   # BRAM.15 (section 51.2): in a run that writes, the bit that lets a bit be sent other than it reads; it is no register's
     lo, hi, ref, limit, n_list = par[3], par[4], par[5], par[9], par[16]
     if (par[0], par[1], par[2]) != (0x31504D53, 1, STAGE) or lo > hi or not lo <= ref <= hi or log_room(par) == 0:
         return False
@@ -145,6 +151,17 @@ def block_of(words: list[int], par: list[int]) -> tuple[dict | None, str | None]
     cannot be). A run with no write has no block, and none is looked at: its words must be none."""
     if par[P_WRITES] == 0:
         return ({"fars": [], "places": [], "entries": []}, None) if not words else (None, "a run with no write was planned with a write block")
+    if len(words) >= s4_block3.WB_ENTRIES and words[0] == s4_block3.WBLK3_MAGIC:   # the third form (BRAM.15): read where it is made
+        block, why = s4_block3.read(words)
+        if block is not None:
+            for far in block["fars"]:
+                if not par[3] <= far < par[4]:
+                    return None, f"the write block names {far:#010x}: it or the address after it lies outside the envelope"
+            if block["other"] and not par[19] & s4_block3.PL_WRITE_OTHER:
+                return None, "the write block has a place whose bits are sent other than they read, and the run's word of what it may write does not allow that"
+        return block, why
+    if par[19] & s4_block3.PL_WRITE_OTHER:
+        return None, "the run's word of what it may write allows a bit sent other than it reads, and the write block is not of the third form"
     if len(words) >= st.WB_ENTRIES and words[0] == s4_block2.WBLK2_MAGIC:     # the second form: read where it is made
         block, why = s4_block2.read(words)
         if block is not None:
@@ -353,11 +370,17 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
                           "writes": [{"address": f"{f:#010x}", "flip": None if flip == st.FLIP_NONE else {"word": flip >> 8, "bit": flip & 0xFF}}
                                      for f, flip in block["entries"]]}
     second_form = block.get("form") == 2                  # a block of the first form is none of this, and nothing more is set down of it
+    third_form = block.get("form") == 3                   # BRAM.15: the second form with more places and a third kind of them
+    second_form = second_form or third_form               # what is said of names below is so of both
     if second_form:
         out["write_block"].update(form=2, places_that_may_be_named=len(block["named"]),
                                   words="counted over the two frames of a stream: 0 to 100 the frame written, 101 to 201 the frame after it")
         for entry, names in zip(out["write_block"]["writes"], block["names"]):
             entry["names"] = [{"word": name >> 8, "bit": name & 0xFF} for name in names]
+    if third_form:
+        out["write_block"].update(form=3, places_whose_bits_are_sent_other_than_read=len(block["other"]))
+        for entry, names in zip(out["write_block"]["writes"], block["sent_other"]):
+            entry["sent_other_than_read"] = [{"word": name >> 8, "bit": name & 0xFF} for name in names]
 
     # ---- the gates
     ctrl, mctrl, sts0, sctlr, sts1 = words[8], words[9], words[10], words[12], words[16]
@@ -692,6 +715,10 @@ def judge(words: list[int], known: dict | None, planned: list[int], rest=None) -
                         bad(f"record {wr['i']}: A WRITE WAS SENT, OR A STREAM BUILT, ALTHOUGH A GATE DID NOT HOLD")
                     implied = (0xB00 | C_W_GATE, 1, i - 1); break
                 want = stream_of(regs_before[REG_IDCODE] & ID_MASK, far, b["frames"], flip)
+                if third_form:                            # the bits the entry names in places of the third kind go out as the other value than reading B has
+                    want = want[:WS_DATA] + s4_block3.with_other(want[WS_DATA:WS_DATA + WS_FRAMES * FRAME], block["sent_other"][item[1]]) + want[WS_DATA + WS_FRAMES * FRAME:]
+                    w["sent_other_than_read"] = [{"frame": "the one written" if name >> 8 < FRAME else "the one after it", "word": (name >> 8) % FRAME, "bit": name & 0xFF}
+                                                 for name in block["sent_other"][item[1]]]
                 wrong = [k for k in range(WS_WORDS) if wr["stream"][k] != want[k]]
                 policy = packets.write_problems(wr["stream"], set(block["fars"]), par[P_IDCODE])
                 w["stream_is_the_plan_s"] = not wrong and not policy

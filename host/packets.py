@@ -70,10 +70,13 @@ def readonly_problems(words: list[int], far_lo: int, far_hi: int, max_read: int)
     rcfg = far = False
     far_value = 0
     pending_read = False
+    over = False                                     # a DESYNC was seen: the session is over (BRAM.15; docs/bram_plan.md, section 51.7)
     for p in decode(words):
         k = p["kind"]
         if k == "error":
             problems.append(f"word {p['at']}: {p['why']}"); break
+        if over and not (k == "type1" and p["op"] == "nop" and p["reg"] == 0 and p["count"] == 0):
+            problems.append(f"word {p['at']}: after DESYNC, a word that is not the plain NOOP"); break
         if k in ("dummy", "sync"):
             continue
         op, reg, count = p["op"], p["reg_name"], p["count"]
@@ -93,6 +96,8 @@ def readonly_problems(words: list[int], far_lo: int, far_hi: int, max_read: int)
                     rcfg = True
                 elif name != "DESYNC":
                     problems.append(f"{where}: CMD = {name}")
+                if name == "DESYNC":
+                    over = True
             elif reg == "FAR":
                 value = p["payload"][0]
                 if not far_lo <= value <= far_hi:

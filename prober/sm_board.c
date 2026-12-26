@@ -13,6 +13,7 @@ uint32_t hal_mem_rd(uint32_t addr)              { return *(volatile uint32_t *)(
 void     hal_mem_wr(uint32_t addr, uint32_t value) { *(volatile uint32_t *)(uintptr_t)addr = value; }
 
 void     hal_watch(const uint32_t *polls)       { (void)polls; }
+void     hal_sync(void)                         { __asm__ volatile("dsb sy"); }
 
 uint32_t hal_cpu(int which)
 {

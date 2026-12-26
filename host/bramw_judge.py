@@ -177,6 +177,12 @@ def step(c: dict, s: int, index: int) -> dict:
             plan = st.plan_of(s, index, known, known["census"], known["table"])
         except (ValueError, KeyError, TypeError, IndexError, AttributeError, StopIteration) as e:
             bad(f"the plan of the step cannot be made from what was given: {type(e).__name__}: {e}")
+    if plan is not None and "replan" in c:                # BRAM.15: a step that makes these runs again holds its run to its own plan of them (host/bramp_judge.py)
+        try:
+            plan = c["replan"](plan)
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError, StopIteration) as e:
+            plan = None
+            bad(f"the plan of the step cannot be made again with the place of each memory: {type(e).__name__}: {e}")
     base = known.get("as_stored")
     if not isinstance(base, dict) or not base.get("frames") or base.get("content") != st.CONTENT[s]:
         base = None

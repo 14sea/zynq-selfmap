@@ -23,6 +23,7 @@ FRAMES = {int(k, 16): [int(w, 16) for w in v["words"]] for k, v in KNOWN.items()
 CTRL, INT_STS, STATUS, SRC, DST, SLEN, DLEN, MCTRL = (0xF8007000, 0xF800700C, 0xF8007014, 0xF8007018, 0xF800701C,
                                                       0xF8007020, 0xF8007024, 0xF8007080)
 CMD_BUF, DST_BUF, PCAP = 0x10200000, 0x10300000, 0xFFFFFFFF
+L2C = 0xF8F02100                                      # the control word of the L2 cache: a gate of every stage since BRAM.15, read first and never written
 HDR, REC, STREAM_AT, DATA_AT = 64, 266, 16, 16 + 43 + 5
 LO, HI, REF = 0xB98, 0xB9A, 0xB99
 DEFAULT = {"magic": 0x31504D53, "version": 1, "stage": 1, "lo": LO, "hi": HI, "ref": REF, "fars": [0xB98, 0xB99, 0xB9A],
@@ -97,7 +98,7 @@ class Normal(unittest.TestCase):
     def test_the_only_registers_touched(self) -> None:
         r = self.run_
         self.assertEqual({a for k, a, _ in r.accesses if k == "W"}, {INT_STS, SRC, DST, SLEN, DLEN})
-        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {CTRL, MCTRL, INT_STS, STATUS})
+        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {L2C, CTRL, MCTRL, INT_STS, STATUS})
         self.assertEqual({v for k, a, v in r.accesses if k == "W" and a == INT_STS}, {0x00F4F840})
         self.assertFalse([v for k, a, v in r.accesses if k == "W" and a == INT_STS and v & 0x4], "PCFG_DONE was written")
 

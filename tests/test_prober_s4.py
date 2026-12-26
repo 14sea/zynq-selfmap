@@ -28,12 +28,15 @@ from test_prober_s1b0 import FRAMES, TWIN  # noqa: E402
 from test_prober_s2_2 import HI, ID_WORD, LO, PL, REF, SLCR_WORDS, successors  # noqa: E402
 from test_prober_s2_3 import COLUMN, COLUMN_READS, DESIGN, once, ram_map  # noqa: E402
 
-# The image, pinned here and nowhere else by its hash. Since round 2 of S4.4e (docs/s4_plan.md, section 69) it is
-# the second image of S4: the write block may be of a second form. The first, which ran S4.0 to round 1 of S4.4e, is
-# kept with every stored run of those steps, and what it was is held where they are (tests/test_board_evidence.py).
-IMAGE_SHA256 = "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3"
-IMAGE_BYTES = 23940
+# The image, pinned here and nowhere else by its hash. Since BRAM.15 (docs/bram_plan.md, section 51) it is the image
+# after S4's two: the write block may be of a third form, a barrier stands before and after every transfer, and every
+# stage has the gates of the L2 cache and of SEU_EN. The two of S4 are kept with every stored run made with them, and
+# what they were is held where those are (tests/test_board_evidence.py): the first ran S4.0 to round 1 of S4.4e, the
+# second every step from round 2 of S4.4e to BRAM.13.
+IMAGE_SHA256 = "a895b78a39b2e123e30bfdcc93d274bf8083f897f30f7eccacd4eb7fe6550fd1"
+IMAGE_BYTES = 25380
 IMAGE_OF_S4_0 = ("413c28e303dc13cd244204e31dc4683b87db008c2250937009d831d521146189", 23392)
+IMAGE_OF_S4_4E = ("0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3", 23940)
 BUILD = ROOT / "build" / "prober"
 REC, FARBLK, DATA, FRAME, FIXED = 480, 68, 76, 101, 16
 NONE = 15                                              # a read that reads no frame
@@ -205,7 +208,7 @@ class Run:
 
 
 class TheImage(unittest.TestCase):
-    def test_the_image_is_the_one_of_s4(self):
+    def test_the_image_is_the_one_of_bram_15(self):
         subprocess.run(["make", "-s", "-C", str(ROOT / "prober"), "all"], check=True)
         image = (BUILD / "prober.bin").read_bytes()
         import hashlib

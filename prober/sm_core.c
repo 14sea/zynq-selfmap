@@ -85,7 +85,7 @@ static uint32_t whole_frames(uint32_t words)
 uint32_t sm_guard(const uint32_t *w, uint32_t n, uint32_t far_lo, uint32_t far_hi, uint32_t max_read)
 {
     uint32_t i = 0, x, v, far_value = 0u;
-    int rcfg = 0, far = 0, hdr = 0;
+    int rcfg = 0, far = 0, hdr = 0, over = 0;
 
     if (n == 0u)
         return REFUSE(0u, 1u);
@@ -98,6 +98,8 @@ uint32_t sm_guard(const uint32_t *w, uint32_t n, uint32_t far_lo, uint32_t far_h
     }
     while (i < n) {
         x = w[i];
+        if (over && x != W_NOOP)                        /* after a DESYNC the session is over: NOOP words and no other */
+            return REFUSE(i, 12u);
         if (hdr) {                                      /* the word after the zero-count FDRO header */
             v = x & 0x07FFFFFFu;
             if ((x & 0xF8000000u) != W_T2_READ || v == 0u || v > max_read || !rcfg || !far)
@@ -120,7 +122,9 @@ uint32_t sm_guard(const uint32_t *w, uint32_t n, uint32_t far_lo, uint32_t far_h
             v = w[i + 1u];
             if (v == CMD_RCFG)
                 rcfg = 1;
-            else if (v != CMD_DESYNC)
+            else if (v == CMD_DESYNC)
+                over = 1;
+            else
                 return REFUSE(i + 1u, 5u);
             i += 2u;
         } else if (x == W_WR_FAR_1) {
@@ -298,8 +302,10 @@ static uint32_t dma_quiet(uint32_t mode, uint32_t src, uint32_t dst, uint32_t sl
     return (v & STS_ERR_MASK) ? C_DEVERR : !(v & STS_PCFG_DONE) ? C_DONE_DROPPED : (v & STS_D_P_DONE) ? C_OK : C_TIMEOUT;
 }
 
-static uint32_t dma(uint32_t src, uint32_t dst, uint32_t slen, uint32_t dlen, uint32_t poll_limit,
-                    uint32_t *sts, uint32_t *polls)
+/* (Since BRAM.15 this is the transfer between the two barriers of dma() below, and what it does is what dma() did.
+ * Not inlined: the slot its loop loads the limit from, and hands to the quiet wait, is its own argument's, as it was.) */
+static __attribute__((noinline)) uint32_t dma_between(uint32_t src, uint32_t dst, uint32_t slen, uint32_t dlen, uint32_t poll_limit,
+                                                      uint32_t *sts, uint32_t *polls)
 {
     uint32_t s, n;
 
@@ -333,6 +339,28 @@ static uint32_t dma(uint32_t src, uint32_t dst, uint32_t slen, uint32_t dlen, ui
             return C_TIMEOUT;
     }
 }
+
+/* One DMA command between two barriers (docs/bram_plan.md, section 51.3). The device reads the stream from memory
+ * and writes what it delivers to memory, on its own. The first barrier stands after the last store to the buffers —
+ * every caller has made them before it comes here — and before anything of the command is written: what the device
+ * will read has reached memory. The second stands after the wait has ended, whichever way, and before the caller
+ * looks at a word of what was delivered. Neither lies inside the wait, which is as it was. */
+static uint32_t dma(uint32_t src, uint32_t dst, uint32_t slen, uint32_t dlen, uint32_t poll_limit,
+                    uint32_t *sts, uint32_t *polls)
+{
+    uint32_t code;
+
+    hal_sync();
+    code = dma_between(src, dst, slen, dlen, poll_limit, sts, polls);
+    hal_sync();
+    return code;
+}
+
+/* ------------------------------------------------------------------ the gates every stage has
+ * The L2 cache's control word, read before anything of the configuration port is looked at; and SEU_EN, in the word
+ * of devcfg.CTRL the stage has just read. Each returns the status the run ends with, or 0. */
+static uint32_t gate_l2(void)        { return (hal_rd(L2C_CTRL) & L2C_ENABLE) ? S_GATE_L2 : 0u; }
+static uint32_t gate_seu(uint32_t c) { return (c & CTRL_SEU_EN) ? S_GATE_SEU : 0u; }
 
 /* ------------------------------------------------------------------ one frame read into record `rec`
  * Returns the record code. The record holds the streams as sent and the raw 202 words. */
@@ -475,6 +503,10 @@ static uint32_t read_op(uint32_t rec, uint32_t far, uint32_t n, uint32_t kind, u
 {
     uint32_t stream[STREAM_WORDS], farrd[FARRD_WORDS], clean[CLEANUP_WORDS];
     uint32_t words = (n == N_NONE) ? 0u : FRAME_WORDS * (n + 1u), i, code, g, sts = 0u, polls = 0u, survivors = 0u, w, value;
+    /* What the guard lets a read be at most. Stages 8 to 10 read by a list that lies in memory: there the bound is
+     * what a record holds, and not a number made from the word that asks (docs/bram_plan.md, section 51.5). The
+     * stages before them, and a read of no frame, have the bound they always had. */
+    uint32_t most = (words != 0u && par(P_STAGE) >= 8u && par(P_STAGE) <= 10u) ? DATA2_WORDS : words;
 
     for (i = 0; i < REC2_WORDS; i++)
         r2_wr(rec, i, 0u);
@@ -490,11 +522,11 @@ static uint32_t read_op(uint32_t rec, uint32_t far, uint32_t n, uint32_t kind, u
     sm_frames_stream(far, n, stream);
     sm_reg_read_stream(reg_of(op), farrd);
     sm_cleanup_stream(clean);
-    g = sm_guard(stream, STREAM_WORDS, far_lo, far_hi, words);
+    g = sm_guard(stream, STREAM_WORDS, far_lo, far_hi, most);
     if (g == 0u)
-        g = sm_guard(farrd, FARRD_WORDS, far_lo, far_hi, words);
+        g = sm_guard(farrd, FARRD_WORDS, far_lo, far_hi, most);
     if (g == 0u)
-        g = sm_guard(clean, CLEANUP_WORDS, far_lo, far_hi, words);
+        g = sm_guard(clean, CLEANUP_WORDS, far_lo, far_hi, most);
     r2_wr(rec, R_GUARD, g);
     for (i = 0; i < STREAM_WORDS; i++)
         r2_wr(rec, R_STREAM + i, stream[i]);
@@ -849,10 +881,12 @@ static uint32_t run_s2(void)
             return finish2(S_BAD_PARAMS, 0u, 0u, 0xFFFFFFFFu);
     }
 
+    if (gate_l2())
+        return finish2(S_GATE_L2, 0u, 0u, 0xFFFFFFFFu);
     v = hal_rd(DEVCFG_CTRL);   res_wr(H_CTRL, v);
     if ((v & CTRL_PCAP_MASK) != CTRL_PCAP_MASK)
         return finish2(S_GATE_CTRL, 0u, 0u, 0xFFFFFFFFu);
-    if (regs && (v & CTRL_SEU_EN))                      /* with it set, a status bit these stages may raise locks the PS */
+    if (gate_seu(v))                                    /* with it set, a status bit a read may raise locks the PS */
         return finish2(S_GATE_SEU, 0u, 0u, 0xFFFFFFFFu);
     v = hal_rd(DEVCFG_MCTRL);  res_wr(H_MCTRL, v);
     if (v & MCTRL_PCAP_LPBK)
@@ -985,6 +1019,14 @@ static uint32_t s8_read(uint32_t rec, uint32_t far, uint32_t n, uint32_t kind, u
     return code;
 }
 
+/* A word of the list of reads, held to the run's bounds: a number of frames a record holds, the address in the
+ * envelope and the last frame read still in it. At the start, for every word; and again for each word when its read
+ * is to be made — the list lies in memory, and the check at the start is not that moment. Returns 1 if it cannot be. */
+static uint32_t list_word_bad(uint32_t w, uint32_t lo, uint32_t hi)
+{
+    return LIST_N(w) == 0u || LIST_N(w) > MAX_READ_FRAMES || LIST_FAR(w) < lo || LIST_FAR(w) > hi || LIST_N(w) - 1u > hi - LIST_FAR(w);
+}
+
 static uint32_t s8_end(uint32_t code, uint32_t rec)     /* a read that was not clean: the status the run ends with */
 {
     return finish2(IS_INTERFACE(code) ? (S_STOP_INTERFACE | code) : S_STOP_BUDGET, rec, 1u, rec - 1u);
@@ -1024,15 +1066,17 @@ static uint32_t run_s8(void)
             x = 1u;
     for (k = 0; !x && k < n_list; k++) {
         w = hal_mem_rd(LIST_ADDR + 4u * k);
-        if (LIST_N(w) == 0u || LIST_N(w) > MAX_READ_FRAMES || LIST_FAR(w) < lo || LIST_FAR(w) > hi || LIST_N(w) - 1u > hi - LIST_FAR(w))
+        if (list_word_bad(w, lo, hi))
             x = 1u;
     }
     if (x)
         return finish2(S_BAD_PARAMS, 0u, 0u, 0xFFFFFFFFu);
 
     /* gates, each read live; the first that fails ends the run with nothing sent and nothing in the PL touched */
+    if (gate_l2())
+        return finish2(S_GATE_L2, 0u, 0u, 0xFFFFFFFFu);
     g = hal_rd(DEVCFG_CTRL);    res_wr(H_CTRL, g);
-    x = (g & CTRL_PCAP_MASK) != CTRL_PCAP_MASK ? S_GATE_CTRL : (g & CTRL_SEU_EN) ? S_GATE_SEU : 0u;
+    x = (g & CTRL_PCAP_MASK) != CTRL_PCAP_MASK ? S_GATE_CTRL : gate_seu(g);
     g = hal_rd(DEVCFG_MCTRL);   res_wr(H_MCTRL, g);
     if (!x && (g & MCTRL_PCAP_LPBK))
         x = S_GATE_LPBK;
@@ -1084,6 +1128,8 @@ static uint32_t run_s8(void)
 
         for (k = 0; k < n_list; k++) {
             w = hal_mem_rd(LIST_ADDR + 4u * k);
+            if (list_word_bad(w, lo, hi))               /* not what the start held it to: no stream is built for it */
+                return finish2(S_STOP_LIST, rec, 1u, 0xFFFFFFFFu);
             code = s8_read(rec, LIST_FAR(w), LIST_N(w), KIND_TARGET, s, k, lo, hi, limit, 1u);
             rec++;
             if (code != C_OK)
@@ -1132,10 +1178,19 @@ static uint32_t acc_word(uint32_t entry, uint32_t which) { return hal_mem_rd(ACC
  * docs/s4_plan.md, sections 3 to 7 and 14; the block's second form, sections 63, 68 and 69. */
 static uint32_t wb(uint32_t i) { return hal_mem_rd(WBLK_ADDR + 4u * i); }
 
-/* The block's form (sm.h): the second has its own mark, and everything that is not of it is taken as the first. Word
- * `which` of entry k of the write list: an entry has two words in the first form and five in the second. */
-static uint32_t wb_two(void) { return wb(WB_MAGIC) == WBLK2_MAGIC_VALUE; }
-static uint32_t wb_entry(uint32_t k, uint32_t which) { return wb(WB_ENTRIES + (wb_two() ? WB2_ENTRY_WORDS : 2u) * k + which); }
+/* The block's form (sm.h): the second and the third have each its own mark, and everything that is of neither is
+ * taken as the first. The third is the second with more places and a third kind of them: what is said here of the
+ * second form (wb_two) is so of both, and wb_three says what is of the third alone. Word `which` of entry k of the
+ * write list: an entry has two words in the first form and five in the others; in the third the list stands further
+ * on, behind its twenty-four places. */
+static uint32_t wb_three(void) { return wb(WB_MAGIC) == WBLK3_MAGIC_VALUE; }
+static uint32_t wb_two(void) { return wb(WB_MAGIC) == WBLK2_MAGIC_VALUE || wb_three(); }
+static uint32_t wb_max_places(void) { return wb_three() ? MAX_PLACES_W3 : MAX_PLACES_W; }
+static uint32_t wb_n_entries(void) { return wb(wb_three() ? WB3_N_ENTRIES : WB_N_ENTRIES); }
+static uint32_t wb_entry(uint32_t k, uint32_t which)
+{
+    return wb((wb_three() ? WB3_ENTRIES : WB_ENTRIES) + (wb_two() ? WB2_ENTRY_WORDS : 2u) * k + which);
+}
 
 /* is the address one the run may write: on the block's list, which has at most MAX_WRITE_FARS */
 static uint32_t w_listed(uint32_t far)
@@ -1158,47 +1213,84 @@ static uint32_t w_flip_ok(uint32_t far, uint32_t flip)
         return 1u;
     if (word >= (wb_two() ? WS_DATA_WORDS : FRAME_WORDS) || bit >= 32u)
         return 0u;
-    for (k = 0; k < n && k < MAX_PLACES_W; k++)
+    for (k = 0; k < n && k < wb_max_places(); k++)
         if (wb(WB_PLACES + 3u * k) == far && wb(WB_PLACES + 3u * k + 1u) == word && ((wb(WB_PLACES + 3u * k + 2u) >> bit) & 1u))
             return 1u;
     return 0u;
 }
 
-/* may this bit of the two frames be named at this address — set down at reading C and not held: never in a block of
- * the first form; in the second only where a place of the kind WP_NAMED names the address, the word, and the bit in
- * its mask. NAME_NONE is no bit, and is not allowed here: who asks takes it out first. */
-static uint32_t w_name_ok(uint32_t far, uint32_t name)
+/* May this bit of the two frames be named at this address, and as what: 0 if it may not; WP_NAMED where a place of
+ * that kind names the address, the word, and the bit in its mask — the bit is sent as reading B has it; WP_OTHER
+ * where a place of that kind does, which only a block of the third form has — the bit is sent as the other value. In
+ * either case the bit is set down at reading C and not held. Never in a block of the first form; and not where places
+ * of both kinds list the bit: it is sent one way or the other, and the block does not say which. NAME_NONE is no
+ * bit, and is not allowed here: who asks takes it out first. */
+static uint32_t w_name_kind(uint32_t far, uint32_t name)
 {
-    uint32_t k, n = wb(WB_N_PLACES), word = name >> 8, bit = name & 0xFFu;
+    uint32_t k, n = wb(WB_N_PLACES), word = name >> 8, bit = name & 0xFFu, kinds = 0u;
     if (!wb_two() || word >= WS_DATA_WORDS || bit >= 32u)
         return 0u;
-    for (k = 0; k < n && k < MAX_PLACES_W; k++)
-        if (wb(WB_PLACES + 3u * k) == far && wb(WB_PLACES + 3u * k + 1u) == (word | WP_NAMED) && ((wb(WB_PLACES + 3u * k + 2u) >> bit) & 1u))
-            return 1u;
-    return 0u;
+    for (k = 0; k < n && k < wb_max_places(); k++) {
+        if (wb(WB_PLACES + 3u * k) != far || !((wb(WB_PLACES + 3u * k + 2u) >> bit) & 1u))
+            continue;
+        if (wb(WB_PLACES + 3u * k + 1u) == (word | WP_NAMED))
+            kinds |= WP_NAMED;
+        if (wb_three() && wb(WB_PLACES + 3u * k + 1u) == (word | WP_OTHER))
+            kinds |= WP_OTHER;
+    }
+    return kinds == (WP_NAMED | WP_OTHER) ? 0u : kinds;
 }
 
-/* The bits of word i of the two frames that entry `entry` of the write list names. None in a block of the first form.
- * Each name is held to the block's places again as it is used: the block lies in memory, and the check at the start
- * is not this moment. */
-static uint32_t w_named(uint32_t far, uint32_t entry, uint32_t i)
+/* The bits of word i of the two frames that entry `entry` of the write list names: all of them (`kind` 0), which is
+ * what reading C sets down and does not hold; or those of them that are sent other than reading B has them (`kind`
+ * WP_OTHER), which is what a write turns over beside its flip. None in a block of the first form. Each name is held
+ * to the block's places again as it is used: the block lies in memory, and the check at the start is not this
+ * moment. */
+static uint32_t w_named(uint32_t far, uint32_t entry, uint32_t i, uint32_t kind)
 {
-    uint32_t j, name, mask = 0u;
+    uint32_t j, name, is, mask = 0u;
     for (j = 0; j < MAX_NAMES && wb_two(); j++) {
         name = wb_entry(entry, 2u + j);
-        if (name >> 8 == i && w_name_ok(far, name))
+        if (name >> 8 != i)
+            continue;
+        is = w_name_kind(far, name);
+        if (is != 0u && (kind == 0u || is == kind))
             mask |= 1u << (name & 0xFFu);
     }
     return mask;
 }
 
+/* Third form: is entry k of the write list one that cannot be — it names one bit twice; or it names, to be sent
+ * other, the bit of its own flip (the two would undo one another, and the bit would go out as it was read); or it
+ * names a bit to be sent other in a run whose word of what it may write does not allow that. Held at the start for
+ * every entry, and again for an entry when its write is made. A name that no place lets be named is not this
+ * function's: the start refuses it, and at a write it names nothing. */
+static uint32_t w_entry_bad3(uint32_t k)
+{
+    uint32_t i, j, name, far = wb_entry(k, 0u), flip = wb_entry(k, 1u);
+    for (j = 0; j < MAX_NAMES; j++) {
+        name = wb_entry(k, 2u + j);
+        if (name == NAME_NONE)
+            continue;
+        for (i = 0; i < j; i++)
+            if (wb_entry(k, 2u + i) == name)
+                return 1u;
+        if (w_name_kind(far, name) == WP_OTHER && (name == flip || !(par(P_PL_WRITE) & PL_WRITE_OTHER)))
+            return 1u;
+    }
+    return 0u;
+}
+
 /* is the second word of a place none: in the first form it is a word of the frame written; in the second a word of
- * the two frames, with the place's kind beside it and nothing else */
+ * the two frames, with the place's kind beside it and nothing else; in the third the same, with one kind more — and
+ * a place is of one kind */
 static uint32_t w_place_word_bad(uint32_t w)
 {
     if (!wb_two())
         return w >= FRAME_WORDS;
-    return (w & ~(WP_NAMED | 0xFFu)) || WP_WORD(w) >= WS_DATA_WORDS;
+    if (wb_three() && (w & WP_NAMED) && (w & WP_OTHER))
+        return 1u;
+    return (w & ~(WP_NAMED | (wb_three() ? WP_OTHER : 0u) | 0xFFu)) || WP_WORD(w) >= WS_DATA_WORDS;
 }
 
 /* The block, held to its form before anything of the device is looked at. A run with no write has no use for a
@@ -1206,10 +1298,12 @@ static uint32_t w_place_word_bad(uint32_t w)
 static uint32_t wblock_bad(uint32_t lo, uint32_t hi)
 {
     uint32_t k, j, n;
-    if (par(P_WRITES) == 0u)
-        return 0u;
+    if (par(P_WRITES) == 0u)                            /* no write and no block: and so no bit sent other than it reads */
+        return (par(P_PL_WRITE) & PL_WRITE_OTHER) ? 1u : 0u;
     if (wb(WB_MAGIC) != WBLK_MAGIC_VALUE && !wb_two())
         return 1u;
+    if ((par(P_PL_WRITE) & PL_WRITE_OTHER) && !wb_three())
+        return 1u;                                      /* the run's word allows what only a block of the third form can ask */
     n = wb(WB_N_FARS);
     if (n == 0u || n > MAX_WRITE_FARS)
         return 1u;
@@ -1217,20 +1311,25 @@ static uint32_t wblock_bad(uint32_t lo, uint32_t hi)
         if (wb(WB_FARS + k) < lo || wb(WB_FARS + k) >= hi)
             return 1u;
     n = wb(WB_N_PLACES);
-    if (n > MAX_PLACES_W)
+    if (n > wb_max_places())
         return 1u;
-    for (k = 0; k < n; k++)
+    for (k = 0; k < n; k++) {
         if (!w_listed(wb(WB_PLACES + 3u * k)) || w_place_word_bad(wb(WB_PLACES + 3u * k + 1u)))
             return 1u;
-    n = wb(WB_N_ENTRIES);
+        if (wb_three() && (wb(WB_PLACES + 3u * k + 1u) & WP_OTHER) && !(par(P_PL_WRITE) & PL_WRITE_OTHER))
+            return 1u;                                  /* a place of the third kind in a run that may send no bit other than it reads */
+    }
+    n = wb_n_entries();
     if (n == 0u || n > MAX_WRITES)
         return 1u;
     for (k = 0; k < n; k++) {
         if (!w_listed(wb_entry(k, 0u)) || !w_flip_ok(wb_entry(k, 0u), wb_entry(k, 1u)))
             return 1u;
-        for (j = 0; j < MAX_NAMES && wb_two(); j++)     /* second form: a name is none, or a bit a place of the block lets be named */
-            if (wb_entry(k, 2u + j) != NAME_NONE && !w_name_ok(wb_entry(k, 0u), wb_entry(k, 2u + j)))
+        for (j = 0; j < MAX_NAMES && wb_two(); j++)     /* second and third form: a name is none, or a bit a place of the block lets be named */
+            if (wb_entry(k, 2u + j) != NAME_NONE && !w_name_kind(wb_entry(k, 0u), wb_entry(k, 2u + j)))
                 return 1u;
+        if (wb_three() && w_entry_bad3(k))
+            return 1u;
     }
     return 0u;
 }
@@ -1238,9 +1337,11 @@ static uint32_t wblock_bad(uint32_t lo, uint32_t hi)
 /* What stands in WR_BUF as the two frames, held to the run's bounds and to reading B (record `b`): the address is on
  * the list and it and the next lie in the envelope; the first frame is B's first but for the one flip, and the flip
  * is one the block allows; the second frame is B's second, every bit — but that in a block of the second form the
- * one flip may be the second frame's, where the block allows it there. One flip, of one bit, in either form. Returns
- * 0, or (1 << 8) | reason — the reasons go on from the write guard's. */
-static uint32_t write_bounds(uint32_t far, uint32_t flip, uint32_t b, uint32_t lo, uint32_t hi)
+ * one flip may be the second frame's, where the block allows it there. One flip, of one bit, in every form. In a
+ * block of the third form, beside it, the bits entry `entry` names in places of the third kind stand as the other
+ * value than B has: at most three, and the entry is held again to what it may be. Returns 0, or (1 << 8) | reason —
+ * the reasons go on from the write guard's. */
+static uint32_t write_bounds(uint32_t far, uint32_t flip, uint32_t entry, uint32_t b, uint32_t lo, uint32_t hi)
 {
     uint32_t i, was, now;
 
@@ -1250,11 +1351,14 @@ static uint32_t write_bounds(uint32_t far, uint32_t flip, uint32_t b, uint32_t l
         return REFUSE(0u, 0x22u);
     if (!w_flip_ok(far, flip))
         return REFUSE(0u, 0x23u);
+    if (wb_three() && w_entry_bad3(entry))
+        return REFUSE(0u, 0x26u);
     for (i = 0; i < WS_DATA_WORDS; i++) {
         was = r2_rd(b, REC2_DATA + FRAME_WORDS + i);
         now = wbuf(WS_DATA + i);
         if ((i < FRAME_WORDS || wb_two()) && flip != FLIP_NONE && i == flip >> 8)
             was ^= 1u << (flip & 0xFFu);
+        was ^= w_named(far, entry, i, WP_OTHER);        /* third form: what the entry names to be sent other; nothing in the others */
         if (now != was)
             return REFUSE(0u, i < FRAME_WORDS ? 0x24u : 0x25u);
     }
@@ -1262,7 +1366,9 @@ static uint32_t write_bounds(uint32_t far, uint32_t flip, uint32_t b, uint32_t l
 }
 
 /* The gates of a write, held at every MARK_WRITE against what the five registers read before the first state
- * (records 1 to 5: IDCODE, CTL0, STAT, COR0, COR1). Returns 0, or which did not hold. */
+ * (records 1 to 5: IDCODE, CTL0, STAT, COR0, COR1). Returns 0, or which did not hold. The fourth: COR1 read with
+ * RBCRC_EN — the start refuses a run whose word for COR1 has the bit, and this holds what the device read, whatever
+ * the word says now. */
 #define REG10_REC(r)       (1u + (r) - REG_IDCODE)      /* the record of register r among them */
 static uint32_t write_gate(void)
 {
@@ -1272,6 +1378,8 @@ static uint32_t write_gate(void)
         return 2u;
     if (r2_rd(REG10_REC(REG_COR1), REC2_FARBLK + F_VALUE) != par(P_COR1))
         return 3u;
+    if (r2_rd(REG10_REC(REG_COR1), REC2_FARBLK + F_VALUE) & COR1_RBCRC_EN)
+        return 4u;
     return 0u;
 }
 
@@ -1322,6 +1430,7 @@ static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t 
         v = r2_rd(b, REC2_DATA + FRAME_WORDS + i);
         if ((i < FRAME_WORDS || wb_two()) && flip != FLIP_NONE && i == flip >> 8 && (flip & 0xFFu) < 32u)   /* a bit that is none: nothing is flipped, and the bounds refuse it below */
             v ^= 1u << (flip & 0xFFu);
+        v ^= w_named(far, entry, i, WP_OTHER);          /* third form: the bits the entry names to be sent as the other value than reading B has */
         hal_mem_wr(WR_BUF + 4u * (WS_DATA + i), v);
     }
     for (i = 0; i < WSTREAM_WORDS - WS_TAIL; i++)
@@ -1329,7 +1438,7 @@ static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t 
     hal_watch(&polls);
     g = sm_guard_write(WSTREAM_WORDS, id, far);         /* the buffer the transfer is made from, and nothing between */
     if (g == 0u)
-        g = write_bounds(far, flip, b, lo, hi);
+        g = write_bounds(far, flip, entry, b, lo, hi);
     code = C_W_REFUSED;
     if (g == 0u)
         code = dma(WR_BUF | DMA_HOLD_TAG, PCAP_ENDPOINT, WSTREAM_WORDS, 0u, limit, &sts, &polls);
@@ -1357,7 +1466,7 @@ static uint32_t write_op(uint32_t rec, uint32_t entry, uint32_t state, uint32_t 
     if (code != C_OK)
         return code;
     for (i = 0; i < WS_DATA_WORDS; i++)                 /* every bit of both frames, but those the entry names (second form; none in the first) */
-        if ((r2_rd(c, REC2_DATA + FRAME_WORDS + i) ^ wbuf(WS_DATA + i)) & ~w_named(far, entry, i)) {
+        if ((r2_rd(c, REC2_DATA + FRAME_WORDS + i) ^ wbuf(WS_DATA + i)) & ~w_named(far, entry, i, 0u)) {
             r2_wr(c, R_CODE, C_W_NOT_AS_SENT);
             return C_W_NOT_AS_SENT;
         }
@@ -1400,18 +1509,18 @@ static uint32_t run_s9(void)
     /* parameters and both lists: refused before anything of the device is looked at */
     x = par(P_VERSION) != 1u || lo > hi || ref < lo || ref > hi || log9() == 0u
         || n_list == 0u || n_list > LIST_MAX || limit == 0u || limit > 0x10000000u
-        || (par(P_DIAG_STACK) & 0xFFu) || poll_mode() > POLL_NO_STACK || (par(P_PL_WRITE) & ~PL_WRITABLE9)
+        || (par(P_DIAG_STACK) & 0xFFu) || poll_mode() > POLL_NO_STACK || (par(P_PL_WRITE) & ~(PL_WRITABLE9 | (ten ? PL_WRITE_OTHER : 0u)))
         || par(P_PL_LO) < PL_BASE || par(P_PL_LO) > par(P_PL_HI) || par(P_PL_HI) >= PL_BASE + PL_SPAN;
     if (!x && rbase() + ((ten ? 2u + 2u * REGS10 + WRITE_RECORDS * par(P_WRITES) : 4u) + n_states * n_list) * REC2_WORDS > RESULT_MAX_WORDS)
         x = 1u;                                         /* the result would not lie in its area */
     for (k = 0; k < PARAM_WORDS; k++)
         if (!(((ten ? P10_USED : P9_USED) >> k) & 1u) && par(k))
             x = 1u;
-    if (!x && ten && ((par(P_IDCODE) & ~ID_MASK) || wblock_bad(lo, hi)))
-        x = 1u;                                         /* stage 10: the word for IDCODE, and the write block if the run has a write */
+    if (!x && ten && ((par(P_IDCODE) & ~ID_MASK) || (par(P_COR1) & COR1_RBCRC_EN) || wblock_bad(lo, hi)))
+        x = 1u;                                         /* stage 10: the word for IDCODE, the word for COR1, and the write block if the run has a write */
     for (k = 0; !x && k < n_list; k++) {
         w = hal_mem_rd(LIST_ADDR + 4u * k);
-        if (LIST_N(w) == 0u || LIST_N(w) > MAX_READ_FRAMES || LIST_FAR(w) < lo || LIST_FAR(w) > hi || LIST_N(w) - 1u > hi - LIST_FAR(w))
+        if (list_word_bad(w, lo, hi))
             x = 1u;
     }
     s = 0u; phase = 0u;                                 /* the list of accesses: n_states times entries, a mark, entries, a mark */
@@ -1420,7 +1529,7 @@ static uint32_t run_s9(void)
         if (s >= n_states)
             x = 1u;                                     /* something after the last state's end */
         else if (A_KIND(w) == A_MARK && ten && MARK_KIND(v) == MARK_WRITE) {
-            if (A_OFF(w) || phase || marks >= par(P_WRITES) || MARK_ENTRY(v) >= wb(WB_N_ENTRIES))
+            if (A_OFF(w) || phase || marks >= par(P_WRITES) || MARK_ENTRY(v) >= wb_n_entries())
                 x = 1u;                                 /* stage 10 only: a write stands before the frames of its state, and names an entry */
             else marks++;
         } else if (A_KIND(w) == A_MARK) {
@@ -1439,8 +1548,10 @@ static uint32_t run_s9(void)
         return finish2(S_BAD_PARAMS, 0u, 0u, 0xFFFFFFFFu);
 
     /* gates, each read live; the first that fails ends the run with nothing sent and nothing in the PL touched */
+    if (gate_l2())
+        return finish2(S_GATE_L2, 0u, 0u, 0xFFFFFFFFu);
     g = hal_rd(DEVCFG_CTRL);    res_wr(H_CTRL, g);
-    x = (g & CTRL_PCAP_MASK) != CTRL_PCAP_MASK ? S_GATE_CTRL : (g & CTRL_SEU_EN) ? S_GATE_SEU : 0u;
+    x = (g & CTRL_PCAP_MASK) != CTRL_PCAP_MASK ? S_GATE_CTRL : gate_seu(g);
     g = hal_rd(DEVCFG_MCTRL);   res_wr(H_MCTRL, g);
     if (!x && (g & MCTRL_PCAP_LPBK))
         x = S_GATE_LPBK;
@@ -1489,7 +1600,7 @@ static uint32_t run_s9(void)
                      * as it is met — before the frames of its state, an entry the block has, and no more writes begun
                      * than the marks counted at the start (`marks`: the number the result's size was held to, kept
                      * here and not read again). A mark that is not: nothing is read for it, nothing built, no record. */
-                    if (A_OFF(w) || phase || begun >= marks || MARK_ENTRY(v) >= wb(WB_N_ENTRIES) || MARK_ENTRY(v) >= MAX_WRITES)
+                    if (A_OFF(w) || phase || begun >= marks || MARK_ENTRY(v) >= wb_n_entries() || MARK_ENTRY(v) >= MAX_WRITES)
                         return finish2(S_STOP_WRITE | C_W_MARK, rec, 1u, 0xFFFFFFFFu);
                     begun++;
                     code = write_op(rec, MARK_ENTRY(v), s, ref, lo, hi, limit, &used);
@@ -1512,6 +1623,8 @@ static uint32_t run_s9(void)
                 return finish2(S_STOP_PL | plb_rd(PLB_CODE), rec, 0u, 0xFFFFFFFFu);
             for (k = 0; !phase && k < n_list; k++) {
                 w = hal_mem_rd(LIST_ADDR + 4u * k);
+                if (list_word_bad(w, lo, hi))           /* not what the start held it to: no stream is built for it */
+                    return finish2(S_STOP_LIST, rec, 1u, 0xFFFFFFFFu);
                 code = s8_read(rec, LIST_FAR(w), LIST_N(w), KIND_TARGET, s, k, lo, hi, limit, 1u);
                 rec++;
                 if (code != C_OK)
@@ -1578,9 +1691,13 @@ uint32_t sm_run(void)
     }
 
     /* gates: each read live; a failure sends nothing */
+    if (gate_l2())
+        return finish(S_GATE_L2, 0u, 0u, 0xFFFFFFFFu);
     v = hal_rd(DEVCFG_CTRL);   res_wr(H_CTRL, v);
     if ((v & CTRL_PCAP_MASK) != CTRL_PCAP_MASK)
         return finish(S_GATE_CTRL, 0u, 0u, 0xFFFFFFFFu);
+    if (gate_seu(v))
+        return finish(S_GATE_SEU, 0u, 0u, 0xFFFFFFFFu);
     v = hal_rd(DEVCFG_MCTRL);  res_wr(H_MCTRL, v);
     if (v & MCTRL_PCAP_LPBK)
         return finish(S_GATE_LPBK, 0u, 0u, 0xFFFFFFFFu);
@@ -1784,9 +1901,13 @@ static uint32_t run_s4(void)
         || par(P_ANOMALY_BUDGET) != 0u || allowed > MAX_STANDSTILLS || c.extra > MAX_DIAG_STACK || poll_mode() > POLL_NO_STACK || c.poll_limit == 0u || c.poll_limit > 0x10000000u)
         return finish2(S_BAD_PARAMS, 0u, 0u, 0xFFFFFFFFu);
 
+    if (gate_l2())
+        return finish2(S_GATE_L2, 0u, 0u, 0xFFFFFFFFu);
     v = hal_rd(DEVCFG_CTRL);   res_wr(H_CTRL, v);
     if ((v & CTRL_PCAP_MASK) != CTRL_PCAP_MASK)
         return finish2(S_GATE_CTRL, 0u, 0u, 0xFFFFFFFFu);
+    if (gate_seu(v))                                    /* the walk reads block type 1, where a read raises the bit that locks the PS with it */
+        return finish2(S_GATE_SEU, 0u, 0u, 0xFFFFFFFFu);
     v = hal_rd(DEVCFG_MCTRL);  res_wr(H_MCTRL, v);
     if (v & MCTRL_PCAP_LPBK)
         return finish2(S_GATE_LPBK, 0u, 0u, 0xFFFFFFFFu);

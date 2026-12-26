@@ -3660,3 +3660,206 @@ zero; what is still unknown — the high side — is in what the host puts into 
 the image again; and the branch's image cannot make the search. **The steps and their order stay as section 49
 has them.** What is kept is for the reading of a result: where the board says no, the cheap variations are
 listed and made before anything is ended.
+
+## 53. BRAM.15 as built: the image's change, and the host side of the steps made again (2026-12-26; nothing of it ran on a board)
+
+What sections 48 and 51 proposed, as it is in the tree. `SELFMAP_NO_BOARD=1` throughout; the development machine.
+What the mutants and the suite in one process say of it goes in a section of its own when they have been run.
+
+### 53.1 The owner's word (2026-12-26)
+
+"It may be pushed; all as recommended; run on this machine." So:
+
+- the push of sections 47 to 52 was made, and the experiment's branch with it (`origin/main` `9922677`,
+  `origin/exp/bram-mask` `63319e7`), as section 49, points 7 and 10, had left it;
+- section 51.9, all six points as recommended: one change of the image carrying A to F; the third form as 51.2
+  has it; the L2 word in both places; `SEU_EN` held in every stage; the order within BRAM.15;
+- the mutants are judged on the development machine.
+
+**Not said by it**: a word for a card or a board, and no further push.
+
+### 53.2 The two checks before the source was changed (section 51.8)
+
+**The sets.** `evidence/host_checks/sets_2026-12-26_before_bram_15.json` (`86c694a`): the 285 sets the build held
+with the image `0276edae…`, each as one sha256 of the set without the image's three words.
+`tests/test_sets_as_before.py` holds the build to it. After the change all 285 are what they were — those
+BRAM.11 built for BRAM.14 among them, which the test's first form had excepted and need not have: the step is
+made again under sets of another name (53.4).
+
+**The stored chains under another image.** A copy of the tree as pushed (`9922677`), with a `nop` added to the
+image's source and nothing else (the image then `3450d0bb…`, 23,944 bytes), and the whole suite in it, six copies:
+3,027 tests in 101 files; 93 files passed and 8 failed, with 23 tests.
+
+- 22 of the 23 compare the image with the hash or the length a test holds, which is what such a change is to
+  fail: five in `test_prober_s3_0.py`, one in `test_prober_s4.py`, three in `test_s3_1_host.py`, one in
+  `test_s4_3_host.py`, eight in `test_s4_4e2_host.py`, one in `test_s4_4es_host.py`, two in `test_s4_host.py`.
+- One is of a stored run: `test_board_evidence.py`, the test of the runs of the write side. The run of BRAM.13
+  made alone (`evidence/bram_13_1_17A6`) has its set and its image beside it, and the program that made it took
+  it with them; the test took it with the build's set. **The test was at fault, not what is stored**: it takes
+  the run with the set kept beside it now, holds that set to the build's in everything but the image's three
+  words, and holds its image to `0276edae…`.
+
+So no stored chain needed an image put beside its runs, and no file under `evidence/` was changed for this.
+
+Two things of mine in the making of it. The first attempt ran in a copy that was not told where the compiler
+is; it was stopped, showed nothing, and is not counted. And section 51.9, point 6, put these checks before the
+source: the second ran in its copy while the source in the working tree was already being changed. Nothing of
+the changed source was in the copy; the order was not kept.
+
+### 53.3 The image
+
+`build/prober/prober.bin`: sha256 `a895b78a39b2e123e30bfdcc93d274bf8083f897f30f7eccacd4eb7fe6550fd1`, 25,380
+bytes (before: `0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3`, 23,940 bytes; the tests keep
+that one by name, as the image of the runs stored until now). `prober/sm_core.c` 173 lines added and 52 taken
+out, `prober/sm.h` 35 and 2, `prober/sm_board.c` one line. A to F are what sections 51.2 to 51.7 set out, with
+this to say of them:
+
+- **A, and a contradiction in what was proposed.** Section 51.2 said that an entry whose flip is one of the bits
+  it names cannot be. Section 48.2 needs exactly that: the search turns its cell and names it, so that reading C
+  sets the bit down where the write was not kept — as run 2 of BRAM.13 does in the second form. **As built, 48.2
+  stands**: an entry cannot be where the bit of its flip is named *in a place of the third kind* (the two would
+  undo one another), where it names one bit twice, or where it names a bit to be sent other in a run whose word
+  does not allow it. A bit that places of both kinds list cannot be named at all.
+- **B.** The transfer is now one function between the two barriers, and that function is kept from being inlined:
+  the waiting loop and what it loads its limit from are what they were. A test reads it from the machine code:
+  the barrier is one instruction, `dsb sy`, in a door of its own; the door is called from one function, twice,
+  before the call of the transfer and after it with nothing else called between; and no command is queued
+  outside the two. The twin counts the door and writes a violation into its log where a
+  transfer is queued after a store with no barrier behind it, or memory is read after a transfer with none
+  between — which every test of a run's violations then holds.
+- **C.** `S_GATE_L2` is `0x106`. The run script's read of the word is a step of every run from here on, so every
+  new run record has it; the records stored until now do not, and nothing asks it of them.
+- **D.** `S_STOP_LIST` is `0xC00`. The bound the guard is given in stages 8 to 10 is what a record holds (404
+  words). **That bound has no test and no mutant of its own**: the twin cannot make the word that sizes a read
+  differ from the word that asks for it, so nothing it runs tells the new bound from the old.
+- **E.** The gate of RBCRC_EN at a write is recorded as gate 4. `SEU_EN` ends every stage with `0x105`, where
+  until now only stages 6 to 10 looked.
+- **F.** The guard's reason is 12. Every stream of every stored record has nothing but NOOP words after its
+  DESYNC (a test reads them all).
+- The judges do not name `0x106` and `0xC00`: a run that ends with one is said to have stopped with that number.
+
+**The older host programs are changed by added lines only** — `host/packets.py` 5, `host/s4_judge.py` 27,
+`host/s1a_run.py` 22, `host/bramw_judge.py` 6, and no line taken out of any — so that their mutants stand as
+judged (section 52.4). The stage's judge reads the third form by `host/s4_block3.py`, which is new.
+
+**Four tests said what the image no longer does, and were changed to say what it does**: a run given a word for
+COR1 with RBCRC_EN is refused by the image and writes nothing, where it was made and failed by the judge
+(`test_s4_host.py`, `test_s4_3_host.py`; each still asks the judge's own statement, of a run that was made); the
+stages before stage 6 end at `SEU_EN` (`test_prober_s2.py`); and the test of 53.2.
+
+**The twin** (`prober/twin_hal.c`) is not the image. New in it: the door's count and the order it holds; the
+cache's word; and under `bram_b` a model of what the board showed — `SM_HGATE`, a file of lines *word, bit,
+what it reads, what it takes, from, to*: such a bit reads what the line says whatever it is sent, and a cell at a
+position from *from* to *to* takes a frame only if every such bit of that frame was sent as the line says. A
+bit no line names keeps what it is sent.
+
+### 53.4 The host side
+
+New programs, and the programs of BRAM.11 left as they are but for one hook of six lines: BRAM.11's judge and
+chain are what the stored runs of BRAM.12 and BRAM.13 are judged by.
+
+| program | what |
+|---|---|
+| `host/s4_block3.py` | the third form of the write block, made and read as the image holds it |
+| `host/bramp_states.py` | the stretch of a memory in a frame and its gap, from the table; the lists of the search; the lists of BRAM.13 and BRAM.14 with the place of each memory |
+| `host/bramp_judge.py` | the judge of the search; the judge of the two steps after it, which is BRAM.11's held to the lists with the places |
+| `host/bramp_chain.py` | the three chains |
+| `host/bramp_predict.py` | what is said beforehand of BRAM.17 and BRAM.14, made again for the lists with the places |
+
+**The sets.** `bram_16_0` and `bram_16_1` are built. `bram_17_0` to `bram_17_2` and `bram_14p_00` to
+`bram_14p_14` are built only when the search's product is stored (`evidence/bram_16_17A6/places.json`): their
+lists are made from it. The sample's sets have a name of their own because `bram_14_00` to `bram_14_14`, which
+BRAM.11 built and no run used, are still built as they were; its runs go to `evidence/bram_14_17A6`, which does
+not exist yet.
+
+**The search, from the stored table.** Both runs write `0x00800274`, the frame the rule of BRAM.11 gives for
+the pair a third of the way through its order: the low side a cell of RAMB18_X2Y20 (address 934, bit 0; word 0,
+bit 3 of the frame), the high side a cell of RAMB18_X2Y21 (address 935, bit 10; word 6, bit 31). The gap is bits
+16 to 31 of word 4 and bits 0 to 15 of word 5; one of the thirty-two reads one in the frame as the read side
+stored it, bit 17 of word 4. A run: 33 writes, 1,117 entries (1,081 accesses of the design), 43 reads a state in
+two states, 263 records, 128,482 words; its word of what it may write is `0x80001010`.
+
+- Thirty-two writes, one for each bit of the gap in its order: the cell turned over from what reading B has, and
+  named; that one bit sent other than it reads; every other bit as read. **Then a thirty-third, with the bit that
+  reads one again**, where exactly one bit of the gap reads one in the stored frame — it is the same write on
+  both sides. Section 48.2 had the last write "with the place as zero and the cell held"; as built it turns the
+  cell as every write does, which is what puts it back after the one write that was kept.
+- The prober compares what the design reads only before the first write. After a write the design's readings
+  are taken, and the judge holds each to the frames: with the cell turned over or not as reading C of the write
+  it follows left it. A write that is not kept therefore does not stop the run, and a design that reads other
+  than the frames fails it.
+- **Said beforehand, of the low side**: the cell keeps its write with one bit of the thirty-two and no other,
+  the one that reads one; the thirty-third write is kept, and the cell stands as loaded at the end. **Of the
+  high side nothing is said.** If its place is another bit, the thirty-third write is not kept and the cell
+  stands turned over at the end of the run; that is set down and fails nothing, and the design is loaded again
+  before any run.
+- The place of a side is the lowest bit with which the cell kept its write. A side for which no bit alone does
+  it has no place: the step is complete, and the lists of the steps after it cannot be made, which is refused in
+  words.
+- **A passing run halts the chain** where a bit of the gap read other after a write than before it (the writes
+  after it then went out with more than one bit other than the read side stored); where the low side did not
+  find what was said; where a status bit never seen showed; where bit 5 is not as the map of the check bits says
+  of the frames each record read — a read of the list, or one of the three readings of a write — or showed after
+  any other record; where nothing could be said of bit 5 after a record; where a register or the die's number is
+  not the first run's. Of bit 5 nothing is said beforehand in the search.
+
+**BRAM.17 and BRAM.14.** The runs of BRAM.13 and BRAM.14 as BRAM.11 planned them — the same cells, lists of
+reads and of accesses, and writes in the same order — each write naming, in a place of the third kind, the place
+of its cell's memory. On the second frame of a stream (BRAM.17, run 2) the place is named in the second frame,
+where the cell is. They are judged by BRAM.11's judge against that plan, and closed as BRAM.11 closes them.
+Tests hold what section 48.3 asked: beside its cell each write sends one bit other than it reads, the place of
+that cell's memory, which is no cell's, and the block lists no bit to be sent so but such places — on the
+made-up device for every run and for two outcomes of the search; on the board's table, with the bit that reads
+one given as the place of both sides, for one run of each step.
+
+**What is said beforehand of them** (section 49, point 6). `host/bramp_predict.py` makes it again from the
+lists with the places. It can be made only when the search is stored. What is new in it against
+`evidence/bramw_prediction_2026-12-25` is the place of each write and nothing else: the cells, the order, what
+the design reads after each write and where bit 5 shows come from the same functions over the same stored
+frames, and a test holds that they come out the same on the made-up device. It is to be stored
+(`evidence/bramp_prediction/`) and committed after BRAM.16 and before the first run of BRAM.17 — on the host
+alone — and the chain sends no run of BRAM.17 or BRAM.14 while it is not what the program gives. (The chain was
+first built to ask for the prediction of 2026-12-25 as it lies. Section 49 says otherwise, and it was built as
+decided before anything was committed.)
+
+**The made-up device of the tests** (`tests/bramp_made_up.py`): BRAM.11's, with the two memories of a pair one
+above the other in their words and thirty-two bits between them, one of which reads one. Over it the twin is
+given what the board showed ("as found"), and what it has not: a memory on the high side with a bit of its own;
+a side that needs two bits; a device that takes every frame; other bits of the gap that keep what they are
+sent. The search, the two steps after it and the three chains are run over each.
+
+**The two lines of section 47.6**, of the search, for when it is run: the question — which of these bits lets a
+cell keep a write — is asked of all thirty-two the project's own table gives; that one of them matters at all
+was first tried because of a hint from outside (section 47). The evidence will be the board's: reading C of
+each write, and the design's own readings.
+
+### 53.5 The list of mutants
+
+6,658 entries (6,246 before).
+
+- **412 new**: `prober/sm_core.c` 48, `prober/sm.h` 8, `prober/sm_board.c` 1; `host/s4_block3.py` 25,
+  `host/bramp_states.py` 88, `host/bramp_judge.py` 96, `host/bramp_chain.py` 100, `host/bramp_predict.py` 23;
+  and of the lines added to older programs `host/s4_judge.py` 12, `host/s1a_run.py` 5, `host/packets.py` 3,
+  `host/bramw_judge.py` 3.
+- **44 older entries had lost their place** and were given it again, each where it stood in the list:
+  - 40 of `prober/sm_core.c`, whose text the change moved or rewrote. 35 are the mutant they were, on the text
+    as it is. One is turned round: "the SEU_EN gate in the older stages too" was a fault and is now what the
+    image does; in its place, the gate only in the stages that read the registers. Four of stage 9 on a word of
+    the list were, word for word, the four of stage 8: both stages now hold such a word by one function, which
+    those of stage 8 change; in their place, the four places where that function is asked.
+  - 4 of older host programs, where an added line holds the same text a second time: each now says which of
+    the two it means, and is the mutant it was.
+- A test of the tool's own file holds that every entry has its place (`tests/test_mutants_tool.py`); it failed
+  on the 44 until they were mended.
+
+**What is to be judged**, by the rule of section 52.4: the 412, once; and the prober's 514 older entries again,
+because its source changed. The older mutants of the four host programs with added lines only are not judged
+again. 926 of the 6,658; the complete set is not run.
+
+### 53.6 What is owed
+
+- The mutants of 53.5, and the suite in one process: a section of its own.
+- README and the roadmap say what is built; the mutants' result and the time of the suite go into them when those are in.
+- A push: on a word of its own.
+- BRAM.16, BRAM.17 and BRAM.14: each on a word of its own. Between BRAM.16 and BRAM.17, on the host: the sets
+  of the two steps built, and what is said beforehand stored and committed.

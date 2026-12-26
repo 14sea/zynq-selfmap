@@ -111,6 +111,9 @@ import bramb_judge  # noqa: E402
 import bramb_states  # noqa: E402
 import bramw_judge  # noqa: E402
 import bramw_states  # noqa: E402
+import s4_block3  # noqa: E402
+import bramp_judge  # noqa: E402
+import bramp_states  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 # S4: what earlier steps stored and a run of S4 is held to (docs/s4_plan.md, section 14)
@@ -401,6 +404,12 @@ STAGES.update({name: dict({"judge": layout, "expected": ROOT / "build" / "prober
 STAGES.update({name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": bramw_states.DESIGN,
                       "census": s2_2_shares.CENSUS, "bramw": layout.RUN, "s4_0": S4_0_VERDICT}
                for name, layout in bramw_judge.SETS.items()})
+# BRAM.16, BRAM.17 and BRAM.14 made again (docs/bram_plan.md, sections 48 and 53): stage 10 under bram_b, the write block in its
+# third form. The two sets of the search are made from the table and the frames the read side stored; the sets of the two
+# steps after it are made from what the search found, and there are none until its chain has written that.
+STAGES.update({name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": bramp_states.DESIGN,
+                      "census": s2_2_shares.CENSUS, "bramp": layout.RUN, "s4_0": S4_0_VERDICT}
+               for name, layout in bramp_judge.SETS.items() if layout.step == bramp_states.SEARCH or bramp_states.PLACES.is_file()})
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -449,6 +458,7 @@ PLANS_AT_RUN_TIME.update({name: layout.KIND for name, layout in bramb_judge.SETS
 PLANNED_BY.update({name: bramb_states for name in bramb_judge.SETS})
 ONE_RUN.update({layout.KIND: f"{layout.KIND} is one run" for layout in bramb_judge.SETS.values()})
 P_ACC_N, P_PL_WRITE = 18, 19                         # stage 9: how many entries the list of accesses has; which registers the run may write
+L2C_CTRL = 0xF8F02100                                # the control word of the L2 cache: bit 0, the cache is on (prober/sm.h)
 P_STATES_N, P_LIST_N = 7, 16                         # stage 8: how many states, how many reads the list has
 SLCR_GATES = ((0xF8000900, "LVL_SHFTR_EN"), (0xF8000240, "FPGA_RST_CTRL"), (0xF8000170, "FPGA0_CLK_CTRL"), (0xF800010C, "PLL_STATUS"))
 
@@ -508,6 +518,13 @@ def known_for(stage: str) -> dict:
         known = dict(known, table=bramw_states.stored_table(known), as_stored=frames, check_word=json.loads(check_word.MAP.read_text()),
                      registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),
                      cor1_in_s4_0=cor1_read(stage))
+    if "bramp" in STAGES[stage]:                     # the search and the two steps after it: as BRAM.12 to BRAM.14; for the two steps, what the search found
+        frames = bramw_judge.stored_base(bramp_states.CONTENT[STAGES[stage]["bramp"][0]])
+        known = dict(known, table=bramp_states.stored_table(known), as_stored=frames, check_word=json.loads(check_word.MAP.read_text()),
+                     registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),
+                     cor1_in_s4_0=cor1_read(stage))
+        if STAGES[stage]["bramp"][0] != bramp_states.SEARCH:
+            known = dict(known, places=bramp_states.stored_places())
     if "s5_6" in STAGES[stage]:                      # S5.6: S5.2's table, the map of the check bits, the registers of S3.0 and S4.0; for part 2, what part 1 stored
         known = dict(known, table=json.loads(s5_6_states.TABLE.read_text()), check_word=json.loads(check_word.MAP.read_text()),
                      registers_under_s2a=registers_read(json.loads(REGISTERS_UNDER_S2A.read_text()), ("IDCODE", "CTL0", "STAT", "COR0"), REGISTERS_UNDER_S2A),
@@ -734,6 +751,9 @@ def before_go(exp: dict, pl_bytes: int, pl_crc: str) -> list[dict]:
     add("prompt", "version", "U-Boot answers")
     add("cache off (the verified run had it off; the prober refuses otherwise)", "dcache off", "prompt")
     add("cache state", "dcache", "says the data cache is OFF", expect=r"Data \(writethrough\) Cache is OFF")
+    # BRAM.15 (docs/bram_plan.md, section 51.4): the control word of the L2 cache. The prober reads it itself and ends its run where the cache is on; it is read
+    # here too, so that the console's record has the word, and a run over a cache that is on is not started.
+    add("the L2 cache's control word (the cache must be off: the prober refuses otherwise)", f"md.l {L2C_CTRL:08x} 1", "bit 0 (the cache is on) clear", bit=(0, False))
     add("status before the PL load", "md.l f800700c 1", "recorded")
     add("clear the sticky PCFG_DONE bit so that the load is seen as an edge (as the verified run did)", "mw.l f800700c 00000004 1", "prompt")
     add("status after the clear", "md.l f800700c 1", "bit 2 clear", bit=(2, False))
@@ -791,6 +811,8 @@ def before_go(exp: dict, pl_bytes: int, pl_crc: str) -> list[dict]:
         add(f"send the write block ({int(exp['wblk'][31], 16)} write(s), {len(raw)} bytes) by YMODEM", f"loady {WBLK_ADDR:08x}", "U-Boot reports the same size",
             ymodem=exp.get("wblk_file", "<the block, written beside the run's record>"), size=len(raw))
         add("the write block in RAM is the block", f"crc32 {WBLK_ADDR:08x} {len(raw):x}", f"crc32 {wblk_crc}", crc=wblk_crc)
+        if int(exp["wblk"][0], 16) == s4_block3.WBLK3_MAGIC:      # the third form (BRAM.15) has its count of entries behind its twenty-four places
+            p[-2]["what"] = f"send the write block ({int(exp['wblk'][s4_block3.WB_N_ENTRIES], 16)} write(s), {len(raw)} bytes) by YMODEM"
     add("clear the result header", f"mw.l {RES_ADDR:08x} 0 40", "prompt")
     add(f"send the prober ({exp['image_bytes']} bytes) by YMODEM", f"loady {IMG_ADDR:08x}", "U-Boot reports the same size",
         ymodem=str(IMAGE), size=exp["image_bytes"])

@@ -23,6 +23,7 @@ FRAMES = {int(k, 16): [int(w, 16) for w in v["words"]] for k, v in KNOWN.items()
 CTRL, INT_STS, STATUS, SRC, DST, SLEN, DLEN, MCTRL = (0xF8007000, 0xF800700C, 0xF8007014, 0xF8007018, 0xF800701C,
                                                       0xF8007020, 0xF8007024, 0xF8007080)
 CMD_BUF, DST_BUF, PCAP = 0x10200000, 0x10300000, 0xFFFFFFFF
+L2C = 0xF8F02100                                      # the control word of the L2 cache: a gate of every stage since BRAM.15, read first and never written
 HDR, REC, FARBLK, DATA = 64, 480, 68, 76
 LO, HI, REF = 0xB98, 0xB9A, 0xB99
 OPS = [(0xB98, 1), (0xB99, 1), (0xB98, 3)]
@@ -107,7 +108,7 @@ class Normal(unittest.TestCase):
     def test_the_only_registers_touched_and_the_clear_never_touches_pcfg_done(self) -> None:
         r = Run()
         self.assertEqual({a for k, a, _ in r.accesses if k == "W"}, {INT_STS, SRC, DST, SLEN, DLEN})
-        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {CTRL, MCTRL, INT_STS, STATUS})
+        self.assertEqual({a for k, a, _ in r.accesses if k == "R"}, {L2C, CTRL, MCTRL, INT_STS, STATUS})
         self.assertEqual({v for k, a, v in r.accesses if k == "W" and a == INT_STS}, {0x00F4F840})
 
     def test_five_commands_per_operation_each_cleared_verified_ordered_and_waited_for(self) -> None:

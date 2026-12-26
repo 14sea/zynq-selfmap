@@ -2,8 +2,9 @@
 
 A set names the image by three words. Every other word of every set the build held before that image was changed is
 what it was: the list was stored on the tree before the change (evidence/host_checks/sets_2026-12-26_before_bram_15.json),
-one sha256 a set, of the set without those three words. The sets of BRAM.14 are the one exception: that step was
-never run, and its sets are made again with what a write to block type 1 needs (section 48.5)."""
+one sha256 a set, of the set without those three words. That holds of the sets of BRAM.14 too: the step was never
+run and is made again with what a write to block type 1 needs (section 48.5), but under sets of another name
+(bram_14p_NN, host/bramp_states.py), and the sets BRAM.11 built for it stand as they were (section 53)."""
 from __future__ import annotations
 
 import hashlib
@@ -19,7 +20,6 @@ import build_ready  # noqa: E402
 BUILD = ROOT / "build" / "prober"
 STORED = ROOT / "evidence" / "host_checks" / "sets_2026-12-26_before_bram_15.json"
 OF_THE_IMAGE = ("image_sha256", "image_crc32", "image_bytes")
-MADE_AGAIN = tuple(f"expected_bram_14_{k:02d}.json" for k in range(15))      # never run; made again by BRAM.15
 
 
 def without_the_image(text: str) -> str:
@@ -33,7 +33,7 @@ class TheSetsAsBefore(unittest.TestCase):
         self.assertEqual(len(stored["sets"]), 285)
         self.assertEqual(stored["image_sha256"], "0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3")
         self.assertEqual(hashlib.sha256(STORED.read_bytes()).hexdigest(), "9a6c7b83e41cfa7f0190bd72f5864048b457adee45046744178832362ec520f9", "the list itself is not written again")
-        self.assertEqual([n for n in MADE_AGAIN if n not in stored["sets"]], [], "what is made again was in the list")
+        self.assertEqual([n for n in (f"expected_bram_14_{k:02d}.json" for k in range(15)) if n not in stored["sets"]], [], "the sets of the step that is made again are in the list")
 
     def test_every_set_of_the_list_is_in_the_build_and_is_what_it_was_but_for_the_image(self) -> None:
         build_ready.ready()
@@ -43,7 +43,7 @@ class TheSetsAsBefore(unittest.TestCase):
             f = BUILD / name
             if not f.is_file():
                 other.append(f"{name}: not in the build")
-            elif name not in MADE_AGAIN and without_the_image(f.read_text()) != was:
+            elif without_the_image(f.read_text()) != was:
                 other.append(f"{name}: another set than it was")
         self.assertEqual(other, [])
 

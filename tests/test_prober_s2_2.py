@@ -20,7 +20,7 @@ import scratch_dirs  # noqa: E402
 import packets  # noqa: E402
 import s2_2_judge  # noqa: E402
 import s2_2_shares  # noqa: E402
-from test_prober_s1b0 import CTRL, DLEN, DST, FRAMES, INT_STS, MCTRL, SLEN, SRC, STATUS, TWIN  # noqa: E402
+from test_prober_s1b0 import CTRL, DLEN, DST, FRAMES, INT_STS, L2C, MCTRL, SLEN, SRC, STATUS, TWIN  # noqa: E402
 
 REC, FARBLK, DATA, FRAME = 480, 68, 76, 101
 PLB = 16 + 2 * 1440
@@ -220,7 +220,7 @@ class StageEight(unittest.TestCase):
         r = self.r
         reads = {a for k, a, _ in r.accesses if k == "R"}
         writes = {a for k, a, _ in r.accesses if k == "W"}
-        self.assertEqual(reads, {CTRL, MCTRL, INT_STS, STATUS, *SLCR, PL_ID, PL_COUNT, PL_RAM_DATA, PL_SRL_DATA, PL_WRITES})
+        self.assertEqual(reads, {L2C, CTRL, MCTRL, INT_STS, STATUS, *SLCR, PL_ID, PL_COUNT, PL_RAM_DATA, PL_SRL_DATA, PL_WRITES})
         self.assertEqual(writes, {INT_STS, SRC, DST, SLEN, DLEN, PL_RAM_ADDR, PL_RAM_DATA, PL_SRL_ADDR})
         self.assertNotIn(PL_SRL_DATA, writes, "a write there shifts: this prober never asks for it")
         self.assertNotIn(PL_SCRATCH, reads | writes)

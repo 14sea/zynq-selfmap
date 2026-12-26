@@ -2972,7 +2972,12 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual((C.up_to(13, C.DIRS, free), C.up_to(14, C.DIRS, free)),
                          ("", "BRAM.13 is halted, not complete, when its stored runs are taken again: run00: the run script's verdict is FAIL: []"))
         alone = ROOT / "evidence" / "bram_13_1_17A6"
-        again = C.read_run(alone / "run01", 13, 1, s1a_run.with_cor1(st.set_name(13, 1), built[1], known), known, declared(alone, built[1]))
+        # the lone run is held to the set and the image kept beside it, as a chain holds its runs to theirs: the build's image is another since BRAM.15
+        # (docs/bram_plan.md, section 53 — until then this test took it with the build's set, and would not have stood with any other image)
+        kept_alone = json.loads((alone / C.kept_name(13, 1)).read_text())
+        self.assertEqual({n: v for n, v in kept_alone.items() if n not in C.IMAGE_WORDS}, {n: v for n, v in built[1].items() if n not in C.IMAGE_WORDS})
+        self.assertEqual((kept_alone["image_sha256"], hashlib.sha256((alone / C.KEPT_IMAGE).read_bytes()).hexdigest()), ("0276edae19fe4f4b490b3604577b677b60bcb0e34501569da0fe8ded0c2186d3",) * 2)
+        again = C.read_run(alone / "run01", 13, 1, s1a_run.with_cor1(st.set_name(13, 1), kept_alone, known), known, declared(alone, kept_alone))
         self.assertEqual(json.loads((alone / "taken_again.json").read_text()), json.loads(json.dumps({k: v for k, v in again.items() if k != "_table"})))
         for run, d, far, bit, name, stopped in ((r, C.DIRS[13] / "run00", "0x0080010b", 0, "RAMB18_X0Y20", False), (again, alone / "run01", "0x008001f4", 29, "RAMB18_X1Y20", True)):
             self.assertEqual((run["judge"], run["writes"], run["lines"], run["lines_that_hold"], run["registers"]["STAT"], run["status_bits_other_than_bit_5"], run["bit_5"]["as_said"]),

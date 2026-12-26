@@ -3570,3 +3570,93 @@ Each with what I recommend.
 
 **Not asked by this**: any word for a card or a board, and no push. No source on this family of devices is opened
 for any of it.
+
+## 52. The change of section 50 as checked; the rule for judging mutants again (2026-12-26)
+
+What section 50.4 said was owed. Nothing here ran on a board; `SELFMAP_NO_BOARD=1` throughout; the development
+machine.
+
+### 52.1 The suite, both ways
+
+| how | tree | result | time |
+|---|---|---|---|
+| in copies (`tests/suite_in_copies.py --jobs 4`) | `9122132` | 3,027 tests in 101 of 101 files passed, 8 skipped | 3,355 s in all, 789 s of them the copying; the files' times add to 169.6 minutes |
+| in one process | `bf455bc` | 3,027 tests, OK, 2 skipped | 2,862.6 s |
+
+`bf455bc` is `9122132` and section 51, a document that no test reads. Four copies and not eight, because other
+work was on the machine; the copying took as long as it did for the same reason. Before the change: the files'
+times added to 442.6 minutes in 96 files (2026-12-24), and the suite in one process took 9,623 s with 3,006 tests
+(2026-12-25). The time with eight copies on a machine at rest has not been measured since, and is not claimed.
+
+### 52.2 The mutants
+
+`evidence/host_checks/mutants_2026-12-26_build_ready.txt`: the tool, on `bf455bc`, eight copies, begun
+12:41:27Z, ended 18:11:47Z.
+
+- **540 of the 6,246 in the list; the complete set was not run.** The 26 of `tests/build_ready.py`, and the 514
+  of the prober (493 of `prober/sm_core.c`, 21 of `prober/sm.h`).
+- **540 killed, none survived, none broken.** 537 by their nearest tests alone, 3 by the whole suite. The three
+  are the three that the records of 2026-12-05 and 2026-12-13 show killed by the whole suite and not by their
+  nearest tests ("stage 3: stage 2 accepts the new operations too", "stage 3: the pad alone or no read may be
+  asked for outside the envelope", "s2: the prober may write the shift registers' data register"): it is not of
+  this change.
+- At the end the eight copies held every file as it was when they were made (5,483 files each), and the eighteen
+  sets of nearest tests passed in each.
+- **What a judging of the prober's mutants costs now**, which section 51.8 left to be measured: this run, five
+  hours and thirty minutes for the 540 on eight copies, the three runs of the whole suite and the suite unmutated
+  among them. It was put at about a day before the change (section 39.8).
+
+### 52.3 What the 514 were worth
+
+The owner asked, when the verdicts were in, whether they had been needed. For the 26: yes; the step is new, and
+every mutant of the prober is killed through it. For the 514: not in that number, and it was the author who
+recommended them (section 50.4).
+
+- The prober's source was not changed; what changed is how a test asks for build/ to be ready.
+- What the step remembers it remembers within one process (section 50.2), and the tool starts each file of
+  nearest tests in a new process: the first asking in it runs the step, on the source as the mutant has it. That
+  follows from how the step is made, and the step's own tests and mutants hold it.
+- One killed mutant from each of the eighteen sets of nearest tests would have shown the same, in minutes.
+
+What the run did give: that no verdict was lost is measured and not argued, and the time of 52.2.
+
+### 52.4 The rule for judging mutants again (the owner, 2026-12-26)
+
+"Change the rule for judging again; it has been overdone several times." Each narrowing of this project's mutant
+runs was made after the owner asked whether a run was needed (2026-11-23, 11-25, 12-01, 12-05, 12-20, 12-22,
+and today). The records up to 2026-12-05 showed no fault of a program found by judging again a mutant the tool
+had killed (`docs/s4_plan.md`, section 18); the 514 of today add none. From here on:
+
+1. **A mutant the tool has never judged is judged, once.** Unchanged; what mutants have found, they found there.
+2. **A mutant the tool has killed is not judged again**, but for these:
+   - old lines of the file it changes are changed: the mutants of that file (the rule of 2026-12-05; lines that
+     are only added do not count, 2026-12-20);
+   - only what the tests stand on is changed — how a test makes its ground ready, a helper, the tool — and no
+     program under test: the mutants of what is new, and **one** killed mutant from each set of nearest tests
+     that passes through the change;
+   - the prober's source is changed: the prober's mutants, as before, because it holds what is written to the
+     device. Section 51.8 stands by this, at the cost of 52.2.
+3. The author's, to keep to it: before a judging-again is proposed, what it could find that reasoning and such a
+   sample cannot is written down, and with nothing to write it is not proposed; a check of more than about an
+   hour is put to the owner with its narrow form as the one recommended; a figure that has been measured is used
+   as it is, and no run is made for a rounder one (the suite in eight copies was not run again for README).
+
+Not changed by this: every run on the board and every push on a word of its own; before a long run, its cost and
+what it can show are said; a record says which mutants were run and that the complete set was not.
+
+### 52.5 The order of the write side: asked, and left as it is
+
+The owner, the same day: the host side took a great deal of time, the write side was then all but given up, the
+fault was found afterwards, and now a great deal is to be judged again. That is so, and section 47.4 has the
+author's part in it: the host side of BRAM.11 was built, tested and judged before the device had been asked
+whether it takes such a frame, and a run on the board cost so much to make again that the plan ended the write
+side where a cheap variation would have answered.
+
+The author proposed to ask the device first from here on, lightly, on the experiment's branch, and to build once
+after. The owner asked whether that is worth it with the write side alone left. It is not, and the proposal is
+withdrawn: BRAM.15 has to be built once whichever comes first, since this tree's image cannot send the place as
+zero; what is still unknown — the high side — is in what the host puts into the block and not in the image
+(section 48.3: any bit of a named place, up to three in a write), so no expected outcome of the search asks for
+the image again; and the branch's image cannot make the search. **The steps and their order stay as section 49
+has them.** What is kept is for the reading of a result: where the board says no, the cheap variations are
+listed and made before anything is ended.

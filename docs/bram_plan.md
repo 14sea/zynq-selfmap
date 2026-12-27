@@ -3943,3 +3943,39 @@ By the rule of section 52.4: the 352 new entries of the host programs, once; the
 and the four older entries of host programs that were given their place again (section 53.5). The prober's
 other 566 are not judged again: its source is what it was, and what changed since is the list and test files of
 the host side.
+
+## 55. BRAM.15: the mutants of the host side judged, and the suite in one process (2026-12-27)
+
+On the development machine, `SELFMAP_NO_BOARD=1`. Nothing ran on a board.
+
+### 55.1 The second run of mutants (`f180b32`)
+
+Record: `evidence/host_checks/mutants_2026-12-27_bram15_host.txt` — 2026-12-27T05:27:36Z to 08:31:52Z, three hours
+and four minutes; eight copies. The 361 entries of section 54.4: the 352 new ones of the host programs, the five
+of the prober written again (54.1), and the four older ones of host programs given their place again.
+
+**361 of 361 killed, every one by its nearest tests alone.** None survived and none was broken.
+
+With section 54.1: of the 6,655 entries of the list, 927 were judged for BRAM.15 — the prober's 571 (566 on
+`7a20a99`, and the five written again on `f180b32`), and 356 of the host programs. The complete set was not run:
+the other entries are of files that this step did not change, or changed only by lines added (section 52.4).
+
+The five written again were judged over the same source of the prober as the 566 (`prober/` is the same in the
+two commits) and with the same tests of the prober; what differs between the two commits is the list, two test
+files of the host side with the made-up device they use, and documents.
+
+### 55.2 The suite in one process (`85fb5a9`)
+
+`SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests`, 2026-12-27T08:32:39Z to 09:21:02Z: `Ran 3140 tests in 2741.992s`,
+`OK (skipped=2)`, the two that are skipped in every run. `85fb5a9` is `f180b32` with the record of 55.1 added.
+
+In copies (`tests/suite_in_copies.py --jobs 8`) the suite was run on 2026-12-26, on the tree that became
+`7a20a99` but for two tests of `tests/test_bramp_host.py` made stricter after it: 3,131 tests in 106 of 106
+files passed, 8 skipped, 1,770 s. Its output was not stored. It was not run again in copies after the tests of
+section 54 were added.
+
+### 55.3 What is owed
+
+- A push: on a word of its own.
+- BRAM.16, BRAM.17 and BRAM.14: each on a word of its own. Between BRAM.16 and BRAM.17, on the host: the sets
+  of the two steps built, and what is said beforehand stored and committed (section 53.6).

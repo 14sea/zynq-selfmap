@@ -237,4 +237,108 @@ project's as BRAM.15 built it (`a895b78a…`, the one kept beside the search's r
 
 ## What the runs said
 
-Not yet run.
+### The low side
+
+Written after the run. Board `17A6`, 2026-12-27, on the owner's word for this run and no other ("可以上板跑低側"):
+the script's checks and the reset from 19:44:45 UTC, the run from 19:45:04, all of it ended by 19:52:12 UTC. One
+run, and it went through: status 1, 466 records, no anomaly; the run script ended with code 0 and its judge — the
+stage's, with the experiment's part — says PASS with no problem. The result is 227,922 words
+(`run_low/result.bin`, sha256 `abd91d3a…`), the board's checksum of it and the host's the same (`8ae8e4da`), the
+card's copy written and read back. It was committed as it came (`e9359a6`) before anything of it was read beyond
+the script's own lines. The run's record names the stage `bram_16_0`: that is the set in whose place the
+experiment's was run (`run_16r.py`), not a run of the search.
+
+**As said beforehand, in every point.** And one thing of which nothing was said: each of the thirty bits never
+sent before reads one once it is asked — in the frame written and in the frame after.
+
+| writes | the bit of the gap | the cell: read, sent, read after | | the bit in the frame written and the frame after: read, sent, read after |
+|---|---|---|---|---|
+| 0 | number 0, asked | 0, 1, 0 | **not kept** | `[0, 0]` `[1, 0]` `[1, 1]` |
+| 1 | number 0, sent back | 0, 0, 0 | | `[1, 1]` `[0, 1]` `[0, 0]` |
+| 2 | number 1, asked | 0, 1, 1 | **kept** | `[1, 1]` `[0, 1]` `[1, 1]` |
+| 3 | number 1, sent back | 1, 1, 1 | | `[1, 1]` `[0, 1]` `[1, 1]` |
+| 4, 6, … 62 | numbers 2 to 31, asked — thirty writes, all alike | 1, 0, 1 | **not kept** | `[0, 0]` `[1, 0]` `[1, 1]` |
+| 5, 7, … 63 | numbers 2 to 31, sent back — thirty writes, all alike | 1, 1, 1 | | `[1, 1]` `[0, 1]` `[0, 0]` |
+| 64 | number 1, the last | 1, 0, 0 | **kept** | `[1, 1]` `[0, 1]` `[1, 1]` |
+
+| state | frames read | bits that read other than the stored frames | where |
+|---|---|---|---|
+| before any write | 128 | 0 | |
+| after writes 0 to 3 | 128 | 1 | the cell, word 0 bit 3 of `0x00800274`; nothing else |
+| after writes 4 to 64 | 128 | 0 | |
+
+From the raw words (`look_low.out`, its first part), by the judge (`run_low/verdict.json`), and a third time by a
+reading of the stored words that uses neither program — the three agree in every line:
+
+- **Of the thirty-three writes that turned the cell over, two were kept: write 2 and write 64**, the two that sent
+  number 1 (word 4 bit 17) as zero. The thirty-one others were not: the cell read after them what it read before.
+  All thirty-three count: at each, reading B had the gap of the frame written and of the frame after as the stored
+  frames have them (`0x00000002` each).
+- Which way the cell was turned: at write 0 a one was sent where a zero stood; at writes 4 to 62 a zero where a
+  one stood, the cell standing turned over from write 2 on. The two that were kept are one of each: write 2 a one
+  over a zero, write 64 a zero over a one.
+- Each stream is reading B with the bit of the gap of the frame written sent other than it read and, in the writes
+  that turn it, the cell; nothing else of the two frames went out other than it was read. Reading B was reading A
+  at every write, and reading A what the reading C before it left.
+- Reading C is what was sent in every bit of both frames but those the block names. **No bit that no entry names
+  read other than it was sent, in any of the sixty-five writes.**
+- **Number 1 reads one after each of its three writes**, each of which sent it as zero. **Every other bit of the
+  gap — number 0 and the thirty — keeps what it is sent, and the same place of the frame after reads the same:**
+  one in both once the bit is asked, where the stream had one for the frame written and zero for the frame after;
+  zero in both once it is sent back, where the stream had zero and one. As in BRAM.16s for number 0: the frame
+  after reads what the frame written was sent as, and not what it was itself sent as.
+- **Every bit went back.** After the write that sent it back, the gap of both frames is as stored; the last
+  reading C of the run is the first reading A of the run in every bit of both frames; and the state after writes 4
+  to 64 is the 128 stored frames of the column, bit for bit. The state after writes 0 to 3 is the stored frames
+  but for the cell.
+- **The design read what the frames say at every point**: 362 readings held to the frames, none unlike them.
+  After each of writes 2 to 63 it read the cell as one through port A and through port B, and its check of every
+  word of every memory through port A counted one word unlike the content — the cell's own; after writes 0, 1 and
+  64 it read zero, zero and none. So with each of the thirty-one bits standing as one, the design read every memory
+  as the frames have it. Before any write its readings were those the content gives (held by the prober). The
+  check of every word of every memory through both ports, before each state's frames and after them: the content's
+  own signatures before any write and after writes 4 to 64 (`329b78ee`, `978a2eef`, no word unlike the content);
+  after writes 0 to 3 those of the content with the one cell turned over (`529b78ee`, `9f8a2eef`, one word unlike
+  through each port). Its record of outputs that moved after a write is of the kind it was after the writes of
+  BRAM.16h and BRAM.16s — the same after the writes that asked as after those that sent back; it is set down and
+  not judged.
+- The transfers ended as every transfer that took: no error bit, 36 to 38 polls each, INT_STS `50033004` before
+  each; STAT `0x46107ffc` at all sixty-seven of its readings; IDCODE, CTL0, COR0 and COR1 the same at the beginning
+  and the end; no edge of INIT; bit 5 as the map of the check bits says of the frames each record read (324
+  records). By the design's counter the prober's run took 2.8 seconds between its first reading and its last. The
+  board ended at its prompt, INT_STS `50033004`: nothing halted.
+
+**What it says, with what was known.**
+
+- *The search's question has the device's answer for the low side.* Each of the thirty-two bits between the cells
+  of the two memories was sent other than it reads, alone, with the cell turned over: the cell keeps the write
+  with number 1 sent as zero, and with no other. In the form of the search's product: place 1, of 32 bits, of
+  which number 1 alone reads one; the cell as stored at the end. BRAM.13m and BRAM.16h pointed at this bit; here
+  the other thirty-one were asked and said no.
+- *Number 1 is alone in another way.* It is the one bit of the gap that reads the same whatever it is sent. The
+  other thirty-one keep what they are sent, show in the frame after, and go back — as number 0 did in BRAM.16s.
+- *The memories did not show any of them.* With each of the thirty-one standing as one, the design read every
+  word of every memory as the frames have it.
+- *The search as built could not have asked any of them.* It named no place of the frame after, and each of the
+  thirty-one reads there other than it was sent: what stopped it at number 0, its first write, was not a thing of
+  that one bit.
+
+**What it does not say.** What any of these bits is, or does: nothing the design's reading saw. Whether the
+thirty are, like number 0, the whole column's: while each stood as one, the frame written and the frame after
+were read and nothing else; the column was read when every bit asked had been sent back. Whether a cell keeps a
+write with number 1 sent as zero while another bit of the gap stands as one; anything of two bits sent other
+together. Whether the design can write a memory while a bit stands as one: it was asked only to read. Whether
+the second frame of a stream is written. Anything of the high side — its run is not made — of another column,
+another block type, or another of the ten stretches of a frame.
+
+**Where it came from.** The question: as said above — the search goes back to a hint from outside the device,
+and that it had to be made again, and how, to this device's own halted run and the two runs after it. The answer:
+this device alone, read by this project's programs. No bitstream was looked into, no database was opened, and
+nothing was looked up of what any of these bits is.
+
+**After the run** the board is switched off and on by the owner before anything else is run on it: the last
+state read every frame of the column as stored, and the rule stands whatever was read.
+
+### The high side
+
+Not yet run. It waits for a word of its own, after the board has been switched off and on.

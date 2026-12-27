@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42, and the mutants of BRAM.11 judged by the tool, all killed, after a first run that was stopped: section 43, BRAM.12 on the board, complete, and BRAM.13's first run, in which a cell did not keep its write and the chain halted: section 44, a proposal for one run more: section 45, what the owner decided of it: section 46, that run, in which a second cell did not keep its write, an experiment outside the plan in which six writes were kept once one bit that is no cell was sent as zero, and what the two say together: section 47, and a proposal for the write side made again with that: section 48, what the owner decided of it, and what was built and judged for it — BRAM.15, of which nothing had run on a board: sections 49 to 55, and the first run of the search, BRAM.16, on which its chain halted, with two runs outside the plan and what they say together: section 56, and a proposal for the search made again, the light way: section 57; the owner's decisions on it: section 58; its two runs, a run for a side, and what they said: section 59**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42, and the mutants of BRAM.11 judged by the tool, all killed, after a first run that was stopped: section 43, BRAM.12 on the board, complete, and BRAM.13's first run, in which a cell did not keep its write and the chain halted: section 44, a proposal for one run more: section 45, what the owner decided of it: section 46, that run, in which a second cell did not keep its write, an experiment outside the plan in which six writes were kept once one bit that is no cell was sent as zero, and what the two say together: section 47, and a proposal for the write side made again with that: section 48, what the owner decided of it, and what was built and judged for it — BRAM.15, of which nothing had run on a board: sections 49 to 55, and the first run of the search, BRAM.16, on which its chain halted, with two runs outside the plan and what they say together: section 56, and a proposal for the search made again, the light way: section 57; the owner's decisions on it: section 58; its two runs, a run for a side, and what they said: section 59; a proposal for the search made again as a step, BRAM.18, its two runs taken from the experiment: section 60; the suite in one process, and what was pushed: section 61**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -4484,3 +4484,230 @@ opened, and nothing was looked up of what any of these bits is.
 - Whether the branch is pushed, and this tree.
 
 The chain of BRAM.16 stays halted and its stored run is as it was. BRAM.17 and BRAM.14 are not begun.
+
+## 60. A proposal: the search made again as a step, BRAM.18, its two runs taken from the experiment (2026-12-27; nothing of it is built)
+
+The owner's word of 2026-12-27, when both runs of section 59 had been read ("板子已經斷電重開，都按你建議，先寫提案"):
+of the ways 57.9 named in its point 6, the one I recommended — the search made again is built into the programs of
+the plan with the plan's weight, the two stored runs are judged again by it, and that makes the product; no run is
+made again on a board — and a proposal first. This is the proposal. Nothing of it is built, and no line of it is a
+word for a board or for a push.
+
+### 60.1 What is wanted, and what there is
+
+- **Wanted**: the search's product — for each side of a stretch, the bit of the gap that lets a cell keep a write —
+  standing in the plan where BRAM.17 and BRAM.14 take it (`host/bramp_states.py`, `stored_places`;
+  `host/bramp_chain.py`, `up_to`), made by programs that have tests and mutants.
+- **There is**: BRAM.16 as built, halted at its first write (56.1), whose lists cannot ask thirty-one of the
+  thirty-two bits (59.4) and which is not run again; and the two runs of section 59, whole, read three ways that
+  agree — made with lists, and judged by a program, that have a rehearsal and neither tests of the suite nor
+  mutants.
+- So what is missing is not a run. The device has answered for each side. What is missing is the weight of the
+  programs that made the lists and read the answer.
+
+### 60.2 A step of its own
+
+- **BRAM.16 stays as it was built**: its programs, its two sets, its stored run, the tests that hold that run
+  (56.10). Its chain stays halted; that is the record of what happened. A step made again has had a name of its own
+  before: BRAM.13 became BRAM.17, and BRAM.14 is made again under sets of another name.
+- **BRAM.18, the search made again**: two runs, the low side and the high side, sets `bram_18_0` and `bram_18_1`.
+- BRAM.17 and BRAM.14 take the place of each memory from BRAM.18's product where they had BRAM.16's.
+
+### 60.3 Its lists: the experiment's, word for word
+
+A run as 57.2 and 59.1 have it: 65 writes of the search's frame with the search's cell for the side — each bit of
+the gap asked with the cell turned over and then sent back, the same place of the frame after named in both, a last
+write with the bit that reads one sent as zero; the two bits asked before come first; three states, the column
+written read whole in each. The lists are made by the functions the experiment made them with, moved into `host/`.
+
+**A test holds that the lists of each set — the reads, the accesses, the write block — are the lists kept beside
+the stored run of that side** (`list.bin`, `acc.bin`, `wblk.bin`, as the run script left them) **and that its block
+of parameters is the one that run's result gives back.** So the stored runs are runs of exactly the step's lists.
+
+Nothing more is asked than was asked. A step that asked more — whether the thirty bits are the whole column's, two
+bits together — would be a step with other lists; it could not take the stored runs, and it would be a new
+experiment with a proposal of its own.
+
+### 60.4 Its two runs: taken from the experiment
+
+- **What is taken**: the files of each run as they came — `result.bin`, `run.json`, `console.log`, `header.bin`,
+  `list.bin`, `acc.bin`, `wblk.bin` — copied byte for byte into `evidence/bram_18_17A6/run00` (the low side) and
+  `run01` (the high side), with the image they were made with (`prober.bin`). A file beside them names, for every
+  file taken, its sha256, where it came from, and the commit of the branch that stored it as it came (`e9359a6`,
+  `2e03126`; public as `origin/exp/bram-gap`). The branch is not merged: it stays the experiment's.
+- **Taken beside them under a name of its own, as the experiment's**: the verdict its judge wrote as each run
+  ended. The step's judge writes its own verdict beside each result, from the raw words, and **a test holds that
+  the two say the same in every field both have.** The programs that read the runs for the plan are finished after
+  the runs were read; this holds them to the judge that was committed before either run (`54605e2`). Not taken:
+  `look.json` and what the scripts printed.
+- **What is held of a taken run** is what a chain of the write side holds of a run it made
+  (`host/bramp_chain.py`, `read_run`): the record shows the image, the design, the list of reads, the list of
+  accesses, the write block and the word for COR1 of the step's set; the L2 cache's control word read with bit 0
+  clear before the start; the prober started, no stop, no restart; the card's copy verified; the stored result the
+  one whose checksum the board gave; the result judged again from its raw words; the verdict beside it what the
+  judge says now. **Asked of the two stored records on 2026-12-27, with the experiment's sets: each of these
+  holds, as the files came.**
+- **Two things are other than in a run a chain made, and each is a rule of this step, said in its product**:
+  1. The record names the stage, and the layout of the result, `bram_16_0` (the high side: `bram_16_1`): the run
+     was made by the run script as every run is, in the place of the search's set of that side, with the
+     experiment's set and the experiment's judge given it (`run_16r.py` on the branch). The step holds the record
+     to exactly those names.
+  2. The verdict the record names (PASS) is the run script's, by the experiment's judge. The step holds that the
+     run script ended with PASS, and makes nothing more of it.
+- **The step has no way to a board.** No runner is built for it: its program says where the step stands and writes
+  the product, and can send nothing.
+- **The other way, for the owner to choose (60.9, point 3)**: the step's chain makes the two runs again on the
+  board, each on a word. That gives runs that are the step's own in every line — no rule about a record's name, no
+  copies — and the same answer a second time, on another day. It costs two runs of eight minutes, each with the
+  board switched off and on after it, and a run that stops for any reason halts the chain. I recommend the first,
+  which is what the owner chose in a sentence on 2026-12-27: what is missing is the weight of the programs, and a
+  run made again adds none of that.
+
+### 60.5 The judge, and what halts the chain
+
+The stage's judge holds a run as it holds every run of stage 10 (`host/s4_judge.py`): the lists, the write block,
+every stream held to what a write may be, readings A, B and C, the registers, the status. The step's part is the
+experiment's (59.1; the README's "What was built"), moved into `host/`:
+
+- **It fails a run** where: the lists are not the plan's made again from the design's record, the census, the table
+  of BRAM.7 and the frames the read side stored; reading A of a write is not what reading C of the write before
+  left, in either frame; the cell does not read before a write as the writes before left it; a frame before any
+  write is not the stored one; the cell in a later state's frame is not as the writes left it; a reading of the
+  design before any write is not what the content gives; the registers, an edge of INIT, the design's counter.
+- **It sets down, and fails nothing by**: which writes were kept; what the bit asked reads in the frame written and
+  in the frame after, before and after each write; the gap of both frames at each write; what the design read
+  after each write, and whether that is what the frames say; where the frames of the two later states are other
+  than stored; and of all that the answer, beside what was said beforehand (57.4).
+- **Which writes count** is 57.3's rule, unchanged: a write that turns the cell over counts only if its reading B
+  had the gap of both frames as stored, and every such write before it had.
+- **A passing run halts the chain** where a write that turns the cell over is not counted; where the answer is not
+  as said beforehand — of both sides now; and where a chain of the write side halts already
+  (`host/bramp_chain.py`): a reading of the design that is not what the frames say; bit 5 of the status not as the
+  map of the check bits says of the frames each record read, or a record of which that map says nothing; another
+  bit of the status shown; STAT or COR0 not as in run 0; the die's number not the read side's. **This takes the
+  place of BRAM.16's rule** that a passing run halts the chain where a bit of the gap read other after a write
+  than before it: in BRAM.18 each bit is sent back before the next is asked.
+- **What is said beforehand is what was said before the runs were made** and nothing added since: the ten points of
+  the experiment's sets, committed (`54605e2`) before either run. Of what each of the thirty reads once it is
+  asked nothing was said, and the step says nothing of it: the judge sets it down.
+
+### 60.6 The product, and the steps after
+
+- `evidence/bram_18_17A6/places.json`, with what BRAM.17 and BRAM.14 read of the search's product
+  (`host/bramp_states.py`, `places_from`: for each side its place) and what the chain of BRAM.16 would have
+  written beside it: the bits with which a cell kept its write, the bits of the gap and the one that reads one,
+  what was said beforehand and whether it stood; the runs, each with the hash of its result; the lines of each
+  run's table. **A side has a place only where every bit was asked, every write that turned the cell counted, and
+  exactly one bit let the cell keep its write** — the experiment's rule. Added: which bits keep what they are sent
+  and which show in the frame after; and how the runs were made — as an experiment, on 2026-12-27, before the
+  programs that judge them here were built, with the two rules of 60.4. The form has a name of its own.
+- **Changes to programs whose mutants have been judged — few, and each held by a test.** Lines that were there
+  are changed in three files: where the product lies, the name of its form, and the words of the messages that
+  name the search (`host/bramp_states.py`); which step must stand before BRAM.17 and BRAM.14, and the words that
+  name the search in their products and in a message (`host/bramp_chain.py`); the words that name the search in a
+  verdict of those steps, one line (`host/bramp_judge.py`). Lines are added only, for the two sets of BRAM.18, in
+  the run script's table (`host/s1a_run.py`). What these mean for the mutants is in 60.7.
+- **Then what 53.6 says is owed between the search and BRAM.17**, on the host: the sets of BRAM.17 and BRAM.14
+  built from the product; what is said beforehand of them made, stored and committed. The run script's table has
+  those sets from the moment the product is there, so this is done in the same pass. Nothing of it sends anything;
+  the first run of BRAM.17 waits for a word of its own.
+
+### 60.7 Tests and mutants
+
+- **New programs** (the names may differ): the lists of the step, its judge, and the program that takes the runs,
+  says where the step stands and writes the product. `prober/` is not changed; the image is BRAM.15's.
+- **Tests**:
+  - of the lists — what a run is given, and that it is what the stored run of each side was given, word for word;
+  - of the judge — runs on the twin over the made-up device, in the models and with the faults the rehearsal used;
+    results changed afterwards to what the twin cannot do: a bit that shows in the frame after, a bit that does not
+    go back, a write not counted; each thing that fails a run, made to fail it; and that it says of each stored
+    run what the experiment's judge said as the run ended (60.4);
+  - of the step — whole, and halted by each thing that halts it; a taken file changed, a hash that is not the
+    file's, a record of another stage, a verdict beside a result that is not the judge's;
+  - of the stored runs — the three files that read every stored run, and the counts.
+- **The twin is not changed.** It has no bit that is more than one frame's; what the device does there is put into
+  a result's words afterwards, as the rehearsal did. That is the limit of what the tests show of it; what the
+  device does is in the stored runs.
+- **New mutants**: written for every new program and for each changed line of a judged one, and judged once by
+  the tool, the nearest tests first. By the host side of BRAM.15 — 352 entries for 1,368 lines, 361 judged in three
+  hours and four minutes with eight copies (55.1) — about 250 entries and two hours.
+- **Mutants judged again** (52.4: lines that were there are changed in three files, which have 100, 87 and 94
+  entries). What a judging-again could find here: a mutant that was killed only by a test which the change makes
+  me alter, and which the altered test no longer kills.
+  - **The narrow form, recommended**: the 100 of `host/bramp_chain.py`, all of them — every test of BRAM.17 and
+    BRAM.14 that needs "the search stands" gets new ground under it (a product of BRAM.18 where it had a chain of
+    BRAM.16), and the record of 55.1 names at most two of the tests that killed a mutant, so those that rest on
+    altered tests alone cannot be picked out. Of `host/bramp_states.py` and `host/bramp_judge.py`: the mutants of
+    the functions that have a changed line, and one killed mutant from each set of nearest tests. What is changed
+    in those two files is a path, a name and the words of messages; as far as can be seen before the work, their
+    other tests are given the places as an argument and need no change — a test that does need one adds the
+    mutants it killed. About 110 entries, under an hour.
+  - **The wide form**, on the owner's word: all 281 of the three files, about two hours and a half. It would add
+    this: a mutant away from the changed lines of those two files, killed only by a test that reads the path, the
+    name or those words. I know of no such test.
+  - The counts are said when the list is written, and where the mutants run is asked then.
+- **The suite in one process**, once: over the tree with the product and the sets of BRAM.17 and BRAM.14, before a
+  push and before any run of BRAM.17. While the work goes on, the nearest tests.
+- **What this leaves as it is**: the experiment's run script (`run_16r.py`), which made the runs, has no test. What
+  it did is held by what each record shows (60.4) and by the result's own words: the block of parameters, the
+  lists and every stream are in the result, and the judge holds them to the plan.
+- **What this cannot give**: runs made after the programs that judge them were finished. Committed before the
+  first run were the lists, what was said beforehand, and the experiment's judge; the tests and the mutants come
+  after the answer is known, and what holds the step's judge to the earlier one is the test of 60.4. Runs made
+  after the programs are finished are what the other way of 60.4 gives.
+
+### 60.8 The order, and what it costs
+
+1. The owner's decisions on 60.9.
+2. The programs and their tests, built on the host; the two sets of BRAM.18 built.
+3. The list of mutants written and counted; where they run asked; judged.
+4. The two runs taken, judged, the product written; committed; the three files that read every stored run.
+5. What 53.6 says is owed: the sets of BRAM.17 and BRAM.14, and what is said beforehand of them.
+6. The suite in one process over that tree.
+7. A section of this plan for each of 2 to 6; README, the results and the roadmap.
+8. A push: on a word of its own. BRAM.17: each run on a word of its own.
+
+About a day of building; on the machine some three hours of mutants (in the narrow form of 60.7) and the suite's
+forty-six minutes. No board.
+
+### 60.9 For the owner
+
+Each with what I recommend.
+
+1. **A step of its own, BRAM.18; BRAM.16 stays as built and halted** (60.2) — recommended. The other way, the
+   search of BRAM.16 changed where it stands, would leave its stored run and the tests that hold it without the
+   lists they were made for.
+2. **Its lists are the experiment's, word for word, and nothing more is asked** (60.3) — recommended.
+3. **Its two runs are taken from the experiment, by the rules of 60.4; no board** — recommended, and what the
+   owner chose on 2026-12-27. Its cost is said in 60.7: the programs are finished after the runs were read. The
+   other way: the step's chain makes the two runs again, each on a word (60.4, last point).
+4. **The judge and what halts the chain as 60.5 has them**: the counting rule of 57.3; both sides held to what was
+   said before the runs; nothing said afterwards counted as said beforehand — recommended.
+5. **The product as 60.6 has it, with how the runs were made said in it; lines that were there changed in three
+   judged programs and no more** — recommended.
+6. **What 53.6 says is owed between the search and BRAM.17 done in the same pass** (60.6, last point) —
+   recommended: the run script's table asks for those sets as soon as the product is there.
+7. **Tests and mutants as 60.7 has them**: the new mutants once; of those judged before, the narrow form (about
+   110) — recommended; the wide form (all 281) on a word. The twin not changed; the suite in one process once, at
+   the end. Where the mutants run is asked when they are counted.
+8. **The branch `exp/bram-gap` is not merged** (60.4) — recommended: the copies carry their hashes and the commits
+   that stored them.
+
+**Not asked by this**: any word for a board, and any push. Nothing is built before the owner has decided. No source
+on this family of devices is opened for any of it.
+
+## 61. The suite in one process on `6094c51`, and what was pushed (2026-12-27)
+
+The owner's word of 2026-12-27 ("都按你建議") was also on the push, which had been put to him with what I
+recommended: the branch as it stands, and this tree once the suite in one process has passed on it.
+
+- **The branch `exp/bram-gap` at `a3fc4d2`: pushed** (`origin/exp/bram-gap`), after a look at what it adds to
+  `4d8e5df`: 74 files, every one in the three directories of the experiments under `evidence/`; nothing under
+  `host/`, `prober/` or `tests/`, and nothing of a build.
+- **The suite in one process on `6094c51`**: `SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests`,
+  2026-12-27T20:19:57Z to 21:05:57Z: `Ran 3141 tests in 2751.565s`, `OK (skipped=2)`, the two that are skipped in
+  every run. The tree was `6094c51` with nothing uncommitted, before and after. The run before it was on `85fb5a9`
+  (55.2); between the two lie the stored run of BRAM.16, its place in the tests' counts (`4d8e5df`, `c042e6a`), and
+  documents.
+- **This tree at `6094c51`: pushed** (`origin/main`), the ten commits from `86c694a` to `6094c51`.
+- Not pushed: section 60 and this section.

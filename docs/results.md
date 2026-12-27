@@ -331,4 +331,4 @@ A run made 65 writes to frame `0x00800274`. For each of the 32 bits in turn, one
 
 ### Not done
 
-- BRAM.16 as a completed step, BRAM.17 and BRAM.14. The search stops at its first write as it is built. How the result of the search made again as an experiment (above) enters the plan is not decided: it needs a proposal (section 59.7 of the plan).
+- BRAM.16 as a completed step, BRAM.17 and BRAM.14. The search stops at its first write as it is built. How the result of the search made again as an experiment (above) enters the plan is not decided. Section 60 of the plan is a proposal for it: a step of the plan, BRAM.18, with tests and mutants, whose two runs are the two stored runs of the experiment, judged again. The owner has not decided on it, and nothing of it is built.

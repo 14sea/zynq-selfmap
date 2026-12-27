@@ -312,6 +312,23 @@ The second run (BRAM.16s) made two writes to frame `0x00800274`. No cell was cha
 - Thus this bit is one bit for all frames of its column. It keeps the value that a write sends. Bit 17, which is next to it, does not: it reads 1 for all values that were sent.
 - Not shown: the function of the bit; whether a cell keeps a write while the bit is 1; the two columns that the run did not read; the other 30 bits that read 0; whether the second frame of a stream is written.
 
+### The search made again as an experiment: one run for each memory
+
+Two runs on 2026-12-27 (sections 57 to 59 of the plan). The owner decided that the search of BRAM.16 is made again as an experiment and agreed to the proposal for it. It was built on the branch `exp/bram-gap`, not in this tree, without a change to a program of the project. It did not have the tests and the mutants that a step has. It used the image of BRAM.15 without a change. Each run was on the owner's word, and the board was switched off and on between the two runs.
+
+A run made 65 writes to frame `0x00800274`. For each of the 32 bits in turn, one write changed one cell and sent the bit other than it was read, and a second write sent the bit back without a change to a cell. The write block named the same bit of the next frame in the two writes. A last write changed the cell with bit 17 of word 4 sent as 0. The run read the 128 frames of the column in three states: before the writes, after 4 writes, and after all writes. The cell was word 0, bit 3 in the first run (BRAM.16r, the low side) and word 6, bit 31 in the second run (the high side).
+
+- Where the question came from: the search of the plan (section 48), which started from a paper about a different device family (section 47.2), and the stopped run of BRAM.16 on this device. Where the evidence comes from: this device only.
+- The two runs were complete: status 1, 466 records, no anomaly. The results of the two runs agree line by line.
+- **In each run, the cell kept the write for 2 of the 33 writes that changed it: the two writes that sent bit 17 of word 4 as 0. It did not keep the write for any of the other 31 bits.** All 33 writes count: the 32 bits read as stored before each of them.
+- Bit 17 read 1 for all values that were sent. Each of the other 31 bits kept the value that was sent, and the same bit of the next frame read the same value. Each bit read as stored after it was sent back.
+- In the 130 writes, no bit that the write block did not name read other than it was sent.
+- In the second state, the column was the same as the stored frames except for the cell. In the third state, all 128 frames were the same as the stored frames.
+- The design read all words of all memories as the frames have them (362 readings in each run, none different), also while each of the 31 bits was 1.
+- These results were the predictions before the runs. The predictions did not say what the 30 new bits read after they are sent as 1.
+- Thus, for one cell of the memory on each side, the device was asked about all 32 bits, and only bit 17 of word 4 sent as 0 lets the cell keep a write.
+- Not shown: the function of any of these bits; whether the 30 new bits are one bit for all frames of the column, as bit 16 is; two bits changed together; whether the design can write a memory while a bit is 1; the other nine such positions of a frame; other columns; whether the second frame of a stream is written.
+
 ### Not done
 
-- BRAM.16 as a completed step, BRAM.17 and BRAM.14. The search stops at its first write as it is built, and it sends 30 more bits about which nothing is known. The owner decided on 2026-12-27 that the search is made again as an experiment. Section 57 of the plan is the proposal for it, and the owner agreed to all of it (section 58). It is being built on the branch `exp/bram-gap`. Nothing of it is run: each run waits for the owner's word.
+- BRAM.16 as a completed step, BRAM.17 and BRAM.14. The search stops at its first write as it is built. How the result of the search made again as an experiment (above) enters the plan is not decided: it needs a proposal (section 59.7 of the plan).

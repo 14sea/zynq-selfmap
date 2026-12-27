@@ -1,0 +1,27 @@
+the result: status 0x1, 118 records, 0 anomalies; 4 write(s) made of the block's 4
+write 0 (record 51, code 0x0): sent other than reading B at ['word 6 bit 31']
+    the cell (word 6 bit 31): read 0, sent 1, reads 0 — NOT KEPT
+    the gap: read 0x00000002, sent 0x00000002, reads 0x00000002; of the frame after: read 0x00000002, sent 0x00000002, reads 0x00000002
+    reading C (code 0x0) other than what was sent at ['word 6 bit 31']; other than reading B at nothing
+write 1 (record 56, code 0x0): sent other than reading B at ['word 6 bit 31']
+    the cell (word 6 bit 31): read 0, sent 1, reads 0 — NOT KEPT
+    the gap: read 0x00000002, sent 0x00000002, reads 0x00000002; of the frame after: read 0x00000002, sent 0x00000002, reads 0x00000002
+    reading C (code 0x0) other than what was sent at ['word 6 bit 31']; other than reading B at nothing
+write 2 (record 61, code 0x0): sent other than reading B at ['word 4 bit 17', 'word 6 bit 31']
+    the cell (word 6 bit 31): read 0, sent 1, reads 1 — KEPT
+    the gap: read 0x00000002, sent 0x00000000, reads 0x00000002; of the frame after: read 0x00000002, sent 0x00000002, reads 0x00000002
+    reading C (code 0x0) other than what was sent at ['word 4 bit 17']; other than reading B at ['word 6 bit 31']
+write 3 (record 66, code 0x0): sent other than reading B at ['word 4 bit 17', 'word 6 bit 31']
+    the cell (word 6 bit 31): read 1, sent 0, reads 0 — KEPT
+    the gap: read 0x00000002, sent 0x00000000, reads 0x00000002; of the frame after: read 0x00000002, sent 0x00000002, reads 0x00000002
+    reading C (code 0x0) other than what was sent at ['word 4 bit 17']; other than reading B at ['word 6 bit 31']
+the two states: {'0': 128, '1': 128} frames; after the writes 0 bit(s) read other than before them; the gaps of every frame read {'0': ['0x00000002'], '1': ['0x00000002']}
+
+the judge (the search's, held to the experiment's plan): PASS, 0 problem(s)
+    write 0 (the bit sent as it reads): kept False; the design read port A 0, port B 0, 0 word(s) unlike the content; agrees with the frames: True
+    write 1 (the bit sent as it reads): kept False; the design read port A 0, port B 0, 0 word(s) unlike the content; agrees with the frames: True
+    write 2 (the bit sent other than it reads): kept True; the design read port A 1, port B 1, 1 word(s) unlike the content; agrees with the frames: True
+    write 3 (the bit sent other than it reads): kept True; the design read port A 0, port B 0, 0 word(s) unlike the content; agrees with the frames: True
+the experiment's answer: {"kept_with_the_gap_as_read": [false, false], "kept_with_the_bit_sent_other": [true, true], "the_cell_stands_turned_over_at_the_end": false, "bits_of_the_gap_that_read_other_after_a_write": [], "the_frame_after_as_before_at_every_write": true}
+said beforehand:         {"kept_with_the_gap_as_read": [false, false], "kept_with_the_bit_sent_other": [true, true], "the_cell_stands_turned_over_at_the_end": false, "bits_of_the_gap_that_read_other_after_a_write": [], "the_frame_after_as_before_at_every_write": true}
+AS SAID BEFOREHAND

@@ -1,4 +1,4 @@
-# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42, and the mutants of BRAM.11 judged by the tool, all killed, after a first run that was stopped: section 43, BRAM.12 on the board, complete, and BRAM.13's first run, in which a cell did not keep its write and the chain halted: section 44, a proposal for one run more: section 45, what the owner decided of it: section 46, that run, in which a second cell did not keep its write, an experiment outside the plan in which six writes were kept once one bit that is no cell was sent as zero, and what the two say together: section 47, and a proposal for the write side made again with that: section 48, what the owner decided of it, and what was built and judged for it — BRAM.15, of which nothing had run on a board: sections 49 to 55, and the first run of the search, BRAM.16, on which its chain halted, with two runs outside the plan and what they say together: section 56**)
+# BRAM — block RAM: plan (agreed 2026-12-21, all eighteen points as recommended: section 10; **BRAM.0 is built on the host: section 11, a review of it: section 12, its mutants judged by the tool: section 13, `bram_a.bit` on the card: section 14, BRAM.1's first run, on which the chain halted: section 15, what the owner decided on it and what was built for it: section 16, BRAM.1 as it is made again, whose four runs passed and whose chain is complete: section 17, the prediction for bit 5 in the reads of BRAM.2, set down before them: section 18, BRAM.2, whose twenty runs passed and gave one place for every cell: section 19, BRAM.3, whose three runs confirmed the table, with what is said before BRAM.4: section 20, BRAM.4, the memories in use, with where the stage stands: section 21, and the order of what is left, with the list of things to do before the grading: section 22; a proposal for the two halves of a site, other widths and four of that list, put to the owner: section 23, and agreed by the owner, all fifteen points as recommended: section 24; BRAM.5 as built: section 25, the review of it: section 26, `bram_b.bit` on the card: section 27, BRAM.6 to BRAM.10, whose 24 runs passed: section 28, a file of the card that no record names, looked into: section 29, a proposal to test the guess of section 28 about the outputs: section 30, its host side, built: section 31, a review of that: section 32, and its three runs, which passed, with the guess held: section 33, a proposal for the grading, of which nothing is built and for which the database is not opened: section 34, what the owner decided of it: section 35, the grader as built, the database not opened: section 36, the form of the database's files, looked at: section 37, the grading: section 38, a proposal for the write side: section 39, what the owner decided of it: section 40, its host side, BRAM.11, as built, with what it does otherwise than the proposal said: section 41, and a review of it before it was committed, which found a fault that would have failed runs on the board, with what was mended: section 42, and the mutants of BRAM.11 judged by the tool, all killed, after a first run that was stopped: section 43, BRAM.12 on the board, complete, and BRAM.13's first run, in which a cell did not keep its write and the chain halted: section 44, a proposal for one run more: section 45, what the owner decided of it: section 46, that run, in which a second cell did not keep its write, an experiment outside the plan in which six writes were kept once one bit that is no cell was sent as zero, and what the two say together: section 47, and a proposal for the write side made again with that: section 48, what the owner decided of it, and what was built and judged for it — BRAM.15, of which nothing had run on a board: sections 49 to 55, and the first run of the search, BRAM.16, on which its chain halted, with two runs outside the plan and what they say together: section 56, and a proposal for the search made again, the light way, of which nothing is built or run: section 57**)
 
 The owner named the stage and this file on 2026-12-21: "BRAM", `docs/bram_plan.md`. It is step 3 of `docs/roadmap.md`: after
 S5, before the second board and before S6. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10
@@ -4206,3 +4206,158 @@ How it was checked: the three files that read stored runs, 83 tests, pass in the
 `tests/test_s1a_run.py` and the three files of the search's host side passed on the tree as it stood, and nothing
 they read is changed here. **The whole suite is not run on this commit**; it has 3,141 tests now. Nothing of the
 two runs of 56.4 and 56.5 is in this tree, and no test here reads them.
+
+## 57. A proposal: the search made again, the light way (2026-12-27; nothing of it is built or run)
+
+Of the three things section 56.9 left open, the owner decided the first on 2026-12-27: the search is made again;
+a proposal first; the light way. This is the proposal. Left as it is put; what the owner decides of it goes in a
+section of its own. No line of it is a word for a board.
+
+### 57.1 What it is to deliver
+
+What section 48.1 wanted of the search and the search as built could not give: **the device says which of the
+thirty-two bits between the cells of two memories, sent other than it reads, lets a cell keep a write** — asked of
+all thirty-two and not of the one a paper pointed at, for a cell of the memory on the low side and for a cell of
+the memory on the high side. Beside it, of each of the thirty-two, what the two runs of section 56 found of two:
+whether it keeps what it is sent, whether it shows in the frame after, whether it goes back.
+
+Not a step of the plan: two runs made as the runs of 56.4 and 56.5 were. BRAM.16's chain stays halted.
+
+### 57.2 A run
+
+One run for a side. The frame is the search's, `0x00800274`, under the design `bram_b` with the memories holding
+`w0`; the cell is the search's for that side (the low side: bit 3 of word 0, of `RAMB18_X2Y20`; the high side: bit
+31 of word 6, of `RAMB18_X2Y21`). What section 56.6 found wrong in the search is mended in two things: **each bit
+is sent back before the next is asked, and the same place of the frame after is named.**
+
+    for each of the thirty-two bits, in their order — bit 16 of word 4 first, bit 17 second:
+        "asked"       the cell turned over from what it reads; the bit sent other than it reads;
+                      every other bit of the two frames as read
+        "sent back"   no cell turned over; the bit sent other than it reads again; every other bit as read
+    a last write      the cell turned over; bit 17 of word 4 sent as zero
+
+Sixty-five writes. In the sixty-four, the same place of the frame after is named: it goes out as read, and reading
+C sets down what it reads and does not hold it. In an "asked" write and in the last the cell is named as well, so
+that a cell that does not keep its write — the expected answer in most — does not stop the run. Every other bit
+of both frames is held at reading C to what was sent, as in every write.
+
+- **The two bits that have been asked come first**, so that the run shows what is known before it sends anything
+  new: bit 16 as in 56.5, and bit 17 with a write that is kept. **The last write is a write that is kept again**:
+  thirty answers of "not kept" between two writes that were kept say more than thirty alone.
+- A cell that keeps the write of bit 17 stands turned over from there on; each later "asked" write turns it from
+  what it reads, and the last write puts it back. That is the search's own rule (section 48.2).
+- After every write the design reads the cell's word through both of its ports and counts the words of all its
+  memories that read other than the content — so a bit that does something to a memory anywhere shows in the next
+  reading. It is set down, and stops nothing.
+- **Three states**: before any write; after the two bits that have been asked (four writes); after the other
+  thirty and the last write (61 writes). In each the column written is read whole, 128 frames, and the design
+  checks every word of every memory through both ports, before the frames and after.
+
+The image as it is takes such a run (the limits: 128 writes a run, three names an entry, 24 places). Tried in a
+scratch file that is not kept: the plan made from the board's own table has 65 writes, a block of 405 words, 2,109
+entries of accesses, and — with the two states of the search as built — 423 records and 207,202 words; a third
+state adds 43 records: about 228,000 words of the area's 262,144. On the twin over the tests' made-up device the
+prober made all 65 writes in each model tried, and stopped at the write named where a fault was given.
+
+### 57.3 What stops a run, and what sets a part of it aside
+
+- **The prober**, as in every write: a bit of the two frames that no entry names reading other than it was sent,
+  reading B not reading A, a transfer that ends in an error, a register that is not as it was. The run ends there
+  and nothing is written after it. That is the contract of every run with a write: no second try, nothing written
+  back, and what follows is the owner's to say — a bit that halts a run is known by the write it halted.
+- **The judge, afterwards.** The prober cannot hold a bit of the gap to a value: a bit that does not read as
+  before after its "sent back" write does not stop the run, and it goes out as it reads in every write after it.
+  So of each "asked" write the judge says whether reading B had every bit of the gap as it reads in the stored
+  frame, in both frames. **A write of which that is not so is not counted as an answer**, nor is any after it;
+  what is then done about the bits not asked is the owner's to say. For the same reason what the first four
+  writes show of the two known bits does not gate the rest of a run: it is read with it.
+- **After each run the board is switched off and on by the owner**, whatever the run said, before anything else is
+  run on it.
+- The second run is made after the first is stored, committed as it came, and read; on a word of its own.
+
+### 57.4 Said beforehand
+
+Each a guess; they are fixed in the directory's README before a run, with what else a run may say.
+
+1. For each side: the cell keeps the write that sends bit 17 of word 4 as zero, and the last write, and no other
+   of the sixty-five. (For the low side that is 47.3 and its other half; for the high side, 56.4.)
+2. Bit 16 of word 4 reads one in the frame written and in the frame after once it is asked, and zero in both once
+   it is sent back (56.5). Bit 17 reads one after both of its writes, and the frame after reads as before.
+3. Of the other thirty nothing is said of what each reads once it is asked. It is said, weakly: each reads zero
+   again once it is sent back; none halts the run; the design reads no word of any memory other than the frames
+   say while any of them stands.
+4. After the first four writes the column is as stored but for the cell, which stands turned over; at the end it
+   is as stored, bit for bit. The design agrees with the frames throughout.
+
+### 57.5 What it sends that was never sent
+
+**Thirty bits, each as one, one at a time, each for the time of two writes and the readings between.** Nothing is
+known of them but that they read zero in every frame stored. Section 48.2 set the bound out and the owner agreed
+it (section 49): frames of block type 1 only, between the cells of two memories of `bram_b`, which has no pin of
+the device; nothing that stays when the power goes; the worst that is expected is a memory with other contents or
+a configuration port that stops answering, and the board switched off and on.
+
+What section 56 adds to it, on both sides: such a bit can be its column's and not its frame's, so what it reaches
+is not bounded by the two frames a write reads back (56.5) — and the one bit of that kind asked so far did
+nothing to what the design read, and went back. Each bit is here sent back before the next is asked, which the
+search as built did not do.
+
+### 57.6 How it is made
+
+The light way, as the owner said, and as 56.3 has it:
+
+- On the branch `exp/bram-gap`, in a directory of its own, `evidence/bram_16r_17A6/`: the plan and the judge's
+  part, the set maker (a set for each side), the rehearsal, the run script (one run for a side, and no other: a
+  run directory that is there ends it), the look at the stored result from its raw words, and a README written
+  and committed before each run — what is known, what the run does, what is said beforehand, what it cannot
+  show, how it was checked, when it stops — with what the run said added after the raw result is committed.
+- **No file under `host/`, `prober/` or `tests/` is changed; the image is the one BRAM.15 built.** The run takes
+  the place of the search's set for its side in the run script, as the runs of section 56 did.
+- Checked by: what the set maker holds before it writes; the rehearsal on the twin over the made-up device — its
+  models of which bit lets a memory take a frame, its two kinds of bit of a gap, its faults — and on the tests'
+  pretend board; the run script's dry run. **What the twin cannot do — a bit that is more than one frame's — the
+  rehearsal has only as words of a result changed afterwards.**
+- **Not done: the whole suite, and mutants of anything made for it.**
+
+### 57.7 What it will not show
+
+- What any of the thirty-two bits is.
+- How far a bit reaches beyond the frame written and the frame after: the column is read at three points of a
+  run, not after each write. Anything of another column, another block type, or another of the ten stretches of a
+  frame.
+- Anything of two of the thirty-two sent other than they read together.
+- Whether a cell keeps a write, or the design can write a memory, while one of the bits that keep what they are
+  sent stands as one — but for the one write that asks it.
+- Whether the second frame of a stream is written.
+- That the programs made for it are right as a step's are: they are checked as 57.6 says and no further.
+
+### 57.8 What it costs
+
+- On the host: about what BRAM.16s took — one directory, some hours.
+- On the board: two runs of seven or eight minutes each (a result of about 228,000 words over the console), each
+  on a word of its own, and the board switched off and on after each.
+
+### 57.9 For the owner
+
+Each with what I recommend.
+
+1. **A run as 57.2 has it**: each bit asked and then sent back, the same place of the frame after named, a last
+   write that is kept — recommended.
+2. **The bits in their order, the two that have been asked first; three states** (57.2) — recommended. The other
+   way, the two states of the search as built, is smaller by 43 records and shows nothing of the column between
+   what is known and what is new.
+3. **Both sides, the low side first, one run for each, each on a word of its own; the board switched off and on
+   after each** (57.3) — recommended.
+4. **A write that was not asked with the gap as stored is not counted, nor any after it** (57.3) — recommended. A
+   run that halts, or of which a part is set aside, is not made again without a word; what is done about the
+   bits it left is asked then.
+5. **Made the light way** (57.6) — as the owner said. What that leaves unchecked is in 57.6 and 57.7.
+6. **How the answer enters the plan is not decided by this**, and is asked when both runs are read. BRAM.17 and
+   BRAM.14 take the place of each memory from the product of BRAM.16's chain, which stays halted; whatever is
+   chosen then — the search of this section built into the step with the plan's weight and run again, or its
+   answer taken as the product on the owner's word with the label it has — needs a proposal of its own. The
+   judge's part will set the answer down in the product's form, so that either can use it.
+7. **The push**: nothing by this. The branch and this tree are as they were: not pushed.
+
+**Not asked by this**: any word for the board, and nothing is built before the owner has decided. No source on
+this family of devices is opened for any of it.

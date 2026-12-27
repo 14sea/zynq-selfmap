@@ -314,4 +314,4 @@ The second run (BRAM.16s) made two writes to frame `0x00800274`. No cell was cha
 
 ### Not done
 
-- BRAM.16 as a completed step, BRAM.17 and BRAM.14. The search stops at its first write as it is built, and it sends 30 more bits about which nothing is known. The owner has not decided what replaces it (section 56.9 of the plan).
+- BRAM.16 as a completed step, BRAM.17 and BRAM.14. The search stops at its first write as it is built, and it sends 30 more bits about which nothing is known. The owner decided on 2026-12-27 that the search is made again as an experiment. Section 57 of the plan is the proposal for it. Nothing of it is built or run, and the owner has not decided the proposal.

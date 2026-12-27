@@ -1,0 +1,25 @@
+the result: status 0x1, 538 records, 0 anomalies; 2 write(s) made of the block's 2
+write 0 (record 180, state 1, code 0x0): sent other than reading B at ['word 4 bit 16']
+    the bit, in the frame written and in the frame after: read [0, 0], sent [1, 0], reads [1, 1]
+    the gap: read 0x00000002, sent 0x00000003, reads 0x00000003; of the frame after: read 0x00000002, sent 0x00000002, reads 0x00000003
+    reading C (code 0x0) other than what was sent at ['word 4 bit 16 of the frame after it']; other than reading B at ['word 4 bit 16', 'word 4 bit 16 of the frame after it']
+write 1 (record 357, state 2, code 0x0): sent other than reading B at ['word 4 bit 16']
+    the bit, in the frame written and in the frame after: read [1, 1], sent [0, 1], reads [0, 0]
+    the gap: read 0x00000003, sent 0x00000002, reads 0x00000002; of the frame after: read 0x00000003, sent 0x00000003, reads 0x00000002
+    reading C (code 0x0) other than what was sent at ['word 4 bit 16 of the frame after it']; other than reading B at ['word 4 bit 16', 'word 4 bit 16 of the frame after it']
+the states: {'0': 512, '1': 512, '2': 512} frames
+    state 1: 128 bit(s) read other than before any write:
+        word 4 bit 16 in 128 frame(s): 0x00800200..0x0080027f (128)
+    state 2: 0 bit(s) read other than before any write
+
+the judge (the stage's, and the experiment's part): PASS, 0 problem(s)
+    write 0 (state 1): the bit {'read_before': 0, 'of_the_frame_after_read_before': 0, 'sent': 1, 'of_the_frame_after_sent': 0, 'read_after': 1, 'of_the_frame_after_read_after': 1}; reading C other than reading B at [{'frame': 'the one written', 'word': 4, 'bit': 16}, {'frame': 'the one after it', 'word': 4, 'bit': 16}]
+    write 1 (state 2): the bit {'read_before': 1, 'of_the_frame_after_read_before': 1, 'sent': 0, 'of_the_frame_after_sent': 1, 'read_after': 0, 'of_the_frame_after_read_after': 0}; reading C other than reading B at [{'frame': 'the one written', 'word': 4, 'bit': 16}, {'frame': 'the one after it', 'word': 4, 'bit': 16}]
+    state 0: 512 frames, 0 bit(s) other than stored; the bit reads other in 0 frame(s) (0 of the column written): []; other places: []
+    state 1: 512 frames, 128 bit(s) other than stored; the bit reads other in 128 frame(s) (128 of the column written): ['0x00800200..0x0080027f (128)']; other places: []
+    state 2: 512 frames, 0 bit(s) other than stored; the bit reads other in 0 frame(s) (0 of the column written): []; other places: []
+    the design: 59 readings held to the content, 0 unlike it: []
+the experiment's answer: {"at_reading_c": [[1, 1], [0, 0]], "frames_of_the_column_written_with_the_bit_as_one": [0, 128, 0], "frames_elsewhere_with_any_bit_other": [0, 0, 0], "bits_other_than_the_bit_s_place": [0, 0, 0], "the_design_reads_the_content_in_every_state": true}
+said beforehand:         {"at_reading_c": [[1, 1], [0, 0]], "frames_of_the_column_written_with_the_bit_as_one": [0, 128, 0], "frames_elsewhere_with_any_bit_other": [0, 0, 0], "bits_other_than_the_bit_s_place": [0, 0, 0], "the_design_reads_the_content_in_every_state": true}
+AS SAID BEFOREHAND
+at the end every frame read is as the read side stored it: True

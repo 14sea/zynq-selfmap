@@ -1,0 +1,1894 @@
+{
+ "stage": "bram_16_0",
+ "steps": [
+  {
+   "n": 1,
+   "what": "prompt",
+   "cmd": "version",
+   "reply": "version\r\nU-Boot 2026.04-rc5-dirty (Aug 01 2026 - 15:00:50 +0100)\r\n\r\narm-linux-gnueabihf-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\r\nGNU ld (GNU Binutils for Ubuntu) 2.42\r\nZynq> "
+  },
+  {
+   "n": 2,
+   "what": "cache off (the verified run had it off; the prober refuses otherwise)",
+   "cmd": "dcache off",
+   "reply": "dcache off\r\nZynq> "
+  },
+  {
+   "n": 3,
+   "what": "cache state",
+   "cmd": "dcache",
+   "reply": "dcache\r\nData (writethrough) Cache is OFF\r\nZynq> "
+  },
+  {
+   "n": 4,
+   "what": "the L2 cache's control word (the cache must be off: the prober refuses otherwise)",
+   "cmd": "md.l f8f02100 1",
+   "reply": "md.l f8f02100 1\r\nf8f02100: 00000000                             ....\r\nZynq> "
+  },
+  {
+   "n": 5,
+   "what": "status before the PL load",
+   "cmd": "md.l f800700c 1",
+   "reply": "md.l f800700c 1\r\nf800700c: a802000a                             ....\r\nZynq> "
+  },
+  {
+   "n": 6,
+   "what": "clear the sticky PCFG_DONE bit so that the load is seen as an edge (as the verified run did)",
+   "cmd": "mw.l f800700c 00000004 1",
+   "reply": "mw.l f800700c 00000004 1\r\nZynq> "
+  },
+  {
+   "n": 7,
+   "what": "status after the clear",
+   "cmd": "md.l f800700c 1",
+   "reply": "md.l f800700c 1\r\nf800700c: a802000a                             ....\r\nZynq> "
+  },
+  {
+   "n": 8,
+   "what": "the PL design (2083862 bytes, sha256 55c5fe05\u2026) from the card; by YMODEM if the card does not have it",
+   "cmd": "fatload mmc 0:1 04000000 bram_b.bit",
+   "reply": "fatload mmc 0:1 04000000 bram_b.bit\r\n2083862 bytes read in 469 ms (4.2 MiB/s)\r\nZynq> "
+  },
+  {
+   "n": 9,
+   "what": "the design in RAM is the file, whichever way it came",
+   "cmd": "crc32 04000000 1fcc16",
+   "reply": "crc32 04000000 1fcc16\r\ncrc32 for 04000000 ... 041fcc15 ==> 8c427549\r\nZynq> "
+  },
+  {
+   "n": 10,
+   "what": "configure the PL",
+   "cmd": "fpga loadb 0 04000000 1fcc16",
+   "reply": "fpga loadb 0 04000000 1fcc16\r\n  design filename = \"bram_b_top;UserID=0XFFFFFFFF;Version=2025.2;SW_CRC=d736ea8a\"\r\n  part number = \"7z010clg400\"\r\n  date = \"2026/12/23\"\r\n  time = \"16:55:22\"\r\n  bytes in bitstream = 2083740\r\nzynq_align_dma_buffer: Align buffer at 400007a to 4000040(swap 1)\r\nINFO:post config was not run, please run manually if needed\r\nZynq> "
+  },
+  {
+   "n": 11,
+   "what": "status after the load",
+   "cmd": "md.l f800700c 1",
+   "reply": "md.l f800700c 1\r\nf800700c: 50021004                             ...P\r\nZynq> "
+  },
+  {
+   "n": 12,
+   "what": "LVL_SHFTR_EN is as recorded on this board",
+   "cmd": "md.l f8000900 1",
+   "reply": "md.l f8000900 1\r\nf8000900: 0000000f                             ....\r\nZynq> "
+  },
+  {
+   "n": 13,
+   "what": "FPGA_RST_CTRL is as recorded on this board",
+   "cmd": "md.l f8000240 1",
+   "reply": "md.l f8000240 1\r\nf8000240: 00000000                             ....\r\nZynq> "
+  },
+  {
+   "n": 14,
+   "what": "FPGA0_CLK_CTRL is as recorded on this board",
+   "cmd": "md.l f8000170 1",
+   "reply": "md.l f8000170 1\r\nf8000170: 00400800                             ..@.\r\nZynq> "
+  },
+  {
+   "n": 15,
+   "what": "PLL_STATUS is as recorded on this board",
+   "cmd": "md.l f800010c 1",
+   "reply": "md.l f800010c 1\r\nf800010c: 0000003f                             ?...\r\nZynq> "
+  },
+  {
+   "n": 16,
+   "what": "THE FIRST ACCESS TO USER LOGIC: the design's identification register. If no prompt comes back, the design does not answer: power cycle",
+   "cmd": "md.l 40000000 1",
+   "reply": "md.l 40000000 1\r\n40000000: 42524231                             1BRB\r\nZynq> "
+  },
+  {
+   "n": 17,
+   "what": "zero the parameter block",
+   "cmd": "mw.l 10100000 0 20",
+   "reply": "mw.l 10100000 0 20\r\nZynq> "
+  },
+  {
+   "n": 18,
+   "what": "parameter word 0",
+   "cmd": "mw.l 10100000 31504d53 1",
+   "reply": "mw.l 10100000 31504d53 1\r\nZynq> "
+  },
+  {
+   "n": 19,
+   "what": "parameter word 1",
+   "cmd": "mw.l 10100004 00000001 1",
+   "reply": "mw.l 10100004 00000001 1\r\nZynq> "
+  },
+  {
+   "n": 20,
+   "what": "parameter word 2",
+   "cmd": "mw.l 10100008 0000000a 1",
+   "reply": "mw.l 10100008 0000000a 1\r\nZynq> "
+  },
+  {
+   "n": 21,
+   "what": "parameter word 4",
+   "cmd": "mw.l 10100010 00c0027f 1",
+   "reply": "mw.l 10100010 00c0027f 1\r\nZynq> "
+  },
+  {
+   "n": 22,
+   "what": "parameter word 5",
+   "cmd": "mw.l 10100014 00000b99 1",
+   "reply": "mw.l 10100014 00000b99 1\r\nZynq> "
+  },
+  {
+   "n": 23,
+   "what": "parameter word 7",
+   "cmd": "mw.l 1010001c 00000003 1",
+   "reply": "mw.l 1010001c 00000003 1\r\nZynq> "
+  },
+  {
+   "n": 24,
+   "what": "parameter word 9",
+   "cmd": "mw.l 10100024 00200000 1",
+   "reply": "mw.l 10100024 00200000 1\r\nZynq> "
+  },
+  {
+   "n": 25,
+   "what": "parameter word 15",
+   "cmd": "mw.l 1010003c 00000200 1",
+   "reply": "mw.l 1010003c 00000200 1\r\nZynq> "
+  },
+  {
+   "n": 26,
+   "what": "parameter word 16",
+   "cmd": "mw.l 10100040 000000ac 1",
+   "reply": "mw.l 10100040 000000ac 1\r\nZynq> "
+  },
+  {
+   "n": 27,
+   "what": "parameter word 18",
+   "cmd": "mw.l 10100048 000000d8 1",
+   "reply": "mw.l 10100048 000000d8 1\r\nZynq> "
+  },
+  {
+   "n": 28,
+   "what": "parameter word 19",
+   "cmd": "mw.l 1010004c 80001010 1",
+   "reply": "mw.l 1010004c 80001010 1\r\nZynq> "
+  },
+  {
+   "n": 29,
+   "what": "parameter word 20",
+   "cmd": "mw.l 10100050 00000002 1",
+   "reply": "mw.l 10100050 00000002 1\r\nZynq> "
+  },
+  {
+   "n": 30,
+   "what": "parameter word 21",
+   "cmd": "mw.l 10100054 03722093 1",
+   "reply": "mw.l 10100054 03722093 1\r\nZynq> "
+  },
+  {
+   "n": 31,
+   "what": "parameter word 22",
+   "cmd": "mw.l 10100058 00000501 1",
+   "reply": "mw.l 10100058 00000501 1\r\nZynq> "
+  },
+  {
+   "n": 32,
+   "what": "parameter word 24",
+   "cmd": "mw.l 10100060 40000000 1",
+   "reply": "mw.l 10100060 40000000 1\r\nZynq> "
+  },
+  {
+   "n": 33,
+   "what": "parameter word 25",
+   "cmd": "mw.l 10100064 4000001f 1",
+   "reply": "mw.l 10100064 4000001f 1\r\nZynq> "
+  },
+  {
+   "n": 34,
+   "what": "parameter word 26",
+   "cmd": "mw.l 10100068 42524231 1",
+   "reply": "mw.l 10100068 42524231 1\r\nZynq> "
+  },
+  {
+   "n": 35,
+   "what": "parameter word 28",
+   "cmd": "mw.l 10100070 0000000f 1",
+   "reply": "mw.l 10100070 0000000f 1\r\nZynq> "
+  },
+  {
+   "n": 36,
+   "what": "parameter word 30",
+   "cmd": "mw.l 10100078 00400800 1",
+   "reply": "mw.l 10100078 00400800 1\r\nZynq> "
+  },
+  {
+   "n": 37,
+   "what": "parameter word 31",
+   "cmd": "mw.l 1010007c 0000003f 1",
+   "reply": "mw.l 1010007c 0000003f 1\r\nZynq> "
+  },
+  {
+   "n": 38,
+   "what": "the parameter block is as intended",
+   "cmd": "crc32 10100000 80",
+   "reply": "crc32 10100000 80\r\ncrc32 for 10100000 ... 1010007f ==> 473c09bb\r\nZynq> "
+  },
+  {
+   "n": 39,
+   "what": "send the list of reads (172 reads, 688 bytes) by YMODEM",
+   "cmd": "loady 10180000",
+   "reply": "## Total Size      = 0x000002b0 = 688 Bytes\r\n## Start Addr      = 0x10180000\r\nZynq> "
+  },
+  {
+   "n": 40,
+   "what": "the list in RAM is the list",
+   "cmd": "crc32 10180000 2b0",
+   "reply": "crc32 10180000 2b0\r\ncrc32 for 10180000 ... 101802af ==> 64d97835\r\nZynq> "
+  },
+  {
+   "n": 41,
+   "what": "send the list of accesses (216 entries, 1728 bytes) by YMODEM",
+   "cmd": "loady 10190000",
+   "reply": "## Total Size      = 0x000006c0 = 1728 Bytes\r\n## Start Addr      = 0x10190000\r\nZynq> "
+  },
+  {
+   "n": 42,
+   "what": "the list of accesses in RAM is the list",
+   "cmd": "crc32 10190000 6c0",
+   "reply": "crc32 10190000 6c0\r\ncrc32 for 10190000 ... 101906bf ==> ed033eec\r\nZynq> "
+  },
+  {
+   "n": 43,
+   "what": "send the write block (2 write(s), 360 bytes) by YMODEM",
+   "cmd": "loady 101e0000",
+   "reply": "## Total Size      = 0x00000168 = 360 Bytes\r\n## Start Addr      = 0x101E0000\r\nZynq> "
+  },
+  {
+   "n": 44,
+   "what": "the write block in RAM is the block",
+   "cmd": "crc32 101e0000 168",
+   "reply": "crc32 101e0000 168\r\ncrc32 for 101e0000 ... 101e0167 ==> f1ce5a82\r\nZynq> "
+  },
+  {
+   "n": 45,
+   "what": "clear the result header",
+   "cmd": "mw.l 10000000 0 40",
+   "reply": "mw.l 10000000 0 40\r\nZynq> "
+  },
+  {
+   "n": 46,
+   "what": "send the prober (25380 bytes) by YMODEM",
+   "cmd": "loady 02000000",
+   "reply": "## Total Size      = 0x00006324 = 25380 Bytes\r\n## Start Addr      = 0x02000000\r\nZynq> "
+  },
+  {
+   "n": 47,
+   "what": "the prober in RAM is the checked image",
+   "cmd": "crc32 02000000 6324",
+   "reply": "crc32 02000000 6324\r\ncrc32 for 02000000 ... 02006323 ==> 51845404\r\nZynq> "
+  },
+  {
+   "n": 48,
+   "what": "RUN",
+   "cmd": "go 02000000",
+   "reply": "go 02000000\r\n## Starting application at 0x02000000 ...\r\nSM10 start\r\nSM10 end status=00000001 records=0000021a anomalies=00000000 words=0003f2b2\r\n## Application terminated, rc = 0x0\r\nZynq> "
+  },
+  {
+   "n": 49,
+   "what": "the result header",
+   "cmd": "md.l 10000000 40",
+   "reply": "md.l 10000000 40\r\n10000000: 31524d53 00000001 00000001 0000021a  SMR1............\r\n10000010: 00000000 0003f2b2 000001e0 000001f2  ................\r\n10000020: 4e00e07f 30800100 50021004 40000f30  ...N...0...P0..@\r\n10000030: 08c51878 800001d3 1eacaaa0 1ead0ec0  x...............\r\n10000040: 50033004 50000f30 ffffffff 00000000  .0.P0..P........\r\n10000050: 00000000 00000000 00000000 00000000  ................\r\n10000060: 00000000 00000000 00000000 00000000  ................\r\n10000070: 00000000 00000000 00000000 00000000  ................\r\n10000080: 31504d53 00000001 0000000a 00000000  SMP1............\r\n10000090: 00c0027f 00000b99 00000000 00000003  ................\r\n100000a0: 00000000 00200000 00000000 00000000  ...... .........\r\n100000b0: 00000000 00000000 00000000 00000200  ................\r\n100000c0: 000000ac 00000000 000000d8 80001010  ................\r\n100000d0: 00000002 03722093 00000501 00000000  ..... r.........\r\n100000e0: 40000000 4000001f 42524231 00000000  ...@...@1BRB....\r\n100000f0: 0000000f 00000000 00400800 0000003f  ..........@.?...\r\nZynq> "
+  },
+  {
+   "n": 50,
+   "what": "the result checksum on the board",
+   "cmd": "crc32 10000000 fcac8",
+   "reply": "crc32 10000000 fcac8\r\ncrc32 for 10000000 ... 100fcac7 ==> 601fcc64\r\nZynq> "
+  },
+  {
+   "n": 51,
+   "what": "save the result to the card",
+   "cmd": "fatwrite mmc 0:1 10000000 sb31558d.bin fcac8",
+   "reply": "fatwrite mmc 0:1 10000000 sb31558d.bin fcac8\r\n1034952 bytes written in 800 ms (1.2 MiB/s)\r\nZynq> "
+  },
+  {
+   "n": 52,
+   "what": "read the card copy back to a scratch address",
+   "cmd": "fatload mmc 0:1 11000000 sb31558d.bin",
+   "reply": "fatload mmc 0:1 11000000 sb31558d.bin\r\n1034952 bytes read in 280 ms (3.5 MiB/s)\r\nZynq> "
+  },
+  {
+   "n": 53,
+   "what": "the card copy is the result",
+   "cmd": "crc32 11000000 fcac8",
+   "reply": "crc32 11000000 fcac8\r\ncrc32 for 11000000 ... 110fcac7 ==> 601fcc64\r\nZynq> "
+  },
+  {
+   "n": 54,
+   "what": "the board's checksum of piece 0 of the result",
+   "cmd": "crc32 10000000 2000",
+   "reply": "crc32 10000000 2000\r\ncrc32 for 10000000 ... 10001fff ==> 767edaf7\r\nZynq> "
+  },
+  {
+   "n": 55,
+   "what": "pull piece 0 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10000000 800",
+   "reply": "md.l 10000000 800\r\n10000000: 31524d53 00000001 00000001 0000021a  SMR1............\r\n10000010: 00000000 0003f2b2 000001e0 000001f2  ................\r\n10000020: 4e00e07f 30800100 50021004 40000f30  ...N...0...P0..@\r\n10000030: 08c51878 800001d3 1eacaaa0 1ead0ec0  x...............\r\n10000040: 50033004 50 \u2026 00000 00000000  ................\r\n10001fc0: 00000000 00000000 00000000 00000000  ................\r\n10001fd0: 00000000 00000000 00000000 00000000  ................\r\n10001fe0: 00000000 00000000 00000000 00000000  ................\r\n10001ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 56,
+   "what": "the board's checksum of piece 1 of the result",
+   "cmd": "crc32 10002000 2000",
+   "reply": "crc32 10002000 2000\r\ncrc32 for 10002000 ... 10003fff ==> faf773b5\r\nZynq> "
+  },
+  {
+   "n": 57,
+   "what": "pull piece 1 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10002000 800",
+   "reply": "md.l 10002000 800\r\n10002000: 00000000 00000000 00000000 00000000  ................\r\n10002010: 00000000 00000000 00000000 00000000  ................\r\n10002020: 00000000 00000000 00000000 00000000  ................\r\n10002030: 00000000 00000000 00000000 00000000  ................\r\n10002040: 00000000 00 \u2026 34e8c 0002ce4e  ....}]R..NS%N...\r\n10003fc0: 6edd0000 eea6c12f 77be3b32 ba2f3fa5  ...n/...2;.w.?/.\r\n10003fd0: 0371fec6 00000000 1f219fc4 6f3ec0d9  ..q.......!...>o\r\n10003fe0: 91d298e9 688d7fea 0002a1c2 3f7a0000  .......h......z?\r\n10003ff0: 09241d4e 48187c31 fca314da d616f21c  N.$.1|.H........\r\nZynq> "
+  },
+  {
+   "n": 58,
+   "what": "the board's checksum of piece 2 of the result",
+   "cmd": "crc32 10004000 2000",
+   "reply": "crc32 10004000 2000\r\ncrc32 for 10004000 ... 10005fff ==> d9fdfef4\r\nZynq> "
+  },
+  {
+   "n": 59,
+   "what": "pull piece 2 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10004000 800",
+   "reply": "md.l 10004000 800\r\n10004000: a4e0acff ebf1b6ed fa5933ac 39a99d59  .........3Y.Y..9\r\n10004010: 00026015 a3a70000 95bc3113 86b194cd  .`.......1......\r\n10004020: 485506f7 b842218b 7d6bd0b4 d622be99  ..UH.!B...k}..\".\r\n10004030: e584e024 54ca6165 0002709f 73a80000  $...ea.T.p.....s\r\n10004040: 764df8fe 6f \u2026 b60b7 3ff4d7ed  H..<d....`.J...?\r\n10005fc0: e7d019b0 45b21816 28095ec4 0002c001  .......E.^.(....\r\n10005fd0: 03f00000 c5beffe1 18e0a110 ad44619d  .............aD.\r\n10005fe0: b9a60533 f7fa60df f367a0b3 f130bc57  3....`....g.W.0.\r\n10005ff0: 72d90099 000225e2 28440000 e843b710  ...r.%....D(..C.\r\nZynq> "
+  },
+  {
+   "n": 60,
+   "what": "the board's checksum of piece 3 of the result",
+   "cmd": "crc32 10006000 2000",
+   "reply": "crc32 10006000 2000\r\ncrc32 for 10006000 ... 10007fff ==> 555a9675\r\nZynq> "
+  },
+  {
+   "n": 61,
+   "what": "pull piece 3 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10006000 800",
+   "reply": "md.l 10006000 800\r\n10006000: ad118421 ed88767b ac669baa ac3ea837  !...{v....f.7.>.\r\n10006010: cd7f5f2a 3f9e90c8 22fb9666 000276a7  *_.....?f..\".v..\r\n10006020: 2de40000 95bfafc6 60b3d6b4 7316d337  ...-.......`7..s\r\n10006030: bcc36e7d 2ef25232 8d40a784 1708412e  }n..2R....@..A..\r\n10006040: 0e84149e 00 \u2026 b233e 0091c18d  ........>#k.....\r\n10007fc0: 773cf4ef 425dfdfe 0080011e 00000000  ..<w..]B........\r\n10007fd0: 00000000 50033004 00000009 50033024  .....0.P....$0.P\r\n10007fe0: 00000011 50033024 00000003 00000000  ....$0.P........\r\n10007ff0: 50033004 50000f30 00000000 00000000  .0.P0..P........\r\nZynq> "
+  },
+  {
+   "n": 62,
+   "what": "the board's checksum of piece 4 of the result",
+   "cmd": "crc32 10008000 2000",
+   "reply": "crc32 10008000 2000\r\ncrc32 for 10008000 ... 10009fff ==> f17fdb5d\r\nZynq> "
+  },
+  {
+   "n": 63,
+   "what": "pull piece 4 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10008000 800",
+   "reply": "md.l 10008000 800\r\n10008000: 00000003 0000000a ffffffff aa995566  ............fU..\r\n10008010: 20000000 20000000 30008001 00000004  ... ... ...0....\r\n10008020: 20000000 30002001 0080011e 28006000  ... . .0.....`.(\r\n10008030: 48000194 20000000 20000000 20000000  ...H... ... ... \r\n10008040: 20000000 20 \u2026 00000 00000000  ................\r\n10009fc0: 00000000 00000000 00000000 00000000  ................\r\n10009fd0: 00000000 00000000 00000000 00000000  ................\r\n10009fe0: 00000000 00000000 00000000 00000000  ................\r\n10009ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 64,
+   "what": "the board's checksum of piece 5 of the result",
+   "cmd": "crc32 1000a000 2000",
+   "reply": "crc32 1000a000 2000\r\ncrc32 for 1000a000 ... 1000bfff ==> 5f4738b1\r\nZynq> "
+  },
+  {
+   "n": 65,
+   "what": "pull piece 5 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1000a000 800",
+   "reply": "md.l 1000a000 800\r\n1000a000: 00000000 00000000 00000000 00000000  ................\r\n1000a010: 00000000 00000000 00000000 00000000  ................\r\n1000a020: 00000000 00000000 00000000 00000000  ................\r\n1000a030: 00000000 00000000 00000000 00000000  ................\r\n1000a040: 00000000 00 \u2026 2b3e9 10ed0000  H.h...zC........\r\n1000bfc0: 33c0fb1d c26d43a1 d7030ee1 1b522685  ...3.Cm......&R.\r\n1000bfd0: a5504e49 4c97a558 f0f539fc 6a480e55  INP.X..L.9..U.Hj\r\n1000bfe0: 00026b1f 82ef0000 a38e6c93 23a2ec5c  .k.......l..\\..#\r\n1000bff0: fc77e33e 66d3198f 4abc10cb 45369e16  >.w....f...J..6E\r\nZynq> "
+  },
+  {
+   "n": 66,
+   "what": "the board's checksum of piece 6 of the result",
+   "cmd": "crc32 1000c000 2000",
+   "reply": "crc32 1000c000 2000\r\ncrc32 for 1000c000 ... 1000dfff ==> 8d7269bd\r\nZynq> "
+  },
+  {
+   "n": 67,
+   "what": "pull piece 6 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1000c000 800",
+   "reply": "md.l 1000c000 800\r\n1000c000: f5dd9929 30d52420 0002e130 c3f80000  )... $.00.......\r\n1000c010: 1ab3bc7d eeac9b25 a9294413 c41c997f  }...%....D).....\r\n1000c020: e485e32b 2895a7f5 5a62a056 2b04e1d0  +......(V.bZ...+\r\n1000c030: 0002f7a6 111c0000 d4e13cae 23b67742  .........<..Bw.#\r\n1000c040: 37649740 66 \u2026 25f38 583c3d22  .Y....^.8_\".\"=<X\r\n1000dfc0: e7675046 00024d3c 0b930000 6e720ea7  FPg.<M........rn\r\n1000dfd0: ca275371 bab2a855 401ba4ad 0d3943ed  qS'.U......@.C9.\r\n1000dfe0: 3ca56c2e ac415fbc 0642457d 000287aa  .l.<._A.}EB.....\r\n1000dff0: 60550000 7d89172e de8f1c40 e84c04c1  ..U`...}@.....L.\r\nZynq> "
+  },
+  {
+   "n": 68,
+   "what": "the board's checksum of piece 7 of the result",
+   "cmd": "crc32 1000e000 2000",
+   "reply": "crc32 1000e000 2000\r\ncrc32 for 1000e000 ... 1000ffff ==> 798a69aa\r\nZynq> "
+  },
+  {
+   "n": 69,
+   "what": "pull piece 7 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1000e000 800",
+   "reply": "md.l 1000e000 800\r\n1000e000: 1b4a4b95 7ee6c433 d72dc0e6 f4f5cc83  .KJ.3..~..-.....\r\n1000e010: cf83963c 00029cca 60320000 501fa261  <.........2`a..P\r\n1000e020: 5f59306d 072f398f 7e223928 d5c86153  m0Y_.9/.(9\"~Sa..\r\n1000e030: eeb3e4c2 007e7da7 1444601a 0002ab9a  .....}~..`D.....\r\n1000e040: ae3c0000 dc \u2026 00000 20000000  ...H... ... ... \r\n1000ffc0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1000ffd0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1000ffe0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1000fff0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\nZynq> "
+  },
+  {
+   "n": 70,
+   "what": "the board's checksum of piece 8 of the result",
+   "cmd": "crc32 10010000 2000",
+   "reply": "crc32 10010000 2000\r\ncrc32 for 10010000 ... 10011fff ==> 87c48e10\r\nZynq> "
+  },
+  {
+   "n": 71,
+   "what": "pull piece 8 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10010000 800",
+   "reply": "md.l 10010000 800\r\n10010000: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10010010: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10010020: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10010030: 20000000 20000000 28002001 20000000  ... ... . .(... \r\n10010040: 20000000 20 \u2026 00000 00000000  ................\r\n10011fc0: 00000000 00000000 00000000 00000000  ................\r\n10011fd0: 00000000 00000000 00000000 00000000  ................\r\n10011fe0: 00000000 00000000 00000000 00000000  ................\r\n10011ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 72,
+   "what": "the board's checksum of piece 9 of the result",
+   "cmd": "crc32 10012000 2000",
+   "reply": "crc32 10012000 2000\r\ncrc32 for 10012000 ... 10013fff ==> 32701297\r\nZynq> "
+  },
+  {
+   "n": 73,
+   "what": "pull piece 9 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10012000 800",
+   "reply": "md.l 10012000 800\r\n10012000: 00000000 00000000 00000000 9f0d02fa  ................\r\n10012010: f0fd7c1d a376d636 fd71f055 000299bb  .|..6.v.U.q.....\r\n10012020: 016d0000 7844fbc7 31d92aec 275a4cb8  ..m...Dx.*.1.LZ'\r\n10012030: 4f80366f 290833a3 1983fa37 8eeb362f  o6.O.3.)7.../6..\r\n10012040: f8678320 00 \u2026 19115 c8b15240  X.....'...qA@R..\r\n10013fc0: 4e682e50 914ef241 f57e412d 9ef9c3d4  P.hNA.N.-A~.....\r\n10013fd0: 7f71dfd9 1d6e4100 000247b7 37a60000  ..q..An..G.....7\r\n10013fe0: e441ca73 e0578ec8 f98eb7b6 d0295201  s.A...W......R).\r\n10013ff0: 2352ae0f 88e84a10 3a26afe3 179a9431  ..R#.J....&:1...\r\nZynq> "
+  },
+  {
+   "n": 74,
+   "what": "the board's checksum of piece 10 of the result",
+   "cmd": "crc32 10014000 2000",
+   "reply": "crc32 10014000 2000\r\ncrc32 for 10014000 ... 10015fff ==> 3b8d43cf\r\nZynq> "
+  },
+  {
+   "n": 75,
+   "what": "pull piece 10 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10014000 800",
+   "reply": "md.l 10014000 800\r\n10014000: 00021952 ff430000 1ff722d8 a8bdcda1  R.....C..\"......\r\n10014010: a15d7378 edcf3209 d55952fb df897f05  xs]..2...RY.....\r\n10014020: 87096cd7 c732f2d5 0002caa2 475f0000  .l....2......._G\r\n10014030: 4957a47c e119c3bd 37f632ca eb289377  |.WI.....2.7w.(.\r\n10014040: 4ce3f2e9 36 \u2026 af08a 0002c6d7  .\"..n.w...jl....\r\n10015fc0: fb890000 8bf609cc 7e04c515 679f59a3  ...........~.Y.g\r\n10015fd0: 4c51c45a 45f9dcaf 05f7cb3a baf8696e  Z.QL...E:...ni..\r\n10015fe0: 7d020e62 0002818e c75a0000 5ce6e6cb  b..}......Z....\\\r\n10015ff0: b5a70ed7 58fa38f6 9bdfa3e1 00000000  .....8.X........\r\nZynq> "
+  },
+  {
+   "n": 76,
+   "what": "the board's checksum of piece 11 of the result",
+   "cmd": "crc32 10016000 2000",
+   "reply": "crc32 10016000 2000\r\ncrc32 for 10016000 ... 10017fff ==> 360905b8\r\nZynq> "
+  },
+  {
+   "n": 77,
+   "what": "pull piece 11 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10016000 800",
+   "reply": "md.l 10016000 800\r\n10016000: 1554286c acce8e1a 01daee90 6afa5d4f  l(T.........O].j\r\n10016010: 000205a6 a6dc0000 aef92f2b 698c7403  ........+/...t.i\r\n10016020: 29aca3c7 484ecf54 6197a3bb c88826eb  ...)T.NH...a.&..\r\n10016030: dd90bf96 83317ee1 00023de9 2c4b0000  .....~1..=....K,\r\n10016040: b980a2d1 9f \u2026 02001 20000000  ... ... . .(... \r\n10017fc0: 20000000 20000000 30008001 0000000d  ... ... ...0....\r\n10017fd0: 20000000 20000000 50033024 00000002  ... ... $0.P....\r\n10017fe0: 50033024 00000002 00800187 00000000  $0.P............\r\n10017ff0: 1eaca980 50033024 00000000 00000000  ....$0.P........\r\nZynq> "
+  },
+  {
+   "n": 78,
+   "what": "the board's checksum of piece 12 of the result",
+   "cmd": "crc32 10018000 2000",
+   "reply": "crc32 10018000 2000\r\ncrc32 for 10018000 ... 10019fff ==> d6fbc4e7\r\nZynq> "
+  },
+  {
+   "n": 79,
+   "what": "pull piece 12 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10018000 800",
+   "reply": "md.l 10018000 800\r\n10018000: 00000000 00000000 00000000 00000000  ................\r\n10018010: 00000000 00000000 00000000 00000000  ................\r\n10018020: 00000000 00000000 00000000 00000000  ................\r\n10018030: 00000000 00000000 00000000 00000000  ................\r\n10018040: 00000000 00 \u2026 114e4 8ac39f52  ....e.61....R...\r\n10019fc0: f86805a1 0002c80f 60210000 28beff60  ..h.......!``..(\r\n10019fd0: 0ceacfeb 61c4b346 b539a3da 5a25cf0e  ....F..a..9...%Z\r\n10019fe0: cd628aa3 a998877f aff89560 0002ac48  ..b.....`...H...\r\n10019ff0: 4f340000 98e603b0 e283ff7c 3115068e  ..4O....|......1\r\nZynq> "
+  },
+  {
+   "n": 80,
+   "what": "the board's checksum of piece 13 of the result",
+   "cmd": "crc32 1001a000 2000",
+   "reply": "crc32 1001a000 2000\r\ncrc32 for 1001a000 ... 1001bfff ==> c2f0a2ae\r\nZynq> "
+  },
+  {
+   "n": 81,
+   "what": "pull piece 13 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1001a000 800",
+   "reply": "md.l 1001a000 800\r\n1001a000: a038a233 e3a457ad 1bedcbbb 15841bd8  3.8..W..........\r\n1001a010: 26f618b0 0002eea7 f1db0000 2931e4c9  ...&..........1)\r\n1001a020: c8dd2f78 ba0cb757 4a08a619 080a84d1  x/..W......J....\r\n1001a030: 5d178aed f324c748 e51b2588 0002595d  ...]H.$..%..]Y..\r\n1001a040: 7ffd0000 05 \u2026 ac0f8 6956a711  ......wj..J...Vi\r\n1001bfc0: e299fb15 3a249325 0ddfba9f eca57884  ....%.$:.....x..\r\n1001bfd0: 0002ae08 2ea40000 cd3df1f5 0a53e557  ..........=.W.S.\r\n1001bfe0: 08166c03 e87da8db 00000000 0629a879  .l....}.....y.).\r\n1001bff0: 9da9a249 3a263422 b18687ae 00021811  I...\"4&:........\r\nZynq> "
+  },
+  {
+   "n": 82,
+   "what": "the board's checksum of piece 14 of the result",
+   "cmd": "crc32 1001c000 2000",
+   "reply": "crc32 1001c000 2000\r\ncrc32 for 1001c000 ... 1001dfff ==> 3b78e09a\r\nZynq> "
+  },
+  {
+   "n": 83,
+   "what": "pull piece 14 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1001c000 800",
+   "reply": "md.l 1001c000 800\r\n1001c000: a0c30000 7d1248f8 1acc6c6e 7dda3a71  .....H.}nl..q:.}\r\n1001c010: e73164ec 9483975d 62ae1f6d f365f4d0  .d1.]...m..b..e.\r\n1001c020: 581c1468 0002fb2a 63510000 07ce7da6  h..X*.....Qc.}..\r\n1001c030: 3a5f6908 5c43c4f8 41cd2116 2fff960e  .i_:..C\\.!.A.../\r\n1001c040: 2642c922 42 \u2026 287cc 1c1e0000  ..3.............\r\n1001dfc0: b80297d1 704520bc 08c38901 e8e0e319  ..... Ep........\r\n1001dfd0: 4b531e43 a36234b3 e1a6ed94 ed5a05c1  C.SK.4b.......Z.\r\n1001dfe0: 0002cfb1 c9c60000 5303f1f7 7ff4e3ff  ...........S....\r\n1001dff0: ba1a8a94 4e1181dd 75f9bf03 c6793e4a  .......N...uJ>y.\r\nZynq> "
+  },
+  {
+   "n": 84,
+   "what": "the board's checksum of piece 15 of the result",
+   "cmd": "crc32 1001e000 2000",
+   "reply": "crc32 1001e000 2000\r\ncrc32 for 1001e000 ... 1001ffff ==> de8e4ec8\r\nZynq> "
+  },
+  {
+   "n": 85,
+   "what": "pull piece 15 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1001e000 800",
+   "reply": "md.l 1001e000 800\r\n1001e000: 02228e5a c1eb2dd5 00029620 37290000  Z.\"..-.. .....)7\r\n1001e010: d103a1e8 af807c50 ab746fd3 070e21b0  ....P|...ot..!..\r\n1001e020: 849e7f75 654c90ed 0d805f75 cd585077  u.....Leu_..wPX.\r\n1001e030: 00021a7c ec410000 cae92dc9 49f5da8d  |.....A..-.....I\r\n1001e040: b1506c11 a1 \u2026 00000 00000000  ................\r\n1001ffc0: 00000000 00000000 00000000 00000000  ................\r\n1001ffd0: 00000000 00000000 00000000 00000000  ................\r\n1001ffe0: 00000000 00000000 00000000 00000000  ................\r\n1001fff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 86,
+   "what": "the board's checksum of piece 16 of the result",
+   "cmd": "crc32 10020000 2000",
+   "reply": "crc32 10020000 2000\r\ncrc32 for 10020000 ... 10021fff ==> e63e0ee9\r\nZynq> "
+  },
+  {
+   "n": 87,
+   "what": "pull piece 16 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10020000 800",
+   "reply": "md.l 10020000 800\r\n10020000: 00000000 00000000 00000000 00000000  ................\r\n10020010: 00000000 00000000 00000000 00000000  ................\r\n10020020: 00000000 00000000 00000000 00000000  ................\r\n10020030: 00000000 00000000 00000000 00000000  ................\r\n10020040: 00000000 00 \u2026 7059d 00026e63  ..pV...&...scn..\r\n10021fc0: 09ab0000 52ae0b7d 7f88f8b4 8513f679  ....}..R....y...\r\n10021fd0: 57f8137c 00000000 7c1b1646 02d70966  |..W....F..|f...\r\n10021fe0: 08a9af42 6ef05851 00022990 ecf80000  B...QX.n.)......\r\n10021ff0: 963b883c 6920848f b920987a 38444c40  <.;... iz. .@LD8\r\nZynq> "
+  },
+  {
+   "n": 88,
+   "what": "the board's checksum of piece 17 of the result",
+   "cmd": "crc32 10022000 2000",
+   "reply": "crc32 10022000 2000\r\ncrc32 for 10022000 ... 10023fff ==> 017910fc\r\nZynq> "
+  },
+  {
+   "n": 89,
+   "what": "pull piece 17 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10022000 800",
+   "reply": "md.l 10022000 800\r\n10022000: e97116b8 8a92e9fb ea8703ee 42d6d5cd  ..q............B\r\n10022010: 00027929 e5d40000 54e6c4dc 12c0bf5a  )y.........TZ...\r\n10022020: 7219ffd6 1510f45f 102b46c2 e219ddf3  ...r_....F+.....\r\n10022030: 66af3c89 d04d012c 00021967 f9010000  .<.f,.M.g.......\r\n10022040: d6698a18 bc \u2026 9e4e0 22b77dbc  #R;........6.}.\"\r\n10023fc0: cff89b56 50c5c3a6 89ad9bae 0002aa61  V......P....a...\r\n10023fd0: 88ec0000 2b5bacf4 6c7eb6c3 1706b61b  ......[+..~l....\r\n10023fe0: 8cb0ea4c e3aca5a1 3f430bee 1eaa3f85  L.........C?.?..\r\n10023ff0: a8ab6b3a 00021230 153a0000 046813ee  :k..0.....:...h.\r\nZynq> "
+  },
+  {
+   "n": 90,
+   "what": "the board's checksum of piece 18 of the result",
+   "cmd": "crc32 10024000 2000",
+   "reply": "crc32 10024000 2000\r\ncrc32 for 10024000 ... 10025fff ==> 88583851\r\nZynq> "
+  },
+  {
+   "n": 91,
+   "what": "pull piece 18 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10024000 800",
+   "reply": "md.l 10024000 800\r\n10024000: b8790dcd c0db80f1 c81478a8 087a1dac  ..y......x....z.\r\n10024010: 922181f0 4e4353b8 c60d11e9 0002a436  ..!..SCN....6...\r\n10024020: 147a0000 4172cb90 98e4e6c3 bfa12d59  ..z...rA....Y-..\r\n10024030: 26940315 a4cca3da dca497a5 fbe24581  ...&.........E..\r\n10024040: e7f3ee59 00 \u2026 eae88 0fd75d87  E......W...D.]..\r\n10025fc0: 2c32a23e 59b52fb7 008001dd 00000000  >.2,./.Y........\r\n10025fd0: 00000000 50033004 00000009 50033024  .....0.P....$0.P\r\n10025fe0: 00000010 50033024 00000003 00000000  ....$0.P........\r\n10025ff0: 50033004 50000f30 00000000 00000000  .0.P0..P........\r\nZynq> "
+  },
+  {
+   "n": 92,
+   "what": "the board's checksum of piece 19 of the result",
+   "cmd": "crc32 10026000 2000",
+   "reply": "crc32 10026000 2000\r\ncrc32 for 10026000 ... 10027fff ==> 7f4c775c\r\nZynq> "
+  },
+  {
+   "n": 93,
+   "what": "pull piece 19 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10026000 800",
+   "reply": "md.l 10026000 800\r\n10026000: 00000003 0000004a ffffffff aa995566  ....J.......fU..\r\n10026010: 20000000 20000000 30008001 00000004  ... ... ...0....\r\n10026020: 20000000 30002001 008001dd 28006000  ... . .0.....`.(\r\n10026030: 48000194 20000000 20000000 20000000  ...H... ... ... \r\n10026040: 20000000 20 \u2026 00000 00000000  ................\r\n10027fc0: 00000000 00000000 00000000 00000000  ................\r\n10027fd0: 00000000 00000000 00000000 00000000  ................\r\n10027fe0: 00000000 00000000 00000000 00000000  ................\r\n10027ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 94,
+   "what": "the board's checksum of piece 20 of the result",
+   "cmd": "crc32 10028000 2000",
+   "reply": "crc32 10028000 2000\r\ncrc32 for 10028000 ... 10029fff ==> 2bf62a4d\r\nZynq> "
+  },
+  {
+   "n": 95,
+   "what": "pull piece 20 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10028000 800",
+   "reply": "md.l 10028000 800\r\n10028000: 00000000 00000000 00000000 00000000  ................\r\n10028010: 00000000 00000000 00000000 00000000  ................\r\n10028020: 00000000 00000000 00000000 00000000  ................\r\n10028030: 00000000 00000000 00000000 00000000  ................\r\n10028040: 00000000 00 \u2026 26a6a 4aa30000  .# ..f..jj.....J\r\n10029fc0: 6936f74b 0e9a5ecd a437ecdc a1012a5d  K.6i.^....7.]*..\r\n10029fd0: 3f8a8e00 aa907ff3 ec2fb6de d37c8ab4  ...?....../...|.\r\n10029fe0: 00028bff 329c0000 0790e332 9f29fb98  .......22.....).\r\n10029ff0: 6901db50 0325ab09 9ea3cc34 dc88310c  P..i..%.4....1..\r\nZynq> "
+  },
+  {
+   "n": 96,
+   "what": "the board's checksum of piece 21 of the result",
+   "cmd": "crc32 1002a000 2000",
+   "reply": "crc32 1002a000 2000\r\ncrc32 for 1002a000 ... 1002bfff ==> 4755446c\r\nZynq> "
+  },
+  {
+   "n": 97,
+   "what": "pull piece 21 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1002a000 800",
+   "reply": "md.l 1002a000 800\r\n1002a000: 0717f585 52bfbb36 000275db 1e3d0000  ....6..R.u....=.\r\n1002a010: 7fe117e0 81ca1ce8 c9c143d5 7460201a  .........C... `t\r\n1002a020: 36e1f7df 2f4de0c1 13c1d1da bf47f9cf  ...6..M/......G.\r\n1002a030: 0002fa6c c5ce0000 67e7e490 68eda50b  l..........g...h\r\n1002a040: 55b03f69 a5 \u2026 3380d 17c1ac35  j ..6....8C.5...\r\n1002bfc0: 79171a6c 0002dada 669f0000 09f22c56  l..y.......fV,..\r\n1002bfd0: b1436b66 8f4ba4d0 3f8c140a 852779b8  fkC...K....?.y'.\r\n1002bfe0: 6b3b437c 8687622e e30580ff 0002f53e  |C;k.b......>...\r\n1002bff0: c9990000 f001c110 5d3c928a 0922775d  ..........<]]w\".\r\nZynq> "
+  },
+  {
+   "n": 98,
+   "what": "the board's checksum of piece 22 of the result",
+   "cmd": "crc32 1002c000 2000",
+   "reply": "crc32 1002c000 2000\r\ncrc32 for 1002c000 ... 1002dfff ==> ec47a1df\r\nZynq> "
+  },
+  {
+   "n": 99,
+   "what": "pull piece 22 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1002c000 800",
+   "reply": "md.l 1002c000 800\r\n1002c000: 3857fec4 737beaa2 2f081178 dcf15c5d  ..W8..{sx../]\\..\r\n1002c010: 65553e5c 0002703e 29a50000 f12959a5  \\>Ue>p.....).Y).\r\n1002c020: a5005737 68a4a7d9 2272d079 f9c45c32  7W.....hy.r\"2\\..\r\n1002c030: 9c80b223 25eb6b73 9c153847 0002a154  #...sk.%G8..T...\r\n1002c040: 48d90000 86 \u2026 00000 20000000  ...H... ... ... \r\n1002dfc0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1002dfd0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1002dfe0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1002dff0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\nZynq> "
+  },
+  {
+   "n": 100,
+   "what": "the board's checksum of piece 23 of the result",
+   "cmd": "crc32 1002e000 2000",
+   "reply": "crc32 1002e000 2000\r\ncrc32 for 1002e000 ... 1002ffff ==> 8e531448\r\nZynq> "
+  },
+  {
+   "n": 101,
+   "what": "pull piece 23 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1002e000 800",
+   "reply": "md.l 1002e000 800\r\n1002e000: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1002e010: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1002e020: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1002e030: 20000000 20000000 28002001 20000000  ... ... . .(... \r\n1002e040: 20000000 20 \u2026 00000 00000000  ................\r\n1002ffc0: 00000000 00000000 00000000 00000000  ................\r\n1002ffd0: 00000000 00000000 00000000 00000000  ................\r\n1002ffe0: 00000000 00000000 00000000 00000000  ................\r\n1002fff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 102,
+   "what": "the board's checksum of piece 24 of the result",
+   "cmd": "crc32 10030000 2000",
+   "reply": "crc32 10030000 2000\r\ncrc32 for 10030000 ... 10031fff ==> 93fe7974\r\nZynq> "
+  },
+  {
+   "n": 103,
+   "what": "pull piece 24 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10030000 800",
+   "reply": "md.l 10030000 800\r\n10030000: 00000000 00000000 00000000 a2cb5997  .............Y..\r\n10030010: 050bb236 e247b90e cbf7b18f 00027805  6.....G......x..\r\n10030020: 8a220000 003939e7 ad083cfc e34897d8  ..\"..99..<....H.\r\n10030030: 08c58c74 1ac7f4c4 5139178a b1f661f3  t.........9Q.a..\r\n10030040: ddeae677 00 \u2026 d5389 c061684e  .X.......S..Nha.\r\n10031fc0: 19149b6b 8d4cc2b3 c0a81f46 563e5d8b  k.....L.F....]>V\r\n10031fd0: a01e0788 7902746e 0002eb60 3f6e0000  ....nt.y`.....n?\r\n10031fe0: ec3c4969 6d62589d 7e5a9839 431bccac  iI<..Xbm9.Z~...C\r\n10031ff0: 4ef3591f c314bf67 930675a0 d49a3e69  .Y.Ng....u..i>..\r\nZynq> "
+  },
+  {
+   "n": 104,
+   "what": "the board's checksum of piece 25 of the result",
+   "cmd": "crc32 10032000 2000",
+   "reply": "crc32 10032000 2000\r\ncrc32 for 10032000 ... 10033fff ==> cedf7e08\r\nZynq> "
+  },
+  {
+   "n": 105,
+   "what": "pull piece 25 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10032000 800",
+   "reply": "md.l 10032000 800\r\n10032000: 00029271 b1e40000 ffa68aed a7c0c4cd  q...............\r\n10032010: 93ca5bcb 5962b9ec c7ee6d86 ac5b54d5  .[....bY.m...T[.\r\n10032020: 7a9e7978 8b31a9f5 00020201 527a0000  xy.z..1.......zR\r\n10032030: 15f2e6e2 2164bddd 4d9d339c 26eb400f  ......d!.3.M.@.&\r\n10032040: b1f0501f f6 \u2026 ad707 0002be13  x..Z#.'.........\r\n10033fc0: dbc10000 4cd75146 78573280 327e5312  ....FQ.L.2Wx.S~2\r\n10033fd0: 5a26a196 b37a5fbf 4e42cab2 812f7dc9  ..&Z._z...BN.}/.\r\n10033fe0: 4ea6c1e6 000236f0 2bb40000 ca8935f8  ...N.6.....+.5..\r\n10033ff0: a70a590d d9173299 06fca35a 00000000  .Y...2..Z.......\r\nZynq> "
+  },
+  {
+   "n": 106,
+   "what": "the board's checksum of piece 26 of the result",
+   "cmd": "crc32 10034000 2000",
+   "reply": "crc32 10034000 2000\r\ncrc32 for 10034000 ... 10035fff ==> 4b3290c8\r\nZynq> "
+  },
+  {
+   "n": 107,
+   "what": "pull piece 26 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10034000 800",
+   "reply": "md.l 10034000 800\r\n10034000: 43c1fb3e 4f03a550 e99ab14c 0aa6f782  >..CP..OL.......\r\n10034010: 00029835 6ee20000 20654e93 a8562e25  5......n.Ne %.V.\r\n10034020: 4ccbdbdb c7c1cb42 8192e24e a4725c51  ...LB...N...Q\\r.\r\n10034030: ce900d46 8bc6c3c8 0002e934 4d780000  F.......4.....xM\r\n10034040: 39313d35 bc \u2026 02001 20000000  ... ... . .(... \r\n10035fc0: 20000000 20000000 30008001 0000000d  ... ... ...0....\r\n10035fd0: 20000000 20000000 50033024 00000002  ... ... $0.P....\r\n10035fe0: 50033024 00000002 00800246 00000000  $0.P....F.......\r\n10035ff0: 1eaca980 50033024 00000000 00000000  ....$0.P........\r\nZynq> "
+  },
+  {
+   "n": 108,
+   "what": "the board's checksum of piece 27 of the result",
+   "cmd": "crc32 10036000 2000",
+   "reply": "crc32 10036000 2000\r\ncrc32 for 10036000 ... 10037fff ==> 5b395246\r\nZynq> "
+  },
+  {
+   "n": 109,
+   "what": "pull piece 27 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10036000 800",
+   "reply": "md.l 10036000 800\r\n10036000: 00000000 00000000 00000000 00000000  ................\r\n10036010: 00000000 00000000 00000000 00000000  ................\r\n10036020: 00000000 00000000 00000000 00000000  ................\r\n10036030: 00000000 00000000 00000000 00000000  ................\r\n10036040: 00000000 00 \u2026 968b0 aef9cbb7  .......A.h......\r\n10037fc0: 024c72ee 0002628e dc1b0000 4ed337fa  .rL..b.......7.N\r\n10037fd0: 68a9cb82 b0901cce 8709d3bf c7b48045  ...h........E...\r\n10037fe0: 0a10f916 2dfa9189 ce9cb941 00024a20  .......-A... J..\r\n10037ff0: 3a3d0000 175d8a9f 69daf164 de7bc7cb  ..=:..].d..i..{.\r\nZynq> "
+  },
+  {
+   "n": 110,
+   "what": "the board's checksum of piece 28 of the result",
+   "cmd": "crc32 10038000 2000",
+   "reply": "crc32 10038000 2000\r\ncrc32 for 10038000 ... 10039fff ==> 52fc6145\r\nZynq> "
+  },
+  {
+   "n": 111,
+   "what": "pull piece 28 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10038000 800",
+   "reply": "md.l 10038000 800\r\n10038000: aa30ba3d ef556ad8 99044c1c 8f45821b  =.0..jU..L....E.\r\n10038010: c5e1c104 0002eaad 1e390000 1148cc07  ..........9...H.\r\n10038020: 79e6ecb0 8559ba12 1928097c aeebad9d  ...y..Y.|.(.....\r\n10038030: 8324c72c 9b985cee 223bcb43 000278f6  ,.$..\\..C.;\".x..\r\n10038040: b06f0000 71 \u2026 2acc4 8ffa5c24  V..o.Z....\"*$\\..\r\n10039fc0: 5f652ab7 bc31a177 fe5aaf35 bcfb2c80  .*e_w.1.5.Z..,..\r\n10039fd0: 00026a5a 5b070000 aaa64de1 7f5425aa  Zj.....[.M...%T.\r\n10039fe0: 02a7aed6 cfaeb4b0 00000000 e8cb81c6  ................\r\n10039ff0: 0b2e3e72 447a42e5 523c43b6 0002afcf  r>...BzD.C<R....\r\nZynq> "
+  },
+  {
+   "n": 112,
+   "what": "the board's checksum of piece 29 of the result",
+   "cmd": "crc32 1003a000 2000",
+   "reply": "crc32 1003a000 2000\r\ncrc32 for 1003a000 ... 1003bfff ==> 7ca08782\r\nZynq> "
+  },
+  {
+   "n": 113,
+   "what": "pull piece 29 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1003a000 800",
+   "reply": "md.l 1003a000 800\r\n1003a000: ae1e0000 c60bfbef 10ac123b f72b5a85  ........;....Z+.\r\n1003a010: ecbf3e74 4f968f98 339b96d4 5d90d5b7  t>.....O...3...]\r\n1003a020: 4d7231fe 00028a2d 9e130000 aed14670  .1rM-.......pF..\r\n1003a030: e3bad1a6 bf576d59 a03390c4 b46be59d  ....YmW...3...k.\r\n1003a040: ebb3a6e0 8b \u2026 2c201 634b0000  .w.C..g.......Kc\r\n1003bfc0: 9295988a 29d361f1 00551cee 27843f85  .....a.)..U..?.'\r\n1003bfd0: 3cc11be0 1a9783cb 50ad86c4 cf48599f  ...<.......P.YH.\r\n1003bfe0: 000271db d2120000 b59305dc 43028cb9  .q.............C\r\n1003bff0: 62ef7a1a a7312962 a439abcc ad0a6fa4  .z.bb)1...9..o..\r\nZynq> "
+  },
+  {
+   "n": 114,
+   "what": "the board's checksum of piece 30 of the result",
+   "cmd": "crc32 1003c000 2000",
+   "reply": "crc32 1003c000 2000\r\ncrc32 for 1003c000 ... 1003dfff ==> 22350597\r\nZynq> "
+  },
+  {
+   "n": 115,
+   "what": "pull piece 30 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1003c000 800",
+   "reply": "md.l 1003c000 800\r\n1003c000: 54b8bb22 b74f84ea 0002be5f 28c00000  \"..T..O._......(\r\n1003c010: 2f92996e 24db0b41 9aeb48a5 17082709  n../A..$.H...'..\r\n1003c020: 88ebea68 446b3768 4eee84b1 27592bcf  h...h7kD...N.+Y'\r\n1003c030: 00025d81 acaf0000 ad6f7352 6992fa2d  .]......Rso.-..i\r\n1003c040: e803a324 ac \u2026 00000 00000000  ................\r\n1003dfc0: 00000000 00000000 00000000 00000000  ................\r\n1003dfd0: 00000000 00000000 00000000 00000000  ................\r\n1003dfe0: 00000000 00000000 00000000 00000000  ................\r\n1003dff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 116,
+   "what": "the board's checksum of piece 31 of the result",
+   "cmd": "crc32 1003e000 2000",
+   "reply": "crc32 1003e000 2000\r\ncrc32 for 1003e000 ... 1003ffff ==> 13ef171b\r\nZynq> "
+  },
+  {
+   "n": 117,
+   "what": "pull piece 31 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1003e000 800",
+   "reply": "md.l 1003e000 800\r\n1003e000: 00000000 00000000 00000000 00000000  ................\r\n1003e010: 00000000 00000000 00000000 00000000  ................\r\n1003e020: 00000000 00000000 00000000 00000000  ................\r\n1003e030: 00000000 00000000 00000000 00000000  ................\r\n1003e040: 00000000 00 \u2026 a590a 00029c78  ......99.Y..x...\r\n1003ffc0: 1fc10000 061820c8 0966d4db 8b8e3939  ..... ....f.99..\r\n1003ffd0: 9b2742d4 00000000 893a9ed6 e745cd63  .B'.......:.c.E.\r\n1003ffe0: 171e8613 8aca6e25 0002a55d 50190000  ....%n..]......P\r\n1003fff0: c2401f92 9583540b c89f47aa 85ea3302  ..@..T...G...3..\r\nZynq> "
+  },
+  {
+   "n": 118,
+   "what": "the board's checksum of piece 32 of the result",
+   "cmd": "crc32 10040000 2000",
+   "reply": "crc32 10040000 2000\r\ncrc32 for 10040000 ... 10041fff ==> 2f16b78b\r\nZynq> "
+  },
+  {
+   "n": 119,
+   "what": "pull piece 32 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10040000 800",
+   "reply": "md.l 10040000 800\r\n10040000: 6ad9ea69 39ddcab7 ee00b33c 72f609f7  i..j...9<......r\r\n10040010: 000246ed 5ffc0000 fdda5bef 4a9da54d  .F....._.[..M..J\r\n10040020: 50950100 b01d5545 c44c084a a0c137e0  ...PEU..J.L..7..\r\n10040030: 697debbf 5f8b6c9e 000293af 82210000  ..}i.l._......!.\r\n10040040: e85f9b86 32 \u2026 58d5c 872b966d  ......V.\\...m.+.\r\n10041fc0: ac93b458 7088b22c 969e60e4 0002bf0c  X...,..p.`......\r\n10041fd0: e1d00000 17388c86 39444941 22577c52  ......8.AID9R|W\"\r\n10041fe0: f16c7642 754ae999 59eb9cd8 f8f85bbc  Bvl...Ju...Y.[..\r\n10041ff0: 8654cc0a 0002b4cf 68470000 002d7895  ..T.......Gh.x-.\r\nZynq> "
+  },
+  {
+   "n": 120,
+   "what": "the board's checksum of piece 33 of the result",
+   "cmd": "crc32 10042000 2000",
+   "reply": "crc32 10042000 2000\r\ncrc32 for 10042000 ... 10043fff ==> 86df23c2\r\nZynq> "
+  },
+  {
+   "n": 121,
+   "what": "pull piece 33 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10042000 800",
+   "reply": "md.l 10042000 800\r\n10042000: 287da254 12018c83 33de01fc 6badfbfb  T.}(.......3...k\r\n10042010: 6996e0d0 e6589166 7cab1b36 0002bb41  ...if.X.6..|A...\r\n10042020: 18510000 30c90afd fd2b5360 bfdc4b77  ..Q....0`S+.wK..\r\n10042030: f9b2cd10 50567e88 71d360b2 79e55e5f  .....~VP.`.q_^.y\r\n10042040: fc002dca 00 \u2026 e412a 05080cb2  _.....KI*A.e....\r\n10043fc0: 37b23aea 75f76171 00c0021b 00000000  .:.7qa.u........\r\n10043fd0: 00000000 50033004 00000009 50033024  .....0.P....$0.P\r\n10043fe0: 00000011 50033024 00000003 00000000  ....$0.P........\r\n10043ff0: 50033004 50000f30 00000000 00000000  .0.P0..P........\r\nZynq> "
+  },
+  {
+   "n": 122,
+   "what": "the board's checksum of piece 34 of the result",
+   "cmd": "crc32 10044000 2000",
+   "reply": "crc32 10044000 2000\r\ncrc32 for 10044000 ... 10045fff ==> d7194bb2\r\nZynq> "
+  },
+  {
+   "n": 123,
+   "what": "pull piece 34 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10044000 800",
+   "reply": "md.l 10044000 800\r\n10044000: 00000003 0000008a ffffffff aa995566  ............fU..\r\n10044010: 20000000 20000000 30008001 00000004  ... ... ...0....\r\n10044020: 20000000 30002001 00c0021b 28006000  ... . .0.....`.(\r\n10044030: 48000194 20000000 20000000 20000000  ...H... ... ... \r\n10044040: 20000000 20 \u2026 00000 00000000  ................\r\n10045fc0: 00000000 00000000 00000000 00000000  ................\r\n10045fd0: 00000000 00000000 00000000 00000000  ................\r\n10045fe0: 00000000 00000000 00000000 00000000  ................\r\n10045ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 124,
+   "what": "the board's checksum of piece 35 of the result",
+   "cmd": "crc32 10046000 2000",
+   "reply": "crc32 10046000 2000\r\ncrc32 for 10046000 ... 10047fff ==> 16263a2a\r\nZynq> "
+  },
+  {
+   "n": 125,
+   "what": "pull piece 35 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10046000 800",
+   "reply": "md.l 10046000 800\r\n10046000: 00000000 00000000 00000000 00000000  ................\r\n10046010: 00000000 00000000 00000000 00000000  ................\r\n10046020: 00000000 00000000 00000000 00000000  ................\r\n10046030: 00000000 00000000 00000000 00000000  ................\r\n10046040: 00000000 00 \u2026 29719 f4be0000  A...............\r\n10047fc0: 72d3fd49 47ab68e3 50ae0b0f 04f174f7  I..r.h.G...P.t..\r\n10047fd0: bc601010 758f865f 2b0f1734 23b1283a  ..`._..u4..+:(.#\r\n10047fe0: 00028383 647e0000 9ada2cf5 42598f82  ......~d.,....YB\r\n10047ff0: 04ea3108 f48a1ac4 29d533f1 f6390c56  .1.......3.)V.9.\r\nZynq> "
+  },
+  {
+   "n": 126,
+   "what": "the board's checksum of piece 36 of the result",
+   "cmd": "crc32 10048000 2000",
+   "reply": "crc32 10048000 2000\r\ncrc32 for 10048000 ... 10049fff ==> 625ac712\r\nZynq> "
+  },
+  {
+   "n": 127,
+   "what": "pull piece 36 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10048000 800",
+   "reply": "md.l 10048000 800\r\n10048000: ca8cd100 357007b7 00027c24 fb360000  ......p5$|....6.\r\n10048010: db95f344 3dfd9519 249d15ca b9ed510b  D......=...$.Q..\r\n10048020: aa38b433 251c9212 84661add 12ec6b97  3.8....%..f..k..\r\n10048030: 0002993b 462a0000 29719716 cdef4969  ;.....*F..q)iI..\r\n10048040: cdf52ef7 12 \u2026 4a6cc fa6a8f46  <.5g........F.j.\r\n10049fc0: 86946553 0002587e d0670000 22f73c85  Se..~X....g..<.\"\r\n10049fd0: f57f4f08 f3e35124 235472bf 97aee676  .O..$Q...rT#v...\r\n10049fe0: cec0bceb 71120511 09546e11 0002ac78  .......q.nT.x...\r\n10049ff0: cf9f0000 b2e6f91d b98b24e7 8827d845  .........$..E.'.\r\nZynq> "
+  },
+  {
+   "n": 128,
+   "what": "the board's checksum of piece 37 of the result",
+   "cmd": "crc32 1004a000 2000",
+   "reply": "crc32 1004a000 2000\r\ncrc32 for 1004a000 ... 1004bfff ==> c06aa853\r\nZynq> "
+  },
+  {
+   "n": 129,
+   "what": "pull piece 37 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1004a000 800",
+   "reply": "md.l 1004a000 800\r\n1004a000: 41b7b85c 16228eb5 9bdbba02 eece07ce  \\..A..\".........\r\n1004a010: 2475e0ec 0002977d 2b5b0000 bdb135bf  ..u$}.....[+.5..\r\n1004a020: 37af49bf 8936f247 d5e97d6d 3c021728  .I.7G.6.m}..(..<\r\n1004a030: f025b999 7358d222 78f4e304 0002ee47  ..%.\".Xs...xG...\r\n1004a040: 82700000 01 \u2026 00000 20000000  ...H... ... ... \r\n1004bfc0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1004bfd0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1004bfe0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1004bff0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\nZynq> "
+  },
+  {
+   "n": 130,
+   "what": "the board's checksum of piece 38 of the result",
+   "cmd": "crc32 1004c000 2000",
+   "reply": "crc32 1004c000 2000\r\ncrc32 for 1004c000 ... 1004dfff ==> 8b5c8259\r\nZynq> "
+  },
+  {
+   "n": 131,
+   "what": "pull piece 38 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1004c000 800",
+   "reply": "md.l 1004c000 800\r\n1004c000: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1004c010: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1004c020: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1004c030: 20000000 20000000 28002001 20000000  ... ... . .(... \r\n1004c040: 20000000 20 \u2026 00000 00000000  ................\r\n1004dfc0: 00000000 00000000 00000000 00000000  ................\r\n1004dfd0: 00000000 00000000 00000000 00000000  ................\r\n1004dfe0: 00000000 00000000 00000000 00000000  ................\r\n1004dff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 132,
+   "what": "the board's checksum of piece 39 of the result",
+   "cmd": "crc32 1004e000 2000",
+   "reply": "crc32 1004e000 2000\r\ncrc32 for 1004e000 ... 1004ffff ==> 9b3603f7\r\nZynq> "
+  },
+  {
+   "n": 133,
+   "what": "pull piece 39 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1004e000 800",
+   "reply": "md.l 1004e000 800\r\n1004e000: 00000000 00000000 00000000 0c6df25d  ............].m.\r\n1004e010: 1123c123 f5d89baf 79aad618 0002f2f7  #.#........y....\r\n1004e020: 2a640000 27b45cb2 3010c334 eafb5998  ..d*.\\.'4..0.Y..\r\n1004e030: 6efa74f3 14e95286 3b50564f c4c35cc5  .t.n.R..OVP;.\\..\r\n1004e040: 950cb497 00 \u2026 64194 da125a8f  .......Z.Af..Z..\r\n1004ffc0: 5d6215ab 497a05ae bbc6563c 61261e95  ..b]..zI<V....&a\r\n1004ffd0: 8528aa45 8549f872 00024ee4 84550000  E.(.r.I..N....U.\r\n1004ffe0: 1dd17f69 bf1afb90 f27c77ca 26d6dfa6  i........w|....&\r\n1004fff0: 3dc3116a 75a234b4 ebd625c0 5dd4dfde  j..=.4.u.%.....]\r\nZynq> "
+  },
+  {
+   "n": 134,
+   "what": "the board's checksum of piece 40 of the result",
+   "cmd": "crc32 10050000 2000",
+   "reply": "crc32 10050000 2000\r\ncrc32 for 10050000 ... 10051fff ==> 48128240\r\nZynq> "
+  },
+  {
+   "n": 135,
+   "what": "pull piece 40 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10050000 800",
+   "reply": "md.l 10050000 800\r\n10050000: 0002174f fc140000 cfc55e07 9de08e75  O........^..u...\r\n10050010: 90a387c8 a76df2b9 57a29ac7 a23594ad  ......m....W..5.\r\n10050020: e96e7b21 c7474e0b 0002f86d 553e0000  !{n..NG.m.....>U\r\n10050030: 7b8225b9 ea363ff6 24f67292 bb2cc082  .%.{.?6..r.$..,.\r\n10050040: 11032c3a ec \u2026 e5901 00023c5a  ,..V..a9.YNrZ<..\r\n10051fc0: 75680000 3233783d a65434b1 f52d6085  ..hu=x32.4T..`-.\r\n10051fd0: fc863aca 5c8450e9 a02199f3 869a6393  .:...P.\\..!..c..\r\n10051fe0: 6c3e83bb 0002f9d7 16fd0000 c3a14018  ..>l.........@..\r\n10051ff0: 269b93e2 0ce47098 41c8a44b 00000000  ...&.p..K..A....\r\nZynq> "
+  },
+  {
+   "n": 136,
+   "what": "the board's checksum of piece 41 of the result",
+   "cmd": "crc32 10052000 2000",
+   "reply": "crc32 10052000 2000\r\ncrc32 for 10052000 ... 10053fff ==> 82234a28\r\nZynq> "
+  },
+  {
+   "n": 137,
+   "what": "pull piece 41 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10052000 800",
+   "reply": "md.l 10052000 800\r\n10052000: 20eb6980 6da9bd26 d442fe92 f545250d  .i. &..m..B..%E.\r\n10052010: 00024b0e a8c50000 08e630c2 3366fcd1  .K.......0....f3\r\n10052020: 63c9c42a e0127525 d123ef52 e089f849  *..c%u..R.#.I...\r\n10052030: 5ac95149 b2d1ccbe 0002aeeb f29f0000  IQ.Z............\r\n10052040: ec6b2f6b 3c \u2026 02001 20000000  ... ... . .(... \r\n10053fc0: 20000000 20000000 30008001 0000000d  ... ... ...0....\r\n10053fd0: 20000000 20000000 50033024 00000003  ... ... $0.P....\r\n10053fe0: 50033024 00000002 00800277 00000000  $0.P....w.......\r\n10053ff0: 1eaca980 50033024 00000000 00000000  ....$0.P........\r\nZynq> "
+  },
+  {
+   "n": 138,
+   "what": "the board's checksum of piece 42 of the result",
+   "cmd": "crc32 10054000 2000",
+   "reply": "crc32 10054000 2000\r\ncrc32 for 10054000 ... 10055fff ==> bfed0d3d\r\nZynq> "
+  },
+  {
+   "n": 139,
+   "what": "pull piece 42 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10054000 800",
+   "reply": "md.l 10054000 800\r\n10054000: 00000000 00000000 00000000 00000000  ................\r\n10054010: 00000000 00000000 00000000 00000000  ................\r\n10054020: 00000000 00000000 00000000 00000000  ................\r\n10054030: 00000000 00000000 00000000 00000000  ................\r\n10054040: 00000000 00 \u2026 00000 00000000  ................\r\n10055fc0: 00000000 00000000 00000000 00000000  ................\r\n10055fd0: 00000000 00000000 00000000 00000000  ................\r\n10055fe0: 00000000 00000000 00000000 00000000  ................\r\n10055ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 140,
+   "what": "the board's checksum of piece 43 of the result",
+   "cmd": "crc32 10056000 2000",
+   "reply": "crc32 10056000 2000\r\ncrc32 for 10056000 ... 10057fff ==> be3b24e7\r\nZynq> "
+  },
+  {
+   "n": 141,
+   "what": "pull piece 43 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10056000 800",
+   "reply": "md.l 10056000 800\r\n10056000: 00000000 00000000 00000000 00000000  ................\r\n10056010: 00000000 00000000 00000000 00000000  ................\r\n10056020: 00000000 00000000 00000000 00000000  ................\r\n10056030: 00000000 00000000 00000000 00000000  ................\r\n10056040: 00000000 00 \u2026 3ea67 f0840ba9  {\\.$.Or.g..4....\r\n10057fc0: 301d2da1 459ed9fb 237872a2 f29a03dc  .-.0...E.rx#....\r\n10057fd0: 00029321 ef4c0000 820f32fa 9622c4ac  !.....L..2....\".\r\n10057fe0: b82a58a9 c269b064 00000000 4c7a944f  .X*.d.i.....O.zL\r\n10057ff0: c0a44b02 7431f2be e3e66a33 0002ab6f  .K....1t3j..o...\r\nZynq> "
+  },
+  {
+   "n": 142,
+   "what": "the board's checksum of piece 44 of the result",
+   "cmd": "crc32 10058000 2000",
+   "reply": "crc32 10058000 2000\r\ncrc32 for 10058000 ... 10059fff ==> c43d2a7a\r\nZynq> "
+  },
+  {
+   "n": 143,
+   "what": "pull piece 44 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10058000 800",
+   "reply": "md.l 10058000 800\r\n10058000: 04040000 830abc29 732aaffb 1861fa81  ....).....*s..a.\r\n10058010: 8628205c 1b20ef9d 800b81b9 3945c663  \\ (... .....c.E9\r\n10058020: f1ed8528 000284a5 09870000 e5be472a  (...........*G..\r\n10058030: b3b813d1 a5618d44 0c963360 7dac88d2  ....D.a.`3.....}\r\n10058040: d7f1c1ce a3 \u2026 207be 50cf0000  E.....Z........P\r\n10059fc0: 0579d5da d614ebb2 66dc67b6 5fccdbf8  ..y......g.f..._\r\n10059fd0: 0594377d 1129e365 4f52a423 e6da0b9c  }7..e.).#.RO....\r\n10059fe0: 0002ea9e 10040000 baf77562 f218788c  ........bu...x..\r\n10059ff0: 4608dd89 ae551d12 af0a4243 bf4a58c4  ...F..U.CB...XJ.\r\nZynq> "
+  },
+  {
+   "n": 144,
+   "what": "the board's checksum of piece 45 of the result",
+   "cmd": "crc32 1005a000 2000",
+   "reply": "crc32 1005a000 2000\r\ncrc32 for 1005a000 ... 1005bfff ==> f760759d\r\nZynq> "
+  },
+  {
+   "n": 145,
+   "what": "pull piece 45 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1005a000 800",
+   "reply": "md.l 1005a000 800\r\n1005a000: 1be0c14e 7e42bbf4 0002d3d9 cacf0000  N.....B~........\r\n1005a010: ab3e23ec b2c5d808 5d67c0ba e5073706  .#>.......g].7..\r\n1005a020: b84534e0 f8f803ae c78586cd a5b70938  .4E.........8...\r\n1005a030: 00028817 af240000 4957136a 69b329bf  ......$.j.WI.).i\r\n1005a040: 929c7218 aa \u2026 00000 00000000  ................\r\n1005bfc0: 00000000 00000000 00000000 00000000  ................\r\n1005bfd0: 00000000 00000000 00000000 00000000  ................\r\n1005bfe0: 00000000 00000000 00000000 00000000  ................\r\n1005bff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 146,
+   "what": "the board's checksum of piece 46 of the result",
+   "cmd": "crc32 1005c000 2000",
+   "reply": "crc32 1005c000 2000\r\ncrc32 for 1005c000 ... 1005dfff ==> e1b696a1\r\nZynq> "
+  },
+  {
+   "n": 147,
+   "what": "pull piece 46 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1005c000 800",
+   "reply": "md.l 1005c000 800\r\n1005c000: 00000000 00000000 00000000 00000000  ................\r\n1005c010: 00000000 00000000 00000000 00000000  ................\r\n1005c020: 00000000 00000000 00000000 00000000  ................\r\n1005c030: 00000000 00000000 00000000 00000000  ................\r\n1005c040: 00000000 00 \u2026 b23bf 00026d13  Rk._.NE..#k..m..\r\n1005dfc0: 53830000 53f29ef1 2ea327d6 c3aba249  ...S...S.'..I...\r\n1005dfd0: e18ddd15 00000000 c8d4c6e2 98bd51fa  .............Q..\r\n1005dfe0: de073792 2d771593 000246b6 b8540000  .7....w-.F....T.\r\n1005dff0: ab601d3f 2385eae7 dfcb3137 e286410d  ?.`....#71...A..\r\nZynq> "
+  },
+  {
+   "n": 148,
+   "what": "the board's checksum of piece 47 of the result",
+   "cmd": "crc32 1005e000 2000",
+   "reply": "crc32 1005e000 2000\r\ncrc32 for 1005e000 ... 1005ffff ==> da7b2eb6\r\nZynq> "
+  },
+  {
+   "n": 149,
+   "what": "pull piece 47 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1005e000 800",
+   "reply": "md.l 1005e000 800\r\n1005e000: 79e19d8f db402e13 48480e4c 404035e0  ...y..@.L.HH.5@@\r\n1005e010: 0002fdf8 37460000 f2598da2 06319d61  ......F7..Y.a.1.\r\n1005e020: c038bd3c 1a7a6551 5514d65b 1242fd67  <.8.Qez.[..Ug.B.\r\n1005e030: 6bed47cf 7ffa5d12 00025c74 04720000  .G.k.]..t\\....r.\r\n1005e040: 0643485d 14 \u2026 cdc14 3fb6b382  ...........x...?\r\n1005ffc0: fe0e6eb6 c56320f0 fe997e1e 0002922b  .n... c..~..+...\r\n1005ffd0: 86b40000 195a436a c9eb6977 9a518f70  ....jCZ.wi..p.Q.\r\n1005ffe0: 8c5d85f3 246705fa ab2517e5 ae976340  ..]...g$..%.@c..\r\n1005fff0: d2d47d5e 000218bc 503e0000 b8e55f72  ^}........>Pr_..\r\nZynq> "
+  },
+  {
+   "n": 150,
+   "what": "the board's checksum of piece 48 of the result",
+   "cmd": "crc32 10060000 2000",
+   "reply": "crc32 10060000 2000\r\ncrc32 for 10060000 ... 10061fff ==> 3595f113\r\nZynq> "
+  },
+  {
+   "n": 151,
+   "what": "pull piece 48 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10060000 800",
+   "reply": "md.l 10060000 800\r\n10060000: a1273d99 765c8ff1 56c6f8ee c8f9fc19  .='...\\v...V....\r\n10060010: 387acbf9 c6bc4424 12cb00bd 0002d22a  ..z8$D......*...\r\n10060020: 51eb0000 10fd594e dd0559ff 595a02f5  ...QNY...Y....ZY\r\n10060030: 9359979e b01baa54 d12323e7 f8e1c63e  ..Y.T....##.>...\r\n10060040: f6c6e3d3 00 \u2026 91a5d 1c763da1  .......y].y+.=v.\r\n10061fc0: f072a233 8e13c297 0080014b 00000000  3.r.....K.......\r\n10061fd0: 00000000 50033004 00000009 50033024  .....0.P....$0.P\r\n10061fe0: 00000011 50033024 00000003 00000000  ....$0.P........\r\n10061ff0: 50033004 50000f30 00000001 00000000  .0.P0..P........\r\nZynq> "
+  },
+  {
+   "n": 152,
+   "what": "the board's checksum of piece 49 of the result",
+   "cmd": "crc32 10062000 2000",
+   "reply": "crc32 10062000 2000\r\ncrc32 for 10062000 ... 10063fff ==> 73452580\r\nZynq> "
+  },
+  {
+   "n": 153,
+   "what": "pull piece 49 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10062000 800",
+   "reply": "md.l 10062000 800\r\n10062000: 00000003 00000019 ffffffff aa995566  ............fU..\r\n10062010: 20000000 20000000 30008001 00000004  ... ... ...0....\r\n10062020: 20000000 30002001 0080014b 28006000  ... . .0K....`.(\r\n10062030: 48000194 20000000 20000000 20000000  ...H... ... ... \r\n10062040: 20000000 20 \u2026 00000 00000000  ................\r\n10063fc0: 00000000 00000000 00000000 00000000  ................\r\n10063fd0: 00000000 00000000 00000000 00000000  ................\r\n10063fe0: 00000000 00000000 00000000 00000000  ................\r\n10063ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 154,
+   "what": "the board's checksum of piece 50 of the result",
+   "cmd": "crc32 10064000 2000",
+   "reply": "crc32 10064000 2000\r\ncrc32 for 10064000 ... 10065fff ==> c795db76\r\nZynq> "
+  },
+  {
+   "n": 155,
+   "what": "pull piece 50 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10064000 800",
+   "reply": "md.l 10064000 800\r\n10064000: 00000000 00000000 00000000 00000000  ................\r\n10064010: 00000000 00000000 00000000 00000000  ................\r\n10064020: 00000000 00000000 00000000 00000000  ................\r\n10064030: 00000000 00000000 00000000 00000000  ................\r\n10064040: 00000000 00 \u2026 235fa 17f60000  I...uru..5......\r\n10065fc0: 52919553 8ca97fe8 dce768ea fc73a17b  S..R.....h..{.s.\r\n10065fd0: 42837635 717afd98 005a2fde 22bf2e83  5v.B..zq./Z....\"\r\n10065fe0: 00027b2d cfc70000 a38807d2 6d7c1af2  -{............|m\r\n10065ff0: 694bda03 b35f5702 2b6c67d5 6e06fcb0  ..Ki.W_..gl+...n\r\nZynq> "
+  },
+  {
+   "n": 156,
+   "what": "the board's checksum of piece 51 of the result",
+   "cmd": "crc32 10066000 2000",
+   "reply": "crc32 10066000 2000\r\ncrc32 for 10066000 ... 10067fff ==> 7b084d86\r\nZynq> "
+  },
+  {
+   "n": 157,
+   "what": "pull piece 51 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10066000 800",
+   "reply": "md.l 10066000 800\r\n10066000: e86d137d 28dd31a6 0002fda4 66050000  }.m..1.(.......f\r\n10066010: e9204b03 6fea5bdd d043d6f4 7298c752  .K ..[.o..C.R..r\r\n10066020: 01585c3d 56a9ed17 7af055ce 07ee14ea  =\\X....V.U.z....\r\n10066030: 00024481 2efc0000 b96044f4 da11b6af  .D.......D`.....\r\n10066040: bce42336 f2 \u2026 17ef0 9aa43f10  .\".s`....~...?..\r\n10067fc0: f9dac9e4 000222d8 f1bd0000 5c203b42  .....\"......B; \\\r\n10067fd0: d60abb16 d07a9b1f 08f41cbd 9daec6e3  ......z.........\r\n10067fe0: 31d3abfd 1cd8bd04 a3d5e720 0002817f  ...1.... .......\r\n10067ff0: 54250000 6d60a3a9 aa6feeb2 2442d315  ..%T..`m..o...B$\r\nZynq> "
+  },
+  {
+   "n": 158,
+   "what": "the board's checksum of piece 52 of the result",
+   "cmd": "crc32 10068000 2000",
+   "reply": "crc32 10068000 2000\r\ncrc32 for 10068000 ... 10069fff ==> 97cd0262\r\nZynq> "
+  },
+  {
+   "n": 159,
+   "what": "pull piece 52 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10068000 800",
+   "reply": "md.l 10068000 800\r\n10068000: d46be4f2 da6c2a9a 93d085b2 5712afcb  ..k..*l........W\r\n10068010: 7599b38f 00028a9e 10840000 cf48b495  ...u..........H.\r\n10068020: 36d98a29 cc9a52d7 5ec518bf ecfd7730  )..6.R.....^0w..\r\n10068030: 6ca29b71 fb9ac844 07e5d119 0002ce79  q..lD.......y...\r\n10068040: c5b60000 ed \u2026 00000 20000000  /..H... ... ... \r\n10069fc0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10069fd0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10069fe0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10069ff0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\nZynq> "
+  },
+  {
+   "n": 160,
+   "what": "the board's checksum of piece 53 of the result",
+   "cmd": "crc32 1006a000 2000",
+   "reply": "crc32 1006a000 2000\r\ncrc32 for 1006a000 ... 1006bfff ==> 5bf712ea\r\nZynq> "
+  },
+  {
+   "n": 161,
+   "what": "pull piece 53 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1006a000 800",
+   "reply": "md.l 1006a000 800\r\n1006a000: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1006a010: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1006a020: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n1006a030: 20000000 20000000 28002001 20000000  ... ... . .(... \r\n1006a040: 20000000 20 \u2026 00000 00000000  ................\r\n1006bfc0: 00000000 00000000 00000000 00000000  ................\r\n1006bfd0: 00000000 00000000 00000000 00000000  ................\r\n1006bfe0: 00000000 00000000 00000000 00000000  ................\r\n1006bff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 162,
+   "what": "the board's checksum of piece 54 of the result",
+   "cmd": "crc32 1006c000 2000",
+   "reply": "crc32 1006c000 2000\r\ncrc32 for 1006c000 ... 1006dfff ==> 5e268ae8\r\nZynq> "
+  },
+  {
+   "n": 163,
+   "what": "pull piece 54 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1006c000 800",
+   "reply": "md.l 1006c000 800\r\n1006c000: 00000000 00000000 00000000 13adfb53  ............S...\r\n1006c010: f69f4ebd cab4ba60 095b7f49 000250a9  .N..`...I.[..P..\r\n1006c020: e97f0000 06267ef9 3a095c79 0e79eac2  .....~&.y\\.:..y.\r\n1006c030: 6462666a a786502f fbe5986e 88a117d0  jfbd/P..n.......\r\n1006c040: 8f023b7c 00 \u2026 9f661 cc99398d  4....../a....9..\r\n1006dfc0: ff0eb031 ab28acb2 6ffd5d97 68bd9831  1.....(..].o1..h\r\n1006dfd0: ff0f7dc2 c1e9d042 0002aa6a 9adc0000  .}..B...j.......\r\n1006dfe0: 3053c177 534d7f00 09db906e a895d94d  w.S0..MSn...M...\r\n1006dff0: 32bf16aa 351cd819 682f9522 fe84d142  ...2...5\"./hB...\r\nZynq> "
+  },
+  {
+   "n": 164,
+   "what": "the board's checksum of piece 55 of the result",
+   "cmd": "crc32 1006e000 2000",
+   "reply": "crc32 1006e000 2000\r\ncrc32 for 1006e000 ... 1006ffff ==> 7f58dae0\r\nZynq> "
+  },
+  {
+   "n": 165,
+   "what": "pull piece 55 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1006e000 800",
+   "reply": "md.l 1006e000 800\r\n1006e000: 00027cae 34550000 1b330a79 c6f88a65  .|....U4y.3.e...\r\n1006e010: 36ec114a 215cf227 1353d22e 40d8d5a9  J..6'.\\!..S....@\r\n1006e020: 0cb6a4af f8773afc 00020a54 b25d0000  .....:w.T.....].\r\n1006e030: 17f2a2d4 5bb7d7aa 225aff95 603c2353  .......[..Z\"S#<`\r\n1006e040: e9496638 23 \u2026 d6709 000226ec  .....>. .g. .&..\r\n1006ffc0: 9d550000 2d9ee03a 95f1b210 1b79a82e  ..U.:..-......y.\r\n1006ffd0: 0c591507 cd317942 7d71b828 6080ee60  ..Y.By1.(.q}`..`\r\n1006ffe0: baab24ea 00024e60 851a0000 190cca36  .$..`N......6...\r\n1006fff0: f48d06a7 e4ee7846 672dce72 00000000  ....Fx..r.-g....\r\nZynq> "
+  },
+  {
+   "n": 166,
+   "what": "the board's checksum of piece 56 of the result",
+   "cmd": "crc32 10070000 2000",
+   "reply": "crc32 10070000 2000\r\ncrc32 for 10070000 ... 10071fff ==> 3473e6c3\r\nZynq> "
+  },
+  {
+   "n": 167,
+   "what": "pull piece 56 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10070000 800",
+   "reply": "md.l 10070000 800\r\n10070000: da017c36 bc727869 67f9e006 12e9d044  6|..ixr....gD...\r\n10070010: 0002f1ab 8f1b0000 03b705a3 5bb35567  ............gU.[\r\n10070020: 5390b861 69fc8e8c 9c7c6c16 208a9020  a..S...i.l|. .. \r\n10070030: 55fb95ad 6c5d65b9 0002bbe8 7be00000  ...U.e]l.......{\r\n10070040: 070e52c4 f3 \u2026 02001 20000000  ... ... . .(... \r\n10071fc0: 20000000 20000000 30008001 0000000d  ... ... ...0....\r\n10071fd0: 20000000 20000000 50033024 00000002  ... ... $0.P....\r\n10071fe0: 50033024 00000002 008001b4 00000000  $0.P............\r\n10071ff0: 1eaca980 50033024 00000000 00000000  ....$0.P........\r\nZynq> "
+  },
+  {
+   "n": 168,
+   "what": "the board's checksum of piece 57 of the result",
+   "cmd": "crc32 10072000 2000",
+   "reply": "crc32 10072000 2000\r\ncrc32 for 10072000 ... 10073fff ==> a339d4b5\r\nZynq> "
+  },
+  {
+   "n": 169,
+   "what": "pull piece 57 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10072000 800",
+   "reply": "md.l 10072000 800\r\n10072000: 00000000 00000000 00000000 00000000  ................\r\n10072010: 00000000 00000000 00000000 00000000  ................\r\n10072020: 00000000 00000000 00000000 00000000  ................\r\n10072030: 00000000 00000000 00000000 00000000  ................\r\n10072040: 00000000 00 \u2026 47e47 9d12266a  Jx..>..[G~4Fj&..\r\n10073fc0: 82fefcda 0002ccdf d5e50000 ce5b47bf  .............G[.\r\n10073fd0: 2945d0f5 3735a3bf 90ae2bb4 e2ed8911  ..E)..57.+......\r\n10073fe0: 31072388 470a7b4d 5123f1fd 000218a8  .#.1M{.G..#Q....\r\n10073ff0: 60190000 12859ffb 5fb8b6ef 5945ebe6  ...`......._..EY\r\nZynq> "
+  },
+  {
+   "n": 170,
+   "what": "the board's checksum of piece 58 of the result",
+   "cmd": "crc32 10074000 2000",
+   "reply": "crc32 10074000 2000\r\ncrc32 for 10074000 ... 10075fff ==> 76e72033\r\nZynq> "
+  },
+  {
+   "n": 171,
+   "what": "pull piece 58 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10074000 800",
+   "reply": "md.l 10074000 800\r\n10074000: e88b8723 fa640124 8290d294 221c2d07  #...$.d......-.\"\r\n10074010: f4f349e1 00024547 43e80000 ad8a84d1  .I..GE.....C....\r\n10074020: 2fcb54d3 bc0b2660 040b02e5 21a8f857  .T./`&......W..!\r\n10074030: 81b94fca 2d3a3907 db88701f 00023baa  .O...9:-.p...;..\r\n10074040: 5fc40000 d6 \u2026 53b5b 7d5c381d  .....k.'[;...8\\}\r\n10075fc0: cfc3f237 1e5f12d8 2826ad9f 84f3623c  7....._...&(<b..\r\n10075fd0: 0002e68d 225a0000 77fa629c a992292f  ......Z\".b.w/)..\r\n10075fe0: 98af2040 a745a452 00000000 202c9de0  @ ..R.E......., \r\n10075ff0: 4ea2b975 e44ef680 52749103 0002277d  u..N..N...tR}'..\r\nZynq> "
+  },
+  {
+   "n": 172,
+   "what": "the board's checksum of piece 59 of the result",
+   "cmd": "crc32 10076000 2000",
+   "reply": "crc32 10076000 2000\r\ncrc32 for 10076000 ... 10077fff ==> 580a06e3\r\nZynq> "
+  },
+  {
+   "n": 173,
+   "what": "pull piece 59 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10076000 800",
+   "reply": "md.l 10076000 800\r\n10076000: 99220000 1961c0ed 338774bb 24b92036  ..\"...a..t.36 .$\r\n10076010: d5e63e7e d2cc8e2f 6c677a40 8bb81320  ~>../...@zgl ...\r\n10076020: bf3d95ad 0002ed87 0cb10000 7b1c74e2  ..=..........t.{\r\n10076030: 3cef548d 012e7cff 0f444ad4 4d315bb0  .T.<.|...JD..[1M\r\n10076040: db3b875e 29 \u2026 237e5 f3cd0000  pmL....v.7......\r\n10077fc0: 041a901f 9b745c5d 731a1905 7f941c2f  ....]\\t....s/...\r\n10077fd0: 3bbf1d05 7fe8e13e 716f6234 1fa52485  ...;>...4boq.$..\r\n10077fe0: 0002dab0 2f820000 d9946ed0 82088635  ......./.n..5...\r\n10077ff0: c69d7f2b 64a7ea6d dd49593b d2a33796  +...m..d;YI..7..\r\nZynq> "
+  },
+  {
+   "n": 174,
+   "what": "the board's checksum of piece 60 of the result",
+   "cmd": "crc32 10078000 2000",
+   "reply": "crc32 10078000 2000\r\ncrc32 for 10078000 ... 10079fff ==> 88d707a4\r\nZynq> "
+  },
+  {
+   "n": 175,
+   "what": "pull piece 60 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10078000 800",
+   "reply": "md.l 10078000 800\r\n10078000: 35ede902 eb67a901 00022163 c5df0000  ...5..g.c!......\r\n10078010: e3ff8d7f 658e10b3 0ebfcb62 e5390dde  .......eb.....9.\r\n10078020: b3c29c7b a6bfca85 5a1a995a 84e34625  {.......Z..Z%F..\r\n10078030: 0002b039 d4640000 f55d8834 1e61cc7d  9.....d.4.].}.a.\r\n10078040: 130900d4 6f \u2026 00000 00000000  ................\r\n10079fc0: 00000000 00000000 00000000 00000000  ................\r\n10079fd0: 00000000 00000000 00000000 00000000  ................\r\n10079fe0: 00000000 00000000 00000000 00000000  ................\r\n10079ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 176,
+   "what": "the board's checksum of piece 61 of the result",
+   "cmd": "crc32 1007a000 2000",
+   "reply": "crc32 1007a000 2000\r\ncrc32 for 1007a000 ... 1007bfff ==> 7f8d9343\r\nZynq> "
+  },
+  {
+   "n": 177,
+   "what": "pull piece 61 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1007a000 800",
+   "reply": "md.l 1007a000 800\r\n1007a000: 00000000 00000000 00000000 00000000  ................\r\n1007a010: 00000000 00000000 00000000 00000000  ................\r\n1007a020: 00000000 00000000 00000000 00000000  ................\r\n1007a030: 00000000 00000000 00000000 00000000  ................\r\n1007a040: 00000000 00 \u2026 b78eb 0002adc0  .q..%....xK.....\r\n1007bfc0: 092a0000 cfafc152 201e546d 8781a467  ..*.R...mT. g...\r\n1007bfd0: 9fa292b7 00000000 a4979200 66e09123  ............#..f\r\n1007bfe0: b417b62d 342f388c 000266fe ec520000  -....8/4.f....R.\r\n1007bff0: 4620c03c a4d901cc 46af26d5 fbe7cdfe  <. F.....&.F....\r\nZynq> "
+  },
+  {
+   "n": 178,
+   "what": "the board's checksum of piece 62 of the result",
+   "cmd": "crc32 1007c000 2000",
+   "reply": "crc32 1007c000 2000\r\ncrc32 for 1007c000 ... 1007dfff ==> 9681a54c\r\nZynq> "
+  },
+  {
+   "n": 179,
+   "what": "pull piece 62 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1007c000 800",
+   "reply": "md.l 1007c000 800\r\n1007c000: 8393b0f7 a73814ae 60c7bbe0 989f4f40  ......8....`@O..\r\n1007c010: 0002a79b 52b70000 f2204005 4fce714b  .......R.@ .Kq.O\r\n1007c020: 88fcf0db 5c789eb6 c33c5280 27c561e7  ......x\\.R<..a.'\r\n1007c030: 58d08fee f863bf9b 00028bb6 60410000  ...X..c.......A`\r\n1007c040: 5c63cee6 29 \u2026 e3456 81e7f296  ..R.*...V4.,....\r\n1007dfc0: 99bdd3ec e5423479 fcf78076 0002d83e  ....y4B.v...>...\r\n1007dfd0: 3b780000 7f258a1d 17a5fb62 85190162  ..x;..%.b...b...\r\n1007dfe0: 13ed8d8c fe2524f4 aa44658e 26eaa65a  .....$%..eD.Z..&\r\n1007dff0: 867e4f14 00022bf4 4c160000 26bcbd6d  .O~..+.....Lm..&\r\nZynq> "
+  },
+  {
+   "n": 180,
+   "what": "the board's checksum of piece 63 of the result",
+   "cmd": "crc32 1007e000 2000",
+   "reply": "crc32 1007e000 2000\r\ncrc32 for 1007e000 ... 1007ffff ==> c72d2534\r\nZynq> "
+  },
+  {
+   "n": 181,
+   "what": "pull piece 63 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1007e000 800",
+   "reply": "md.l 1007e000 800\r\n1007e000: 7c64c35d d4d1b899 b1ae5989 d865a20e  ].d|.....Y....e.\r\n1007e010: e99fa71c 0749b4f6 dc371eb2 0002176d  ......I...7.m...\r\n1007e020: d8300000 20734581 2bdedb21 dbbb209e  ..0..Es !..+. ..\r\n1007e030: e5638f84 4859ab1a 809d00ef 67aaf4de  ..c...YH.......g\r\n1007e040: 8f30b3c6 00 \u2026 38102 36d6e373  0|.....~....s..6\r\n1007ffc0: 4eca6e3a cae195ea 00800209 00000000  :n.N............\r\n1007ffd0: 00000000 50033004 00000009 50033024  .....0.P....$0.P\r\n1007ffe0: 00000010 50033024 00000003 00000000  ....$0.P........\r\n1007fff0: 50033004 50000f30 00000001 00000000  .0.P0..P........\r\nZynq> "
+  },
+  {
+   "n": 182,
+   "what": "the board's checksum of piece 64 of the result",
+   "cmd": "crc32 10080000 2000",
+   "reply": "crc32 10080000 2000\r\ncrc32 for 10080000 ... 10081fff ==> 490e043f\r\nZynq> "
+  },
+  {
+   "n": 183,
+   "what": "pull piece 64 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10080000 800",
+   "reply": "md.l 10080000 800\r\n10080000: 00000003 00000059 ffffffff aa995566  ....Y.......fU..\r\n10080010: 20000000 20000000 30008001 00000004  ... ... ...0....\r\n10080020: 20000000 30002001 00800209 28006000  ... . .0.....`.(\r\n10080030: 48000194 20000000 20000000 20000000  ...H... ... ... \r\n10080040: 20000000 20 \u2026 00000 00000000  ................\r\n10081fc0: 00000000 00000000 00000000 00000000  ................\r\n10081fd0: 00000000 00000000 00000000 00000000  ................\r\n10081fe0: 00000000 00000000 00000000 00000000  ................\r\n10081ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 184,
+   "what": "the board's checksum of piece 65 of the result",
+   "cmd": "crc32 10082000 2000",
+   "reply": "crc32 10082000 2000\r\ncrc32 for 10082000 ... 10083fff ==> 2c90fb49\r\nZynq> "
+  },
+  {
+   "n": 185,
+   "what": "pull piece 65 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10082000 800",
+   "reply": "md.l 10082000 800\r\n10082000: 00000000 00000000 00000000 00000000  ................\r\n10082010: 00000000 00000000 00000000 00000000  ................\r\n10082020: 00000000 00000000 00000000 00000000  ................\r\n10082030: 00000000 00000000 00000000 00000000  ................\r\n10082040: 00000000 00 \u2026 261ed bcac0000  .._...x..a......\r\n10083fc0: 78e49ff2 0f32cf43 73df91e5 5c7a9435  ...xC.2....s5.z\\\r\n10083fd0: 73ffaa2d 9abc56b6 63ef900a c2dea5cf  -..s.V.....c....\r\n10083fe0: 000239c1 adfb0000 d834910e 990448e6  .9........4..H..\r\n10083ff0: c951cc28 63d0a1c8 d416e81e 51ddcfea  (.Q....c.......Q\r\nZynq> "
+  },
+  {
+   "n": 186,
+   "what": "the board's checksum of piece 66 of the result",
+   "cmd": "crc32 10084000 2000",
+   "reply": "crc32 10084000 2000\r\ncrc32 for 10084000 ... 10085fff ==> 7bed4531\r\nZynq> "
+  },
+  {
+   "n": 187,
+   "what": "pull piece 66 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10084000 800",
+   "reply": "md.l 10084000 800\r\n10084000: 641b2069 cbcc447e 0002bf7a 2c380000  i .d~D..z.....8,\r\n10084010: 0e145769 d0729ca2 20678215 694c2f04  iW....r...g ./Li\r\n10084020: 2cc00b3b b9da571d b3f4d26b 7d2ac3ef  ;..,.W..k.....*}\r\n10084030: 0003938c a5bd0000 a06028a6 abceb841  .........(`.A...\r\n10084040: cb270229 c2 \u2026 048b9 a163ee2d  .........H.#-.c.\r\n10085fc0: 2c7581e3 00037fed 38530000 3f427f0f  ..u,......S8..B?\r\n10085fd0: f6799856 c9349a1b 4d17da2d 1cda5694  V.y...4.-..M.V..\r\n10085fe0: 1920812e 1257ef15 2ba34588 0002da2f  .. ...W..E.+/...\r\n10085ff0: 4d1a0000 22561ad3 cf6a1708 dc57729e  ...M..V\"..j..rW.\r\nZynq> "
+  },
+  {
+   "n": 188,
+   "what": "the board's checksum of piece 67 of the result",
+   "cmd": "crc32 10086000 2000",
+   "reply": "crc32 10086000 2000\r\ncrc32 for 10086000 ... 10087fff ==> 92b62b1a\r\nZynq> "
+  },
+  {
+   "n": 189,
+   "what": "pull piece 67 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10086000 800",
+   "reply": "md.l 10086000 800\r\n10086000: a65b2de0 4558331b 2b29f21c a7a76278  .-[..3XE..)+xb..\r\n10086010: 5141d852 00025e21 87a60000 9bd4a1b6  R.AQ!^..........\r\n10086020: 3d536161 6a1e9b21 2eeb92ee 1ef1ded7  aaS=!..j........\r\n10086030: 8fd314f2 fe79114d b3198438 0002fab5  ....M.y.8.......\r\n10086040: b4780000 d9 \u2026 00000 20000000  ...H... ... ... \r\n10087fc0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10087fd0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10087fe0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10087ff0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\nZynq> "
+  },
+  {
+   "n": 190,
+   "what": "the board's checksum of piece 68 of the result",
+   "cmd": "crc32 10088000 2000",
+   "reply": "crc32 10088000 2000\r\ncrc32 for 10088000 ... 10089fff ==> c38e7e8d\r\nZynq> "
+  },
+  {
+   "n": 191,
+   "what": "pull piece 68 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10088000 800",
+   "reply": "md.l 10088000 800\r\n10088000: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10088010: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10088020: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n10088030: 20000000 20000000 28002001 20000000  ... ... . .(... \r\n10088040: 20000000 20 \u2026 00000 00000000  ................\r\n10089fc0: 00000000 00000000 00000000 00000000  ................\r\n10089fd0: 00000000 00000000 00000000 00000000  ................\r\n10089fe0: 00000000 00000000 00000000 00000000  ................\r\n10089ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 192,
+   "what": "the board's checksum of piece 69 of the result",
+   "cmd": "crc32 1008a000 2000",
+   "reply": "crc32 1008a000 2000\r\ncrc32 for 1008a000 ... 1008bfff ==> 842a61e0\r\nZynq> "
+  },
+  {
+   "n": 193,
+   "what": "pull piece 69 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1008a000 800",
+   "reply": "md.l 1008a000 800\r\n1008a000: 00000000 00000000 00000000 40728245  ............E.r@\r\n1008a010: 03255e39 5969fc36 413588d9 0003ead9  9^%.6.iY..5A....\r\n1008a020: b06f0000 034909ae 704a38ba 0de4faed  ..o...I..8Jp....\r\n1008a030: eeef1272 3bc637a8 70706729 080efaa8  r....7.;)gpp....\r\n1008a040: 80423ad3 00 \u2026 ba259 92582ac0  .h....W.Y.k..*X.\r\n1008bfc0: 384e5082 52ddb891 db5e0fec 64d9fb24  .PN8...R..^.$..d\r\n1008bfd0: 02a9de54 dc16451c 000249c6 98b10000  T....E...I......\r\n1008bfe0: bd878883 5b0df326 a0345be2 3c77daec  ....&..[.[4...w<\r\n1008bff0: ae818c0b 0c689317 60957f2b 8407b98d  ......h.+..`....\r\nZynq> "
+  },
+  {
+   "n": 194,
+   "what": "the board's checksum of piece 70 of the result",
+   "cmd": "crc32 1008c000 2000",
+   "reply": "crc32 1008c000 2000\r\ncrc32 for 1008c000 ... 1008dfff ==> f8abe7d2\r\nZynq> "
+  },
+  {
+   "n": 195,
+   "what": "pull piece 70 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1008c000 800",
+   "reply": "md.l 1008c000 800\r\n1008c000: 0002aa56 753c0000 373f2e90 dede82f2  V.....<u..?7....\r\n1008c010: c6c05fbc 39043396 175ad8b2 2f205bcc  ._...3.9..Z..[ /\r\n1008c020: 046fda60 8d31f6ee 00021172 09590000  `.o...1.r.....Y.\r\n1008c030: 3235c93b f47f0cb8 af547811 d6767f27  ;.52.....xT.'.v.\r\n1008c040: bff882c1 b2 \u2026 235e8 000220a4  ...5..R..5.!. ..\r\n1008dfc0: b68a0000 e530380b f0a1e6df bfedfe3e  .....80.....>...\r\n1008dfd0: 76425900 1816508e aa3be6d0 5e59ed6b  .YBv.P....;.k.Y^\r\n1008dfe0: 6ea55b53 0002a249 80190000 f560673e  S[.nI.......>g`.\r\n1008dff0: 4583efd5 ed16cf52 26a0e176 00000000  ...ER...v..&....\r\nZynq> "
+  },
+  {
+   "n": 196,
+   "what": "the board's checksum of piece 71 of the result",
+   "cmd": "crc32 1008e000 2000",
+   "reply": "crc32 1008e000 2000\r\ncrc32 for 1008e000 ... 1008ffff ==> 8138703e\r\nZynq> "
+  },
+  {
+   "n": 197,
+   "what": "pull piece 71 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1008e000 800",
+   "reply": "md.l 1008e000 800\r\n1008e000: 05be7046 bfb4c99b 704e0559 7266d941  Fp......Y.NpA.fr\r\n1008e010: 0002ba2b 639c0000 47438733 1c2d90c1  +......c3.CG..-.\r\n1008e020: 34ff18d0 873d909d 1d84f4cd d3de9b41  ...4..=.....A...\r\n1008e030: e75d9897 491aa614 000295da 69ab0000  ..]....I.......i\r\n1008e040: 0c0c77ac ff \u2026 02001 20000000  ... ... . .(... \r\n1008ffc0: 20000000 20000000 30008001 0000000d  ... ... ...0....\r\n1008ffd0: 20000000 20000000 50033024 00000002  ... ... $0.P....\r\n1008ffe0: 50033024 00000002 00800273 00000000  $0.P....s.......\r\n1008fff0: 1eaca980 50033024 00000000 00000000  ....$0.P........\r\nZynq> "
+  },
+  {
+   "n": 198,
+   "what": "the board's checksum of piece 72 of the result",
+   "cmd": "crc32 10090000 2000",
+   "reply": "crc32 10090000 2000\r\ncrc32 for 10090000 ... 10091fff ==> 1cfc3af6\r\nZynq> "
+  },
+  {
+   "n": 199,
+   "what": "pull piece 72 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10090000 800",
+   "reply": "md.l 10090000 800\r\n10090000: 00000000 00000000 00000000 00000000  ................\r\n10090010: 00000000 00000000 00000000 00000000  ................\r\n10090020: 00000000 00000000 00000000 00000000  ................\r\n10090030: 00000000 00000000 00000000 00000000  ................\r\n10090040: 00000000 00 \u2026 ce43e 836feb4e  ....9N..>...N.o.\r\n10091fc0: e9efd7b2 00022b62 13670000 4359e869  ....b+....g.i.YC\r\n10091fd0: ff67cceb b97e76a9 beaa63fc 36ffb415  ..g..v~..c.....6\r\n10091fe0: b7f41a36 1dc35380 ff38a457 0002104d  6....S..W.8.M...\r\n10091ff0: 16d90000 0f6c2a83 a949c7df f090548e  .....*l...I..T..\r\nZynq> "
+  },
+  {
+   "n": 200,
+   "what": "the board's checksum of piece 73 of the result",
+   "cmd": "crc32 10092000 2000",
+   "reply": "crc32 10092000 2000\r\ncrc32 for 10092000 ... 10093fff ==> dd941d43\r\nZynq> "
+  },
+  {
+   "n": 201,
+   "what": "pull piece 73 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10092000 800",
+   "reply": "md.l 10092000 800\r\n10092000: bc5818a5 4cc7a0a7 5590f3ca ef38b43c  ..X....L...U<.8.\r\n10092010: 378dc47a 00022f97 7a3b0000 2e168673  z..7./....;zs...\r\n10092020: c06a56cb bfed19ad ee5c28c8 632976d1  .Vj......(\\..v)c\r\n10092030: d46b56c5 2a08754b ef15e372 00020b30  .Vk.Ku.*r...0...\r\n10092040: 3b230000 a4 \u2026 05d9f 6d80a5c4  i......o.].....m\r\n10093fc0: 7d443417 a5d4ea5e 43243f8e 507f2044  .4D}^....?$CD .P\r\n10093fd0: 000266ad 3cb60000 dbbc6cf8 10ca2f8e  .f.....<.l.../..\r\n10093fe0: 5550350d 38bb8d67 00000000 75be739c  .5PUg..8.....s.u\r\n10093ff0: 9b0e9151 00d6e5e5 ff1e8f49 0002f7f7  Q.......I.......\r\nZynq> "
+  },
+  {
+   "n": 202,
+   "what": "the board's checksum of piece 74 of the result",
+   "cmd": "crc32 10094000 2000",
+   "reply": "crc32 10094000 2000\r\ncrc32 for 10094000 ... 10095fff ==> c97b3d07\r\nZynq> "
+  },
+  {
+   "n": 203,
+   "what": "pull piece 74 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10094000 800",
+   "reply": "md.l 10094000 800\r\n10094000: 9f360000 13aedc9d 957e344e 16fa33d1  ..6.....N4~..3..\r\n10094010: b0011da8 9bf20f45 6e32e95c 66340148  ....E...\\.2nH.4f\r\n10094020: 9ba40f8a 0002fc81 957b0000 d1dc0b47  ..........{.G...\r\n10094030: 76e0aefb d4c951d1 9277e790 b8ec7193  ...v.Q....w..q..\r\n10094040: 13158495 b6 \u2026 20703 58180000  .c.~...........X\r\n10095fc0: 56d0608f 500f7dbd f7705b2c 19b659e0  .`.V.}.P,[p..Y..\r\n10095fd0: 98f037dd 1057c9c0 37895d13 a9b2f336  .7....W..].76...\r\n10095fe0: 0002ae9c 9c650000 e5419d27 6fdbc411  ......e.'.A....o\r\n10095ff0: ff98dacb cfbe4600 e92a3c35 ad6d7eff  .....F..5<*..~m.\r\nZynq> "
+  },
+  {
+   "n": 204,
+   "what": "the board's checksum of piece 75 of the result",
+   "cmd": "crc32 10096000 2000",
+   "reply": "crc32 10096000 2000\r\ncrc32 for 10096000 ... 10097fff ==> 54b7f06f\r\nZynq> "
+  },
+  {
+   "n": 205,
+   "what": "pull piece 75 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10096000 800",
+   "reply": "md.l 10096000 800\r\n10096000: 9d582a1d 4dc91ed6 00023e18 19a80000  .*X....M.>......\r\n10096010: 9c32fe00 787d58e0 74bcd8c6 1eb1e8e4  ..2..X}x...t....\r\n10096020: 62ce8638 d2a9508a a74e0a4f 5baf9dad  8..b.P..O.N....[\r\n10096030: 0002c70b e4360000 302e852f fc463818  ......6./..0.8F.\r\n10096040: f3696998 51 \u2026 00000 00000000  ................\r\n10097fc0: 00000000 00000000 00000000 00000000  ................\r\n10097fd0: 00000000 00000000 00000000 00000000  ................\r\n10097fe0: 00000000 00000000 00000000 00000000  ................\r\n10097ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 206,
+   "what": "the board's checksum of piece 76 of the result",
+   "cmd": "crc32 10098000 2000",
+   "reply": "crc32 10098000 2000\r\ncrc32 for 10098000 ... 10099fff ==> 5cec25a9\r\nZynq> "
+  },
+  {
+   "n": 207,
+   "what": "pull piece 76 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 10098000 800",
+   "reply": "md.l 10098000 800\r\n10098000: 00000000 00000000 00000000 00000000  ................\r\n10098010: 00000000 00000000 00000000 00000000  ................\r\n10098020: 00000000 00000000 00000000 00000000  ................\r\n10098030: 00000000 00000000 00000000 00000000  ................\r\n10098040: 00000000 00 \u2026 3d01a 00025762  /rG.&.A...CubW..\r\n10099fc0: e2120000 04399b8f 1df78f88 8a77b466  ......9.....f.w.\r\n10099fd0: 33576b18 00000000 cbe4325c be3d029f  .kW3....\\2....=.\r\n10099fe0: 8bdb8373 c9e876a5 00025d1b d50a0000  s....v...]......\r\n10099ff0: 5f7c4811 6d4065d0 ed282e85 a2ab001d  .H|_.e@m..(.....\r\nZynq> "
+  },
+  {
+   "n": 208,
+   "what": "the board's checksum of piece 77 of the result",
+   "cmd": "crc32 1009a000 2000",
+   "reply": "crc32 1009a000 2000\r\ncrc32 for 1009a000 ... 1009bfff ==> e21c0635\r\nZynq> "
+  },
+  {
+   "n": 209,
+   "what": "pull piece 77 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1009a000 800",
+   "reply": "md.l 1009a000 800\r\n1009a000: 7d6511f0 d723c607 979232bf 6925a1bd  ..e}..#..2....%i\r\n1009a010: 0002c871 a7b10000 f64a7682 051c6ca5  q........vJ..l..\r\n1009a020: 484d96e9 f3b6590d 7af12db5 0f5e952e  ..MH.Y...-.z..^.\r\n1009a030: da9bdf4e 84948b69 00022435 3fee0000  N...i...5$.....?\r\n1009a040: d52c29b8 d0 \u2026 64c44 3298ff06  .C.D...,DL.....2\r\n1009bfc0: 622c7dbd 80d890b1 e3f37397 0002a0fb  .},b.....s......\r\n1009bfd0: 36ad0000 08dfeb53 0bc3e50b 14f5e9cf  ...6S...........\r\n1009bfe0: 4e5c6b3c cb2a6915 06990fe1 8652f00a  <k\\N.i*.......R.\r\n1009bff0: 88fae1e0 0002af68 f5f00000 2b4c26bc  ....h........&L+\r\nZynq> "
+  },
+  {
+   "n": 210,
+   "what": "the board's checksum of piece 78 of the result",
+   "cmd": "crc32 1009c000 2000",
+   "reply": "crc32 1009c000 2000\r\ncrc32 for 1009c000 ... 1009dfff ==> 511a9aba\r\nZynq> "
+  },
+  {
+   "n": 211,
+   "what": "pull piece 78 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1009c000 800",
+   "reply": "md.l 1009c000 800\r\n1009c000: b161115d 1d545d5e 43b39237 0cd5fab2  ].a.^]T.7..C....\r\n1009c010: be0c1c92 84136170 a51ac1bf 00022c9b  ....pa.......,..\r\n1009c020: a6620000 25dd088b fc52a615 7fc758b9  ..b....%..R..X..\r\n1009c030: 191e043f 165d99f3 10ada7a2 fc7829e7  ?.....]......)x.\r\n1009c040: a328d458 00 \u2026 d2ea7 f39213cb  #X.........A....\r\n1009dfc0: 2ebc77c5 c7238f27 00c00248 00000000  .w..'.#.H.......\r\n1009dfd0: 00000000 50033004 00000009 50033024  .....0.P....$0.P\r\n1009dfe0: 00000011 50033024 00000003 00000000  ....$0.P........\r\n1009dff0: 50033004 50000f30 00000001 00000000  .0.P0..P........\r\nZynq> "
+  },
+  {
+   "n": 212,
+   "what": "the board's checksum of piece 79 of the result",
+   "cmd": "crc32 1009e000 2000",
+   "reply": "crc32 1009e000 2000\r\ncrc32 for 1009e000 ... 1009ffff ==> 0b2849fb\r\nZynq> "
+  },
+  {
+   "n": 213,
+   "what": "pull piece 79 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 1009e000 800",
+   "reply": "md.l 1009e000 800\r\n1009e000: 00000003 00000099 ffffffff aa995566  ............fU..\r\n1009e010: 20000000 20000000 30008001 00000004  ... ... ...0....\r\n1009e020: 20000000 30002001 00c00248 28006000  ... . .0H....`.(\r\n1009e030: 48000194 20000000 20000000 20000000  ...H... ... ... \r\n1009e040: 20000000 20 \u2026 00000 00000000  ................\r\n1009ffc0: 00000000 00000000 00000000 00000000  ................\r\n1009ffd0: 00000000 00000000 00000000 00000000  ................\r\n1009ffe0: 00000000 00000000 00000000 00000000  ................\r\n1009fff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 214,
+   "what": "the board's checksum of piece 80 of the result",
+   "cmd": "crc32 100a0000 2000",
+   "reply": "crc32 100a0000 2000\r\ncrc32 for 100a0000 ... 100a1fff ==> e59d4c39\r\nZynq> "
+  },
+  {
+   "n": 215,
+   "what": "pull piece 80 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100a0000 800",
+   "reply": "md.l 100a0000 800\r\n100a0000: 00000000 00000000 00000000 00000000  ................\r\n100a0010: 00000000 00000000 00000000 00000000  ................\r\n100a0020: 00000000 00000000 00000000 00000000  ................\r\n100a0030: 00000000 00000000 00000000 00000000  ................\r\n100a0040: 00000000 00 \u2026 22577 7bc80000  .\"...|.Ew%.....{\r\n100a1fc0: b9148c5a 0d13c6e6 0faf978c 07ecfb08  Z...............\r\n100a1fd0: cd921f96 ade703b1 5756d3eb b836df47  ..........VWG.6.\r\n100a1fe0: 00021ea0 a8470000 ba3f4b86 7f41765c  ......G..K?.\\vA.\r\n100a1ff0: 2525a96e 5af449c2 d633d02b 95f29c84  n.%%.I.Z+.3.....\r\nZynq> "
+  },
+  {
+   "n": 216,
+   "what": "the board's checksum of piece 81 of the result",
+   "cmd": "crc32 100a2000 2000",
+   "reply": "crc32 100a2000 2000\r\ncrc32 for 100a2000 ... 100a3fff ==> 77ebbb68\r\nZynq> "
+  },
+  {
+   "n": 217,
+   "what": "pull piece 81 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100a2000 800",
+   "reply": "md.l 100a2000 800\r\n100a2000: f16bc06c 66dbf9f8 000289af 42e80000  l.k....f.......B\r\n100a2010: c067e39f 694ed310 459c06a0 c8ed1c17  ..g...Ni...E....\r\n100a2020: 4f90a5f8 18537787 592c182e b9890207  ...O.wS...,Y....\r\n100a2030: 00021e72 a0000000 2c43ff8a 0d6e4758  r.........C,XGn.\r\n100a2040: a9bba143 1f \u2026 baaae 9733456e  ....t.....k.nE3.\r\n100a3fc0: ad3e6be5 0002db17 e4f80000 7e1b8875  .k>.........u..~\r\n100a3fd0: bc7e8c16 2e6cea4b b0ac6e79 22722725  ..~.K.l.yn..%'r\"\r\n100a3fe0: f98e932f 674ff661 2659b996 000250ff  /...a.Og..Y&.P..\r\n100a3ff0: e2400000 d57e588a b29393b5 130118c7  ..@..X~.........\r\nZynq> "
+  },
+  {
+   "n": 218,
+   "what": "the board's checksum of piece 82 of the result",
+   "cmd": "crc32 100a4000 2000",
+   "reply": "crc32 100a4000 2000\r\ncrc32 for 100a4000 ... 100a5fff ==> 53e3dcc7\r\nZynq> "
+  },
+  {
+   "n": 219,
+   "what": "pull piece 82 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100a4000 800",
+   "reply": "md.l 100a4000 800\r\n100a4000: 63949ca6 4bc4aa26 536bcfe8 5e89acc0  ...c&..K..kS...^\r\n100a4010: e2b0ca1c 000257a0 f5590000 2941edcf  .....W....Y...A)\r\n100a4020: 64f66ced d0aca7be 1ba78ced 921a3f17  .l.d.........?..\r\n100a4030: be2dcb19 f70f4179 fe36f9ca 00027228  ..-.yA....6.(r..\r\n100a4040: 9eb50000 29 \u2026 00000 20000000  ...H... ... ... \r\n100a5fc0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100a5fd0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100a5fe0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100a5ff0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\nZynq> "
+  },
+  {
+   "n": 220,
+   "what": "the board's checksum of piece 83 of the result",
+   "cmd": "crc32 100a6000 2000",
+   "reply": "crc32 100a6000 2000\r\ncrc32 for 100a6000 ... 100a7fff ==> c699a76f\r\nZynq> "
+  },
+  {
+   "n": 221,
+   "what": "pull piece 83 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100a6000 800",
+   "reply": "md.l 100a6000 800\r\n100a6000: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100a6010: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100a6020: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100a6030: 20000000 20000000 28002001 20000000  ... ... . .(... \r\n100a6040: 20000000 20 \u2026 98d63 285b7f75  qp....aKc...u.[(\r\n100a7fc0: 903b6321 dffb6c8c c1884949 ab42e97b  !c;..l..II..{.B.\r\n100a7fd0: 524e0a64 9f721698 0002d0d9 d6bf0000  d.NR..r.........\r\n100a7fe0: abf96858 4b8d1e47 2f441828 584175f6  Xh..G..K(.D/.uAX\r\n100a7ff0: 8f25f7d6 2185ac98 99bb0d74 4319053a  ..%....!t...:..C\r\nZynq> "
+  },
+  {
+   "n": 222,
+   "what": "the board's checksum of piece 84 of the result",
+   "cmd": "crc32 100a8000 2000",
+   "reply": "crc32 100a8000 2000\r\ncrc32 for 100a8000 ... 100a9fff ==> ba622a4c\r\nZynq> "
+  },
+  {
+   "n": 223,
+   "what": "pull piece 84 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100a8000 800",
+   "reply": "md.l 100a8000 800\r\n100a8000: 0002ca1b 8ca20000 d1963b5f 54455671  ........_;..qVET\r\n100a8010: a6dd0da4 4894bafc f3ae2b44 bec16df4  .......HD+...m..\r\n100a8020: 497b8d28 017af375 00022438 dfad0000  (.{Iu.z.8$......\r\n100a8030: 0b9c7b50 ed57acbf 2302ffe2 63b9ded1  P{....W....#...c\r\n100a8040: a94d684f 52 \u2026 bae22 f9049363  ........\"...c...\r\n100a9fc0: 546ec6c6 62bf0c74 8add66cc 9482bb7c  ..nTt..b.f..|...\r\n100a9fd0: 4e13ba8d bc991b32 00029980 c1e60000  ...N2...........\r\n100a9fe0: aeef0d16 6bebc633 2b7f0e3a 27df6480  ....3..k:..+.d.'\r\n100a9ff0: 9db96fe7 9f6429e1 51e04466 e3502e3e  .o...)d.fD.Q>.P.\r\nZynq> "
+  },
+  {
+   "n": 224,
+   "what": "the board's checksum of piece 85 of the result",
+   "cmd": "crc32 100aa000 2000",
+   "reply": "crc32 100aa000 2000\r\ncrc32 for 100aa000 ... 100abfff ==> 4489dc86\r\nZynq> "
+  },
+  {
+   "n": 225,
+   "what": "pull piece 85 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100aa000 800",
+   "reply": "md.l 100aa000 800\r\n100aa000: 0002719e 342f0000 3bc45260 01abe597  .q..../4`R.;....\r\n100aa010: 15add3f3 824875a5 305ed2c6 3372decc  .....uH...^0..r3\r\n100aa020: 3b5b69a9 1024aca7 0002e844 493e0000  .i[;..$.D.....>I\r\n100aa030: ea3847d5 12355ac6 9f57a4ab 09f7ce5a  .G8..Z5...W.Z...\r\n100aa040: 86ebdb9f 19 \u2026 c9736 00020a93  .#.....+6.......\r\n100abfc0: 8f6e0000 ac375af7 6244715b 22641cf8  ..n..Z7.[qDb..d\"\r\n100abfd0: f9d16075 f1838115 80053aec e0e49a3f  u`.......:..?...\r\n100abfe0: 9905d5c4 0002716c e8fc0000 589aee6a  ....lq......j..X\r\n100abff0: fe9cf0a3 1f5959e6 06434daa 00000000  .....YY..MC.....\r\nZynq> "
+  },
+  {
+   "n": 226,
+   "what": "the board's checksum of piece 86 of the result",
+   "cmd": "crc32 100ac000 2000",
+   "reply": "crc32 100ac000 2000\r\ncrc32 for 100ac000 ... 100adfff ==> 8f60eb6b\r\nZynq> "
+  },
+  {
+   "n": 227,
+   "what": "pull piece 86 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100ac000 800",
+   "reply": "md.l 100ac000 800\r\n100ac000: c16a0952 0eafb2ae 03babab7 e5144304  R.j..........C..\r\n100ac010: 00027191 22810000 db78e24d b9db3ecf  .q.....\"M.x..>..\r\n100ac020: 570e376d e57a5d0e 7150cf83 29c18e60  m7.W.]z...Pq`..)\r\n100ac030: ca62fa2d 30617f3d 0002a0ba 3bc70000  -.b.=.a0.......;\r\n100ac040: c41eebba 56 \u2026 02001 20000000  ... ... . .(... \r\n100adfc0: 20000000 20000000 30008001 0000000d  ... ... ...0....\r\n100adfd0: 20000000 20000000 50033024 00000003  ... ... $0.P....\r\n100adfe0: 50033024 00000002 00800122 00000000  $0.P....\".......\r\n100adff0: 1eaca980 50033024 00000000 00000000  ....$0.P........\r\nZynq> "
+  },
+  {
+   "n": 228,
+   "what": "the board's checksum of piece 87 of the result",
+   "cmd": "crc32 100ae000 2000",
+   "reply": "crc32 100ae000 2000\r\ncrc32 for 100ae000 ... 100affff ==> dfd4ba13\r\nZynq> "
+  },
+  {
+   "n": 229,
+   "what": "pull piece 87 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100ae000 800",
+   "reply": "md.l 100ae000 800\r\n100ae000: 00000000 00000000 00000000 00000000  ................\r\n100ae010: 00000000 00000000 00000000 00000000  ................\r\n100ae020: 00000000 00000000 00000000 00000000  ................\r\n100ae030: 00000000 00000000 00000000 00000000  ................\r\n100ae040: 00000000 00 \u2026 b0229 e670af73  6...p.2=)..bs.p.\r\n100affc0: bf2c4006 000271d5 60d20000 8568592a  .@,..q.....`*Yh.\r\n100affd0: 6cab215e b5b728dd c5b948f5 8c4943dd  ^!.l.(...H...CI.\r\n100affe0: 0c287e5b 8b8ae78a 8e7197f3 00021136  [~(.......q.6...\r\n100afff0: c0510000 35c23836 1842d6c1 88a24eac  ..Q.68.5..B..N..\r\nZynq> "
+  },
+  {
+   "n": 230,
+   "what": "the board's checksum of piece 88 of the result",
+   "cmd": "crc32 100b0000 2000",
+   "reply": "crc32 100b0000 2000\r\ncrc32 for 100b0000 ... 100b1fff ==> e2d177b7\r\nZynq> "
+  },
+  {
+   "n": 231,
+   "what": "pull piece 88 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100b0000 800",
+   "reply": "md.l 100b0000 800\r\n100b0000: ead21b6e df871801 c3928c62 dd34f996  n.......b.....4.\r\n100b0010: 567e8049 000262f6 b1200000 1f946bf6  I.~V.b.... ..k..\r\n100b0020: b808c813 7b8ad6d3 57c742a4 06e3ec82  .......{.B.W....\r\n100b0030: 3900cec2 89506010 404adcb9 00025c1d  ...9.`P...J@.\\..\r\n100b0040: 920a0000 6b \u2026 2597d f52dc557  .8..D.c.}Y\".W.-.\r\n100b1fc0: f4ead20e 5d543f34 addc33d6 4948c09a  ....4?T].3....HI\r\n100b1fd0: 000260de 8f1e0000 5a116cee b46db6cb  .`.......l.Z..m.\r\n100b1fe0: ad5ea138 6b4ba54a 00000000 142753ff  8.^.J.Kk.....S'.\r\n100b1ff0: b715bf9d a2b6da31 3f0d13f2 00022af4  ....1......?.*..\r\nZynq> "
+  },
+  {
+   "n": 232,
+   "what": "the board's checksum of piece 89 of the result",
+   "cmd": "crc32 100b2000 2000",
+   "reply": "crc32 100b2000 2000\r\ncrc32 for 100b2000 ... 100b3fff ==> e2f199cc\r\nZynq> "
+  },
+  {
+   "n": 233,
+   "what": "pull piece 89 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100b2000 800",
+   "reply": "md.l 100b2000 800\r\n100b2000: 34b50000 d8b7f0a4 86c66640 d107ba6a  ...4....@f..j...\r\n100b2010: 36ad56bb a333dedd 105d83a5 8a7e5942  .V.6..3...].BY~.\r\n100b2020: 615d4eba 0002ba88 3d840000 e49ae799  .N]a.......=....\r\n100b2030: 6e1a1d21 2a91dff4 5708c96c 1acf60f5  !..n...*l..W.`..\r\n100b2040: 0945c5ee a2 \u2026 25b52 9d820000  ~Y. PN..R[......\r\n100b3fc0: da10d33c 8058c53b 3598e4c4 081ba344  <...;.X....5D...\r\n100b3fd0: fb766f7f 29258628 c62443ae 047fbc20  .ov.(.%).C$. ...\r\n100b3fe0: 0002226b f1180000 6fa1d459 c46f167f  k\"......Y..o..o.\r\n100b3ff0: 52eb13d6 1a6599e3 7badbc1d b9a44fff  ...R..e....{.O..\r\nZynq> "
+  },
+  {
+   "n": 234,
+   "what": "the board's checksum of piece 90 of the result",
+   "cmd": "crc32 100b4000 2000",
+   "reply": "crc32 100b4000 2000\r\ncrc32 for 100b4000 ... 100b5fff ==> 05fd106c\r\nZynq> "
+  },
+  {
+   "n": 235,
+   "what": "pull piece 90 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100b4000 800",
+   "reply": "md.l 100b4000 800\r\n100b4000: 997cc01d d2436ddd 0002aba0 245c0000  ..|..mC.......\\$\r\n100b4010: 3e877910 34ada1df ce339e8c 8b9346ce  .y.>...4..3..F..\r\n100b4020: 40cdb46a 51e0df7a 2c7a7ffb ea97cadf  j..@z..Q..z,....\r\n100b4030: 0002d552 c3a40000 d31ca39e 034503f8  R.............E.\r\n100b4040: 055c15f6 30 \u2026 00000 00000000  ................\r\n100b5fc0: 00000000 00000000 00000000 00000000  ................\r\n100b5fd0: 00000000 00000000 00000000 00000000  ................\r\n100b5fe0: 00000000 00000000 00000000 00000000  ................\r\n100b5ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 236,
+   "what": "the board's checksum of piece 91 of the result",
+   "cmd": "crc32 100b6000 2000",
+   "reply": "crc32 100b6000 2000\r\ncrc32 for 100b6000 ... 100b7fff ==> 82cdd07f\r\nZynq> "
+  },
+  {
+   "n": 237,
+   "what": "pull piece 91 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100b6000 800",
+   "reply": "md.l 100b6000 800\r\n100b6000: 00000000 00000000 00000000 00000000  ................\r\n100b6010: 00000000 00000000 00000000 00000000  ................\r\n100b6020: 00000000 00000000 00000000 00000000  ................\r\n100b6030: 00000000 00000000 00000000 00000000  ................\r\n100b6040: 00000000 00 \u2026 76bbd 0002c013  ..Sj.0?..k'.....\r\n100b7fc0: 68500000 69d9b84d 53f7c545 8df68a7a  ..PhM..iE..Sz...\r\n100b7fd0: c6acbf0c 00000000 bc8465c2 18d0e651  .........e..Q...\r\n100b7fe0: 4622959e 5b311c5a 0002c447 541f0000  ..\"FZ.1[G......T\r\n100b7ff0: 05c67937 237c0350 f650bf45 8002447c  7y..P.|#E.P.|D..\r\nZynq> "
+  },
+  {
+   "n": 238,
+   "what": "the board's checksum of piece 92 of the result",
+   "cmd": "crc32 100b8000 2000",
+   "reply": "crc32 100b8000 2000\r\ncrc32 for 100b8000 ... 100b9fff ==> 8b5b8288\r\nZynq> "
+  },
+  {
+   "n": 239,
+   "what": "pull piece 92 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100b8000 800",
+   "reply": "md.l 100b8000 800\r\n100b8000: 9cdac593 9b29162a 8f5a0533 9e50fc5a  ....*.).3.Z.Z.P.\r\n100b8010: 0002c2d0 6f610000 71c91f31 2feefeef  ......ao1..q.../\r\n100b8020: ab71cb30 6a3d1061 a4778bf0 f3e5e1f5  0.q.a.=j..w.....\r\n100b8030: 6d949f71 6938f3a1 00021834 0f800000  q..m..8i4.......\r\n100b8040: 03529217 74 \u2026 f4854 a119a384  ..a.|.W.TH.I....\r\n100b9fc0: c2105c1f 3e5588ac 5ec14f15 000223b0  .\\....U>.O.^.#..\r\n100b9fd0: ae660000 8a0a1f5c 7db46ecb b047140d  ..f.\\....n.}..G.\r\n100b9fe0: adb22597 41771546 30efebb3 bdf8c366  .%..F.wA...0f...\r\n100b9ff0: 63f2d926 00027afc 3e210000 ca60135c  &..c.z....!>\\.`.\r\nZynq> "
+  },
+  {
+   "n": 240,
+   "what": "the board's checksum of piece 93 of the result",
+   "cmd": "crc32 100ba000 2000",
+   "reply": "crc32 100ba000 2000\r\ncrc32 for 100ba000 ... 100bbfff ==> 8b0afa6e\r\nZynq> "
+  },
+  {
+   "n": 241,
+   "what": "pull piece 93 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100ba000 800",
+   "reply": "md.l 100ba000 800\r\n100ba000: e73bad66 844253f3 261fa6bc 0b1445ec  f.;..SB....&.E..\r\n100ba010: d3d89c30 fb1812f6 948a2fbd 00022fcb  0......../.../..\r\n100ba020: 177d0000 8c30f2e5 67eb95d4 3d25468a  ..}...0....g.F%=\r\n100ba030: 3c5db26c d1aa95dc 0ddfb242 8e0c1390  l.]<....B.......\r\n100ba040: e9e1d0a4 00 \u2026 a1c5f 41c88045  .3......_.*7E..A\r\n100bbfc0: 46812754 0cfa417d 00800178 00000000  T'.F}A..x.......\r\n100bbfd0: 00000000 50033004 00000009 50033024  .....0.P....$0.P\r\n100bbfe0: 00000010 50033024 00000003 00000000  ....$0.P........\r\n100bbff0: 50033004 50000f30 00000002 00000000  .0.P0..P........\r\nZynq> "
+  },
+  {
+   "n": 242,
+   "what": "the board's checksum of piece 94 of the result",
+   "cmd": "crc32 100bc000 2000",
+   "reply": "crc32 100bc000 2000\r\ncrc32 for 100bc000 ... 100bdfff ==> 2b3b0df4\r\nZynq> "
+  },
+  {
+   "n": 243,
+   "what": "pull piece 94 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100bc000 800",
+   "reply": "md.l 100bc000 800\r\n100bc000: 00000003 00000028 ffffffff aa995566  ....(.......fU..\r\n100bc010: 20000000 20000000 30008001 00000004  ... ... ...0....\r\n100bc020: 20000000 30002001 00800178 28006000  ... . .0x....`.(\r\n100bc030: 48000194 20000000 20000000 20000000  ...H... ... ... \r\n100bc040: 20000000 20 \u2026 00000 00000000  ................\r\n100bdfc0: 00000000 00000000 00000000 00000000  ................\r\n100bdfd0: 00000000 00000000 00000000 00000000  ................\r\n100bdfe0: 00000000 00000000 00000000 00000000  ................\r\n100bdff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 244,
+   "what": "the board's checksum of piece 95 of the result",
+   "cmd": "crc32 100be000 2000",
+   "reply": "crc32 100be000 2000\r\ncrc32 for 100be000 ... 100bffff ==> 3c7670dc\r\nZynq> "
+  },
+  {
+   "n": 245,
+   "what": "pull piece 95 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100be000 800",
+   "reply": "md.l 100be000 800\r\n100be000: 00000000 00000000 00000000 00000000  ................\r\n100be010: 00000000 00000000 00000000 00000000  ................\r\n100be020: 00000000 00000000 00000000 00000000  ................\r\n100be030: 00000000 00000000 00000000 00000000  ................\r\n100be040: 00000000 00 \u2026 2ebea 10f00000  .;...a.#........\r\n100bffc0: 99f3d208 8492c482 f7b6c016 1a3138da  .............81.\r\n100bffd0: f00cc8fd 672d779f f584dda7 5effe3b9  .....w-g.......^\r\n100bffe0: 000211ac 277c0000 3c4a889e 93ba4910  ......|'..J<.I..\r\n100bfff0: c1200409 b2d8c734 06bb55f7 ece7c1cb  .. .4....U......\r\nZynq> "
+  },
+  {
+   "n": 246,
+   "what": "the board's checksum of piece 96 of the result",
+   "cmd": "crc32 100c0000 2000",
+   "reply": "crc32 100c0000 2000\r\ncrc32 for 100c0000 ... 100c1fff ==> d5401570\r\nZynq> "
+  },
+  {
+   "n": 247,
+   "what": "pull piece 96 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100c0000 800",
+   "reply": "md.l 100c0000 800\r\n100c0000: 05afb70c c6357068 00022526 a7500000  ....hp5.&%....P.\r\n100c0010: d4c5c5c5 797888ff 9b52fc4f be07cc2d  ......xyO.R.-...\r\n100c0020: 59b7fee8 ecb1ec89 bbd8d57b 445daa8a  ...Y....{.....]D\r\n100c0030: 0002463f f88c0000 0498aa0e 6ab15b58  ?F..........X[.j\r\n100c0040: 6c84c3a9 14 \u2026 985ae c915a770  \"...r.V...Y.p...\r\n100c1fc0: a1b99fa7 0002036f fbc80000 82f79cd6  ....o...........\r\n100c1fd0: c7c865dc e5c70a71 b392db50 c000b4f6  .e..q...P.......\r\n100c1fe0: 5aecc306 914bf106 45c070dd 000279ae  ...Z..K..p.E.y..\r\n100c1ff0: 19ba0000 26f10c47 c6a61c8c 99339b40  ....G..&....@.3.\r\nZynq> "
+  },
+  {
+   "n": 248,
+   "what": "the board's checksum of piece 97 of the result",
+   "cmd": "crc32 100c2000 2000",
+   "reply": "crc32 100c2000 2000\r\ncrc32 for 100c2000 ... 100c3fff ==> 5f56bd10\r\nZynq> "
+  },
+  {
+   "n": 249,
+   "what": "pull piece 97 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100c2000 800",
+   "reply": "md.l 100c2000 800\r\n100c2000: 748214d7 97558e58 63f28914 2bad2406  ...tX.U....c.$.+\r\n100c2010: 8c687f65 0002e801 32240000 012b6c58  e.h.......$2Xl+.\r\n100c2020: 2206fdb0 46404e2a 4819fb10 c390bb2a  ...\"*N@F...H*...\r\n100c2030: e7e6ee3d 11c6d031 3140db3a 0002393f  =...1...:.@1?9..\r\n100c2040: 621c0000 85 \u2026 00000 20000000  ...H... ... ... \r\n100c3fc0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100c3fd0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100c3fe0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100c3ff0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\nZynq> "
+  },
+  {
+   "n": 250,
+   "what": "the board's checksum of piece 98 of the result",
+   "cmd": "crc32 100c4000 2000",
+   "reply": "crc32 100c4000 2000\r\ncrc32 for 100c4000 ... 100c5fff ==> 806dae65\r\nZynq> "
+  },
+  {
+   "n": 251,
+   "what": "pull piece 98 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100c4000 800",
+   "reply": "md.l 100c4000 800\r\n100c4000: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100c4010: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100c4020: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100c4030: 20000000 20000000 28002001 20000000  ... ... . .(... \r\n100c4040: 20000000 20 \u2026 00000 00000000  ................\r\n100c5fc0: 00000000 00000000 00000000 00000000  ................\r\n100c5fd0: 00000000 00000000 00000000 00000000  ................\r\n100c5fe0: 00000000 00000000 00000000 00000000  ................\r\n100c5ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 252,
+   "what": "the board's checksum of piece 99 of the result",
+   "cmd": "crc32 100c6000 2000",
+   "reply": "crc32 100c6000 2000\r\ncrc32 for 100c6000 ... 100c7fff ==> 44c671b9\r\nZynq> "
+  },
+  {
+   "n": 253,
+   "what": "pull piece 99 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100c6000 800",
+   "reply": "md.l 100c6000 800\r\n100c6000: 00000000 00000000 00000000 ce7a693f  ............?iz.\r\n100c6010: a0fa67f8 4ef003a0 bd1294b4 0002dab3  .g.....N........\r\n100c6020: 6bfe0000 72162049 b500728f dc99d00b  ...kI .r.r......\r\n100c6030: e348b5c7 1f736ad6 b3c085e4 31b78c36  ..H..js.....6..1\r\n100c6040: bcb5d642 00 \u2026 1d2ff c50dd781  ......;...A.....\r\n100c7fc0: cd71290b 7d612bc6 3ee93e12 e04be702  .)q..+a}.>.>..K.\r\n100c7fd0: 713dcb2f 26b1f0cc 000258d9 9c5f0000  /.=q...&.X...._.\r\n100c7fe0: f1e474f8 f0681c45 545f146f d7818d5a  .t..E.h.o._TZ...\r\n100c7ff0: b23eb4c0 f1635105 fdc07f23 e192c4e0  ..>..Qc.#.......\r\nZynq> "
+  },
+  {
+   "n": 254,
+   "what": "the board's checksum of piece 100 of the result",
+   "cmd": "crc32 100c8000 2000",
+   "reply": "crc32 100c8000 2000\r\ncrc32 for 100c8000 ... 100c9fff ==> e622df21\r\nZynq> "
+  },
+  {
+   "n": 255,
+   "what": "pull piece 100 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100c8000 800",
+   "reply": "md.l 100c8000 800\r\n100c8000: 00025e32 cf5a0000 1a4dd822 732383dc  2^....Z.\".M...#s\r\n100c8010: bca65a14 ea08e8b0 ac394a67 87c212ad  .Z......gJ9.....\r\n100c8020: 796049ac 1423f62d 000242c8 8a220000  .I`y-.#..B....\".\r\n100c8030: 66e72bf8 9fa5bba3 879643c4 d91ad3ba  .+.f.....C......\r\n100c8040: a2776e7c 84 \u2026 cd4e9 00022aef  .K..m.....L..*..\r\n100c9fc0: e2c60000 336b8ccd 879a2ae4 96e38736  ......k3.*..6...\r\n100c9fd0: 85593924 5693762a a27401a9 7186cd5f  $9Y.*v.V..t._..q\r\n100c9fe0: c281d6e8 00029eca 7e8b0000 bcfb2290  ...........~.\"..\r\n100c9ff0: bb38bd59 f2d0ca7f a82e8b6e 00000000  Y.8.....n.......\r\nZynq> "
+  },
+  {
+   "n": 256,
+   "what": "the board's checksum of piece 101 of the result",
+   "cmd": "crc32 100ca000 2000",
+   "reply": "crc32 100ca000 2000\r\ncrc32 for 100ca000 ... 100cbfff ==> 8cdc7fee\r\nZynq> "
+  },
+  {
+   "n": 257,
+   "what": "pull piece 101 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100ca000 800",
+   "reply": "md.l 100ca000 800\r\n100ca000: 674f11a6 b28fcccc 62df870a dc0d8951  ..Og.......bQ...\r\n100ca010: 00029961 5fa00000 084a75eb aeec0fe1  a......_.uJ.....\r\n100ca020: a265d916 e1084f99 b9cff300 fe7c8167  ..e..O......g.|.\r\n100ca030: 0c25ddd1 99b31d72 000262b7 71140000  ..%.r....b.....q\r\n100ca040: 19fa7db0 c3 \u2026 02001 20000000  ... ... . .(... \r\n100cbfc0: 20000000 20000000 30008001 0000000d  ... ... ...0....\r\n100cbfd0: 20000000 20000000 50033024 00000002  ... ... $0.P....\r\n100cbfe0: 50033024 00000002 008001e1 00000000  $0.P............\r\n100cbff0: 1eaca980 50033024 00000000 00000000  ....$0.P........\r\nZynq> "
+  },
+  {
+   "n": 258,
+   "what": "the board's checksum of piece 102 of the result",
+   "cmd": "crc32 100cc000 2000",
+   "reply": "crc32 100cc000 2000\r\ncrc32 for 100cc000 ... 100cdfff ==> 9e020cf2\r\nZynq> "
+  },
+  {
+   "n": 259,
+   "what": "pull piece 102 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100cc000 800",
+   "reply": "md.l 100cc000 800\r\n100cc000: 00000000 00000000 00000000 00000000  ................\r\n100cc010: 00000000 00000000 00000000 00000000  ................\r\n100cc020: 00000000 00000000 00000000 00000000  ................\r\n100cc030: 00000000 00000000 00000000 00000000  ................\r\n100cc040: 00000000 00 \u2026 37751 201ed4a5  Jtp.1'..Qw.N... \r\n100cdfc0: bda9962b 00024faf d3120000 5209f630  +....O......0..R\r\n100cdfd0: b4ac79bd 79fdc185 4ed98982 305c427b  .y.....y...N{B\\0\r\n100cdfe0: 693897bd dadf89c9 bd4e9f87 000271fd  ..8i......N..q..\r\n100cdff0: 7e050000 b61e15f0 708b454d 6735b16f  ...~....ME.po.5g\r\nZynq> "
+  },
+  {
+   "n": 260,
+   "what": "the board's checksum of piece 103 of the result",
+   "cmd": "crc32 100ce000 2000",
+   "reply": "crc32 100ce000 2000\r\ncrc32 for 100ce000 ... 100cffff ==> 5d407c1f\r\nZynq> "
+  },
+  {
+   "n": 261,
+   "what": "pull piece 103 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100ce000 800",
+   "reply": "md.l 100ce000 800\r\n100ce000: c12b6746 c28a5c5c 7e047f71 94940e7a  Fg+.\\\\..q..~z...\r\n100ce010: 440ab035 0002dc92 26a60000 99c80e7f  5..D.......&....\r\n100ce020: fa1fc0c4 feb48f01 eab359df 8ce20323  .........Y..#...\r\n100ce030: 568c1825 dcaf5b7b 0c3a4b71 00026a75  %..V{[..qK:.uj..\r\n100ce040: 244f0000 ac \u2026 0a3e8 82f999f6  .8.....W..p$....\r\n100cffc0: 2c4f8425 ab7a60c2 c3710b79 69d6e30b  %.O,.`z.y.q....i\r\n100cffd0: 0002c80b b1c90000 61df1e7c 061382e3  ........|..a....\r\n100cffe0: 667bc26b 8033f52e 00000000 901406b8  k.{f..3.........\r\n100cfff0: f5861310 cf8ed664 685ced1a 00025e3a  ....d.....\\h:^..\r\nZynq> "
+  },
+  {
+   "n": 262,
+   "what": "the board's checksum of piece 104 of the result",
+   "cmd": "crc32 100d0000 2000",
+   "reply": "crc32 100d0000 2000\r\ncrc32 for 100d0000 ... 100d1fff ==> 65aaf9d2\r\nZynq> "
+  },
+  {
+   "n": 263,
+   "what": "pull piece 104 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100d0000 800",
+   "reply": "md.l 100d0000 800\r\n100d0000: 61600000 a49e4d10 dd4d9c74 63e70c07  ..`a.M..t.M....c\r\n100d0010: d953aff6 27326523 1cd71ab1 a8231bbb  ..S.#e2'......#.\r\n100d0020: 72b91eb3 00028f95 bdfe0000 c8278fd6  ...r..........'.\r\n100d0030: 8b64ce0a 10675c65 947b0467 9b1d0087  ..d.e\\g.g.{.....\r\n100d0040: 6690f177 51 \u2026 2d6b0 dfdd0000  .x...J.Z........\r\n100d1fc0: 219a52ad d6fb9d10 2143a34f 6e6955a4  .R.!....O.C!.Uin\r\n100d1fd0: 318fb166 57a379c8 250290a8 83355341  f..1.y.W...%AS5.\r\n100d1fe0: 0002cda6 62c00000 ee543e06 c53164b5  .......b.>T..d1.\r\n100d1ff0: fd2c0eca be90b412 dc205ff6 62645238  ..,......_ .8Rdb\r\nZynq> "
+  },
+  {
+   "n": 264,
+   "what": "the board's checksum of piece 105 of the result",
+   "cmd": "crc32 100d2000 2000",
+   "reply": "crc32 100d2000 2000\r\ncrc32 for 100d2000 ... 100d3fff ==> 98d7f323\r\nZynq> "
+  },
+  {
+   "n": 265,
+   "what": "pull piece 105 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100d2000 800",
+   "reply": "md.l 100d2000 800\r\n100d2000: 483c2509 54427526 0002b5b0 c1150000  .%<H&uBT........\r\n100d2010: a317d847 4dfa22bf a19c819c a58bdaae  G....\".M........\r\n100d2020: 2e2fcbe1 e879758f d1798e55 0850b53a  ../..uy.U.y.:.P.\r\n100d2030: 0002155c a8a70000 edafe968 b264eb09  \\.......h.....d.\r\n100d2040: 9454d928 4f \u2026 00000 00000000  ................\r\n100d3fc0: 00000000 00000000 00000000 00000000  ................\r\n100d3fd0: 00000000 00000000 00000000 00000000  ................\r\n100d3fe0: 00000000 00000000 00000000 00000000  ................\r\n100d3ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 266,
+   "what": "the board's checksum of piece 106 of the result",
+   "cmd": "crc32 100d4000 2000",
+   "reply": "crc32 100d4000 2000\r\ncrc32 for 100d4000 ... 100d5fff ==> 373c006b\r\nZynq> "
+  },
+  {
+   "n": 267,
+   "what": "pull piece 106 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100d4000 800",
+   "reply": "md.l 100d4000 800\r\n100d4000: 00000000 00000000 00000000 00000000  ................\r\n100d4010: 00000000 00000000 00000000 00000000  ................\r\n100d4020: 00000000 00000000 00000000 00000000  ................\r\n100d4030: 00000000 00000000 00000000 00000000  ................\r\n100d4040: 00000000 00 \u2026 37d8a 00027c49  ....=.<..}#.I|..\r\n100d5fc0: 3cd50000 68ddfb69 5a84dae4 39da7834  ...<i..h...Z4x.9\r\n100d5fd0: 9149cc89 00000000 6f7612a6 db4f8642  ..I.......voB.O.\r\n100d5fe0: 1f86d8fc 26464dfa 00020fd1 064d0000  .....MF&......M.\r\n100d5ff0: 79724a5f a7f75243 4228b24c 9db2ea95  _JryCR..L.(B....\r\nZynq> "
+  },
+  {
+   "n": 268,
+   "what": "the board's checksum of piece 107 of the result",
+   "cmd": "crc32 100d6000 2000",
+   "reply": "crc32 100d6000 2000\r\ncrc32 for 100d6000 ... 100d7fff ==> b4bee37a\r\nZynq> "
+  },
+  {
+   "n": 269,
+   "what": "pull piece 107 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100d6000 800",
+   "reply": "md.l 100d6000 800\r\n100d6000: 7f80b38b 171039c8 8816cb6e 1a30b842  .....9..n...B.0.\r\n100d6010: 0002f0d8 94d00000 1cd232a1 1a26a8c9  .........2....&.\r\n100d6020: 3d036d4d 271e8b1f a1779b6a cd205c57  Mm.=...'j.w.W\\ .\r\n100d6030: 9b0fcd68 dc240544 000273a9 e9520000  h...D.$..s....R.\r\n100d6040: 6fdd5cb0 5d \u2026 87f01 770a84a2  ......)...Xl...w\r\n100d7fc0: 24a93f98 490bb47b 152ce0bc 00024b15  .?.${..I..,..K..\r\n100d7fd0: 66370000 9be64f82 f86c9830 41bfaa4a  ..7f.O..0.l.J..A\r\n100d7fe0: f2a8923c 9c17097b 322e83e3 5507f0d5  <...{......2...U\r\n100d7ff0: 5f763267 00025911 40460000 d781b808  g2v_.Y....F@....\r\nZynq> "
+  },
+  {
+   "n": 270,
+   "what": "the board's checksum of piece 108 of the result",
+   "cmd": "crc32 100d8000 2000",
+   "reply": "crc32 100d8000 2000\r\ncrc32 for 100d8000 ... 100d9fff ==> bbf4c8df\r\nZynq> "
+  },
+  {
+   "n": 271,
+   "what": "pull piece 108 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100d8000 800",
+   "reply": "md.l 100d8000 800\r\n100d8000: e328ecc2 201f6b7c ad684eae ad6f4e6b  ..(.|k. .Nh.kNo.\r\n100d8010: 64a14f70 d5222c7e a12412b6 00027ee5  pO.d~,\"...$..~..\r\n100d8020: 22890000 85e8f38c 507004b9 92d4db54  ...\"......pPT...\r\n100d8030: 433d00db 17626c32 384dd367 5a1862cb  ..=C2lb.g.M8.b.Z\r\n100d8040: e7e1cccf 00 \u2026 9b73c f065af21  ......+.<...!.e.\r\n100d9fc0: 7fcfe477 ca4c2ea0 00800236 00000000  w.....L.6.......\r\n100d9fd0: 00000000 50033004 00000009 50033024  .....0.P....$0.P\r\n100d9fe0: 00000011 50033024 00000003 00000000  ....$0.P........\r\n100d9ff0: 50033004 50000f30 00000002 00000000  .0.P0..P........\r\nZynq> "
+  },
+  {
+   "n": 272,
+   "what": "the board's checksum of piece 109 of the result",
+   "cmd": "crc32 100da000 2000",
+   "reply": "crc32 100da000 2000\r\ncrc32 for 100da000 ... 100dbfff ==> 7d8039af\r\nZynq> "
+  },
+  {
+   "n": 273,
+   "what": "pull piece 109 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100da000 800",
+   "reply": "md.l 100da000 800\r\n100da000: 00000003 00000068 ffffffff aa995566  ....h.......fU..\r\n100da010: 20000000 20000000 30008001 00000004  ... ... ...0....\r\n100da020: 20000000 30002001 00800236 28006000  ... . .06....`.(\r\n100da030: 48000194 20000000 20000000 20000000  ...H... ... ... \r\n100da040: 20000000 20 \u2026 00000 00000000  ................\r\n100dbfc0: 00000000 00000000 00000000 00000000  ................\r\n100dbfd0: 00000000 00000000 00000000 00000000  ................\r\n100dbfe0: 00000000 00000000 00000000 00000000  ................\r\n100dbff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 274,
+   "what": "the board's checksum of piece 110 of the result",
+   "cmd": "crc32 100dc000 2000",
+   "reply": "crc32 100dc000 2000\r\ncrc32 for 100dc000 ... 100ddfff ==> 91befed5\r\nZynq> "
+  },
+  {
+   "n": 275,
+   "what": "pull piece 110 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100dc000 800",
+   "reply": "md.l 100dc000 800\r\n100dc000: 00000000 00000000 00000000 00000000  ................\r\n100dc010: 00000000 00000000 00000000 00000000  ................\r\n100dc020: 00000000 00000000 00000000 00000000  ................\r\n100dc030: 00000000 00000000 00000000 00000000  ................\r\n100dc040: 00000000 00 \u2026 2a49b 6d1b0000  c.RC...........m\r\n100ddfc0: 87e6278c 5b749e0c 197f5f95 3aa8bedf  .'....t[._.....:\r\n100ddfd0: f8d43f50 fa24e995 bd515e5c af0319dc  P?....$.\\^Q.....\r\n100ddfe0: 0002a078 f08b0000 b83a3ed4 0a7a1d44  x........>:.D.z.\r\n100ddff0: ef18557e cc0a36b8 78f77682 82d9e6b6  ~U...6...v.x....\r\nZynq> "
+  },
+  {
+   "n": 276,
+   "what": "the board's checksum of piece 111 of the result",
+   "cmd": "crc32 100de000 2000",
+   "reply": "crc32 100de000 2000\r\ncrc32 for 100de000 ... 100dffff ==> 4fd78cba\r\nZynq> "
+  },
+  {
+   "n": 277,
+   "what": "pull piece 111 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100de000 800",
+   "reply": "md.l 100de000 800\r\n100de000: 50efb729 6d032f95 0002f59f f4000000  )..P./.m........\r\n100de010: ab6084cf a8349853 0b51152c 4f57f4b6  ..`.S.4.,.Q...WO\r\n100de020: 4fd2efd8 23803bd9 b30238b0 abfc2beb  ...O.;.#.8...+..\r\n100de030: 00023d03 d9a80000 65258bb0 a47ff5b3  .=........%e....\r\n100de040: 7c6beb54 e3 \u2026 94f87 31983e0b  R..P:X...O)..>.1\r\n100dffc0: ea6d7d21 0002cf48 5d310000 5916425a  !}m.H.....1]ZB.Y\r\n100dffd0: 8f23aa34 21a960fe e40356fe c92418da  4.#..`.!.V....$.\r\n100dffe0: b570fd4d 481937e8 e7a491ac 00020fa0  M.p..7.H........\r\n100dfff0: c1a40000 ef0448e7 735e449b 818df941  .....H...D^sA...\r\nZynq> "
+  },
+  {
+   "n": 278,
+   "what": "the board's checksum of piece 112 of the result",
+   "cmd": "crc32 100e0000 2000",
+   "reply": "crc32 100e0000 2000\r\ncrc32 for 100e0000 ... 100e1fff ==> a949ffe7\r\nZynq> "
+  },
+  {
+   "n": 279,
+   "what": "pull piece 112 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100e0000 800",
+   "reply": "md.l 100e0000 800\r\n100e0000: 8a931437 e6b35d7b ae993b61 8d2614c3  7...{]..a;....&.\r\n100e0010: 3ad44d2a 00026fb0 09980000 b920f92a  *M.:.o......*. .\r\n100e0020: 7028cb3a 48e92e05 cc3beb04 2a08541b  :.(p...H..;..T.*\r\n100e0030: ef54a078 60c7f634 c83d9911 0002be93  x.T.4..`..=.....\r\n100e0040: b1910000 42 \u2026 00000 20000000  ...H... ... ... \r\n100e1fc0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100e1fd0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100e1fe0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100e1ff0: 20000000 20000000 20000000 20000000  ... ... ... ... \r\nZynq> "
+  },
+  {
+   "n": 280,
+   "what": "the board's checksum of piece 113 of the result",
+   "cmd": "crc32 100e2000 2000",
+   "reply": "crc32 100e2000 2000\r\ncrc32 for 100e2000 ... 100e3fff ==> eedeb3d0\r\nZynq> "
+  },
+  {
+   "n": 281,
+   "what": "pull piece 113 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100e2000 800",
+   "reply": "md.l 100e2000 800\r\n100e2000: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100e2010: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100e2020: 20000000 20000000 20000000 20000000  ... ... ... ... \r\n100e2030: 20000000 20000000 28002001 20000000  ... ... . .(... \r\n100e2040: 20000000 20 \u2026 00000 00000000  ................\r\n100e3fc0: 00000000 00000000 00000000 00000000  ................\r\n100e3fd0: 00000000 00000000 00000000 00000000  ................\r\n100e3fe0: 00000000 00000000 00000000 00000000  ................\r\n100e3ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 282,
+   "what": "the board's checksum of piece 114 of the result",
+   "cmd": "crc32 100e4000 2000",
+   "reply": "crc32 100e4000 2000\r\ncrc32 for 100e4000 ... 100e5fff ==> 3e44791b\r\nZynq> "
+  },
+  {
+   "n": 283,
+   "what": "pull piece 114 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100e4000 800",
+   "reply": "md.l 100e4000 800\r\n100e4000: 00000000 00000000 00000000 cef54d15  .............M..\r\n100e4010: c83fa308 4ef94e19 6890fc26 0002f29a  ..?..N.N&..h....\r\n100e4020: 01380000 139d80de 499d51d9 c9ab4830  ..8......Q.I0H..\r\n100e4030: f4ebb9d9 80b347b7 1126ecc3 8e0bf5f7  .....G....&.....\r\n100e4040: 12c3cfab 00 \u2026 796ee 8914e7df  `E........g.....\r\n100e5fc0: 630a7fdc 7dfaed0b 7027992f 7fa606fc  ...c...}/.'p....\r\n100e5fd0: fa9f9608 324e42c6 00021ef7 91630000  .....BN2......c.\r\n100e5fe0: 1c2d20a6 c0e683bd b97bad74 4e4f478d  . -.....t.{..GON\r\n100e5ff0: 69a73b4c 132a548c 99f927e3 77e150fe  L;.i.T*..'...P.w\r\nZynq> "
+  },
+  {
+   "n": 284,
+   "what": "the board's checksum of piece 115 of the result",
+   "cmd": "crc32 100e6000 2000",
+   "reply": "crc32 100e6000 2000\r\ncrc32 for 100e6000 ... 100e7fff ==> 79fd34b0\r\nZynq> "
+  },
+  {
+   "n": 285,
+   "what": "pull piece 115 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100e6000 800",
+   "reply": "md.l 100e6000 800\r\n100e6000: 0002d771 f4d90000 4ff7fd6b 9de0b27c  q.......k..O|...\r\n100e6010: 21ce2902 3ad1b5e5 d37c82b1 8ca8eaad  .).!...:..|.....\r\n100e6020: f68c4cfe 4f9592d7 0002bf1c 92f10000  .L.....O........\r\n100e6030: 695d2072 33a4baa1 94b5de43 23c8a558  r ]i...3C...X..#\r\n100e6040: d28e0420 07 \u2026 789d3 0002b796  z,.E+_;...W.....\r\n100e7fc0: 6f7b0000 97e0b99b 937e9c80 8505f792  ..{o......~.....\r\n100e7fd0: 6f90894c 0ce55192 4d8e2384 3f3e626b  L..o.Q...#.Mkb>?\r\n100e7fe0: 971d173e 00024c14 5f4b0000 ae61a787  >....L....K_..a.\r\n100e7ff0: 147ec90c 7f761ba7 a43aac39 00000000  ..~...v.9.:.....\r\nZynq> "
+  },
+  {
+   "n": 286,
+   "what": "the board's checksum of piece 116 of the result",
+   "cmd": "crc32 100e8000 2000",
+   "reply": "crc32 100e8000 2000\r\ncrc32 for 100e8000 ... 100e9fff ==> 7b073b0f\r\nZynq> "
+  },
+  {
+   "n": 287,
+   "what": "pull piece 116 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100e8000 800",
+   "reply": "md.l 100e8000 800\r\n100e8000: f46a9715 9d866284 05dec420 c50a45eb  ..j..b.. ....E..\r\n100e8010: 0002eb14 29670000 2afe063b 7338cdd1  ......g);..*..8s\r\n100e8020: 6f0cd285 7fa1b3db e9643e05 e258ec70  ...o.....>d.p.X.\r\n100e8030: ac9a8676 b7ebe0a1 0002fac4 a19e0000  v...............\r\n100e8040: f1d6cf84 bc \u2026 02001 20000000  ... ... . .(... \r\n100e9fc0: 20000000 20000000 30008001 0000000d  ... ... ...0....\r\n100e9fd0: 20000000 20000000 50033024 00000002  ... ... $0.P....\r\n100e9fe0: 50033024 00000002 00c0021f 00000000  $0.P............\r\n100e9ff0: 1eaca980 50033024 00000000 00000000  ....$0.P........\r\nZynq> "
+  },
+  {
+   "n": 288,
+   "what": "the board's checksum of piece 117 of the result",
+   "cmd": "crc32 100ea000 2000",
+   "reply": "crc32 100ea000 2000\r\ncrc32 for 100ea000 ... 100ebfff ==> aa4dbcdf\r\nZynq> "
+  },
+  {
+   "n": 289,
+   "what": "pull piece 117 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100ea000 800",
+   "reply": "md.l 100ea000 800\r\n100ea000: 00000000 00000000 00000000 00000000  ................\r\n100ea010: 00000000 00000000 00000000 00000000  ................\r\n100ea020: 00000000 00000000 00000000 00000000  ................\r\n100ea030: 00000000 00000000 00000000 00000000  ................\r\n100ea040: 00000000 00 \u2026 7e181 9e51ec34  .2...n....WD4.Q.\r\n100ebfc0: abbcda32 000258ac 8d470000 3f513153  2....X....G.S1Q?\r\n100ebfd0: b52a1655 9c5a6bcc 1935397e 56333ac9  U.*..kZ.~95..:3V\r\n100ebfe0: cfe472a0 114a1f45 26b6bfab 000294c7  .r..E.J....&....\r\n100ebff0: 63720000 07cedd9b cad7d3e8 53fd6f46  ..rc........Fo.S\r\nZynq> "
+  },
+  {
+   "n": 290,
+   "what": "the board's checksum of piece 118 of the result",
+   "cmd": "crc32 100ec000 2000",
+   "reply": "crc32 100ec000 2000\r\ncrc32 for 100ec000 ... 100edfff ==> 8d8005a4\r\nZynq> "
+  },
+  {
+   "n": 291,
+   "what": "pull piece 118 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100ec000 800",
+   "reply": "md.l 100ec000 800\r\n100ec000: 1dcbd5f2 6831ccc0 297ad976 1fdeb426  ......1hv.z)&...\r\n100ec010: ed947111 0002b449 cae30000 c2cf6bf7  .q..I........k..\r\n100ec020: af0b2e01 7c8c8def a8fb60b1 59fc49d3  .......|.`...I.Y\r\n100ec030: dba06e55 e38c3fd8 29d9b4b1 000268ae  Un...?.....).h..\r\n100ec040: 600b0000 35 \u2026 11dbe a75fb163  ..AoN.......c._.\r\n100edfc0: b16d51fe 4f331f66 f8ce2c61 080ec0eb  .Qm.f.3Oa,......\r\n100edfd0: 0002fafe 62190000 1cb672a3 7e260e5d  .......b.r..].&~\r\n100edfe0: be7c96c8 b34243a1 00000000 8b067636  ..|..CB.....6v..\r\n100edff0: 0c692eec 44c4b777 648cbeaa 00027d59  ..i.w..D...dY}..\r\nZynq> "
+  },
+  {
+   "n": 292,
+   "what": "the board's checksum of piece 119 of the result",
+   "cmd": "crc32 100ee000 2000",
+   "reply": "crc32 100ee000 2000\r\ncrc32 for 100ee000 ... 100effff ==> f497db63\r\nZynq> "
+  },
+  {
+   "n": 293,
+   "what": "pull piece 119 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100ee000 800",
+   "reply": "md.l 100ee000 800\r\n100ee000: 0c260000 af8e8b79 cfe6c863 a50141e0  ..&.y...c....A..\r\n100ee010: cd935729 718f9d51 66abbcc2 99ba0384  )W..Q..q...f....\r\n100ee020: 505dcdb4 0002bb1d 72cf0000 5adae034  ..]P.......r4..Z\r\n100ee030: 86b492e1 a8b15166 b448bb80 e2d335e9  ....fQ....H..5..\r\n100ee040: 924e0010 9b \u2026 2bf48 24cb0000  ..l.....H......$\r\n100effc0: 229fbfbb ffeb88c5 fb481fb8 65c421d1  ...\"......H..!.e\r\n100effd0: 80faa8dc 2a5cf38b b86659e9 d5eeec57  ......\\*.Yf.W...\r\n100effe0: 00020667 c6600000 baab7b23 25103437  g.....`.#{..74.%\r\n100efff0: ce8701a5 bfda01be a8ad3b47 a3dde68a  ........G;......\r\nZynq> "
+  },
+  {
+   "n": 294,
+   "what": "the board's checksum of piece 120 of the result",
+   "cmd": "crc32 100f0000 2000",
+   "reply": "crc32 100f0000 2000\r\ncrc32 for 100f0000 ... 100f1fff ==> d4f9c357\r\nZynq> "
+  },
+  {
+   "n": 295,
+   "what": "pull piece 120 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100f0000 800",
+   "reply": "md.l 100f0000 800\r\n100f0000: cf49eb85 abe66a68 00022ade bac00000  ..I.hj...*......\r\n100f0010: 157540ed 9414ef46 c7d22d08 c4eb3c7e  .@u.F....-..~<..\r\n100f0020: 6b0df367 002a01dc 0c432832 e642d95b  g..k..*.2(C.[.B.\r\n100f0030: 00026544 ca100000 96dfa8c6 a74defe5  De............M.\r\n100f0040: fcde38bc 0e \u2026 00000 00000000  ................\r\n100f1fc0: 00000000 00000000 00000000 00000000  ................\r\n100f1fd0: 00000000 00000000 00000000 00000000  ................\r\n100f1fe0: 00000000 00000000 00000000 00000000  ................\r\n100f1ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 296,
+   "what": "the board's checksum of piece 121 of the result",
+   "cmd": "crc32 100f2000 2000",
+   "reply": "crc32 100f2000 2000\r\ncrc32 for 100f2000 ... 100f3fff ==> 86de88f1\r\nZynq> "
+  },
+  {
+   "n": 297,
+   "what": "pull piece 121 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100f2000 800",
+   "reply": "md.l 100f2000 800\r\n100f2000: 00000000 00000000 00000000 00000000  ................\r\n100f2010: 00000000 00000000 00000000 00000000  ................\r\n100f2020: 00000000 00000000 00000000 00000000  ................\r\n100f2030: 00000000 00000000 00000000 00000000  ................\r\n100f2040: 00000000 00 \u2026 a2406 00022520  -....8.4.$.. %..\r\n100f3fc0: e19d0000 a7c4dadd 9570bb96 b8ed9beb  ..........p.....\r\n100f3fd0: 8c52f28b 00000000 e4035e51 c931d69c  ..R.....Q^....1.\r\n100f3fe0: a1107b17 71a71280 00025b14 ccb00000  .{.....q.[......\r\n100f3ff0: f3077ec0 31629ab9 4bf26b56 7f0b919b  .~....b1Vk.K....\r\nZynq> "
+  },
+  {
+   "n": 298,
+   "what": "the board's checksum of piece 122 of the result",
+   "cmd": "crc32 100f4000 2000",
+   "reply": "crc32 100f4000 2000\r\ncrc32 for 100f4000 ... 100f5fff ==> 044e52c1\r\nZynq> "
+  },
+  {
+   "n": 299,
+   "what": "pull piece 122 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100f4000 800",
+   "reply": "md.l 100f4000 800\r\n100f4000: a3fae016 32e42bd8 5021ecc0 f6266c65  .....+.2..!Pel&.\r\n100f4010: 0002941f ffed0000 9309c0d1 96017758  ............Xw..\r\n100f4020: b1cc9b8c 8975dc35 8c9e7a1a ab52cd4a  ....5.u..z..J.R.\r\n100f4030: 3916154d 6066af76 000202cd 79190000  M..9v.f`.......y\r\n100f4040: 97f0e680 02 \u2026 932a2 ad229ee6   .tF..:..2.o..\".\r\n100f5fc0: 4c4472b8 bc4fefac ee0b7b51 00022146  .rDL..O.Q{..F!..\r\n100f5fd0: 41a90000 f0416adf 87252c1e ad0b33a8  ...A.jA..,%..3..\r\n100f5fe0: bbc4b762 5344db34 24e40325 ca2bd98c  b...4.DS%..$..+.\r\n100f5ff0: 16e03bcd 0002699b 24390000 75201aaf  .;...i....9$.. u\r\nZynq> "
+  },
+  {
+   "n": 300,
+   "what": "the board's checksum of piece 123 of the result",
+   "cmd": "crc32 100f6000 2000",
+   "reply": "crc32 100f6000 2000\r\ncrc32 for 100f6000 ... 100f7fff ==> 28e05446\r\nZynq> "
+  },
+  {
+   "n": 301,
+   "what": "pull piece 123 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100f6000 800",
+   "reply": "md.l 100f6000 800\r\n100f6000: 6cb11ad6 203b45b7 6e7f0b3c 4f18c3cb  ...l.E; <..n...O\r\n100f6010: beabc3ae 81faecf7 5c827407 00021545  .........t.\\E...\r\n100f6020: c5950000 f4d99bfb d70e8bda 0e104991  .............I..\r\n100f6030: 9154c2b2 1524c9a8 ab21de8b e90166c8  ..T...$...!..f..\r\n100f6040: e05c0e52 00 \u2026 580a3 d241ce81  x.........5...A.\r\n100f7fc0: 18c5273c d7a040fc 00c00275 00000000  <'...@..u.......\r\n100f7fd0: 00000000 50033004 00000009 50033024  .....0.P....$0.P\r\n100f7fe0: 00000011 50033024 00000003 00000000  ....$0.P........\r\n100f7ff0: 50033004 50000f30 00000002 00000000  .0.P0..P........\r\nZynq> "
+  },
+  {
+   "n": 302,
+   "what": "the board's checksum of piece 124 of the result",
+   "cmd": "crc32 100f8000 2000",
+   "reply": "crc32 100f8000 2000\r\ncrc32 for 100f8000 ... 100f9fff ==> e631aedd\r\nZynq> "
+  },
+  {
+   "n": 303,
+   "what": "pull piece 124 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100f8000 800",
+   "reply": "md.l 100f8000 800\r\n100f8000: 00000003 000000a8 ffffffff aa995566  ............fU..\r\n100f8010: 20000000 20000000 30008001 00000004  ... ... ...0....\r\n100f8020: 20000000 30002001 00c00275 28006000  ... . .0u....`.(\r\n100f8030: 48000194 20000000 20000000 20000000  ...H... ... ... \r\n100f8040: 20000000 20 \u2026 00000 00000000  ................\r\n100f9fc0: 00000000 00000000 00000000 00000000  ................\r\n100f9fd0: 00000000 00000000 00000000 00000000  ................\r\n100f9fe0: 00000000 00000000 00000000 00000000  ................\r\n100f9ff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 304,
+   "what": "the board's checksum of piece 125 of the result",
+   "cmd": "crc32 100fa000 2000",
+   "reply": "crc32 100fa000 2000\r\ncrc32 for 100fa000 ... 100fbfff ==> 29ae0dc4\r\nZynq> "
+  },
+  {
+   "n": 305,
+   "what": "pull piece 125 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100fa000 800",
+   "reply": "md.l 100fa000 800\r\n100fa000: 00000000 00000000 00000000 00000000  ................\r\n100fa010: 00000000 00000000 00000000 00000000  ................\r\n100fa020: 00000000 00000000 00000000 00000000  ................\r\n100fa030: 00000000 00000000 00000000 00000000  ................\r\n100fa040: 00000000 00 \u2026 00000 00000000  ................\r\n100fbfc0: 00000000 00000000 00000000 00000000  ................\r\n100fbfd0: 00000000 00000000 00000000 00000000  ................\r\n100fbfe0: 00000000 00000000 00000000 00000000  ................\r\n100fbff0: 00000000 00000000 00000000 00000000  ................\r\nZynq> "
+  },
+  {
+   "n": 306,
+   "what": "the board's checksum of piece 126 of the result",
+   "cmd": "crc32 100fc000 ac8",
+   "reply": "crc32 100fc000 ac8\r\ncrc32 for 100fc000 ... 100fcac7 ==> db5e5b7a\r\nZynq> "
+  },
+  {
+   "n": 307,
+   "what": "pull piece 126 of the result over the console (attempt 1 of at most 5)",
+   "cmd": "md.l 100fc000 2b2",
+   "reply": "md.l 100fc000 2b2\r\n100fc000: 00000000 00000000 00000000 00000000  ................\r\n100fc010: 00000000 00000000 00000000 00000000  ................\r\n100fc020: 00000000 00000000 00000000 00000000  ................\r\n100fc030: 00000000 00000000 00000000 00000000  ................\r\n100fc040: 00000000 00 \u2026 0000 00000000 00000000  ................\r\n100fca90: 00000000 00000000 00000000 00000000  ................\r\n100fcaa0: 00000000 00000000 00000000 00000000  ................\r\n100fcab0: 00000000 00000000 00000000 00000000  ................\r\n100fcac0: 00000000 00000000                    ........\r\nZynq> "
+  },
+  {
+   "n": 308,
+   "what": "status afterwards",
+   "cmd": "md.l f800700c 1",
+   "reply": "md.l f800700c 1\r\nf800700c: 50033004                             .0.P\r\nZynq> "
+  },
+  {
+   "n": 309,
+   "what": "the prober image in RAM after the run",
+   "cmd": "crc32 02000000 6324",
+   "reply": "crc32 02000000 6324\r\ncrc32 for 02000000 ... 02006323 ==> 51845404\r\nZynq> "
+  },
+  {
+   "n": 310,
+   "what": "U-Boot still answers",
+   "cmd": "version",
+   "reply": "version\r\nU-Boot 2026.04-rc5-dirty (Aug 01 2026 - 15:00:50 +0100)\r\n\r\narm-linux-gnueabihf-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\r\nGNU ld (GNU Binutils for Ubuntu) 2.42\r\nZynq> "
+  }
+ ],
+ "problems": [],
+ "replies_not_whole": [],
+ "card_file": "sb31558d.bin",
+ "started": "2026-12-27T18:14:37+0000",
+ "cor1": {
+  "word": "00000000",
+  "from": "evidence/s4_0_17A6/run/verdict.json"
+ },
+ "pl_source": "card",
+ "went": true,
+ "return_code": "0x0",
+ "console": [
+  "SM10 start",
+  "SM10 end status=00000001 records=0000021a anomalies=00000000 words=0003f2b2"
+ ],
+ "result_layout": "bram_16_0",
+ "result_words": 258738,
+ "board_crc32": "601fcc64",
+ "card_written": true,
+ "card_verified": true,
+ "pull": {
+  "piece_words": 2048,
+  "pieces": 127,
+  "repeated": []
+ },
+ "host_crc32": "601fcc64",
+ "judge": "PASS",
+ "int_sts_afterwards": "50033004",
+ "verdict": "PASS"
+}

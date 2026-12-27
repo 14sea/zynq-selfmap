@@ -3863,3 +3863,83 @@ again. 926 of the 6,658; the complete set is not run.
 - A push: on a word of its own.
 - BRAM.16, BRAM.17 and BRAM.14: each on a word of its own. Between BRAM.16 and BRAM.17, on the host: the sets
   of the two steps built, and what is said beforehand stored and committed.
+
+## 54. BRAM.15: the prober's mutants judged, and what was mended before the host side's are (2026-12-27)
+
+On the development machine, `SELFMAP_NO_BOARD=1`, the tool on its own (eight copies). Nothing ran on a board.
+
+### 54.1 The prober's mutants (`7a20a99`)
+
+Record: `evidence/host_checks/mutants_2026-12-26_bram15_prober.txt` — 2026-12-26T21:29:31Z to 2026-12-27T05:24:44Z, seven hours and fifty-five minutes, the first two of them beside the look of 54.2. The 571 entries of the
+three files of the prober: 514 older ones, judged again because its source changed (section 52.4), and the 57
+new ones of section 53.5.
+
+**566 killed, none survived, 5 BROKEN** (566 by their nearest tests alone; for the five the tool went on to the whole suite).
+
+The five did not compile: each leaves a parameter or a variable that nothing reads, which the build refuses
+(`-Werror`). No test ran against them. Four were written so by me for section 53.5, and the fifth
+was left as it was over a source that changed. The test of the list does not build an entry; it holds only that
+the entry has its place.
+
+| entry | what was left unread | |
+|---|---|---|
+| `s8: an address below the envelope is taken from the list` | the parameter `lo` | older, its words as they were: the check of a word of the list is now one function for both stages, and `lo` is read nowhere else in it |
+| `s4 core2: a bit may be named at an address its place is not of` | the parameter `far` | older; written again for the changed source in section 53.5 |
+| `s4 core3: a bit named to be set down is sent other too` | the parameter `kind` | new |
+| `s4 core3: the bit of a write's flip may be named to be sent other` | the variable `flip` | new |
+| `bram15 guard: after a DESYNC anything is taken` | the variable `over`, set and not read | new |
+
+Each is written again as the same fault with the name still read (a condition that cannot hold beside the one
+taken out), and compiles with both compilers. They are judged with the host side's (54.4).
+
+### 54.2 A look, before the tool, at the host side's new mutants
+
+While the tool judged the prober's, the 355 new entries of the host programs were each tried once in copies of
+the tree, with the nearest tests of their rule. **This is not the tool's judgement and is not counted as one**: it
+was made to find what the first tests miss before a run of some hours says so. It found:
+
+- **46 entries that no test failed**, of `host/bramp_judge.py` (25), `host/bramp_chain.py` (12),
+  `host/bramp_states.py` (8) and `host/s1a_run.py` (1) — beside four of the first seventy found earlier, which
+  were mended before `7a20a99`. The tests were too few; the programs are not changed. What the tests now hold:
+  - of the lists: the cells of a frame as the table has them; that a pair with one memory's cells of a frame
+    elsewhere, or with the lowest cell of one among the other's, has no stretch; a set's name refused for a run
+    that is none; which pair the search writes and which cell of each of its memories, on the made-up device and
+    on the board's table; a write that turns no cell over refused; the place asked of the frame the cell is in;
+  - of the search's judge: a run with a read fewer; a run made at the frame beside the step's with the cell at
+    the same word and bit; a run of the other side's cell; the frame after a write; the cell before a write held
+    to the writes before it; a result whose status alone is changed; a write whose STAT read is not the first
+    run's; what makes the low side "as said", each part alone — other bits keeping a write (a model of the twin
+    that keeps a write unless one bit is sent other), the last write not kept, the cell left turned over; bit 5
+    shown and not cleared, and not clearing; an edge of INIT that stood before the run; no map of the check bits;
+    a count of anomalous reads; RBCRC_EN in what S4.0 read; stored frames that are none; the command's code;
+  - of the chains: a run not made with what its set declares; a passing verdict of another run, or with lines
+    that do not hold; the runs together where they are not one search of each side; every step before taken
+    again, and the first that does not stand; the command, looking and going on, as BRAM.11's tests have it; the
+    run script's refusal by its dry run;
+  - of the run script: that the judge of a run after the search is given what the search found.
+- **One entry that would never end**: `chain bramp: a run that left nothing is no run directory`. With it a chain
+  whose runner leaves nothing begins the same run again without end, and the tool has no limit of time. It is
+  written again as the earlier chains have it (`a run that left nothing is made again`), and the test now fails
+  at the second beginning, as theirs do.
+- **Three entries that are no fault**, taken out of the list:
+  - `states bramp: the search reads the column as the second run of BRAM.13 does` — the list of reads of a run
+    of BRAM.13 does not depend on which run it is;
+  - `judge bramp: the transfer of a write is held as a record that read frames` — a transfer's record has no
+    frames, and only a record with frames is held to the map of the check bits;
+  - `judge bramp: a whole write without its readings is passed over` — the stage's judge calls a write whole
+    only when its three readings were each read cleanly as two frames, so the line the entry takes out cannot be
+    reached. The line stays.
+- Every one of the 46, and the entry written again, was then tried against the mended tests in a copy: each
+  fails a test.
+
+### 54.3 The tree after it
+
+Tests: 3,140 in 106 files (`tests/test_bramp_host.py` 44, `tests/test_bramp_chain.py` 21). The list: 6,655
+entries. The programs under `host/` and `prober/` are what they were at `7a20a99`.
+
+### 54.4 What is judged next
+
+By the rule of section 52.4: the 352 new entries of the host programs, once; the five of 54.1, written again;
+and the four older entries of host programs that were given their place again (section 53.5). The prober's
+other 566 are not judged again: its source is what it was, and what changed since is the list and test files of
+the host side.

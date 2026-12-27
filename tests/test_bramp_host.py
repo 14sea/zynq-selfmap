@@ -9,12 +9,14 @@ import sys
 import unittest
 from array import array
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
 import bramp_judge as J  # noqa: E402
 import bramp_made_up as M  # noqa: E402
+import bramb_states  # noqa: E402
 import bramp_states as st  # noqa: E402
 import bramw_judge  # noqa: E402
 import bramw_made_up as W  # noqa: E402
@@ -26,7 +28,7 @@ import s4_block3  # noqa: E402
 import scratch_dirs  # noqa: E402
 from bramp_made_up import FOUND, GAP, K_ONE, clean, judged, once, plan  # noqa: E402
 from s2_3_states import A_EXPECT, A_MARK, A_READ, A_WRITE, MARK_END, MARK_FRAMES  # noqa: E402
-from s4_judge import DATA  # noqa: E402
+from s4_judge import DATA, FARBLK  # noqa: E402
 
 FRAME = 101
 DESIGN = json.loads(st.DESIGN.read_text())
@@ -38,6 +40,9 @@ MADE_UP = [(17, 0), (17, 1), (17, 2), (14, 0), (14, 1)]
 
 def table():
     return once("the stored table of BRAM.7", lambda: st.stored_table(DESIGN))
+
+
+place_of = st.place_of
 
 
 def stored() -> dict:
@@ -93,6 +98,13 @@ class TheStretch(unittest.TestCase):
             ones.add(tuple(b_["number"] for b_ in st.gap_bits(a, stored()["frames"][far]) if b_["reads"]))
         self.assertEqual((sizes, {len(x) for x in ones}, len(ones)), ({32}, {1}, 1), "32 bits a gap; one of them reads one, at the same number in every gap")
 
+    def test_the_cells_of_a_frame(self):
+        d, t = M.design(), M.table()
+        for half in (0, 1, 13):
+            for far in sorted({M.at(n)[0] for n in W.numbers() if n >> 15 == half})[:3]:
+                self.assertEqual(st.cells_at(d, t, far), sorted((32 * M.at(n)[1] + M.at(n)[2], n >> 15) for n in W.numbers() if M.at(n)[0] == far), (half, hex(far)))
+        self.assertEqual(st.cells_at(d, t, M.at(0)[0] - 0x80), [], "a frame with no cell")
+
     def test_what_is_no_stretch(self):
         d, t = M.design(), M.table()
         far = M.at(0)[0]
@@ -107,6 +119,18 @@ class TheStretch(unittest.TestCase):
         swapped = W.table([(*(M.at(theirs[0]) if n == mine[0] else M.at(mine[0]) if n == theirs[0] else M.at(n)), 0, [n]) for n in W.numbers()])
         with self.assertRaisesRegex(ValueError, "do not lie one below the other"):
             st.stretch(d, swapped, 0, far)
+        lowest = min(mine, key=lambda n: M.at(n)[1:])        # the lowest cell of the lower memory, and one of the upper, each in the other's place
+        swapped = W.table([(*(M.at(theirs[0]) if n == lowest else M.at(lowest) if n == theirs[0] else M.at(n)), 0, [n]) for n in W.numbers()])
+        for half in (0, 1):
+            with self.assertRaisesRegex(ValueError, "do not lie one below the other"):
+                st.stretch(d, swapped, half, far)
+        elsewhere = far + 0x40                             # the cells one of the two has in this frame, in a frame that has none: the other is alone in it
+        self.assertEqual(st.cells_at(d, t, elsewhere), [])
+        for gone, half, said in ((1, 0, "0 and 1"), (0, 1, "1 and 0")):
+            alone = W.table([((elsewhere, *M.at(n)[1:]) if n >> 15 == gone and M.at(n)[0] == far else M.at(n)) + (0, [n]) for n in W.numbers()])
+            self.assertEqual(bramw_states.order(d, alone), bramw_states.order(d, t))
+            with self.assertRaisesRegex(ValueError, f"the memories {said} do not both have cells in"):
+                st.stretch(d, alone, half, far)
         third = 2 << 15                                    # a cell of a memory of another column, moved into the gap: the order of the rule is as it was
         between = W.table([((far, *GAP[9]) if n == third else M.at(n)) + (0, [n]) for n in W.numbers()])
         self.assertEqual(bramw_states.order(d, between), bramw_states.order(d, t))
@@ -154,9 +178,30 @@ class TheStretch(unittest.TestCase):
         for step, index in ((16, 2), (17, 3), (14, 15), (13, 0), (16, -1), (16, True), (16, "0")):
             with self.assertRaisesRegex(ValueError, "there is no run"):
                 st.kind_of(step, index)
+            with self.assertRaisesRegex(ValueError, "there is no run"):
+                st.set_name(step, index)
 
 
 class TheSearchsLists(unittest.TestCase):
+    def test_the_pair_and_the_cell_of_the_search(self):
+        """The pair a third of the way through the order of the rule, and in each of its two memories the cell the rule
+        of BRAM.11 gives for a memory at that place of the order."""
+        d, t = M.design(), M.table()
+        by = bramw_states.order(d, t)
+        self.assertEqual((len(by), [by.index(plan(SEARCH, k)["stretch"]["half"]) for k in (0, 1)]), (16, [4, 5]))
+        self.assertEqual([(c["name"], c["index"], c["bit_of_word"], c["word"], c["bit"]) for c in (plan(SEARCH, k)["cells"][0] for k in (0, 1))],
+                         [("RAMB18_X0Y2", 3, 14, 13, 4), ("RAMB18_X0Y3", 7, 9, 16, 21)])
+        for k in (0, 1):
+            c, g = plan(SEARCH, k)["cells"][0], 4 + k
+            there = bramw_states.cells_in(d, t, by[g], c["address"], bramb_states.words_of(d, st.CONTENT[SEARCH]))
+            word = bramw_states.word_of(there, g, lambda x: not x["parity"])
+            self.assertEqual((c["cell"], c["half"]), (next(x for x in bramw_states.from_on(word, 7 * g) if not x["parity"])["cell"], by[g]), k)
+            self.assertNotEqual(c["cell"], next(x for x in word if not x["parity"])["cell"], "not the first cell of its word")
+        by = bramw_states.order(DESIGN, table())
+        self.assertEqual([(by.index(c["half"]), c["name"], c["index"], c["bit_of_word"], hex(c["address"]), c["word"], c["bit"]) for c in (real(k)["cells"][0] for k in (0, 1))],
+                         [(40, "RAMB18_X2Y20", 934, 0, "0x800274", 0, 3), (41, "RAMB18_X2Y21", 935, 10, "0x800274", 6, 31)], "on the board's table")
+        self.assertEqual(len(by) // 2 // 3, 20)
+
     def test_the_cell_and_the_writes(self):
         for index in (0, 1):
             for p, gap_bits in ((plan(SEARCH, index), 32), (real(index), 32)):
@@ -284,6 +329,15 @@ class WithThePlaces(unittest.TestCase):
                                      (e, c["half"], found[st.SIDES[c["half"] % 2]], word % FRAME, bit, second, c["name"]))
                     self.assertNotIn((c["address"], 32 * (word % FRAME) + bit), cells, "the place is no cell's")
                 self.assertEqual(sum(bin(m).count("1") for _, _, m in p["sent_other"]), len({(x["written_at"], x["word"], x["bit"], x["in_the_second_frame_of_its_stream"]) for x in p["the_places"]}))
+        sent_back = bramw_states.plan_of(12, 0, d, M.census(), t)   # a run of BRAM.12: its writes send a frame back as read
+        self.assertEqual([n for n, _ in sent_back["schedule"]], [None] * len(sent_back["schedule"]))
+        with self.assertRaisesRegex(ValueError, "a write that turns no cell over has no memory, and no place"):
+            st.with_places(sent_back, 17, 0, d, t, FOUND)
+        asked = []
+        with mock.patch.object(st, "place_of", lambda design, table, half, far, places: asked.append((half, far)) or place_of(design, table, half, far, places)):
+            p = st.plan_of(17, 2, d, M.census(), t, places=FOUND)
+        self.assertEqual(asked, [(p["cells"][n]["half"], p["cells"][n]["address"]) for n, _ in p["schedule"]], "the place is asked of the frame the cell is in")
+        self.assertEqual([far for far, _ in p["write_list"]], [asked[0][1] - 1, asked[1][1] - 1, asked[2][1], asked[3][1]], "which in the first two writes is the frame after the one written")
         c2, before = plan(17, 2)["cells"][0], plan(17, 2)["write"][0]["address"]
         self.assertEqual(plan(17, 2)["named"], [(before, s4_block2.second(c2["word"]), 1 << c2["bit"])], "the cell's bit of the second frame is named, as in the run of BRAM.13")
         self.assertEqual([x["in_the_second_frame_of_its_stream"] for x in plan(17, 2)["the_places"]], [True, True, False, False])
@@ -326,6 +380,19 @@ class TheSets(unittest.TestCase):
             self.assertIs(s1a_run.STAGES[name]["judge"], J.SETS[name])
             self.assertEqual((s1a_run.STAGES[name]["bramp"], s1a_run.STAGES[name]["known"], J.SETS[name].HDR, J.SETS[name].KIND), ((SEARCH, index), st.DESIGN, p["hdr"], p["kind"]))
             self.assertEqual(s1a_run.planned_words(s1a_run.set_of(name))[32:], s2_2_shares.list_words(p["reads"]) + p["acc"] + p["wblk"])
+
+    def test_what_the_run_script_gives_the_judge(self):
+        """The judge of a run of the two steps after the search is given what the search found; the search's is not."""
+        import s1a_run
+        found = {"low": 5, "high": 7}
+        with M.registered(), mock.patch.object(st, "stored_places", lambda: found):
+            for_16, for_17, for_14 = (s1a_run.known_for(name) for name in ("bram_16_1", "bram_17_0", "bram_14p_03"))
+        self.assertEqual(("places" in for_16, for_17["places"], for_14["places"]), (False, found, found))
+        self.assertEqual([k["as_stored"]["content"] for k in (for_16, for_17, for_14)], ["w0", "w0", "w19"])
+        self.assertEqual(sorted(set(for_17) - set(for_16)), ["places"])
+        if not st.PLACES.is_file():
+            with M.registered(), self.assertRaises(OSError):
+                s1a_run.known_for("bram_17_0")
 
     def test_there_are_no_sets_of_the_steps_after_it_until_a_search_is_stored(self):
         import s1a_run
@@ -525,6 +592,50 @@ class TheSearchTampered(unittest.TestCase):
             self.assertTrue(has(v, f"(state 1, after write {write}): a word reads "), v["problems"][:3])
             self.assertTrue(has(v, f"write {write + 1}: reading A (record {v0['writes'][write + 1]['records'][0]}) has {c['address']:#010x} other than reading C of the write before left it in 1 bit(s)"))
 
+    def test_what_else_the_readings_of_a_write_say(self):
+        p, (r0, v0) = plan(SEARCH, 0), clean(SEARCH, 0)
+        c = p["cells"][0]
+        self.assertEqual(({row["the_frame_after_as_before"] for row in v0["table"]}, v0["run"]["went_through"]), ({True}, True))
+        at = r0.at(v0["writes"][2]["records"][3], DATA + 2 * FRAME + 60)        # reading C of write 2: a bit of the frame after the one written
+        v = tampered(0, lambda w, r: w.__setitem__(at, w[at] ^ 8))
+        self.assertEqual((v["verdict"], [row["the_frame_after_as_before"] for row in v["table"]]), ("FAIL", [True, True, False]))
+        recs = v0["writes"][2]["records"]                    # write 2 as if the cell had stood turned over before it: readings A and B, and the stream sent (its 23 words, then the frame's)
+        ats = [r0.at(recs[0], DATA + FRAME + c["word"]), r0.at(recs[1], DATA + FRAME + c["word"]), r0.at(recs[2], DATA + 23 + c["word"])]
+        v = tampered(0, lambda w, r: [w.__setitem__(at, w[at] ^ 1 << c["bit"]) for at in ats])
+        self.assertEqual(len(v["table"]), 33, "the stage's judge takes the write: what was sent is reading B with the cell turned over")
+        self.assertTrue(has(v, f"write 2: the cell's bit reads {1 - c['bit_before']} before it; by the table, the content and the writes before, it is {c['bit_before']}"), v["problems"])
+        v = tampered(0, lambda w, r: w.__setitem__(4, 1))                       # the header's count of anomalous reads
+        self.assertEqual((v["verdict"], has(v, "1 anomalous read(s)")), ("FAIL", True), v["problems"][:3])
+        v = tampered(0, lambda w, r: w.__setitem__(2, 0xB42))                   # the header's status alone: the run is not said to have gone through
+        self.assertEqual((v["verdict"], v["run"]["went_through"], v["search"]["as_said"]), ("FAIL", False, False))
+        self.assertTrue(has(v, "the header's status is 0xb42; the records and the log imply 0x1"))
+        at = r0.at(v0["writes"][2]["records"][4], FARBLK + 4)                  # STAT after write 2: the write is not whole, and its line does not hold, whatever the log has
+        v = tampered(0, lambda w, r: w.__setitem__(at, w[at] ^ 0x10))
+        self.assertEqual(([(row["whole"], row["the_design_agrees"]) for row in v["table"]], v["run"]["lines"], v["run"]["lines_that_hold"]), ([(True, True), (True, True), (False, True)], 3, 2))
+
+        def falls_back(last_kept: bool):
+            """The cell as if it had fallen back after the one write that was kept: every reading of the writes after it,
+            and what they sent; the last write kept or not."""
+            def change(w, r):
+                for n in range(K_ONE + 1, 33):
+                    recs_ = v0["writes"][n]["records"]
+                    ats_ = [r0.at(recs_[0], DATA + FRAME + c["word"]), r0.at(recs_[1], DATA + FRAME + c["word"]), r0.at(recs_[2], DATA + 23 + c["word"])]
+                    for at_ in ats_ + ([r0.at(recs_[3], DATA + FRAME + c["word"])] if n < 32 or last_kept else []):
+                        w[at_] ^= 1 << c["bit"]
+            return change
+        for last_kept, stands in ((False, False), (True, True)):
+            f = tampered(0, falls_back(last_kept))["search"]
+            self.assertEqual((f["kept_with"], f["writes_that_asked_a_bit"], f["the_last_write_kept"], f["the_cell_stands_turned_over_at_the_end"], f["as_said"]),
+                             ([K_ONE], 32, last_kept, stands, False), "one bit and no other, and yet not as said: the last write is to be kept and to put the cell back")
+        r, v = clean(SEARCH, 0, "all but one")                                  # a device that keeps a write unless one bit, which reads zero, is sent as one
+        f = v["search"]
+        self.assertEqual((r.status, v["verdict"], f["kept_with"], f["place"], f["the_last_write_kept"], f["the_cell_stands_turned_over_at_the_end"], f["as_said"]),
+                         (1, "PASS", [k for k in range(32) if k != K_ONE + 3], 0, True, False, False), "the last write kept and the cell put back, and yet not as said: other bits kept a write")
+        _, kept = clean(SEARCH, 0, "as found", False)                           # a device whose other bits of the gap keep what they are sent
+        self.assertEqual([row["the_bit"] for row in kept["table"] if row["write"] in (0, 1, K_ONE)],
+                         [{"read_before": 0, "sent": 1, "read_after": 1, "reads_as_sent": True}] * 2 + [{"read_before": 1, "sent": 0, "read_after": 1, "reads_as_sent": False}])
+        self.assertEqual([row["the_bit"] for row in v0["table"][:2]], [{"read_before": 0, "sent": 1, "read_after": 0, "reads_as_sent": False}] * 2)
+
     def test_what_the_design_read(self):
         p, (r0, v0) = plan(SEARCH, 1), clean(SEARCH, 1)
         c = p["cells"][0]
@@ -578,6 +689,11 @@ class TheSearchTampered(unittest.TestCase):
             if verdict == "FAIL":
                 self.assertTrue(has(v, f"state {state}: the frame {far:#010x} differs in 1 bit(s) from what it must be"), v["problems"][:2])
                 self.assertEqual(v["frames"]["other_than_they_must_be"], [{"state": state, "frame": f"{far:#010x}", "bits": 1, "listed": [{"word": word, "bit": bit}]}])
+        other = j + 1 if j + 1 < p["reads"][n_read][1] else j - 1    # the same place in another frame of the read is no bit of the gap written
+        at = r0.at(first[1] + n_read, DATA + FRAME * (other + 1) + gw)
+        v = tampered(0, lambda w, r: w.__setitem__(at, w[at] ^ 1 << gb))
+        self.assertEqual((v["verdict"], v["frames"]["bits_of_the_gap_that_read_other"], v["frames"]["bits_other"]), ("FAIL", [], 1))
+        self.assertTrue(has(v, f"state 1: the frame {far - j + other:#010x} differs in 1 bit(s) from what it must be"), v["problems"][:2])
         short = M.base("w0")
         beside = p["reads"][0][0] if p["reads"][0][0] != far else p["reads"][0][0] + 1
         v = judged(SEARCH, 0, r0, kn=M.known(SEARCH, as_stored=dict(short, frames={f: x for f, x in short["frames"].items() if f != beside})))
@@ -615,6 +731,21 @@ class TheSearchTampered(unittest.TestCase):
             self.assertTrue(has(v, said), said)
         c = p["cells"][0]
         far = c["address"]
+        self.assertEqual(plan(SEARCH, 1)["cells"][0]["address"], far, "the two runs write one frame, each its own cell")
+        self.assertTrue(has(v, f"write 0 is at {far:#010x} and turns over {{'word': {c['word']}, 'bit': {c['bit']}}}; the step has no such write there"), v["problems"][:4])
+        r = M.Run(dict(p, reads=p["reads"][:-1]))           # a run with a read fewer
+        v = judged(SEARCH, 0, r)
+        self.assertEqual((r.status, v["verdict"], v["problems"]), (1, "FAIL", ["the list of reads is not the one the step has for this run"]))
+        d, t = M.design(), M.table()                       # a run made at the frame beside the step's, with the cell at the same word and bit
+        beside = next(dict(x, site=0) for x in bramw_states.cells_in(d, t, c["half"], far + 1, bramb_states.words_of(d, st.CONTENT[SEARCH])) if (x["word"], x["bit"]) == (c["word"], c["bit"]))
+        with mock.patch.object(st, "cell_of_search", lambda index, design, census, table: (beside, st.stretch(design, table, beside["half"], beside["address"]))):
+            elsewhere = st.plan_of(SEARCH, 0, d, M.census(), t, frames=M.base("w0")["frames"])
+        self.assertEqual((elsewhere["write"][0]["address"], elsewhere["cells"][0]["word"], elsewhere["cells"][0]["bit"]), (far + 1, c["word"], c["bit"]))
+        r = M.Run(elsewhere)
+        v = judged(SEARCH, 0, r)
+        self.assertEqual((r.status, v["verdict"], v["table"]), (1, "FAIL", []))
+        self.assertTrue(has(v, "0 of the 32 bits of the gap have their write's readings"), v["problems"])
+        self.assertTrue(has(v, f"write 0 is at {far + 1:#010x} and turns over {{'word': {c['word']}, 'bit': {c['bit']}}}; the step has no such write there"), v["problems"][:4])
         todo = [(far, s4_block2.bit_of(c["word"], c["bit"]), names) for names in p["names"]]
         more = s4_block3.write_block([far], p["places"], p["named"], p["sent_other"] + [(far, 70, 1)], todo)
         r = M.Run(p, wblk=more)
@@ -641,8 +772,14 @@ class TheSearchTampered(unittest.TestCase):
             v = judged(SEARCH, 0, r, kn={k: x for k, x in full.items() if k != without})
             self.assertEqual(v["verdict"], "FAIL")
             self.assertTrue(has(v, said), (without, v["problems"][:3]))
+            if without == "check_word":
+                self.assertEqual((v["bit_5"]["as_the_frames_read_say"], v["bit_5"]["by_the_frames_read"]["records"]), (False, 0), "where no frame was held to the map, bit 5 is not said to be as it says")
         v = judged(SEARCH, 0, r, kn=M.known(SEARCH, as_stored=M.base("w19")))
         self.assertTrue(has(v, "the frames the read side stored with the memories holding w0 were not given"))
+        v = judged(SEARCH, 0, r, kn=M.known(SEARCH, as_stored=dict(M.base("w0"), frames={})))
+        self.assertTrue(has(v, "the frames the read side stored with the memories holding w0 were not given: neither the plan nor any frame can be held to them"), v["problems"][:3])
+        v = judged(SEARCH, 0, r, kn=M.known(SEARCH, cor1_in_s4_0="0x00000100"))
+        self.assertTrue(has(v, "RBCRC_EN IS SET in COR1: the device reads itself back in the background, and no run that writes is made"), v["problems"][:4])
         v = judged(SEARCH, 0, r, kn=M.known(SEARCH, table=array("q", M.table()[:-1])))
         self.assertTrue(has(v, "the plan of the step cannot be made from what was given: ValueError"), v["problems"][:2])
         for change, said in (({"registers_under_s2a": dict(full["registers_under_s2a"], CTL0="0x00000401")}, "the CTL0 word the run was given is 00000501; what was read before is 0x00000401"),
@@ -653,11 +790,23 @@ class TheSearchTampered(unittest.TestCase):
     def test_an_edge_of_init_and_bit_5(self):
         v = tampered(0, lambda w, r: w.__setitem__(10, w[10] | 1))
         self.assertTrue(has(v, "already records an edge of INIT"), v["problems"])
+        self.assertEqual((v["init_edges"], has(v, "that was not there before the run")), ([], False), "an edge that stood before the run is not one of the run")
         r, v0 = clean(SEARCH, 0)
-        from s4_judge import FARBLK
         quiet = next(i for i in range(6, 6 + len(plan(SEARCH, 0)["reads"])) if i not in v0["bit_5"]["shown_after_records"])
         v = tampered(0, lambda w, r: w.__setitem__(r.at(quiet, FARBLK + 7), w[r.at(quiet, FARBLK + 7)] | 0x20))
         self.assertEqual((v["bit_5"]["by_the_frames_read"]["not_as_they_say"], v["bit_5"]["as_the_frames_read_say"], v0["bit_5"]["as_the_frames_read_say"]), ([quiet], False, True))
+        clean_word = r.words[r.at(v0["bit_5"]["shown_after_records"][0], 10)]    # what a record has where bit 5 showed and was cleared
+        self.assertEqual(clean_word & 0x20, 0)
+        v = tampered(0, lambda w, r: [w.__setitem__(r.at(quiet, FARBLK + 7), w[r.at(quiet, FARBLK + 7)] | 0x20), w.__setitem__(r.at(quiet, 10), clean_word)])
+        self.assertEqual((v["bit_5"]["by_the_frames_read"]["not_as_they_say"], v["bit_5"]["cleared_after_records"] == v["bit_5"]["shown_after_records"], v["bit_5"]["still_set_after_clearing"],
+                          v["bit_5"]["as_the_frames_read_say"]), ([quiet], True, [], False), "shown, and cleared, where the frames say it is not to show")
+        showed = v0["bit_5"]["shown_after_records"][0]
+        v = tampered(0, lambda w, r: w.__setitem__(r.at(showed, 10), w[r.at(showed, 10)] | 0x20))
+        self.assertEqual((v["bit_5"]["by_the_frames_read"]["not_as_they_say"], v["bit_5"]["cleared_after_records"] == v["bit_5"]["shown_after_records"], v["bit_5"]["still_set_after_clearing"],
+                          v["bit_5"]["as_the_frames_read_say"]), ([], True, [showed], False), "it would not clear")
+        v = tampered(0, lambda w, r: w.__setitem__(r.at(showed, 10), 0xFFFFFFFF))
+        self.assertEqual((v["bit_5"]["by_the_frames_read"]["not_as_they_say"], showed in v["bit_5"]["cleared_after_records"], v["bit_5"]["still_set_after_clearing"],
+                          v["bit_5"]["as_the_frames_read_say"]), ([], False, [], False), "nothing is recorded of its clearing")
         v = judged(SEARCH, 0, M.Run(plan(SEARCH, 0), fault="wbit5@5"))       # after the transfer of a write, which read no frame
         sent = v["writes"][4]["records"][2]
         self.assertEqual((v["verdict"], v["bit_5"]["shown_after_a_record_that_read_no_frame"], v["bit_5"]["as_the_frames_read_say"], v["bit_5"]["by_the_frames_read"]["not_as_they_say"]),
@@ -720,7 +869,30 @@ class TheCommand(unittest.TestCase):
         r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramp_judge.py"), "/nonexistent/result.bin", "bram_16_0"], capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stdout.strip().startswith("the result cannot be read")), (2, True))
         r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramp_judge.py"), "x", "bram_13_0"], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 2, "a set of BRAM.11 is none of this judge's")
+        self.assertEqual((r.returncode, "judges a stored result as that set" in r.stdout, "cannot be read" in r.stdout), (2, True, False), "a set of BRAM.11 is none of this judge's")
+        import contextlib
+        import io
+        import s1a_run
+        import test_s2_3_host as H9
+        once("the sets are built", H9.prepared)
+        r0, _ = clean(SEARCH, 0)                            # a run of the made-up device is not the board's: judged as the board's set, it fails, and the command says so
+        path = Path(scratch_dirs.mkdtemp(prefix="smjudged_")) / "result.bin"
+        path.write_bytes(array("I", r0.words).tobytes())
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramp_judge.py"), str(path), "bram_16_0"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, json.loads(r.stdout)["verdict"]), (1, "INVALID"), r.stderr[-300:])
+
+        class Passes:
+            judge = staticmethod(lambda words, known, planned: {"verdict": "PASS", "words": len(words), "known": known, "planned": planned})
+        out = io.StringIO()
+        with mock.patch.dict(J.SETS, {"bram_16_0": Passes}), mock.patch.object(s1a_run, "known_for", lambda name: {"known for": name}), \
+                mock.patch.object(s1a_run, "set_of", lambda name: {"the set": name}), mock.patch.object(s1a_run, "planned_words", lambda exp: [exp["the set"]]), contextlib.redirect_stdout(out):
+            rc = J.main(["bramp_judge.py", str(path), "bram_16_0"])
+        self.assertEqual((rc, json.loads(out.getvalue())), (0, {"verdict": "PASS", "words": len(r0.words), "known": {"known for": "bram_16_0"}, "planned": ["bram_16_0"]}))
+        path.write_bytes(path.read_bytes()[:-1])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = J.main(["bramp_judge.py", str(path), "bram_16_0"])
+        self.assertEqual((rc, out.getvalue().strip()), (2, "the result is not a whole number of words"))
 
 
 if __name__ == "__main__":

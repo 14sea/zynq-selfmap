@@ -3,7 +3,9 @@ board, over the made-up device of tests/bramp_made_up.py, which has sixteen memo
 board's has fifteen."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import shutil
 import sys
@@ -91,6 +93,20 @@ class TheChain(unittest.TestCase):
         side = {"place": K_ONE, "kept_with": [K_ONE], "bits_of_the_gap": 32, "bits_of_the_gap_that_read_one": [K_ONE], "the_cell_stands_turned_over_at_the_end": False}
         self.assertEqual(t["sides"], {"low": dict(side, said_beforehand=said_low, as_said=True), "high": dict(side, said_beforehand=None, as_said=None)})
         self.assertEqual(a["closing"], {"problems": [], "sides": t["sides"]})
+        runs, kn = a["runs"], known(SEARCH)                  # the runs together, where they are not one search of each side
+        self.assertEqual(C.close(SEARCH, runs[:1], kn), {"problems": ["the runs gave an answer for ['low'], not for each side once"], "sides": {"low": a["closing"]["sides"]["low"]}})
+        for other, said_of_it in (([runs[0], dict(runs[1], search=dict(runs[1]["search"], side="low"))], "run01: the run did not ask every bit of the gap of the high side"),
+                                  ([dict(runs[0], search=dict(runs[0]["search"], writes_that_asked_a_bit=31)), runs[1]], "run00: the run did not ask every bit of the gap of the low side"),
+                                  ([runs[0], dict(runs[1], search=dict(runs[1]["search"], bits_of_the_gap=0, writes_that_asked_a_bit=0))],
+                                   "run01: the run did not ask every bit of the gap of the high side"),
+                                  ([runs[0], dict(runs[1], search=None)], "run01: the run did not ask every bit of the gap of the high side")):
+            self.assertEqual(C.close(SEARCH, other, kn)["problems"], [said_of_it])
+        two = C.close(SEARCH, [runs[0], dict(runs[1], search=dict(runs[1]["search"], kept_with=[3, 9], place=3))], kn)
+        self.assertEqual((two["problems"], two["sides"]["high"]["place"], two["sides"]["high"]["kept_with"], two["sides"]["low"]), ([], 3, [3, 9], a["closing"]["sides"]["low"]),
+                         "the place is what the judge found, the lowest: not the last of the bits a write was kept with")
+        with mock.patch.object(C, "close", lambda step, runs_, known_: {"problems": ["the runs together are no search"], "sides": {}}):
+            halted = C.assess(SEARCH, self.root, built(SEARCH), kn)
+        self.assertEqual((halted["state"], halted["why"], [r["decision"] for r in halted["runs"]]), ("halted", ["the runs together are no search"], ["go on", "complete"]))
         self.assertEqual(t["runs"], [{"dir": f"run{k:02d}", "set": f"bram_16_{k}", "written": json.loads(json.dumps(clean(SEARCH, k)[1]["run"]["written"])),
                                       "result_sha256": hashlib.sha256((self.root / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest()} for k in range(2)])
         self.assertEqual(t["entries"], [dict(row, run=f"run{k:02d}", side=st.SIDES[k]) for k in range(2) for row in json.loads(json.dumps(clean(SEARCH, k)[1]["table"]))])
@@ -269,6 +285,26 @@ class TheChain(unittest.TestCase):
                              (dict(verdict="FAIL", problems=["x"]), "run00: the run script's verdict is FAIL: ['x']"),
                              (dict(restart={"step": 3}), "run00: a reply showed an exception or a restart: {'step': 3}")):
             self.assertEqual(with_("run.json", json.dumps(dict(rec, **change)).encode()), [said], change)
+        self.assertEqual(with_("run.json", json.dumps(dict(rec, stage="bram_16_1")).encode()), ["run00: the run record is of stage bram_16_1, not bram_16_0"])
+        self.assertIn("run00: the run record has no list of steps", with_("run.json", json.dumps(dict(rec, steps="none")).encode()))
+        start = next(n for n, s_ in enumerate(rec["steps"]) if s_.get("cmd") == f"go {C.s1a_run.IMG_ADDR:08x}")
+        self.assertIn("run00: the run record does not show one load of the declared design and, after it, one start of the prober",
+                      with_("run.json", json.dumps(dict(rec, steps=rec["steps"][:start] + rec["steps"][start + 1:])).encode()))
+        said = json.loads(kept["verdict.json"])             # what the chain itself asks of a passing run, with a judge that would let it by
+        self.assertEqual((said["verdict"], said["run"]["step"], said["run"]["run"], len(said["table"])), ("PASS", "BRAM.16", 0, 33))
+
+        def judged_as(v: dict) -> list[str]:
+            (d / "verdict.json").write_text(json.dumps(v))
+            with mock.patch.object(C.bramp_judge, "judge_run", lambda *a_, **kw: json.loads(json.dumps(v))):
+                a = C.assess(SEARCH, self.root, b, kn)
+            (d / "verdict.json").write_bytes(kept["verdict.json"])
+            self.assertEqual((a["state"], a["runs"][0]["decision"]), ("halted", "halt"))
+            return a["why"]
+        self.assertEqual(judged_as(dict(said, run=dict(said["run"], run=1))), ["run00: the result is of run 1 of BRAM.16: not the run the chain plans here"])
+        self.assertEqual(judged_as(dict(said, run=dict(said["run"], step="BRAM.17"))), ["run00: the result is of run 0 of BRAM.17: not the run the chain plans here"])
+        self.assertEqual(judged_as(dict(said, table=[dict(row, the_design_agrees=n != 4 and row["the_design_agrees"]) for n, row in enumerate(said["table"])])),
+                         ["run00: 32 of the 33 lines of the run's table hold"])
+        self.assertEqual(judged_as(dict(said, table=[])), ["run00: 0 of the 0 lines of the run's table hold"])
         short = kept["result.bin"][:4 * 40]                 # a result that is none, and a judge that cannot read one through: the chain halts at it in words
         (d / "result.bin").write_bytes(short); (d / "run.json").write_text(json.dumps(dict(rec, board_crc32=C.crc(short))))
         a = C.assess(SEARCH, self.root, b, kn)
@@ -300,11 +336,81 @@ class TheChain(unittest.TestCase):
             raise RuntimeError("before run00: no fresh prompt; nothing was run")
         a = self.drive(SEARCH, runner=cannot)
         self.assertEqual((a["state"], a["blocked"], a["held"], (self.root / "run00").exists()), ("go on", True, "before run00: no fresh prompt; nothing was run", False))
-        a = self.drive(SEARCH, runner=lambda k, out: None)
-        self.assertEqual((a["state"], a["why"]), ("halted", ["run00: there is no run record"]), "a run that left nothing behind is a halt")
+        begun: list[int] = []
+
+        def leaves_nothing(k, out):
+            self.assertEqual(begun, [], "a run that left nothing is not made again")      # said here, or a chain that makes it again goes on for ever
+            begun.append(k)
+        a = self.drive(SEARCH, runner=leaves_nothing)
+        self.assertEqual((a["state"], a["why"], begun), ("halted", ["run00: there is no run record"], [0]), "a run that left nothing behind is a halt")
         self.root = self.root.parent / "max"
         a = self.drive(SEARCH, max_new=0)
         self.assertEqual((a["state"], a["next_run"], self.calls), ("go on", 0, []))
+
+    # ------------------------------------------------------------------------------------------ the command
+    def command(self, *args: str, **patched) -> tuple[int, list[str]]:
+        def no_board(step, root):
+            raise AssertionError("a board was asked for")
+        out = io.StringIO()
+        patched.setdefault("board_runner", no_board)
+        patched.setdefault("prediction_stands", lambda committed: "")
+        with contextlib.ExitStack() as stack:
+            for name, value in patched.items():
+                stack.enter_context(mock.patch.object(C, name, value) if name != "DIRS" else mock.patch.dict(C.DIRS, value))
+            stack.enter_context(mock.patch.object(sys, "argv", ["bramp_chain.py", *args]))
+            stack.enter_context(contextlib.redirect_stdout(out))
+            rc = C.main()
+        return rc, out.getvalue().strip().splitlines()
+
+    def test_looking_asks_git_nothing_and_touches_nothing(self):
+        def no_git(path):
+            raise AssertionError("git was asked")
+        empty = self.root.parent / "nothing"
+        rc, said = self.command("16", "--dir", str(empty), committed=no_git)
+        self.assertEqual((rc, said[-1], empty.exists()), (0, "0 run(s) stored of 2; the chain: go on", False))
+        rc, said = self.command("16", DIRS={16: empty}, committed=no_git)
+        self.assertEqual((rc, said[-1]), (0, "0 run(s) stored of 2; the chain: go on"), "without --dir, the step's own directory")
+        self.stored(SEARCH, 1)                            # a run of the made-up device is not a run of the board
+        rc, said = self.command("16", "--dir", str(self.root), committed=no_git)
+        self.assertEqual((rc, said[-1], said[-2]), (1, "0 run(s) stored of 2; the chain: halted", f"HALTED — {C.AFTER_A_HALT}"), "its sets are not the build's")
+        self.assertFalse((self.root / "chain.json").exists(), "looking writes nothing")
+
+    def test_going_on_asks_git_and_the_steps_before(self):
+        empty = {step: self.root / str(step) for step in st.STEPS}
+        asked_of = []
+
+        def held(step, built_, known_):
+            asked_of.append((step, built_ == C.built_sets(step), sorted(known_) == sorted(s1a_run.known_for("bram_16_0"))))
+            return "the read side is not in git as it stands (evidence/bram_7_17A6/table.json): it has a file that is not in the commit"
+        rc, said = self.command("16", "--go", before=held, DIRS=empty)
+        self.assertEqual((rc, said, asked_of), (1, ["HELD: no run of BRAM.16: the read side is not in git as it stands (evidence/bram_7_17A6/table.json): it has a file that is not in "
+                                                    "the commit"], [(16, True, True)]))
+        rc, said = self.command("16", DIRS=empty, before=mock.Mock(side_effect=AssertionError("looking asks nothing of what must stand before a run")))
+        self.assertEqual((rc, said[-1]), (0, "0 run(s) stored of 2; the chain: go on"))
+        self.assertFalse(self.root.exists(), "nothing is made where no run is")
+
+        def cannot(step, root):
+            def run(k, out):
+                raise RuntimeError(f"before {out.name}: no fresh prompt; nothing was run")
+            return run
+        asked: list[tuple] = []
+        rc, said = self.command("16", "--go", "--max-new", "1", committed=FREE, before=lambda *a_: "", DIRS=empty, board_runner=cannot, refusal=lambda step, k, out: asked.append((step, k, out.name)) or "")
+        self.assertEqual((rc, said[-2:], asked), (1, ["HELD: before run00: no fresh prompt; nothing was run", "0 run(s) stored of 2; the chain: go on"], [(16, 0, "run00")]))
+        self.assertEqual(sorted(p.name for p in empty[16].iterdir()), ["chain.json", "expected_bram_16_0.json", "expected_bram_16_1.json", C.KEPT_IMAGE])
+
+        def never(step, root):
+            def run(k, out):
+                raise AssertionError("a run was begun")
+            return run
+        rc, said = self.command("16", "--go", committed=FREE, before=lambda *a_: "", DIRS=empty, board_runner=never, refusal=lambda step, k, out: "the run script refuses the run (REFUSED: no)")
+        self.assertEqual((rc, said[-2]), (1, "HELD: nothing was sent: the run script refuses the run (REFUSED: no)"))
+
+    def test_sets_that_cannot_be_had_are_a_refusal_and_no_traceback(self):
+        for error in (FileNotFoundError("no expected_bram_16_0.json"), ValueError("the table is not the file its description names")):
+            rc, said = self.command("16", built_sets=mock.Mock(side_effect=error))
+            self.assertEqual((rc, said), (2, [f"REFUSED: the sets of the step cannot be had: {error}"]))
+        with mock.patch.object(s1a_run, "with_cor1", mock.Mock(side_effect=ValueError("S4.0's verdict names no word for COR1"))):
+            self.assertEqual(self.command("16"), (2, ["REFUSED: the sets of the step cannot be had: S4.0's verdict names no word for COR1"]))
 
     # ------------------------------------------------------------------------------------------ the two steps after it
     def test_the_two_steps_after_it_and_what_they_leave(self):
@@ -402,6 +508,42 @@ class TheCommand(unittest.TestCase):
                 C.built_sets(14)
         self.assertEqual(len(C.built_sets(16)), 2)
         self.assertEqual(C.arguments(14, 3, Path("/x/run03")), ["--stage", "bram_14p_03", "--out", "/x/run03"])
+
+    def test_the_run_script_s_own_refusal(self):
+        """Asked of the run script itself, by its dry run, which sends nothing."""
+        import test_s2_3_host as H9
+        once("the sets are built", H9.prepared)
+        root = Path(scratch_dirs.mkdtemp(prefix="smrefusal_"))
+        self.assertEqual(C.refusal(16, 0, root / "run00"), "")
+        self.assertFalse((root / "run00").exists(), "and it leaves nothing")
+        (root / "run00").mkdir()
+        self.assertEqual(C.refusal(16, 0, root / "run00"), "the run script refuses the run (REFUSED: --out must name a directory that does not exist yet)")
+        self.assertEqual(C.built_sets(16)[1], json.loads(s1a_run.STAGES["bram_16_1"]["expected"].read_text()))
+
+    def test_every_step_before_is_taken_again(self):
+        self.assertEqual(C.ORDER, (16, 17, 14))
+        dirs = {s: Path(f"/nowhere/{s}") for s in C.ORDER}
+        asked, why = [], {}
+
+        def stands(s, root, a, known_, committed):
+            asked.append((s, root, a, known_, committed))
+            return why.get(s, "")
+        with mock.patch.object(C, "assess", lambda s, root, built_, known_: {"state": "complete", "of": (s, root, built_, known_)}), \
+                mock.patch.object(C, "built_sets", lambda s: [f"the sets of {s}"]), mock.patch.object(C.s1a_run, "known_for", lambda name: {"known for": name}), \
+                mock.patch.object(C, "stands", stands):
+            self.assertEqual((C.up_to(14, dirs, FREE), [x[0] for x in asked]), ("", [16, 17]))
+            self.assertEqual(asked[0], (16, dirs[16], {"state": "complete", "of": (16, dirs[16], ["the sets of 16"], {"known for": "bram_16_0"})}, {"known for": "bram_16_0"}, FREE))
+            self.assertEqual(asked[1][3], {"known for": "bram_17_0"})
+            del asked[:]
+            why[16] = "BRAM.16 does not stand"
+            self.assertEqual((C.up_to(14, dirs, FREE), [x[0] for x in asked]), ("BRAM.16 does not stand", [16]), "the first that does not stand is the answer")
+            del asked[:]
+            why.clear(); why[17] = "BRAM.17 does not stand"
+            self.assertEqual((C.up_to(14, dirs, FREE), [x[0] for x in asked]), ("BRAM.17 does not stand", [16, 17]))
+            del asked[:]
+            self.assertEqual((C.up_to(17, dirs, FREE), [x[0] for x in asked]), ("", [16]))
+            del asked[:]
+            self.assertEqual((C.up_to(16, dirs, FREE), asked), ("", []))
 
     def test_no_run_is_sent_where_the_step_before_does_not_stand(self):
         """`--go` over a search that is not stored: held, and nothing is opened (the test has no board)."""

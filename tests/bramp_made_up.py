@@ -96,6 +96,8 @@ def gates(model: str = "as found", fixed: bool = True) -> str:
                         which reads zero and must be sent as one
         "two"           the cells of the memory on the high side lie behind both: no bit alone lets one keep its write
         "none"          no bit is needed: every write is kept
+        "all but one"   one bit of the gap, which reads zero, must be sent as zero: a write is kept unless that bit is the
+                        one sent other than it reads
 
     `fixed`: every other bit of the gap of the pairs 0 to 5 — the search's pair is one of them — reads zero whatever it
     was sent (it is a gate with no cell behind it); without it such a bit keeps what it was sent, as any bit of a frame
@@ -111,6 +113,8 @@ def gates(model: str = "as found", fixed: bool = True) -> str:
             lines += [(gap, ONE_BIT, 1, 0, lo, hi), (gap, ONE_BIT + 3, 0, 1, mid, hi)]
         elif model == "none":
             lines.append((gap, ONE_BIT, 1, 0, 32 * gap + ONE_BIT, 32 * gap + ONE_BIT))
+        elif model == "all but one":
+            lines += [(gap, ONE_BIT, 1, 0, 32 * gap + ONE_BIT, 32 * gap + ONE_BIT), (gap, ONE_BIT + 3, 0, 0, lo, hi)]
         else:
             raise ValueError(model)
         if fixed and low == LOW_WORD:

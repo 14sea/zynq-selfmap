@@ -4780,3 +4780,168 @@ points of 60.9 as recommended, and the work is done a step at a time ("可以，
 
 **This is a word to build on the host. It is not a word for the board, and not a word for a push.** The order is
 that of 60.8.
+
+## 63. BRAM.18 as built on the host, and its mutants counted (2026-12-27; nothing is taken yet, and nothing ran on a board)
+
+`5ff4b31`. On the development machine, `SELFMAP_NO_BOARD=1`. The order is that of 60.8: this is its second step
+and the first half of its third. `evidence/bram_18_17A6` is not there; the chains of BRAM.17 and BRAM.14 are held
+by that.
+
+### 63.1 The programs
+
+- **`host/bramr_states.py`** (278 lines) — the lists: the plan of the experiment's `x16r.py`, function for
+  function. What is other is names: the step (18), the sets (`bram_18_0`, `bram_18_1`), the words of a run's kind.
+  Its command prints of each side what the experiment's sets had: 65 writes, 2,151 entries (2,081 accesses), 43
+  reads a state, 3 states, may write `0x80001010`, 466 records, a result of 227,922 words. Looked at by hand
+  against the branch's worktree, before anything is taken: the two sets the build writes differ from the sets the
+  experiment's runs were given in the keys `experiment` and `stage` and in nothing else. **That is not yet a
+  test**; the test comes with the taking (60.3), when the files kept beside each run are in the tree.
+- **`host/bramr_judge.py`** (437 lines) — the judge: the experiment's, moved by replacements that were counted.
+  What is other: the answer stands under `search` where it stood under `experiment`; `run` names the step and the
+  run (`"step": "BRAM.18"`, `"run"` 0 or 1) and has no `"experiment": true`; `bit_5.as_the_frames_read_say` is
+  added, which the chain holds a passing run to, in the words `host/bramp_judge.py` has for the search; the
+  messages say "the search made again". Looked at by hand on the two stored results: PASS with no problem, place 1
+  for each side, as said beforehand — and its verdict differs from the one the experiment's judge wrote in
+  **seven paths, all of them names**: `/bit_5/as_the_frames_read_say` (added), `/experiment` and `/search` (the
+  one for the other), `/run/experiment` (gone), `/run/kind`, `/run/run` (added), `/run/step`. 60.4 has "says of
+  each stored run what the experiment's judge said"; what the test of the taking will hold is that, but for
+  those seven paths, each named in the test with its reason.
+- **`host/bramr_chain.py`** (455 lines) — the taking, what is held of a taken run, what halts the step, the
+  product, whether the step stands, and the command. It has no runner and no word to go; a test holds that.
+  The two runs are named by the commit of `exp/bram-gap` that stored each as it came (`e9359a6`, `2e03126`) and
+  by the sha256 of each result; `--take` writes them with `taken.json`, and refuses a directory that holds
+  anything.
+- **Lines that were there, changed** (60.6): `host/bramp_states.py` — where the product is read
+  (`evidence/bram_18_17A6/places.json`), its schema (`bram_18_places`; a product of the schema `bram_16_places`,
+  which the chain of BRAM.16 would have left, is refused), three messages; `host/bramp_chain.py` — `up_to` asks
+  BRAM.18 through `bramr_chain.stands_now` where it asked the chain of BRAM.16, a directory for it, three
+  strings; `host/bramp_judge.py` — one string; and the docstrings of those three and of
+  `host/bramp_predict.py`, which say which search the two steps go by.
+- **`host/s1a_run.py`, lines added and none changed**: the two sets of the step, with the mark `"taken"`; and
+  the run script refuses to make a run of a stage with that mark, before it reads a set, a design or an image.
+  **Section 60 did not have this.** It is added so that no run of this step is made by hand and stored beside
+  the two that were taken.
+
+### 63.2 The tests
+
+`tests/test_bramr_host.py` 29, `tests/test_bramr_chain.py` 27. With them: `tests/bramr_made_up.py` — runs of the
+made-up device of BRAM.15's tests (a gap of 32 bits, the sixth reading one; a log of 2,081 accesses, as the
+board's), on the twin and on the pretend board in the way the experiment's were made: the step's judge put in the
+place of the search's in the run script's table; and `tests/bramr_second_reader.py`.
+
+- **The rehearsal's twenty-three lines** are tests now: the eleven runs on the twin (seven that pass, each with
+  its answer; four that stop), the two of what the twin cannot do — a bit that shows in the frame after, a bit
+  that does not go back —, the seven results the judge must fail (J1 to J7), the three of the run script's own
+  path (B1 to B3).
+- **The second reader** takes a result's raw words and nothing else of the judge: its own numbers for where a
+  record and a frame lie; from each write's stream against the reading before it, which bit of the gap was sent
+  other and whether the cell was turned over; from the reading after, whether the cell kept it and what the gap
+  read; the counting rule of 57.3; the place. Every result of the tests that passes, and every one changed
+  afterwards, is read by both, and they are held to say the same in eight things and in each write's line.
+  **What the comparing found**: of the run that stops at the reading after its last write (status `0xb42`), the
+  reader as first written gave a place — it had every bit asked and counted, by its own reading of the words —
+  and the judge gives none, because the run did not end whole. The reader was given that rule (status 1). The
+  judge was right, and nothing of it was changed; the disagreement was of a run that fails.
+- **Three more results changed afterwards** (`test_which_writes_count`), written when the mutants were: the first
+  bit of the gap does not go back, so the write that asks the bit that reads one is kept and does not count; the
+  last bit asked does not go back, so every write that asked counts and the last write does not; a bit shows in
+  the frame after and does not go back there, so the gap of the frame written is as stored before every write
+  and that of the frame after is not. Without them three mutants of the counting rule passed every test.
+- **The chain's tests** take the two runs from a table in the place of `git show` (one test asks a repository it
+  makes), with the made-up device's results named in the place of the two the step takes; the two real names are
+  held by a test of the constants, and by the taking itself.
+- **One test could have written into a stored directory** had the refusal it tests been broken: it named
+  `evidence/bram_7_17A6` to `take`. It now gives `take` a source that fails the test if it is asked for a file.
+- **The tests of the write side, adapted**: four tests of `tests/test_bramp_host.py`, seven of
+  `tests/test_bramp_chain.py`, two of `tests/test_bramp_predict.py`, one of `tests/test_board_evidence.py` —
+  the schema's name, the words of messages, and the gate: `up_to` is now tested to ask BRAM.18 and then BRAM.17,
+  and the search of BRAM.16 nothing. `tests/test_prober_image.py` writes the two sets.
+
+**Of the judge's 31 conditions that fail a run** (the calls of `bad` in `rest`; counted by the lines that ran
+while the two test files did), the tests of this step make **11** fail and **20** not:
+
+| made to fail by a test | by none |
+|---|---|
+| the list of accesses is not the step's | the stored frames were not given |
+| the write block is not the step's | the design's record, the census or the table was not given |
+| the number of writes is not the step's | the plan cannot be made |
+| a write the step has not | the list of reads is not the step's |
+| reading A other than stored, or than the write before left it | the word of what may be written |
+| the cell's bit before a write | the count of whole writes |
+| a reading of the design before any write | a write's readings are not there (two places) |
+| state 0: a bit other than stored | the counter stood; the counter jumped |
+| the cell in a later state's frames | the registers were not given; a word given; a register read |
+| not every bit has its readings | RBCRC_EN |
+| the run did not complete | a frame the read side did not store; the frames are not the list's; states read |
+| | INT_STS before the run; an edge of INIT; anomalous reads |
+
+That is what 60.10 gave up, and said it gave up. Beside it stand the experiment's verdicts (at the taking), the
+second reader, and BRAM.17.
+
+**Run**: the two new files and the three of the write side; the tool's own tests; the files that go over every
+stage of the run script; `tests/test_board_evidence.py`, `tests/test_status_seen.py` and
+`tests/test_evidence_audit.py` before the list was written — 617 tests in one process at the last, `OK`. The
+suite in one process is for the end of the step (60.8).
+
+### 63.3 The mutants, counted
+
+The list has 6,795 entries (it had 6,655).
+
+**New: 140**, each judged once.
+
+| file | entries | of what |
+|---|---|---|
+| `host/bramr_chain.py` | 110 | every line of it that decides something: what is taken and from where, the hashes, what is held of a record and of a result, what halts a passing run, the runs together, the place of a side, the product, whether it stands, what the command does |
+| `host/bramr_judge.py` | 14 | the lines that decide the product and no others: kept or not, which writes count, the place, whether the answer is what was said |
+| `host/bramr_states.py` | 7 | the order of the bits, the last write, what a write names in the frame after, what was said beforehand |
+| `host/bramp_chain.py`, `host/bramp_states.py` | 6 | the lines changed: the gate of `up_to`, the directory, the schema |
+| `host/s1a_run.py` | 3 | the mark and the refusal |
+
+Two older entries of `host/bramp_states.py` are written again, their lines having changed.
+
+**One that was not written**, because no run the judge passes tells it from the program: "a write counts though
+one before it did not". 57.3 has a write count only if it and every one before it went out with the gap as
+stored. In a run that passes, a bit of the gap changes only at a write that names it — the judge holds every
+reading after a write to what was sent but in the places the write names, and every reading before a write to
+the one after the write before — and a bit's own writes follow one another. So once the gap is other than stored
+before a write that turns the cell over, it is so before every later one.
+
+**A look before the judging**: 31 of the 140, those whose fate I could not say from the tests, were each put
+into its program in a process of their own — the text loaded with the mutant in, no file changed — and the
+nearest tests run. All 31 made a test fail; three of them only the test of the three results above. This is no
+judging and is not counted as one: the tool judges all 140.
+
+**Judged again.** 60.7 recommended all 100 entries of `host/bramp_chain.py`, the entries of the functions with a
+changed line in the two other programs (15, counted now), and one from each set of nearest tests: about 120.
+Its reason for taking all 100 was that the record of 55.1 names at most two of the tests that killed a mutant,
+"so those that rest on altered tests alone cannot be picked out". **They can.** The record gives for each
+mutant how many tests failed and the names of up to two; where no more failed than are named, the names are all
+of them.
+
+- 44 entries were killed by tests that this step altered and by no other.
+- 2 more had three failing tests of which the two named are altered ones; the third is not known.
+- 2 are of the function of `host/bramp_judge.py` that has the changed line.
+
+**48 entries**: 27 of `host/bramp_chain.py`, 14 of `host/bramp_states.py`, 4 of `host/bramp_predict.py`, 2 of
+`host/bramp_judge.py`, 1 of `host/s1a_run.py`; every set of nearest tests of the write side has one among them.
+What judging them again can find, and reasoning cannot: a mutant that an altered test no longer kills, because
+the line of the test that killed it is the line I changed. The other 73 of `host/bramp_chain.py` were each
+killed by at least one test that was not altered; those tests pass on the changed programs, and none of them
+calls what was changed (`up_to`, the product's path, its schema). I know of nothing a judging-again of them
+could find.
+
+**The cost.** The nearest test files alone, on this tree with nothing else running: `test_bramr_chain.py` 25 s,
+`test_bramr_host.py` 20 s, `test_bramp_chain.py` 23 s, `test_bramp_host.py` 29 s, `test_bramp_predict.py` 2 s —
+as those of 55.1 were, which took 0.51 minutes an entry with eight copies (361 entries in three hours and four
+minutes). By that: 188 entries (140 and 48), about an hour and forty minutes; about 260 (140 and the 120 of
+60.7), about two hours and a quarter. The first mutant that its nearest tests let live costs the whole suite
+twice, once without it and once with it, and each one after it once.
+
+**They are judged before the runs are taken** (60.8), and must be: several of the 48 are killed only by tests
+of the state in which no search is stored.
+
+### 63.4 For the owner
+
+1. **Judged again**: the 48 (recommended), or the about 120 of 60.7.
+2. **Where the mutants run**: this machine, eight copies (recommended; the working tree is not touched while
+   they run, and the machine must stay where it is and awake), or elsewhere.

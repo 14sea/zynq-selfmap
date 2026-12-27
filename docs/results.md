@@ -276,6 +276,42 @@ One run on 2026-12-26 (section 47 of the plan). The run and what was built for i
 - The run read 384 frames in each of three states. The second state differs from the first in one bit, the first cell. The third state is equal to the first.
 - Not shown: the other nine of the ten bits; whether one bit is for both memories that are next to it; whether another of the 32 bits has an effect; whether the frame after the written frame is written.
 
+### The write side made again: BRAM.15, and the first run of BRAM.16
+
+The owner agreed the proposal of section 48 on 2026-12-26 (section 49). BRAM.15 is its host side and one change of the image of the prober (sections 51 and 53). Its mutants were judged on 2026-12-27: all are killed (sections 54 and 55). BRAM.15 did not run on the board.
+
+BRAM.16 is a search. For one cell, it makes 33 writes. Each write changes the cell and sends one of the 32 bits that are between the cells of two memories other than it reads. Its first run was on 2026-12-27 (section 56.1 of the plan; `evidence/bram_16_17A6`).
+
+- The first write was to frame `0x00800274`. It changed one cell (word 0, bit 3) and sent the first of the 32 bits (word 4, bit 16) as 1. That bit reads 0 in all stored frames.
+- The transfer ended without an error. The frame read after the write had the cell as before the write, and bit 16 of word 4 as 1.
+- **Bit 16 of word 4 of the next frame (`0x00800275`) also read 1. The stream had 0 there.** No other bit of the two frames was different from the stream.
+- The write block did not name that bit of the next frame. Thus the prober stopped, as its rules say, with status `0xb42` after one write of 33. The chain of BRAM.16 is halted. It has no product.
+- Where the question came from: the search is a step of the plan. Where the evidence comes from: this device only.
+
+### Two experiments that are not steps of the plan: the other memory, and bit 16
+
+Two runs on 2026-12-27 (section 56 of the plan). The owner allowed each run, with checks only that the board could not be damaged, as for the experiment of 2026-12-26. The runs and what was built for them are on the branch `exp/bram-gap`, not in this tree. They did not have the tests and the mutants that a step has. They used the image of BRAM.15 without a change, and no program of the project was changed.
+
+The first run (BRAM.16h) made four writes to one cell of the memory on the other side of the 32 bits (frame `0x00800274`, word 6, bit 31).
+
+- Where the question came from: the experiment of 2026-12-26, which started from a paper about a different device family (section 47.2). Where the evidence comes from: this device only.
+- Two writes sent the 32 bits as they were read. The cell did not keep the change.
+- Two writes sent bit 17 of word 4 as 0. The cell kept the change, from 0 to 1 and back to 0. The design read the changed value through its ports. Bit 17 read 1 again.
+- The next frame did not change. The 128 frames of the column were the same before and after the run.
+- Thus a write to a cell of the memory on each side is kept only if bit 17 of word 4 is sent as 0. For this side, that was the prediction before the run.
+- Not shown: the other nine such positions of a frame for this side; other columns for this side.
+
+The second run (BRAM.16s) made two writes to frame `0x00800274`. No cell was changed. Each write sent bit 16 of word 4 other than it was read. The write block named the same bit of the next frame. The run read 512 frames in each of three states: four of the six columns of block type 1 that contain cells.
+
+- Where the question came from: the first run of BRAM.16 on this device. Where the evidence comes from: this device only.
+- After the first write, bit 16 of word 4 read 1 in the written frame and in the next frame. The stream had 0 in the next frame.
+- **In the second state, bit 16 of word 4 read 1 in all 128 frames of the written column. No other bit of the 512 frames was different from the stored frames.**
+- After the second write, the bit read 0 in the written frame and in the next frame. The stream had 1 in the next frame. In the third state, all 512 frames were the same as the stored frames.
+- The design read all words of all memories correctly through the two ports in the three states.
+- These four results were the predictions before the run.
+- Thus this bit is one bit for all frames of its column. It keeps the value that a write sends. Bit 17, which is next to it, does not: it reads 1 for all values that were sent.
+- Not shown: the function of the bit; whether a cell keeps a write while the bit is 1; the two columns that the run did not read; the other 30 bits that read 0; whether the second frame of a stream is written.
+
 ### Not done
 
-- Writes to block RAM as a step of the plan, with its tests and mutants. Section 48 of the plan is a proposal for this. The owner has not decided it.
+- BRAM.16 as a completed step, BRAM.17 and BRAM.14. The search stops at its first write as it is built, and it sends 30 more bits about which nothing is known. The owner has not decided what replaces it (section 56.9 of the plan).

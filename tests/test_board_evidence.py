@@ -2993,6 +2993,60 @@ class StoredBoardResults(unittest.TestCase):
             self.assertEqual([(v["records"][i]["kind"], v["records"][i].get("op"), v["records"][i]["code"]) for i in w["records"]],
                              [("target", "reading A", "0x0"), ("target", "reading B", "0x0"), ("write", None, "0x0"), ("target", "reading C", "0x42")], d)
 
+    def test_the_first_run_of_the_search_on_which_its_chain_halted(self) -> None:
+        """BRAM.16 (2026-12-27; docs/bram_plan.md, section 56): the chain of the search taken again from the raw words of
+        its one run. Its first write turned a cell of the memory on the low side over and sent the first of the
+        thirty-two bits between two memories as one. The transfer ended in no error. The reading after it has the cell
+        as it was and the bit as it was sent — and the same bit of the frame after as one, where the stream had it as
+        zero. No entry names that place, so the prober stopped there, one write of 33 made, and the run's one line
+        does not hold. The search has no product, and the chains of BRAM.17 and BRAM.14 are held. The same is read
+        from the words of the result with no judge between. Git is asked nothing here."""
+        import bramp_chain as C
+        import bramp_states as st
+        import s1a_run
+        free = lambda _: ""    # noqa: E731
+        d = C.DIRS[st.SEARCH]
+        known, built = s1a_run.known_for(st.set_name(st.SEARCH, 0)), C.built_sets(st.SEARCH)
+        a = C.assess(st.SEARCH, d, built, known)
+        (r,) = a["runs"]
+        said = "the run did not complete: status 0xb42 (reading C was not what was sent)"
+        self.assertEqual((a["state"], a["runs_planned"], r["decision"], a["why"]),
+                         ("halted", 2, "halt", ["run00: the run script's verdict is FAIL: []", f"run00: the judge says FAIL: {[said]}"]))
+        self.assertEqual(json.loads((d / "chain.json").read_text()), json.loads(json.dumps(C.brief(a))))
+        self.assertFalse((d / C.PRODUCT[st.SEARCH]).exists())
+        held = "BRAM.16 is halted, not complete, when its stored runs are taken again: run00: the run script's verdict is FAIL: []"
+        self.assertEqual((C.ORDER, [C.up_to(step, C.DIRS, free) for step in C.ORDER]), ((16, 17, 14), ["", held, held]))
+        self.assertEqual((r["judge"], r["writes"], r["lines"], r["lines_that_hold"], r["registers"]["STAT"], r["status_bits_other_than_bit_5"], r["bit_5"]["as_said"]),
+                         ("FAIL", 1, 1, 0, "0x46107ffc", [], True))
+        found = r["search"]
+        self.assertEqual((found["side"], found["writes_that_asked_a_bit"], found["kept_with"], found["place"], found["bits_of_the_gap_that_read_one"],
+                          found["bits_of_the_gap_that_read_other_after_a_write"], found["said_beforehand"]["kept_with"], found["as_said"]), ("low", 1, [], None, [1], [0], [1], False))
+        (row,) = r["_table"]
+        self.assertEqual((row["bit_of_the_gap"], row["word"], row["bit"], row["the_cell"], row["kept"], row["the_bit"], row["the_frame_after_as_before"], row["whole"]),
+                         (0, 4, 16, {"read_before": 0, "sent": 1, "read_after": 0}, False, {"read_before": 0, "sent": 1, "read_after": 1, "reads_as_sent": True}, False, False))
+        v, rec = json.loads((d / "run00" / "verdict.json").read_text()), json.loads((d / "run00" / "run.json").read_text())
+        self.assertEqual((v["verdict"], v["problems"], rec["return_code"], rec["problems"], rec["board_crc32"] == rec["host_crc32"]), ("FAIL", [said], "0xb42", [], True))
+        self.assertEqual((v["run"]["writes"], v["run"]["side"], v["run"]["went_through"], v["run"]["cell"]["name"], v["run"]["cell"]["address"], len(v["writes"])),
+                         (33, "low", False, "RAMB18_X2Y20", "0x00800274/0/3", 1))
+        (w,) = v["writes"]
+        cell, bit, after = ({"frame": "the one written", "word": 0, "bit": 3}, {"frame": "the one written", "word": 4, "bit": 16}, {"frame": "the one after it", "word": 4, "bit": 16})
+        self.assertEqual((w["address"], w["flip"], w["b_is_a"], w["stream_is_the_plan_s"], w["sent_other_than_read"], w["names"], w["c_is_what_was_sent"], w["c_differs"], w["c_differs_in_bits_not_named"]),
+                         ("0x00800274", {"word": 0, "bit": 3}, True, True, [bit], [cell, bit], False, [dict(cell, named=True), dict(after, named=False)], 1))
+        self.assertEqual([(v["records"][i]["kind"], v["records"][i].get("op"), v["records"][i]["code"]) for i in w["records"]],
+                         [("target", "reading A", "0x0"), ("target", "reading B", "0x0"), ("write", None, "0x0"), ("target", "reading C", "0x42")])
+        # the same from the words of the result, with no judge between: a record is 480 words after a header whose length is its eighth word; a reading's
+        # two frames come after 76 words and a pad frame, a stream's two frames after 76 words and 23 of its own; a frame is 101 words
+        raw = (d / "run00" / "result.bin").read_bytes()
+        words = struct.unpack("<%dI" % (len(raw) // 4), raw)
+        record = lambda i: words[words[7] + 480 * i: words[7] + 480 * (i + 1)]    # noqa: E731
+        self.assertEqual((words[2], words[3], words[4], words[5], len(words)), (0xb42, 53, 1, 27682, 27682))
+        a_, b_, sent, c_ = (record(i)[at: at + 202] for i, at in zip(w["records"], (76 + 101, 76 + 101, 76 + 23, 76 + 101)))
+        other = lambda x, y: [(i, f"{p ^ q:#x}") for i, (p, q) in enumerate(zip(x, y)) if p != q]    # noqa: E731
+        self.assertEqual((other(a_, b_), other(sent, b_), other(c_, sent), other(c_, b_)),
+                         ([], [(0, "0x8"), (4, "0x10000")], [(0, "0x8"), (101 + 4, "0x10000")], [(4, "0x10000"), (101 + 4, "0x10000")]))
+        self.assertEqual([f"{x[k]:08x}" for x in (b_, sent, c_) for k in (0, 4, 101 + 4)],
+                         ["852d63c7", "000271f8", "0002f29a", "852d63cf", "000371f8", "0002f29a", "852d63c7", "000371f8", "0003f29a"])
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

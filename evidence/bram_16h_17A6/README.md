@@ -183,4 +183,61 @@ run left; `fatsize mmc 0:1 bram_b.bit` gives `1fcc16`, the design's 2,083,862 by
 
 ## What the run said
 
-*(not yet run)*
+Written after the run. Board `17A6`, 2026-12-27, on the owner's word for this run ("可以上板跑第 1 輪"): the
+script's checks and the reset from 17:56:39 UTC, the run from 17:56:53, all of it ended by 17:59:25 UTC. One run,
+and it went through: status 1, 118 records, no
+anomaly; the run script ended with code 0 and its judge — the search's, held to the experiment's plan — says PASS
+with no problem. The result is 57,142 words (`run00/result.bin`, sha256 `e834ad0c…`), the board's checksum of it and
+the host's the same (`6c3b3564`), the card's copy written and read back. It was committed as it came (`ca93efb`)
+before anything of it was read beyond the script's own lines. The run's record names the stage `bram_16_1`: that is
+the set in whose place the experiment's was run (`run_16h.py`), not a run of the search.
+
+**As said beforehand, in every point.**
+
+| write | word 4, word 6 as reading B had them | as sent | as reading C has them | the cell | the design after it: port A, port B, words unlike the content |
+|---|---|---|---|---|---|
+| 0 | `000271f8` `3c05e7cb` | `000271f8` `bc05e7cb` | `000271f8` `3c05e7cb` | **not kept** | 0, 0, 0 |
+| 1 | `000271f8` `3c05e7cb` | `000271f8` `bc05e7cb` | `000271f8` `3c05e7cb` | **not kept** | 0, 0, 0 |
+| 2 | `000271f8` `3c05e7cb` | `000071f8` `bc05e7cb` | `000271f8` `bc05e7cb` | **kept** | 1, 1, 1 |
+| 3 | `000271f8` `bc05e7cb` | `000071f8` `3c05e7cb` | `000271f8` `3c05e7cb` | **kept** | 0, 0, 0 |
+
+From the raw words (`look.out`, its first part) and, apart from them, by the judge (`run00/verdict.json`):
+
+- Every stream is reading B with the cell turned over and, in writes 2 and 3, word 4 bit 17 as zero; nothing else of
+  the two frames went out other than it was read.
+- Reading C is what was sent in every bit of both frames, but for: the cell in writes 0 and 1, which reads as
+  before; and word 4 bit 17 in writes 2 and 3, which reads one again although it was sent as zero.
+- The frame after reads at every reading C as it read before (its word 4: `0002f29a` throughout). No bit of the gap
+  reads other after any write: the gap reads `0x00000002` before and after each of them, in both frames.
+- The design agrees with the frames after every write: it reads the cell through both of its ports as 0, 0, 1, 0,
+  and its check of every word counts 0, 0, 1, 0 words unlike the content.
+- The two states: 128 frames each; after the writes no bit of any of them reads other than before, and both are the
+  frames the read side stored (BRAM.6), bit for bit. The gap of every stretch of every frame reads `0x00000002` in
+  both.
+- The transfers ended as every transfer that took: no error bit, 37, 37, 37 and 38 polls, INT_STS `50033004` before
+  and after each; STAT `0x46107ffc` at all six of its readings; no edge of INIT; bit 5 as the map of the check bits
+  says of the frames each record read (98 records). The board ended at its prompt, INT_STS `50033004`: nothing
+  halted, and nothing needs to be switched off for this run.
+
+**What it says, with what was known.** A cell of the memory on the high side of a gap does not keep a write when the
+frame is sent with the gap as it reads, and keeps it when word 4 bit 17 — the one bit of the gap that reads one — is
+sent as zero: the same as BRAM.13 and BRAM.13m showed of memories on the low side. So that one bit stands before the
+cells of both memories of its ten words; a write needs nothing else of the gap sent other than it reads. It is also
+the first write the image of BRAM.15 has had kept on the board: its block of the third form sent a bit other than
+it read, and the device took the frame.
+
+**What it does not say.** It is one cell, of one memory, in one frame: nothing of the other nine stretches of a
+frame for the high side, nor of another column, nor of the other value of the address's bit 22 — for the low side
+BRAM.13m had three columns and both values. Whether, with the bit as zero, every cell of both memories in the frame
+is written or only those that change: the cells of the low side went out as they read, and read the same after.
+Nothing of word 4 bit 16, which halted the search: it was sent as it reads throughout, and read zero throughout.
+What the bit is, nobody here has looked up.
+
+**Where it came from.** The question — may a bit that is no cell stand before a memory's cells — began with a hint
+from outside the device (BRAM.13m's README; docs/bram_plan.md, section 47). Where the gap is, which of its bits
+reads one, the cell, and every word above are this device's, read by this project's programs. No bitstream was
+looked into and no database was opened.
+
+**What is next** is the owner's to say: the run for word 4 bit 16 alone, on a word of its own; and how this result
+enters the plan — it was reached the light way, and the two steps after the search (BRAM.17, BRAM.14 made again)
+would take the place of each side from it only through a proposal with the plan's own weight.

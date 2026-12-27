@@ -1,0 +1,84 @@
+{
+ "step": "bram_16",
+ "runs_planned": 2,
+ "runs": [
+  {
+   "dir": "run00",
+   "run": 0,
+   "set": "bram_16_0",
+   "problems": [
+    "the run script's verdict is FAIL: []",
+    "the judge says FAIL: ['the run did not complete: status 0xb42 (reading C was not what was sent)']"
+   ],
+   "result_sha256": "81f15a45686ef879612352563f0a0159380604b85b5340a997ea6dabb080445e",
+   "judge": "FAIL",
+   "written": [
+    {
+     "address": "0x00800274",
+     "address_after": "0x00800275"
+    }
+   ],
+   "lines": 1,
+   "lines_that_hold": 0,
+   "writes": 1,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "die": "0x160b5c163258854",
+   "an_output_moved_in": 1,
+   "status_bits_other_than_bit_5": [],
+   "search": {
+    "side": "low",
+    "bits_of_the_gap": 32,
+    "writes_that_asked_a_bit": 1,
+    "kept_with": [],
+    "place": null,
+    "bits_of_the_gap_that_read_one": [
+     1
+    ],
+    "the_last_write_kept": null,
+    "the_cell_stands_turned_over_at_the_end": false,
+    "bits_of_the_gap_that_read_other_after_a_write": [
+     0
+    ],
+    "every_reading_of_the_design_agrees": false,
+    "said_beforehand": {
+     "kept_with": [
+      1
+     ],
+     "the_last_write_kept": true,
+     "the_cell_stands_turned_over_at_the_end": false
+    },
+    "as_said": false
+   },
+   "bit_5": {
+    "as_said": true,
+    "shown_after": 46,
+    "not_as_the_frames_read_say": [],
+    "nothing_said_of": 0,
+    "still_set_after_clearing": []
+   },
+   "decision": "halt"
+  }
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_bytes": 25380,
+  "image_crc32": "51845404",
+  "image_sha256": "a895b78a39b2e123e30bfdcc93d274bf8083f897f30f7eccacd4eb7fe6550fd1",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083862,
+  "design_crc32": "8c427549",
+  "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
+ },
+ "state": "halted",
+ "why": [
+  "run00: the run script's verdict is FAIL: []",
+  "run00: the judge says FAIL: ['the run did not complete: status 0xb42 (reading C was not what was sent)']"
+ ],
+ "after_a_halt": "if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)"
+}

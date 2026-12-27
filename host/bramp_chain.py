@@ -26,10 +26,15 @@ and no other, the one that reads one, and the last write turning the cell back. 
 beforehand, and whatever a passing run of it found is written down: a side for which no bit alone lets a cell keep
 its write has no place, the step is complete, and no list of the steps after it can be made (host/bramp_states.py).
 
-**The two steps after it (17, 14)** are run only over sets that are the lists made now from what the search's
-product says — asked before anything is sent — and only while what is said beforehand of them, made again for the
-lists with the places (host/bramp_predict.py; docs/bram_plan.md, section 49, point 6), is stored, in git, and what
-that program gives now."""
+**The search of BRAM.16 halted at its first write** (docs/bram_plan.md, section 56): a bit of the gap that keeps
+what it is sent reads in the frame after as well, and its lists name no place there. It stays here as it was built and
+as it halted. The search was made again, BRAM.18 (host/bramr_states.py, host/bramr_chain.py; sections 57 to 62), and
+it is that step's product the two steps after the search go by.
+
+**The two steps after it (17, 14)** are run only where BRAM.18 stands when its stored runs are taken again, only over
+sets that are the lists made now from what its product says — asked before anything is sent — and only while what is
+said beforehand of them, made again for the lists with the places (host/bramp_predict.py; docs/bram_plan.md, section
+49, point 6), is stored, in git, and what that program gives now."""
 from __future__ import annotations
 
 import argparse
@@ -57,6 +62,7 @@ from s4_3_chain import bound  # noqa: E402
 
 ORDER = st.STEPS
 DIRS = {step: ROOT / "evidence" / f"bram_{step}_17A6" for step in ORDER}
+DIRS[st.SEARCH_AGAIN] = st.PLACES.parent                 # the search made again, BRAM.18 (host/bramr_chain.py): no step of this program, and the one the two after the search go by
 PRODUCT = {st.SEARCH: st.PLACES.name, st.THERE_AND_BACK: "cells.json", st.SAMPLE: "write_table.json"}
 READ_SIDE = {step: (st.TABLE, st.TABLE.parent / "table.bin", bramw_judge.BASES[st.CONTENT[step]][0]) for step in ORDER}
 L2_CMD = f"md.l {s1a_run.L2C_CTRL:08x} 1"
@@ -65,7 +71,7 @@ L2_CMD = f"md.l {s1a_run.L2C_CTRL:08x} 1"
 def built_sets(step: int) -> list[dict]:
     missing = [st.set_name(step, k) for k in range(st.RUNS[step]) if st.set_name(step, k) not in s1a_run.STAGES]
     if missing:
-        raise ValueError(f"there is no set {missing[0]}: the sets of BRAM.{step} are made from what the search of BRAM.16 found, and that is not stored")
+        raise ValueError(f"there is no set {missing[0]}: the sets of BRAM.{step} are made from what the search made again (BRAM.18) found, and that is not stored")
     return [json.loads(s1a_run.STAGES[st.set_name(step, k)]["expected"].read_text()) for k in range(st.RUNS[step])]
 
 
@@ -277,9 +283,9 @@ WHAT = {st.SEARCH: "for a cell of a block RAM on each side of a stretch — two 
                    "every other bit was sent as read, let the cell keep the write: by the cell's bit as the frame read afterwards, and by the design, which then read that "
                    "bit of that word through port A and port B, and whose check of every word of every memory counted the words unlike the content. `place` is the lowest "
                    "such bit, null where there is none",
-        st.THERE_AND_BACK: bramw_chain.WHAT[13] + ". Each write was sent with the place of the cell's memory — the bit of the gap the search of BRAM.16 found for its side — "
+        st.THERE_AND_BACK: bramw_chain.WHAT[13] + ". Each write was sent with the place of the cell's memory — the bit of the gap the search made again (BRAM.18) found for its side — "
                                                   "other than it reads",
-        st.SAMPLE: bramw_chain.WHAT[14] + ". Each write was sent with the place of the cell's memory — the bit of the gap the search of BRAM.16 found for its side — other "
+        st.SAMPLE: bramw_chain.WHAT[14] + ". Each write was sent with the place of the cell's memory — the bit of the gap the search made again (BRAM.18) found for its side — other "
                                           "than it reads"}
 NOT_SAID_OF_THE_SEARCH = ("what any bit of the gap is; anything of two of them sent other than they read together; anything of a stretch, a frame or a cell the search did "
                           "not write — that the same bit serves every memory on that side is what BRAM.17 and BRAM.14 then ask of 120 memories")
@@ -333,10 +339,16 @@ def sets_stand(step: int, built: list[dict], known: dict) -> str:
 
 
 def up_to(step: int, dirs: dict[int, Path], committed=committed) -> str:
-    """Why the steps before this one do not stand, each taken again from what is stored; "" if they do."""
+    """Why the steps before this one do not stand, each taken again from what is stored; "" if they do. The search the
+    two steps after it go by is the one made again, BRAM.18 (host/bramr_chain.py; docs/bram_plan.md, sections 60 to
+    62): the search of BRAM.16 halted at its first write, found no place, and is asked nothing here."""
     for s in ORDER[:ORDER.index(step)]:
-        known = s1a_run.known_for(st.set_name(s, 0))
-        why = stands(s, dirs[s], assess(s, dirs[s], built_sets(s), known), known, committed)
+        if s == st.SEARCH:
+            import bramr_chain                               # here and not above: that program reads this one
+            why = bramr_chain.stands_now(dirs[st.SEARCH_AGAIN], committed)
+        else:
+            known = s1a_run.known_for(st.set_name(s, 0))
+            why = stands(s, dirs[s], assess(s, dirs[s], built_sets(s), known), known, committed)
         if why:
             return why
     return ""

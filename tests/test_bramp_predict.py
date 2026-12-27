@@ -102,7 +102,7 @@ class Said(unittest.TestCase):
             P.of_run(16, 0, M.design(), M.census(), M.table(), M.base("w0"), check, FOUND)
         with self.assertRaisesRegex(ValueError, "there is no run 3 of BRAM.17"):
             P.predict(M.design(), M.census(), M.table(), {"w0": M.base("w0")}, W.check_map(), {}, FOUND, [(17, 3)])
-        with self.assertRaisesRegex(ValueError, "BRAM.17 is planned over what the search of BRAM.16 found for each side"):
+        with self.assertRaisesRegex(ValueError, "BRAM.17 is planned over what the search made again \\(BRAM.18\\) found for each side"):
             P.of_run(17, 0, M.design(), M.census(), M.table(), M.base("w0"), check, {"low": K_ONE, "high": None})
         with self.assertRaises(KeyError):
             P.predict(M.design(), M.census(), M.table(), {"w0": M.base("w0")}, W.check_map(), {}, {"low": K_ONE}, [(17, 0)])
@@ -130,7 +130,7 @@ class Stored(unittest.TestCase):
     def test_now_over_what_is_stored(self):
         """The program's own reading of what is stored, with a search's product put where it looks for one."""
         d = Path(scratch_dirs.mkdtemp(prefix="smbramppredict_"))
-        (d / "places.json").write_text(json.dumps({"schema": "bram_16_places", "sides": {"low": {"place": 5}, "high": {"place": 5}}}))
+        (d / "places.json").write_text(json.dumps({"schema": "bram_18_places", "sides": {"low": {"place": 5}, "high": {"place": 5}}}))
         seen = {}
 
         def predict(design, census, table, bases, check_map, rests_on, places):
@@ -143,7 +143,7 @@ class Stored(unittest.TestCase):
                          (["w0", "w19"], {"low": 5, "high": 5}, "bram_b", ["check_word_sha256", "frames", "table_sha256", "the_search_sha256"],
                           hashlib.sha256((d / "places.json").read_bytes()).hexdigest()))
         self.assertEqual(seen["rests_on"]["frames"], {"w0": [f"evidence/bram_6_17A6/run0{k}" for k in range(3)], "w19": [f"evidence/bram_8_17A6/run0{k}" for k in range(3)]})
-        (d / "places.json").write_text(json.dumps({"schema": "bram_16_places", "sides": {"low": {"place": 5}, "high": {"place": None}}}))
+        (d / "places.json").write_text(json.dumps({"schema": "bram_18_places", "sides": {"low": {"place": 5}, "high": {"place": None}}}))
         with mock.patch.object(st, "PLACES", d / "places.json"), self.assertRaisesRegex(ValueError, "no list can be made for such a memory"):
             P.now()
 

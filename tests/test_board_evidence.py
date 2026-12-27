@@ -2999,8 +2999,9 @@ class StoredBoardResults(unittest.TestCase):
         thirty-two bits between two memories as one. The transfer ended in no error. The reading after it has the cell
         as it was and the bit as it was sent — and the same bit of the frame after as one, where the stream had it as
         zero. No entry names that place, so the prober stopped there, one write of 33 made, and the run's one line
-        does not hold. The search has no product, and the chains of BRAM.17 and BRAM.14 are held. The same is read
-        from the words of the result with no judge between. Git is asked nothing here."""
+        does not hold. The search has no product, and is asked nothing by the chains of BRAM.17 and BRAM.14: they go by
+        the search made again, BRAM.18 (docs/bram_plan.md, sections 60 to 62), and are held until that one is stored.
+        The same is read from the words of the result with no judge between. Git is asked nothing here."""
         import bramp_chain as C
         import bramp_states as st
         import s1a_run
@@ -3014,7 +3015,8 @@ class StoredBoardResults(unittest.TestCase):
                          ("halted", 2, "halt", ["run00: the run script's verdict is FAIL: []", f"run00: the judge says FAIL: {[said]}"]))
         self.assertEqual(json.loads((d / "chain.json").read_text()), json.loads(json.dumps(C.brief(a))))
         self.assertFalse((d / C.PRODUCT[st.SEARCH]).exists())
-        held = "BRAM.16 is halted, not complete, when its stored runs are taken again: run00: the run script's verdict is FAIL: []"
+        self.assertEqual(C.stands(st.SEARCH, d, a, known, free), "BRAM.16 is halted, not complete, when its stored runs are taken again: run00: the run script's verdict is FAIL: []")
+        held = "BRAM.18 is go on, not complete, when its stored runs are taken again"
         self.assertEqual((C.ORDER, [C.up_to(step, C.DIRS, free) for step in C.ORDER]), ((16, 17, 14), ["", held, held]))
         self.assertEqual((r["judge"], r["writes"], r["lines"], r["lines_that_hold"], r["registers"]["STAT"], r["status_bits_other_than_bit_5"], r["bit_5"]["as_said"]),
                          ("FAIL", 1, 1, 0, "0x46107ffc", [], True))

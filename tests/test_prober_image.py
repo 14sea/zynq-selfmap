@@ -938,6 +938,35 @@ class Image(unittest.TestCase):
                 wblk=[f"{w:08x}" for w in plan_p["wblk"]], records=plan_p["records"], result_words=plan_p["result_words"],
                 console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_p["records"], plan_p["result_words"])]),
                 indent=1) + "\n")
+        # BRAM.18, the search made again (docs/bram_plan.md, sections 60 to 62): two sets, a run for a side — the lists of
+        # host/bramr_states.py, which are the lists the experiment's two runs were made with. The envelope is the search's.
+        import bramr_states
+        plans_r = kept(BUILD / "bramr_plans.pickle", key_w(design_h, census, table_w),
+                       lambda: {name: {k: v for k, v in bramr_states.plan(side, design_h, census, table_w,
+                                                                           bramw_judge.stored_base(bramp_states.CONTENT[bramp_states.SEARCH])["frames"]).items()
+                                       if k in OF_A_PLAN_W + ("kind", "side", "gap")}
+                                for name, side in bramr_states.SETS.items()})
+        for name_r, plan_r in plans_r.items():
+            pr = [0] * 32
+            pr[0:10] = [0x31504D53, 1, 10, min(block0), ph[4], 0xB99, 0, len(plan_r["states"]), 0, 0x00200000]
+            pr[15] = 2 << 8
+            pr[16], pr[18], pr[19] = len(plan_r["reads"]), len(plan_r["entries"]), plan_r["may_write"]
+            pr[20], pr[21], pr[22] = plan_r["writes"], int(under["IDCODE"], 16) & 0x0FFFFFFF, int(under["CTL0"], 16)
+            pr[24], pr[25], pr[26] = PL_BASE, PL_BASE + 0x1F, int(design_h["id"], 16)
+            pr[28:32] = slcr
+            self.assertTrue(pr[19] >> 31, "a set of the search made again may send a bit other than it reads, and its word says so")
+            c_r = plan_r["cells"][0]
+            (BUILD / f"expected_{name_r}.json").write_text(json.dumps(dict(
+                e22, stage=f"BRAM.{bramr_states.STEP}, the search made again, the {plan_r['side']} side: under bram_b, the memories holding {plan_r['content']} — one cell of "
+                           f"{c_r['name']} and the {len(plan_r['gap'])} bits between the cells of two memories in {c_r['address']:#010x}: each bit asked with the cell turned "
+                           f"over and then sent back, {plan_r['writes']} writes",
+                params=[f"{w:08x}" for w in pr],
+                pl_design={"sha256": built_h["bitstream"]["sha256"], "bytes": built_h["bitstream"]["bytes"], "file": "build/pl/bram_b.bit", "card_name": "bram_b.bit",
+                           "note": "the probe design bram_b (pl/bram_b), built here and loaded as an opaque file"},
+                list=[f"{w:08x}" for w in s2_2_shares.list_words(plan_r["reads"])], acc=[f"{w:08x}" for w in plan_r["acc"]],
+                wblk=[f"{w:08x}" for w in plan_r["wblk"]], records=plan_r["records"], result_words=plan_r["result_words"],
+                console=["SM10 start", "SM10 end status=00000001 records=%08x anomalies=00000000 words=%08x" % (plan_r["records"], plan_r["result_words"])]),
+                indent=1) + "\n")
         # S5.6 (docs/s5_plan.md, sections 21 and 22): thirty sets, stage 10 under the family s5b — six that write nothing, one a
         # member, and 24 of sixteen LUTs each; the three lists from host/s5_6_states.py. None has what hangs on what.
         import s5_6_states

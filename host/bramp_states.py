@@ -28,10 +28,12 @@ end. All of it is read from the table; no address, word or bit is written in thi
               memories — each write with the place of its memory.
 
 **The place of a memory** is what the search found for its side of its stretch: the lowest-numbered bit of the gap
-with which alone a cell kept its write (evidence/bram_16_17A6/places.json, as the chain of BRAM.16 writes it). A write
-that turns a cell of the memory over names that bit of the cell's frame *to be sent other than it reads* — a place of
-the third kind in the write block (host/s4_block3.py). A side for which the search found no bit has no place, and no
-list of BRAM.17 or BRAM.14 can be made: that is said, and nothing is guessed.
+with which alone a cell kept its write. The search of BRAM.16 halted at its first write (section 56) and found none;
+the search made again, BRAM.18, did (host/bramr_states.py; sections 57 to 62), and it is its product that is read
+here (evidence/bram_18_17A6/places.json, as host/bramr_chain.py writes it). A write that turns a cell of the memory
+over names that bit of the cell's frame *to be sent other than it reads* — a place of the third kind in the write
+block (host/s4_block3.py). A side for which the search found no bit has no place, and no list of BRAM.17 or BRAM.14
+can be made: that is said, and nothing is guessed.
 
 **In the search every cell that is turned is named as well**, so that reading C sets it down and the run goes on
 whether the write was kept or not; and after its first write nothing that depends on what the memory holds is compared
@@ -59,12 +61,14 @@ DESIGN = w.DESIGN
 TABLE = w.TABLE
 BLOCK_TYPE = w.BLOCK_TYPE
 SEARCH, THERE_AND_BACK, SAMPLE = 16, 17, 14
+SEARCH_AGAIN = 18                                                     # the search made again (host/bramr_states.py): no step of this file, and the one whose product is read here
 STEPS = (SEARCH, THERE_AND_BACK, SAMPLE)
 RUNS = {SEARCH: 2, THERE_AND_BACK: 3, SAMPLE: 15}                      # with the stored table; a test holds it
 OF_BRAM_11 = {THERE_AND_BACK: 13, SAMPLE: 14}                         # the step of host/bramw_states.py whose runs a step makes again, each write with its place
 CONTENT = {SEARCH: bs.LOADED_WITH, THERE_AND_BACK: w.CONTENT[13], SAMPLE: w.CONTENT[14]}
 SIDES = ("low", "high")
-PLACES = ROOT / "evidence" / "bram_16_17A6" / "places.json"            # the search's product, as its chain writes it
+PLACES = ROOT / "evidence" / "bram_18_17A6" / "places.json"            # the product of the search made again, as host/bramr_chain.py writes it
+PLACES_SCHEMA = "bram_18_places"
 FRAME = st.FRAME_WORDS
 STATES = ("before", "the search")
 
@@ -131,8 +135,8 @@ def stored_places(path: Path = PLACES) -> dict:
 
 
 def places_from(said) -> dict:
-    if not isinstance(said, dict) or said.get("schema") != "bram_16_places" or not isinstance(said.get("sides"), dict):
-        raise ValueError("what is given is not the product of the search of BRAM.16")
+    if not isinstance(said, dict) or said.get("schema") != PLACES_SCHEMA or not isinstance(said.get("sides"), dict):
+        raise ValueError("what is given is not the product of the search made again (BRAM.18)")
     out = {}
     for side in SIDES:
         k = (said["sides"].get(side) or {}).get("place")
@@ -360,7 +364,7 @@ def plan_of(step: int, index: int, design: dict, census: dict, table, frames: di
             raise ValueError("the search is planned over the frames the read side stored, and none were given")
         return plan_of_search(index, design, census, table, frames)
     if not isinstance(places, dict) or any(isinstance(places.get(s), bool) or not isinstance(places.get(s), int) or places[s] < 0 for s in SIDES):
-        raise ValueError(f"BRAM.{step} is planned over what the search of BRAM.16 found for each side, and that was not given")
+        raise ValueError(f"BRAM.{step} is planned over what the search made again (BRAM.18) found for each side, and that was not given")
     return with_places(w.plan_of(OF_BRAM_11[step], index, design, census, table), step, index, design, table, places)
 
 
@@ -376,7 +380,7 @@ def main(argv: list[str]) -> int:
     for step in STEPS:
         for index in range(RUNS[step]):
             if step != SEARCH and places is None:
-                print(f"{set_name(step, index)}: not made — the search of BRAM.16 is not stored"); continue
+                print(f"{set_name(step, index)}: not made — the product of the search made again (BRAM.18) is not stored"); continue
             p = plan_of(step, index, design, census, table, frames=bramw_judge.stored_base(CONTENT[step])["frames"] if step == SEARCH else None, places=places)
             print(f"{set_name(step, index)}: {len(p['cells'])} cells, {p['writes']} writes, {len(p['entries'])} entries ({len(p['log'])} accesses), {len(p['reads'])} reads a state, "
                   f"{len(p['states'])} states, may write {p['may_write']:#010x}, {p['records']} records, result {p['result_words']} words ({4 * p['result_words']} bytes)")

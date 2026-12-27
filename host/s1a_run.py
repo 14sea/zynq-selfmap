@@ -114,6 +114,7 @@ import bramw_states  # noqa: E402
 import s4_block3  # noqa: E402
 import bramp_judge  # noqa: E402
 import bramp_states  # noqa: E402
+import bramr_judge  # noqa: E402
 
 EXPECTED = ROOT / "build" / "prober" / "expected.json"
 # S4: what earlier steps stored and a run of S4 is held to (docs/s4_plan.md, section 14)
@@ -410,6 +411,12 @@ STAGES.update({name: {"judge": layout, "expected": ROOT / "build" / "prober" / f
 STAGES.update({name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": bramp_states.DESIGN,
                       "census": s2_2_shares.CENSUS, "bramp": layout.RUN, "s4_0": S4_0_VERDICT}
                for name, layout in bramp_judge.SETS.items() if layout.step == bramp_states.SEARCH or bramp_states.PLACES.is_file()})
+# BRAM.18, the search made again (docs/bram_plan.md, sections 60 to 62): stage 10 under bram_b, the lists of host/bramr_states.py.
+# A result is held to what the search's is held to — the table, the frames stored with the search's content, the registers.
+# "taken": its two runs were made as an experiment and are taken by host/bramr_chain.py; this script makes none (see `main`).
+STAGES.update({name: {"judge": layout, "expected": ROOT / "build" / "prober" / f"expected_{name}.json", "known": bramp_states.DESIGN,
+                      "census": s2_2_shares.CENSUS, "bramp": layout.RUN, "s4_0": S4_0_VERDICT, "taken": True}
+               for name, layout in bramr_judge.SETS.items()})
 IMAGE = ROOT / "build" / "prober" / "prober.bin"
 PL = ROOT / "build" / "pl" / "carrier.bit"
 KNOWN = ROOT / "data" / "known_frames_17A6.json"
@@ -1111,6 +1118,9 @@ def main() -> int:
     ap.add_argument("--start-from", default="given on the command line", help="where the starting address was taken from; recorded, not used")
     ap.add_argument("--share", type=int, help="which share of the census's addresses (s2_2, s2_4f, s2_5f, s3_2, s3_4f), which run of the singles (s2_3s, s2_4s, s2_5s), or which share of part 1's reads (s3_4w); only for those sets")
     a = ap.parse_args()
+    if STAGES[a.stage].get("taken"):                 # BRAM.18: nothing is sent, and nothing is said of what would be
+        print(f"REFUSED: no run of {a.stage} is made: its runs were made as an experiment on 2026-12-27 and are taken by host/bramr_chain.py "
+              "(docs/bram_plan.md, section 60.4)"); return 2
     exp = json.loads(STAGES[a.stage]["expected"].read_text())
     if "s4_0" in STAGES[a.stage]:                    # S4.1: the word for COR1 is what S4.0 read, and there is no run before that is stored
         try:

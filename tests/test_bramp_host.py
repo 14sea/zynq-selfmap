@@ -152,12 +152,13 @@ class TheStretch(unittest.TestCase):
         self.assertEqual(st.place_of(d, t, 0, M.at(0)[0], {"low": 31, "high": 0})["bit"], GAP[31][1])
 
     def test_what_the_search_found_as_the_lists_take_it(self):
-        good = {"schema": "bram_16_places", "sides": {"low": {"place": 5, "kept_with": [5, 7]}, "high": {"place": 0}}}
+        good = {"schema": "bram_18_places", "sides": {"low": {"place": 5, "kept_with": [5, 7]}, "high": {"place": 0}}}
         self.assertEqual(st.places_from(good), {"low": 5, "high": 0})
         path = Path(scratch_dirs.mkdtemp(prefix="smplaces_")) / "places.json"
         path.write_text(json.dumps(good))
         self.assertEqual(st.stored_places(path), {"low": 5, "high": 0})
-        for bad, said in (([], "not the product of the search"), (dict(good, schema="bram_13_cells"), "not the product of the search"), ({"schema": "bram_16_places"}, "not the product"),
+        for bad, said in (([], "not the product of the search"), (dict(good, schema="bram_13_cells"), "not the product of the search"), ({"schema": "bram_18_places"}, "not the product"),
+                          (dict(good, schema="bram_16_places"), "not the product of the search made again \\(BRAM.18\\)"),   # what the chain of BRAM.16 would have left: not taken
                           (dict(good, sides=[]), "not the product of the search"),
                           (dict(good, sides={"low": {"place": 5}}), "on the high side keep its write: no list can be made"),
                           (dict(good, sides={"low": {"place": None}, "high": {"place": 1}}), "on the low side keep its write"),
@@ -167,7 +168,7 @@ class TheStretch(unittest.TestCase):
                           (dict(good, sides={"low": {"place": 1}, "high": {"place": "1"}}), "on the high side")):
             with self.assertRaisesRegex(ValueError, said):
                 st.places_from(bad)
-        self.assertEqual(st.PLACES, ROOT / "evidence" / "bram_16_17A6" / "places.json")
+        self.assertEqual((st.PLACES, st.PLACES_SCHEMA, st.SEARCH_AGAIN), (ROOT / "evidence" / "bram_18_17A6" / "places.json", "bram_18_places", 18))
 
     def test_the_names_of_the_runs(self):
         self.assertEqual((st.STEPS, st.RUNS, st.OF_BRAM_11, st.CONTENT), ((16, 17, 14), {16: 2, 17: 3, 14: 15}, {17: 13, 14: 14}, {16: "w0", 17: "w0", 14: "w19"}))
@@ -285,7 +286,7 @@ class TheSearchsLists(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "planned over the frames the read side stored, and none were given"):
             st.plan_of(SEARCH, 0, d, c, t)
         for places in (None, {"low": 1}, {"low": 1, "high": True}, {"low": -1, "high": 1}, {"low": "1", "high": 1}):
-            with self.assertRaisesRegex(ValueError, "BRAM.17 is planned over what the search of BRAM.16 found for each side"):
+            with self.assertRaisesRegex(ValueError, "BRAM.17 is planned over what the search made again \\(BRAM.18\\) found for each side"):
                 st.plan_of(17, 0, d, c, t, places=places)
         with self.assertRaisesRegex(ValueError, "there is no run 2 of BRAM.16"):
             st.plan_of(SEARCH, 2, d, c, t, frames=frames)
@@ -302,7 +303,7 @@ class TheSearchsLists(unittest.TestCase):
                           f"{p['records']} records, result {p['result_words']} words ({4 * p['result_words']} bytes)", lines)
         self.assertEqual(sum(1 for ln in lines if "(* reads one)" in ln and ln.count("*") == 2), 2)
         if not st.PLACES.is_file():
-            self.assertEqual(sum(1 for ln in lines if ln.endswith("not made — the search of BRAM.16 is not stored")), 18)
+            self.assertEqual(sum(1 for ln in lines if ln.endswith("not made — the product of the search made again (BRAM.18) is not stored")), 18)
 
 
 class WithThePlaces(unittest.TestCase):
@@ -399,10 +400,11 @@ class TheSets(unittest.TestCase):
         later = sorted(n for n, (s, _) in st.SETS.items() if s != SEARCH)
         there = st.PLACES.is_file()
         self.assertEqual(([n in s1a_run.STAGES for n in later], [(ROOT / "build" / "prober" / f"expected_{n}.json").is_file() for n in later]), ([there] * 18, [there] * 18))
-        self.assertEqual(sorted(n for n, m in s1a_run.STAGES.items() if "bramp" in m), sorted(n for n in st.SETS if there or st.SETS[n][0] == SEARCH))
+        ours = lambda: sorted(n for n, m in s1a_run.STAGES.items() if "bramp" in m and "taken" not in m)   # noqa: E731 — but the two sets of the search made again, which are held as the search's are
+        self.assertEqual(ours(), sorted(n for n in st.SETS if there or st.SETS[n][0] == SEARCH))
         with M.registered():
-            self.assertEqual(sorted(n for n, m in s1a_run.STAGES.items() if "bramp" in m), sorted(st.SETS))
-        self.assertEqual(sorted(n for n, m in s1a_run.STAGES.items() if "bramp" in m), sorted(n for n in st.SETS if there or st.SETS[n][0] == SEARCH), "and are gone again")
+            self.assertEqual(ours(), sorted(st.SETS))
+        self.assertEqual(ours(), sorted(n for n in st.SETS if there or st.SETS[n][0] == SEARCH), "and are gone again")
 
     def test_what_the_judge_is_given(self):
         import check_word

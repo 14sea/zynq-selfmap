@@ -110,7 +110,9 @@ class TheChain(unittest.TestCase):
         self.assertEqual(t["runs"], [{"dir": f"run{k:02d}", "set": f"bram_16_{k}", "written": json.loads(json.dumps(clean(SEARCH, k)[1]["run"]["written"])),
                                       "result_sha256": hashlib.sha256((self.root / f"run{k:02d}" / "result.bin").read_bytes()).hexdigest()} for k in range(2)])
         self.assertEqual(t["entries"], [dict(row, run=f"run{k:02d}", side=st.SIDES[k]) for k in range(2) for row in json.loads(json.dumps(clean(SEARCH, k)[1]["table"]))])
-        self.assertEqual(st.places_from(t), FOUND, "and the lists of the steps after it take it")
+        self.assertEqual(st.places_from(dict(t, schema=st.PLACES_SCHEMA)), FOUND, "its sides are in the form the lists of the steps after the search read")
+        with self.assertRaisesRegex(ValueError, "not the product of the search made again \\(BRAM.18\\)"):
+            st.places_from(t)                                # and the lists do not take it: they go by the search made again (host/bramr_chain.py)
         self.assertNotIn('"_table"', (self.root / "chain.json").read_text())
         self.assertEqual(C.stands(SEARCH, self.root, a, known(SEARCH), FREE), "")
         self.assertEqual(C.stands(SEARCH, self.root, a, known(SEARCH), lambda path: f"{path.name} is not committed"), "chain is not committed")
@@ -133,7 +135,7 @@ class TheChain(unittest.TestCase):
     def test_a_memory_with_a_bit_of_its_own_and_one_with_none(self):
         a = self.drive(SEARCH, runner=self.runner(SEARCH, model="its own"))
         t = json.loads((self.root / "places.json").read_text())
-        self.assertEqual((a["state"], t["sides"]["high"]["place"], t["sides"]["high"]["kept_with"], t["sides"]["high"]["the_cell_stands_turned_over_at_the_end"], st.places_from(t)),
+        self.assertEqual((a["state"], t["sides"]["high"]["place"], t["sides"]["high"]["kept_with"], t["sides"]["high"]["the_cell_stands_turned_over_at_the_end"], st.places_from(dict(t, schema=st.PLACES_SCHEMA))),
                          ("complete", K_ONE + 3, [K_ONE + 3], True, OWN))
         self.root = self.root.parent / "two"
         a = self.drive(SEARCH, runner=self.runner(SEARCH, model="two"))
@@ -141,7 +143,7 @@ class TheChain(unittest.TestCase):
         self.assertEqual((a["state"], t["sides"]["high"]["place"], t["sides"]["high"]["kept_with"], t["sides"]["low"]["place"]), ("complete", None, [], K_ONE),
                          "nothing was said of the high side beforehand: no bit found is a result, and the step is complete")
         with self.assertRaisesRegex(ValueError, "on the high side keep its write: no list can be made for such a memory"):
-            st.places_from(t)
+            st.places_from(dict(t, schema=st.PLACES_SCHEMA))
 
     def test_passing_runs_of_the_search_that_halt_it(self):
         a = self.drive(SEARCH, runner=self.runner(SEARCH, model="none"))
@@ -329,8 +331,8 @@ class TheChain(unittest.TestCase):
         a = self.drive(SEARCH, refuses=lambda k, out: f"the run script refuses the run (REFUSED: no run {k})")
         self.assertEqual((self.calls, a["blocked"], a["held"]), ([], True, "nothing was sent: the run script refuses the run (REFUSED: no run 0)"))
         self.assertFalse((self.root / C.KEPT_IMAGE).exists(), "and nothing is kept for runs that were not made")
-        a = self.drive(17, before_stands="BRAM.16 is go on, not complete, when its stored runs are taken again")
-        self.assertEqual((self.calls, a.get("blocked"), a["held"]), ([], None, "no run of BRAM.17: BRAM.16 is go on, not complete, when its stored runs are taken again"))
+        a = self.drive(17, before_stands="BRAM.18 is go on, not complete, when its stored runs are taken again")
+        self.assertEqual((self.calls, a.get("blocked"), a["held"]), ([], None, "no run of BRAM.17: BRAM.18 is go on, not complete, when its stored runs are taken again"))
 
         def cannot(k, out):
             raise RuntimeError("before run00: no fresh prompt; nothing was run")
@@ -473,10 +475,10 @@ class TheChain(unittest.TestCase):
             asked.append(path.name)
             return ""
         dirs = {s: self.root / str(s) for s in C.ORDER}
-        with mock.patch.object(C, "up_to", lambda step, d, committed: f"BRAM.16 does not stand ({step})" if step != SEARCH else ""):
+        with mock.patch.object(C, "up_to", lambda step, d, committed: f"BRAM.18 does not stand ({step})" if step != SEARCH else ""):
             self.assertEqual(C.before(SEARCH, built(SEARCH), known(SEARCH), dirs, git), "")
             self.assertEqual(asked, [p.name for p in C.READ_SIDE[SEARCH]])
-            self.assertEqual(C.before(17, built(17), known(17), dirs, git), "BRAM.16 does not stand (17)")
+            self.assertEqual(C.before(17, built(17), known(17), dirs, git), "BRAM.18 does not stand (17)")
             self.assertEqual(C.before(SEARCH, built(SEARCH), known(SEARCH), dirs, lambda p: "changed" if p.name == "table.bin" else ""),
                              "the read side is not in git as it stands (evidence/bram_7_17A6/table.bin): changed")
         with mock.patch.object(C, "up_to", lambda step, d, committed: ""):
@@ -486,7 +488,8 @@ class TheChain(unittest.TestCase):
             self.assertEqual(C.before(17, built(17), known(17), dirs, FREE, prediction_stands=lambda c: ""), "")
             self.assertEqual(C.before(SEARCH, built(SEARCH), known(SEARCH), dirs, FREE, prediction_stands=lambda c: "not asked of the search"), "")
         self.assertEqual((C.ORDER, C.PRODUCT, {s: d.name for s, d in C.DIRS.items()}),
-                         ((16, 17, 14), {16: "places.json", 17: "cells.json", 14: "write_table.json"}, {16: "bram_16_17A6", 17: "bram_17_17A6", 14: "bram_14_17A6"}))
+                         ((16, 17, 14), {16: "places.json", 17: "cells.json", 14: "write_table.json"}, {16: "bram_16_17A6", 17: "bram_17_17A6", 14: "bram_14_17A6", 18: "bram_18_17A6"}))
+        self.assertEqual(C.DIRS[18], st.PLACES.parent, "where the search made again is stored, whose product the lists of the two steps after the search read")
         self.assertEqual({s: [p.name for p in C.READ_SIDE[s]] for s in C.ORDER},
                          {16: ["table.json", "table.bin", "bram_6_17A6"], 17: ["table.json", "table.bin", "bram_6_17A6"], 14: ["table.json", "table.bin", "bram_8_17A6"]})
 
@@ -502,8 +505,8 @@ class TheCommand(unittest.TestCase):
             for step in ("17", "14"):
                 r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramp_chain.py"), step], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 2)
-                self.assertIn(f"REFUSED: the sets of the step cannot be had: there is no set {st.set_name(int(step), 0)}: the sets of BRAM.{step} are made from what the search of "
-                              "BRAM.16 found, and that is not stored", r.stdout)
+                self.assertIn(f"REFUSED: the sets of the step cannot be had: there is no set {st.set_name(int(step), 0)}: the sets of BRAM.{step} are made from what the search made "
+                              "again (BRAM.18) found, and that is not stored", r.stdout)
             with self.assertRaisesRegex(ValueError, "there is no set bram_14p_00"):
                 C.built_sets(14)
         self.assertEqual(len(C.built_sets(16)), 2)
@@ -521,40 +524,44 @@ class TheCommand(unittest.TestCase):
         self.assertEqual(C.built_sets(16)[1], json.loads(s1a_run.STAGES["bram_16_1"]["expected"].read_text()))
 
     def test_every_step_before_is_taken_again(self):
+        """The search the two steps after it go by is the one made again, BRAM.18, asked through its own chain
+        (host/bramr_chain.py); the search of BRAM.16, which halted, is asked nothing."""
+        import bramr_chain
         self.assertEqual(C.ORDER, (16, 17, 14))
-        dirs = {s: Path(f"/nowhere/{s}") for s in C.ORDER}
+        dirs = {s: Path(f"/nowhere/{s}") for s in C.ORDER + (18,)}
         asked, why = [], {}
 
         def stands(s, root, a, known_, committed):
             asked.append((s, root, a, known_, committed))
             return why.get(s, "")
+
+        def of_18(root, committed):
+            asked.append((18, root, committed))
+            return why.get(18, "")
         with mock.patch.object(C, "assess", lambda s, root, built_, known_: {"state": "complete", "of": (s, root, built_, known_)}), \
                 mock.patch.object(C, "built_sets", lambda s: [f"the sets of {s}"]), mock.patch.object(C.s1a_run, "known_for", lambda name: {"known for": name}), \
-                mock.patch.object(C, "stands", stands):
-            self.assertEqual((C.up_to(14, dirs, FREE), [x[0] for x in asked]), ("", [16, 17]))
-            self.assertEqual(asked[0], (16, dirs[16], {"state": "complete", "of": (16, dirs[16], ["the sets of 16"], {"known for": "bram_16_0"})}, {"known for": "bram_16_0"}, FREE))
-            self.assertEqual(asked[1][3], {"known for": "bram_17_0"})
+                mock.patch.object(C, "stands", stands), mock.patch.object(bramr_chain, "stands_now", of_18):
+            self.assertEqual((C.up_to(14, dirs, FREE), [x[0] for x in asked]), ("", [18, 17]))
+            self.assertEqual(asked[0], (18, dirs[18], FREE))
+            self.assertEqual(asked[1], (17, dirs[17], {"state": "complete", "of": (17, dirs[17], ["the sets of 17"], {"known for": "bram_17_0"})}, {"known for": "bram_17_0"}, FREE))
             del asked[:]
-            why[16] = "BRAM.16 does not stand"
-            self.assertEqual((C.up_to(14, dirs, FREE), [x[0] for x in asked]), ("BRAM.16 does not stand", [16]), "the first that does not stand is the answer")
+            why[18] = "BRAM.18 does not stand"
+            self.assertEqual((C.up_to(14, dirs, FREE), [x[0] for x in asked]), ("BRAM.18 does not stand", [18]), "the first that does not stand is the answer")
             del asked[:]
             why.clear(); why[17] = "BRAM.17 does not stand"
-            self.assertEqual((C.up_to(14, dirs, FREE), [x[0] for x in asked]), ("BRAM.17 does not stand", [16, 17]))
+            self.assertEqual((C.up_to(14, dirs, FREE), [x[0] for x in asked]), ("BRAM.17 does not stand", [18, 17]))
             del asked[:]
-            self.assertEqual((C.up_to(17, dirs, FREE), [x[0] for x in asked]), ("", [16]))
+            self.assertEqual((C.up_to(17, dirs, FREE), [x[0] for x in asked]), ("", [18]))
             del asked[:]
             self.assertEqual((C.up_to(16, dirs, FREE), asked), ("", []))
 
     def test_no_run_is_sent_where_the_step_before_does_not_stand(self):
-        """`--go` over a search that is not stored: held, and nothing is opened (the test has no board)."""
-        import subprocess
-        if st.PLACES.is_file():
-            self.skipTest("a search is stored")
+        """`--go` over a search that is not stored: held, and nothing is opened (the test has no board). The search
+        asked is the one made again, in its own directory: nothing of it is there, whatever is stored of it elsewhere."""
         with M.registered():
             with mock.patch.object(C, "committed", FREE):
-                why = C.up_to(17, {s: Path(scratch_dirs.mkdtemp(prefix="smupto_")) / str(s) for s in C.ORDER}, FREE)
-        self.assertEqual(why, "BRAM.16 is go on, not complete, when its stored runs are taken again")
-        del subprocess
+                why = C.up_to(17, {s: Path(scratch_dirs.mkdtemp(prefix="smupto_")) / str(s) for s in C.ORDER + (18,)}, FREE)
+        self.assertEqual(why, "BRAM.18 is go on, not complete, when its stored runs are taken again")
 
 
 if __name__ == "__main__":

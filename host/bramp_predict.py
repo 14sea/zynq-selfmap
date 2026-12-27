@@ -4,7 +4,8 @@ each memory — docs/bram_plan.md, section 48, section 49 (point 6) and section 
 
     bramp_predict.py         print it (JSON); reads stored results and records only, touches no serial port
 
-It can be made only when the search of BRAM.16 is stored: the lists of the two steps are made from what the search
+It can be made only when the product of the search made again, BRAM.18, is stored (host/bramr_chain.py; sections 60
+to 62 — the search of BRAM.16 halted and found no place): the lists of the two steps are made from what that search
 found (host/bramp_states.py), and so is this. For every run of the two steps, from the lists the run is given and from
 nothing a run of these steps has shown:
 

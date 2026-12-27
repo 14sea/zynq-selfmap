@@ -89,7 +89,7 @@ def with_the_places(c: dict, s: int, index: int) -> dict:
 
     out = bramw_judge.step(dict(c, replan=replan), st.OF_BRAM_11[s], index)
     out["run"].update(step=f"BRAM.{s}", kind=st.kind_of(s, index), as_built_for=f"run {index} of BRAM.{st.OF_BRAM_11[s]} (host/bramw_states.py)",
-                      each_write_with="the place of its memory: the bit of the gap of its stretch that the search of BRAM.16 found for its side, sent other than it reads",
+                      each_write_with="the place of its memory: the bit of the gap of its stretch that the search made again (BRAM.18) found for its side, sent other than it reads",
                       the_search_found=known.get("places"))
     return out
 

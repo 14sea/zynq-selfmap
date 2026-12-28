@@ -5,6 +5,9 @@ Until 2026-12-14, this text was in `README.md`. It is here without change, but f
 The record of each step, with all its numbers, is in the plan of its stage (`docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`).
 The results of S5 and its grading were added on 2026-12-21. The record of S5 is `docs/s5_plan.md`.
 The results of BRAM.1 to BRAM.10 were added on 2026-12-24, those of BRAM.9e and of the grading of block RAM on 2026-12-25. The record of BRAM is `docs/bram_plan.md`.
+The results of the write side of block RAM (BRAM.12 to BRAM.18) were added from 2026-12-26 to 2026-12-28, each on the day of its runs.
+On 2026-12-28 the owner closed the stage on block RAM, and `README.md` was made shorter. The changes of the image in BRAM.15 were in `README.md` only; they are here now. All other results that `README.md` gave were in this file.
+A note in italics with a date tells where a later result changed an earlier statement.
 
 ## Results of S1b
 
@@ -112,7 +115,7 @@ The grading was on 2026-12-25. Before the grading, a document gave the compariso
 - In the opposite direction, each of the 2,211,840 lines of the database for the content of block RAM is at a position of the table. No position of the table is without a line.
 - The 60 pairs of halves agree with the tiles of the database.
 - The database has no line of block type 1 at the 7,680 bits that read one for all contents. The grader counts 60 of these bits below lines of the other files. Those lines are of block type 0, and the grader reads them as block type 1; `RESULT.md` gives the explanation. The count is not a result.
-- The grading did not examine the settings of a memory, the effect of a read on the outputs, or a write. The project has not written to block RAM through the configuration memory.
+- The grading did not examine the settings of a memory, the effect of a read on the outputs, or a write. The project has not written to block RAM through the configuration memory. *(2026-12-28: this was correct on the day of the grading. The project wrote to block RAM from 2026-12-26; refer to "BRAM.12 and BRAM.13" and the parts after it. The write side has no grading: it finds no new position of a cell, and the database has no line at the bit that a write needs.)*
 
 ## S4, step by step
 
@@ -193,9 +196,9 @@ The design `s5b` has 64 LUTs at 16 sites in eight columns. Each of the 384 input
 - The first start of part 1 stopped when U-Boot loaded the design. Nothing was written. The record of that run is kept (`evidence/s5_6a_17A6/halted_at_run00/`).
 - The method does not show the wires of a net. It was done on one board and with one design that the author made.
 
-## Results of BRAM (block RAM; in progress)
+## Results of BRAM (block RAM; closed on 2026-12-28)
 
-The record of each step is in `docs/bram_plan.md`. The stage is not closed. Its two tables were graded on 2026-12-25 ("Grading of BRAM", below the grading of S5).
+The record of each step is in `docs/bram_plan.md`. The owner closed the stage on 2026-12-28 (section 72 of the plan). Its two tables were graded on 2026-12-25 ("Grading of BRAM", below the grading of S5).
 
 ### BRAM.1 to BRAM.3: the position of each cell
 
@@ -216,7 +219,7 @@ The design `bram_a` has 60 memories of 36 Kb, which are all the block RAM of the
 - The relation that S5 calculated in block type 0 is also correct in block type 1.
 - It was correct at all 12,728 reads of BRAM.1 to BRAM.4. The bit showed after 11,868 of them and after no other.
 - The 860 reads that did not raise the bit were reads of frames that contain only zeros.
-- Each frame in a column with memories raises the bit, whatever the memories contain. Ten places of bit 17 cause this. It is not known what they are.
+- Each frame in a column with memories raises the bit, whatever the memories contain. Ten places of bit 17 cause this. It is not known what they are. *(2026-12-28: a cell of a memory keeps a write only when the one of these ten bits for its pair of memories is sent as 0. Refer to "BRAM.14". What the bit is in the device is not known.)*
 
 ### BRAM.6 to BRAM.8: the two halves of a memory
 
@@ -262,7 +265,7 @@ Three runs in the chains and one run alone, on 2026-12-26 (sections 44 to 47 of 
 - BRAM.12, two runs, passed. Five frames were sent back as they were read. The frames, the memories, the registers and the status were the same after the writes. This does not show that a write is taken: a frame that is sent back as read reads the same if the device wrote it or not.
 - BRAM.13, run 0, failed, and its chain halted. The first write changed one cell (`0x0080010b`, word 0, bit 0) in the frame that was sent. The transfer ended without an error. The frame read after the write was the frame before the write. The prober stopped with status `0xb42` after one write of six.
 - A run alone, with the clock of the memories stopped for the write (`evidence/bram_13_1_17A6`), failed in the same way for a cell of another memory (`0x008001f4`, word 0, bit 29).
-- So a frame of block type 1 that is sent back as read, with one cell changed, is not written to the memory. The chain of BRAM.13 is halted. BRAM.14 is not run.
+- So a frame of block type 1 that is sent back as read, with one cell changed, is not written to the memory. The chain of BRAM.13 is halted. BRAM.14 is not run. *(2026-12-28: the chain of BRAM.13 stays halted. BRAM.14 was run on 2026-12-28 in the write side made again, with one bit more sent as 0 in each write. Refer to "BRAM.14".)*
 
 ### An experiment that is not a step of the plan: the bit that reads 1, sent as 0
 
@@ -278,7 +281,7 @@ One run on 2026-12-26 (section 47 of the plan). The run and what was built for i
 
 ### The write side made again: BRAM.15, and the first run of BRAM.16
 
-The owner agreed the proposal of section 48 on 2026-12-26 (section 49). BRAM.15 is its host side and one change of the image of the prober (sections 51 and 53). Its mutants were judged on 2026-12-27: all are killed (sections 54 and 55). BRAM.15 did not run on the board.
+The owner agreed the proposal of section 48 on 2026-12-26 (section 49). BRAM.15 is its host side and one change of the image of the prober (sections 51 and 53). The image now has a third form of the write block, in which a write names bits of a frame that are sent other than they read. It also has a barrier before and after each transfer, a gate on the control word of the outer cache, a gate on the bit RBCRC_EN of the register COR1, the gate on the bit SEU_EN in all stages, and a second check of the list of reads at the time of each read. Its mutants were judged on 2026-12-27, 927 of the 6,655 of the list: all are killed. Five of the prober did not compile when first judged; they were written again and are killed (sections 54 and 55). BRAM.15 did not run on the board as a step. Its image is the image of all the later runs: BRAM.16, the two runs that BRAM.18 takes, BRAM.17 and BRAM.14 (`prober.bin` is the same file in each directory).
 
 BRAM.16 is a search. For one cell, it makes 33 writes. Each write changes the cell and sends one of the 32 bits that are between the cells of two memories other than it reads. Its first run was on 2026-12-27 (section 56.1 of the plan; `evidence/bram_16_17A6`).
 
@@ -457,7 +460,21 @@ The owner gave the word on 2026-12-28 for the 15 runs, one after the other (`doc
 
 Not shown by the 15 runs: a cell that was not changed, except that the design found it as the content after each write (480 of the 2,211,840 cells were changed); more than one changed bit of a frame in one write, or a frame with new content; that the bit must be 0 for each memory (this was measured at four cells only); a write with the clock of the memories stopped (three cells in BRAM.17); the 31 other bits between two memories; what the bit is, or the cause; a second board, a second design.
 
-### Not done
+### The close of the stage (2026-12-28)
 
-- The stage on block RAM is not closed. The three parts that the owner put in order on 2026-12-23 are complete: the two halves and other widths, the grading, and the write side. The owner decides if the stage is closed and what that needs.
-- BRAM.16 stays stopped at its first write, as it was built; BRAM.17 and BRAM.14 used the product of BRAM.18.
+The owner closed the stage on block RAM on 2026-12-28 (`docs/bram_plan.md`, section 72). The three parts that the owner put in order on 2026-12-23 are complete: the two halves and other widths, the grading, and the write side.
+
+- The stage has 83 run records in this tree. 79 have the verdict PASS. The other four have the verdict FAIL: the first run of BRAM.1 (an output changed during the reads), the first run of BRAM.13 and the run alone (a cell did not keep its write), and the first run of BRAM.16 (a bit of the next frame changed). One of the 79 is the first run 2 of BRAM.17, which stopped while the host pulled its result; the result was read from the card. Two of the 79 are the runs that BRAM.18 took from the branch `exp/bram-gap`.
+- The whole set of tests passed in one process on the tree with the 15 runs of BRAM.14: 3,208 tests (section 72 of the plan).
+- The chains of BRAM.13 and BRAM.16 stay halted, as they were built. BRAM.17 and BRAM.14 used the product of BRAM.18.
+- The experiments that are not steps of the plan stay on their branches, `exp/bram-mask` and `exp/bram-gap`. The branches are not merged. BRAM.18 took two runs of the second branch into this tree.
+
+Not shown by the stage:
+
+- A second board, and a second design for the writes. All the writes to block RAM were made with `bram_b`, on one device.
+- What the bit that a write needs is in the device, and the function of the other 31 bits between the cells of two memories. The project measured only what the device did with 0 and with 1 at these bits.
+- That the bit must be 0 for each memory. A write with the bit as it reads was made at four cells only.
+- A write that changes more than one cell of a frame, or a frame with new contents. 486 of the 2,211,840 cells were changed by a write, one cell in each write.
+- The settings of a memory (the width of a port, the mode of a write, the registers of the outputs). They are not cells, and the project did not look for them.
+- A memory that the design writes at the same time as the prober reads or writes its frames.
+- Why a read changes the outputs of a memory, and why its effect goes one frame further.

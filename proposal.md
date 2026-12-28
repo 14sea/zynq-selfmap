@@ -7,7 +7,7 @@ section 11. On 2026-12-14 those notes were moved to `docs/proposal_notes.md`, ea
 Where a note stood, a line marked *Status* is left; it says where the matter stands now and
 is no part of the proposal.
 
-**Where the work stands (2026-12-25).** S0 to S3 are done: the census of the frame addresses
+**Where the work stands (2026-12-28).** S0 to S3 are done: the census of the frame addresses
 (S1b), the places of LUT RAM and of shift registers (S2) and of flip-flop state (S3). Each was
 graded against prjxray-db at its end: nothing that was measured differs; one rule of S3 is wrong
 at 700 sites that were not measured. S4, the first writes, ran from 2026-12-05 and was closed on
@@ -19,8 +19,16 @@ LUTs has one position, and one rule gives the positions at all 128 sites; 44 cel
 a second design were found through their pins, all 384 inputs as the design has them. S5 was
 graded on 2026-12-21: nothing that was measured differs; its rule is held to the sites that were
 not measured in S6. By measurement 62,960 of the 16,625,408 bits of block types 0 and 1 are
-located (the count of S5, before block RAM; it is made again in S6). Block RAM, a second board and S6 are left; `docs/roadmap.md` has their order. The plan for block RAM, the stage
-"BRAM", was agreed on 2026-12-21 (`docs/bram_plan.md`); its reading part, BRAM.0 to BRAM.4, was on the board on 2026-12-22 and 2026-12-23 (sections 11 to 21 there): one place in configuration memory for each of the 2,211,840 cells of the design's block RAMs, confirmed on the device. Of what is left there (section 22), the step on the two halves of a site and other widths was on the board on 2026-12-24 (sections 23 to 28), 24 runs, all passed, and three more on 2026-12-25 (BRAM.9e, sections 30 to 33). Both tables were graded against prjxray-db on 2026-12-25 (sections 34 to 38): nothing differs. The write side was agreed on 2026-12-25 and its host side is built (sections 39 to 42). On 2026-12-26 five frames sent back as read were unchanged and two cells did not keep a write (sections 44 to 47); an experiment outside the plan found that the cell keeps its write when one bit that is no cell is sent as zero, and a proposal for the write side made again is not decided (sections 47 and 48). `README.md` has the status
+located (the count of S5, before block RAM; it is made again in S6). A second board and S6 are left; `docs/roadmap.md` has their order.
+Block RAM, the stage "BRAM" (`docs/bram_plan.md`), was agreed on 2026-12-21 and closed by the owner on 2026-12-28 (section 72
+there). Its reading part gave one place in configuration memory for each of the 2,211,840 cells of the device's block RAMs, in
+two designs, each confirmed on the device; both tables were graded against prjxray-db on 2026-12-25, and nothing differs.
+Reading the frames changed no cell; it moves outputs of the memories, and a design that reads its memories meanwhile is given
+a wrong word now and then. Its write side, 2026-12-26 to 2026-12-28: a frame sent with one cell changed and all else as it was
+read is not taken by the memory; sent with one bit more as zero — a bit that is no cell and reads one, one for each pair of
+memories in a frame — the cell keeps the write: 974 writes of 974 sent at the frame of their cell, on 486 cells of all 120
+memories of the second design. The question that led to that bit came with a hint from a paper on another family of devices;
+the evidence is this device's alone, and each result says both (section 47 there). `README.md` has the status
 table and a summary of the results, `docs/results.md` the results in detail, and the plan of
 each stage (`docs/`) its record.
 
@@ -56,6 +64,10 @@ Out of scope:
   for it.
 - Any claim of being first (section 9).
 
+*Status (2026-12-28):* nothing of routing, I/O, clocking or the configuration centre was written. One kind of bit whose meaning
+is not known was: the 32 bits that lie between the cells of two block RAMs in a frame of their content, in the stage on block RAM
+and on the owner's decisions. The note of that day at section 10 has what was sent and what came of it.
+
 ## 3. The closed-book rule
 
 During probing the prober and its author **may use**:
@@ -71,6 +83,12 @@ During probing they **may not use**:
 
 *Status (2026-12-21):* for the stage on block RAM the owner added UG473, the vendor's guide to these memories, to the
 official documents that may be used (`docs/bram_plan.md`, sections 9 and 10, point 17).
+
+*Status (2026-12-26):* one question of the stage on block RAM — whether a bit that is no cell decides if a memory takes a write —
+came with a hint from a paper on another family of devices, which is neither an official document nor a database. The owner's
+ruling (`docs/bram_plan.md`, section 47.6): it is said honestly, and where the answer was not read it is still closed-book; of
+each such result two things are said and kept apart — where the question came from, and where the evidence comes from. Nothing
+of that paper's device is in any program or stands for a measurement.
 
 Used **afterwards, for grading only**: what prjxray-db (zynq7) already contains. Grading results
 are recorded separately and never edited back into the probed description. No bitstream is
@@ -204,7 +222,7 @@ it takes no anomaly budget and stops at the first anomaly.
 | S3 | Flip-flop state through GCAPTURE | no | flip-flop bit table (closed-book); optional — *Status: done in five steps, graded, and closed by the owner on 2026-12-04; the capture is made by `CAPTUREE2` in the design, not by GCAPTURE; no measured place differs, and the rule is wrong at 700 sites that were not measured* |
 | S4 | LUT-level read-modify-write with read-after-write, **writing only bits that S2 located** | yes | the first configuration write; confirms the located bits are LUT content — *Status: done, 2026-12-05 to 2026-12-14, and closed (`docs/s4_plan.md`, section 77); a device takes whole frames, so only located bits are changed and every other bit of a frame is sent as it was read a moment before* |
 | S5 | Ordinary LUTs (SLICEL): known INIT values with locked pins in our design, searched for in readback; then pin-connectivity probing | yes | bit table for SLICEL LUTs (half-open); a connectivity graph — *Status: done in six steps on the board, 2026-12-16 to 2026-12-21, graded, and closed by the owner on 2026-12-21 (`docs/s5_plan.md`, section 27); nothing that was measured differs from the database; the rule's places at sites that were not measured are held to it in S6; the graph is that of the project's own probe design, held to the design's nets* |
-| BRAM | *(a row added by a note of 2026-12-21; the scope, section 2, has "Block RAM last", and this table had no row for it. The stages are not numbered again: it comes after S5 and before S6.)* Block RAM: a probe design writes known contents into its block RAMs; read back; whether the reading leaves the memory as it was, and where the contents land | no (only user logic writes); a write to a located cell would be a proposal of its own | bit table for block RAM (half-open) — *Status: plan agreed by the owner on 2026-12-21 (`docs/bram_plan.md`); the reading part, BRAM.0 to BRAM.4, done on the board by 2026-12-23 (sections 11 to 21 there): a place for every cell of the design, confirmed on the device, not graded; the two halves of a site and the other widths of a port, BRAM.5 to BRAM.10, done on the board on 2026-12-24 (sections 23 to 28 there): 24 runs, a place for every cell of the 120 halves of the second design, not graded; three runs more on 2026-12-25 (sections 30 to 33 there): a read moves the outputs of the memories with a cell in the frame after its last; graded against prjxray-db on 2026-12-25 (sections 34 to 38 there): all 2,211,840 cells of both designs agree and the database has no line of content that is not in the table; the write side agreed on 2026-12-25 and its host side built (sections 39 to 42 there); on 2026-12-26 five frames sent back as read unchanged, two cells not keeping a write, and an experiment outside the plan in which the cell kept it once a bit that is no cell was sent as zero (sections 44 to 47 there); a proposal for the write side made again not decided (section 48 there)* |
+| BRAM | *(a row added by a note of 2026-12-21; the scope, section 2, has "Block RAM last", and this table had no row for it. The stages are not numbered again: it comes after S5 and before S6.)* Block RAM: a probe design writes known contents into its block RAMs; read back; whether the reading leaves the memory as it was, and where the contents land | no (only user logic writes); a write to a located cell would be a proposal of its own | bit table for block RAM (half-open) — *Status: plan agreed by the owner on 2026-12-21 (`docs/bram_plan.md`); the reading part, BRAM.0 to BRAM.4, done on the board by 2026-12-23 (sections 11 to 21 there): a place for every cell of the design, confirmed on the device, not graded; the two halves of a site and the other widths of a port, BRAM.5 to BRAM.10, done on the board on 2026-12-24 (sections 23 to 28 there): 24 runs, a place for every cell of the 120 halves of the second design, not graded; three runs more on 2026-12-25 (sections 30 to 33 there): a read moves the outputs of the memories with a cell in the frame after its last; graded against prjxray-db on 2026-12-25 (sections 34 to 38 there): all 2,211,840 cells of both designs agree and the database has no line of content that is not in the table; the write side agreed on 2026-12-25 and its host side built (sections 39 to 42 there); on 2026-12-26 five frames sent back as read unchanged, two cells not keeping a write, and an experiment outside the plan in which the cell kept it once a bit that is no cell was sent as zero (sections 44 to 47 there); the write side made again with that bit, agreed on 2026-12-26 (sections 48 and 49 there): a search over the 32 bits between the cells of two memories, in which a cell kept its write for that one bit alone (sections 56 to 67), and on 2026-12-28 seven cells turned over and back and a sample of 480 cells, four of each of the 120 memories — 974 writes of 974 kept where the stream was sent at the frame of the cell (sections 69 to 71); **closed by the owner on 2026-12-28** (section 72 there)* |
 | S6 | Grading against prjxray-db; the report | no | a list of differences |
 
 S1–S3 never write configuration memory. They are finished and reviewed before S4 is decided.
@@ -294,11 +312,21 @@ The count is made again in S6.
   and not shown. The side that raises no bit has frames with cells in it now: with words the host wrote so that a
   frame's check is what its content gives, bit 5 followed none of 258 reads, and with one cell more in some frames
   it followed the 64 reads that deliver them, as said beforehand (BRAM.10; section 28 there).
+  *Status (2026-12-28):* and at each of the 8,266 records of the write side's runs BRAM.17 and BRAM.14: 6,098 said and shown,
+  2,168 said not and not shown (sections 69 to 71 there).
 - From S4 on configuration memory is written, and only at LUT bits that the project located
   itself and that belong to the probe circuit.
   *Status (2026-12-21):* the owner widened this to the content cells of a block RAM that the project located itself
   and that belong to the probe circuit, and to nothing else (`docs/bram_plan.md`, section 10). No such write is planned
   yet; it would be a proposal of its own.
+  *Status (2026-12-28):* the writes were proposed and made (`docs/bram_plan.md`, sections 39 to 71), and **they did not stay
+  with "the content cells and nothing else"**. A memory takes a frame only when one bit that is no cell — it reads one, and lies
+  between the cells of two memories — is sent as zero: each of the 976 writes of BRAM.17 and BRAM.14 sends it so. The search
+  that found it sent each of the 32 bits between two memories other than it reads, at one cell on each side of one pair, and
+  sent each back before the next (130 writes). Both were the owner's decisions, each on a proposal of its own (sections 48
+  and 49, 57 and 58, 60 and 62 there). What the 32 bits are is not known. One run stopped with one of them left as it was sent
+  (section 56 there), and the board was switched off and on before it was used again. In the runs that were complete the
+  frames read at the end were what they were before the writes, and the design read what the frames say at every point.
 - If the PL-side AXI clock is not running, a PS read of the PL never returns and only a power
   cycle recovers. The prober confirms the clock before its first PL access.
 - A wedged configuration interface or a hung PS is not damage: power-cycle and continue. Only

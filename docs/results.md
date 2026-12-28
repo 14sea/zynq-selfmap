@@ -344,6 +344,29 @@ The owner agreed the proposal of section 60 of the plan on 2026-12-27 (section 6
 - Where the question came from: as for the experiment (above). Where the evidence comes from: this device only.
 - Not shown: that the same bit is correct for all memories. The search measured one cell on each side of one pair of memories, in one frame. BRAM.17 and BRAM.14 are the test of this, with 120 memories.
 
+### BRAM.17, run 0: three cells changed by a write and changed back
+
+The owner gave the word for this one run on 2026-12-28 (section 69 of the plan). The board was checked first.
+
+- The lists are those of the first run of BRAM.13, with one addition: each write sends the bit of BRAM.18 for its memory as 0. The three memories are on the low side of their pairs. For each of them, the bit is bit 17 of word 4 of the frame.
+- The run was complete: status 1, 429 records, no anomaly, six writes of six. The judge gives PASS.
+- **All six writes were kept.** Each stream differs from the frame that was read before it in two bits: the cell and that bit. The frame that was read after the write differs from the stream in that bit only, which reads 1 again. Thus it differs from the frame before the write in the cell only. The next frame did not change.
+
+| write | frame | cell | memory | the cell before and after |
+|---|---|---|---|---|
+| 0 and 1 | `0x0080010b` | word 0 bit 0 | `RAMB18_X0Y20`, word 88, bit 0 | 0 → 1, then 1 → 0 |
+| 2 and 3 | `0x0080025e` | word 0 bit 27 | `RAMB18_X2Y20`, word 758, bit 9 | 1 → 0, then 0 → 1 |
+| 4 and 5 | `0x00c001b2` | word 2 bit 2 | `RAMB18_X1Y0`, word 404, parity bit 0 | 0 → 1, then 1 → 0 |
+
+- The run reads 384 frames in each of three states. In the second state they differ from the stored frames in one bit, the first cell. In the third state they do not differ.
+- After each write the design read the cell through port A, and through port B where port B shows the cell. Its count of the words that are not as the content was 1, 0, 1, 0, 1, 0.
+- **All of this is as the prediction said.** The prediction was stored and public before the run. A test compares the words that the design read, as the result has them, with the prediction.
+- Bit 5 of the status: after the 405 records of the prediction, and after no other.
+- The six writes are those of the experiment of 2026-12-26 (above), which used an image that was made for it. This run used the image of the project and the product of the search. The data words of all 429 records are the same in the two results: each frame that was read and each stream that was sent. A test compares them.
+- With the first run of BRAM.13, the first cell has the two results on one cell: the write is not kept when the bit is sent as it reads (1), and it is kept when the bit is sent as 0.
+- Where the question came from: as for the experiment (above). Where the evidence comes from: this device only.
+- Not shown: the high side, except for the one cell of the search; a write with the clock of the memories stopped; the second frame of a stream; the other nine such bits of a frame; that the bit is correct for all memories. Four memories of 120 have kept a write with it.
+
 ### Not done
 
-- BRAM.17 and BRAM.14. Each run needs the owner's word. BRAM.16 stays stopped at its first write, as it was built; the two steps use the product of BRAM.18.
+- Runs 1 and 2 of BRAM.17, and BRAM.14. Each run needs the owner's word. BRAM.16 stays stopped at its first write, as it was built; the two steps use the product of BRAM.18.

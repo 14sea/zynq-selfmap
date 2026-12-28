@@ -241,6 +241,22 @@
    "bit_5_shown_after_records": [],
    "bit_5_still_set_after_clearing": [],
    "decision": "go on"
+  },
+  {
+   "dir": "run15",
+   "member": "one",
+   "share": 7,
+   "problems": [],
+   "result_sha256": "ad908326950463c2cff21a485f66387e3c0f124123bbc2cd297ac23c3a11160a",
+   "judge": "PASS",
+   "reads": 82,
+   "frames": 244,
+   "first": "0x00401880",
+   "last": "0x00401ba9",
+   "ctl0": "0x00000501",
+   "bit_5_shown_after_records": [],
+   "bit_5_still_set_after_clearing": [],
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -252,8 +268,220 @@
    "one": "89e4c5615193748169662afeb0f8cf20e6f2e89c3a811fb621c0d9bd925ffe02"
   }
  },
- "state": "go on",
- "next_run": 15,
- "next_member": "one",
- "next_share": 7
+ "closing": {
+  "problems": [],
+  "outcome": "1: as many candidates as the design has cells (32768), or more: 0 more",
+  "candidates": 32768,
+  "candidates_inverted": 0,
+  "cells_in_the_design": 32768,
+  "reads_a_run_of_part_2": 92,
+  "columns": [
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 26,
+    "candidates": 768
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 27,
+    "candidates": 768
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 35,
+    "candidates": 1536
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 36,
+    "candidates": 768
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 37,
+    "candidates": 1536
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 38,
+    "candidates": 768
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 40,
+    "candidates": 1536
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 41,
+    "candidates": 768
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 43,
+    "candidates": 1536
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 44,
+    "candidates": 512
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 45,
+    "candidates": 768
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 47,
+    "candidates": 512
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 48,
+    "candidates": 512
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 50,
+    "candidates": 1280
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 51,
+    "candidates": 768
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 52,
+    "candidates": 1280
+   },
+   {
+    "half": "bottom",
+    "row": 0,
+    "column": 53,
+    "candidates": 768
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 26,
+    "candidates": 768
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 27,
+    "candidates": 768
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 35,
+    "candidates": 1536
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 36,
+    "candidates": 768
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 37,
+    "candidates": 1536
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 38,
+    "candidates": 768
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 40,
+    "candidates": 1536
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 41,
+    "candidates": 768
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 43,
+    "candidates": 1536
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 44,
+    "candidates": 768
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 45,
+    "candidates": 512
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 47,
+    "candidates": 768
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 48,
+    "candidates": 768
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 50,
+    "candidates": 1280
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 51,
+    "candidates": 512
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 52,
+    "candidates": 1280
+   },
+   {
+    "half": "top",
+    "row": 0,
+    "column": 53,
+    "candidates": 512
+   }
+  ],
+  "bit_5": {}
+ },
+ "state": "complete"
 }

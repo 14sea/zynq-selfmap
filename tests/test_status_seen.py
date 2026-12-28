@@ -154,23 +154,26 @@ class TheStatusReadAfterARecord(unittest.TestCase):
                 self.assertEqual(b["after_records"], v["bit_5"]["shown_after_records"], f)
             if not a["bits"]:
                 self.assertEqual((v.get("bit_5") or {}).get("shown_after_records", []), [], f)
-        self.assertEqual((have, with_bit_5), (332, 219))
+        self.assertEqual((have, with_bit_5), (375, 236))
 
 
 class OverTheStoredRuns(unittest.TestCase):
     READ_COLUMNS_2_TO_4 = ("s1b4_17A6_2026-11-18", "sbit_17A6_2026-11-19", "bram_1_17A6", "bram_1b_17A6", "bram_2_17A6", "bram_3_17A6", "bram_4_17A6",
                            "bram_6_17A6", "bram_7_17A6", "bram_8_17A6", "bram_9_17A6", "bram_9s_17A6", "bram_10_17A6", "bram_9e_17A6",
                            "bram_12_17A6", "bram_13_17A6", "bram_13_1_17A6", "bram_16_17A6", "bram_18_17A6", "bram_17_17A6", "bram_14_17A6",
-                           "bram_3_F8B3")   # the directories whose runs read such frames of block type 1 (BRAM.1, 2026-12-22: under the design `bram_a`, after every read of columns 2 and 3 and after none of columns 0 and 1; under `bram_b`, 2026-12-24, 22 of the 24 runs have the bit — not the run of BRAM.9 that read the columns without a candidate, nor the one that read block type 0 — and in BRAM.10 it shows as the map of S5 says of the words the host wrote; of the three runs of BRAM.9e, 2026-12-25, the one that read a column with candidates has it, after each of its 42 reads; the four runs of the write side, 2026-12-26 — the two of BRAM.12, run 0 of BRAM.13 and its run with the clock stopped — all have it; and so have the first run of the search and its two made again, the four of the cells there and back — the three of its chain and the result read back from the card — and the fifteen of the sample, 2026-12-27 and 28; and on the second die, F8B3, the first run of B2 that read them, under `bram_a`, 2026-12-28)
+                           "bram_3_F8B3", "bram_8_F8B3", "bram_10_F8B3")   # the directories whose runs read such frames of block type 1 (BRAM.1, 2026-12-22: under the design `bram_a`, after every read of columns 2 and 3 and after none of columns 0 and 1; under `bram_b`, 2026-12-24, 22 of the 24 runs have the bit — not the run of BRAM.9 that read the columns without a candidate, nor the one that read block type 0 — and in BRAM.10 it shows as the map of S5 says of the words the host wrote; of the three runs of BRAM.9e, 2026-12-25, the one that read a column with candidates has it, after each of its 42 reads; the four runs of the write side, 2026-12-26 — the two of BRAM.12, run 0 of BRAM.13 and its run with the clock stopped — all have it; and so have the first run of the search and its two made again, the four of the cells there and back — the three of its chain and the result read back from the card — and the fifteen of the sample, 2026-12-27 and 28; and on the second die, F8B3, 2026-12-28: the three runs of B2 that read them under `bram_a`, and under `bram_b` the two of BRAM.10 and the three of BRAM.8, each with the bit as the run of 17A6 has it)
     S2_2_RUN = "s2_2_17A6_2026-11-22/run03"                                     # and the one run of S2.2 that has such a bit and read none of them
     S2_3_SINGLES = [f"s2_3_17A6_2026-11-23/run{k:02d}" for k in (1, 2, 3, 4)]   # and the four runs of the singles of S2.3 (2026-11-23); its code run has none
+    S2_3_SINGLES_F8B3 = [f"s2_3_F8B3/run{k:02d}" for k in (1, 2, 3, 4)]          # and the same four on the second die, F8B3 (B2.2, 2026-12-28); its code run has none there either
     S2_4_PART_2 = [f"s2_4b_17A6_2026-11-23/run{k:02d}" for k in range(4)]       # and the four runs of S2.4, part 2 (2026-11-23); no run of part 1 has one
+    S2_4_PART_2_F8B3 = [f"s2_4b_F8B3/run{k:02d}" for k in range(4)]              # and the same four on the second die (B2.2, 2026-12-28)
     S2_5_PART_1 = [f"s2_5_17A6/run{k:02d}" for k in (2, 3, 5, 6, 7)]            # and the five runs of S2.5, part 1 (2026-11-24) that read frames of the memories
     S2_5_SINGLES = [f"s2_5b_17A6/run{k:02d}" for k in range(1, 17)]             # and the sixteen runs of the singles of S2.5 (2026-11-24); its code run has none
     S3_2 = [f"s3_2_17A6_2026-11-30/run{k:02d}" for k in (4, 9, 12, 13, 18)]      # and the five of the nineteen runs of S3.2 (2026-11-30) that read a frame a capture changed; tests/test_board_evidence.py says where
     S3_3 = ["s3_3_17A6_2026-12-01/run"]                                         # and the run of S3.3 (2026-12-01), whose one read holds the frame of S3.2's eight places
     S3_4 = [f"s3_4_part1_17A6/run{k:02d}" for k in (3, 4, 6, 7, 8, 9, 12, 13, 15, 16, 17, 18)]  # and the twelve of the nineteen runs of S3.4, part 1 (2026-12-03) that the chain's closing lists under bit_5
     S3_4_PART_2 = [f"s3_4_part2_17A6/run{k:02d}" for k in (0, 1)]               # and both runs of S3.4, part 2 (2026-12-04)
+    S3_4_PART_2_F8B3 = [f"s3_4_part2_F8B3/run{k:02d}" for k in (0, 1)]           # and both on the second die (B2.2, 2026-12-28)
     S4_1 = ["s4_1a_17A6/run", "s4_1b_17A6/run", "s4_1c_17A6/run"]               # and the runs of S4.1 (two on 2026-12-05, the third on 2026-12-06), which read the shift registers' column
     S4_2 = ["s4_2a_17A6/run", "s4_2b_17A6/run"]                                 # and the two of S4.2 (2026-12-06), which read it too
     S4_3 = [f"s4_3_part1_17A6/run{k:02d}" for k in range(8)]                    # and the eight runs of S4.3, part 1 (2026-12-07): every run of S4.3 reads it and writes
@@ -193,7 +196,7 @@ class OverTheStoredRuns(unittest.TestCase):
         files = sorted(p for p in (ROOT / "evidence").rglob("verdict.json") if not set(self.READ_COLUMNS_2_TO_4) & set(p.parts))
         self.assertGreaterEqual(len(files), 158, "the 158 verdicts stored before S1b.4, and whatever was stored since elsewhere")
         self.assertEqual([str(f.relative_to(ROOT / "evidence")) for f in files if status_seen.seen(json.loads(f.read_text()))["bits"]],
-                         [d + "/verdict.json" for d in [self.S2_2_RUN] + self.S2_3_SINGLES + self.S2_4_PART_2 + self.S2_5_PART_1 + self.S2_5_SINGLES + self.S3_2 + self.S3_3 + self.S3_4 + self.S3_4_PART_2 + self.S4_1 + self.S4_2 + self.S4_3 + self.S4_3_PART_2 + self.S4_4A + self.S4_4B + self.S4_4C + self.S4_4D + self.S4_4E + self.S4_4E_PART_2 + self.S4_4E_AGAIN + self.S4_4E_ROUND_2 + self.S4_4E_SECOND + self.S4_B5 + self.S5_4 + self.S5_5 + self.S5_6B])
+                         [d + "/verdict.json" for d in [self.S2_2_RUN] + self.S2_3_SINGLES + self.S2_3_SINGLES_F8B3 + self.S2_4_PART_2 + self.S2_4_PART_2_F8B3 + self.S2_5_PART_1 + self.S2_5_SINGLES + self.S3_2 + self.S3_3 + self.S3_4 + self.S3_4_PART_2 + self.S3_4_PART_2_F8B3 + self.S4_1 + self.S4_2 + self.S4_3 + self.S4_3_PART_2 + self.S4_4A + self.S4_4B + self.S4_4C + self.S4_4D + self.S4_4E + self.S4_4E_PART_2 + self.S4_4E_AGAIN + self.S4_4E_ROUND_2 + self.S4_4E_SECOND + self.S4_B5 + self.S5_4 + self.S5_5 + self.S5_6B])
 
     def test_the_one_run_of_block_type_0_that_has_it(self) -> None:
         """S2.2 on 2026-11-22, the run of share 3: bit 5 after two reads next to each other, the same two in each of the

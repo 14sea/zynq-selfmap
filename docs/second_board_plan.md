@@ -681,3 +681,70 @@ Each was committed as it came and then held to the run of `17A6` by `host/b2_com
 (97 tests in one process).
 
 Nothing stopped the part. B2.2 follows on the same word.
+
+## 15. B2.2 as run: the read side (2026-12-28)
+
+On the owner's word of section 13, B2.1 having stopped at nothing. Runs 3 to 45 of the plan: 43 runs, from 20:14 to
+22:57 UTC, by the series script, one after another. **Each of the 43 holds, in all seven points, and each file a
+chain wrote is entry for entry the file of `17A6`.** Nothing stopped the series.
+
+**Before the part.** The machine as before B2.1. The card, listed again: 577 files, 399,285,677 bytes, two listings
+alike — the figure of the first look and the two results of B2.1, to the byte. So about 129 MiB were free. The 43
+results are 17,764,232 bytes, 16.9 MiB.
+
+**Each run**: the host quiet and the tree clean; the check of the board with one reset, the status word after it
+`a802000a` each time, and the design's file on the card with the size of the staged file; the run; the run committed
+as it came; then held to the run of `17A6`, with the number of the die of B2.1.
+
+| Row | What was asked | Runs | Verdicts | Give the die | Set aside, in places | What the chain wrote |
+|---|---|---|---|---|---|---|
+| 2 | Block RAM under `bram_a`: the rest of block type 1 | 2 | PASS | 2 | 180 polls, 2 counter, 2 die | |
+| 3 | The search of S5.1 again: `zero` and `one`, all of block type 0 | 16 | PASS | | 2,587 polls, 16 counter | `candidates.json` holds |
+| 4 | S5.3: `w16`, all of block type 0 | 8 | PASS | | 1,300 polls, 8 counter | `confirmed.json` holds |
+| 5 | S2.3: LUT RAM, one site | 5 | PASS | | 756 polls, 5 counter, 5 context | `ram_map.json` holds |
+| 6 | S2.4, part 2: shift registers | 4 | PASS | | 493 polls, 4 counter, 4 context | `srl_map.json` holds |
+| 7 | S2.5, part 2: the code run | 1 | PASS | | 434 polls, 1 counter, 1 context | |
+| 8 | S3.4, part 2: flip-flops, 222 sites | 2 | PASS | | 748 polls, 2 context | `ff_map.json` and `rule.json` hold |
+| 9 | BRAM.10: the check bits in block type 1 | 2 | PASS | 2 | 520 polls, 6 counter, 2 die, 21 moved | |
+| 10 | BRAM.8: block RAM under `bram_b`, all of block type 1 | 3 | PASS | 3 | 329 polls, 3 counter, 3 die, 596 moved | |
+
+"Context" is a word of U-Boot's own in the header; "moved" is where and how often an output of a block RAM moved
+while frames were read. Nothing else differs in what the judges set down of the 43 runs and of the runs of `17A6`.
+
+- **The search of S5.1, made again on the second die, finds what it found on `17A6`.** 32,768 candidates, as many as
+  the design has cells, none inverted, in 184 frames; `candidates.json` is the file of `17A6` entry for entry, the
+  digests of the 16 results apart. The chain took the census and one word of CTL0 from `17A6`, and no table
+  (section 5).
+- **The table of S5.2 holds on the second die** in what S5.3 reads of it: all 32,768 cells of `w16` read as the
+  table says; none wrong, none not read.
+- **LUT RAM and shift registers.** `ram_map.json`, 256 cells, and `srl_map.json`, 128 cells at 256 places, are those
+  of `17A6`. The code run of S2.5, part 2, holds: its 18 states read as on `17A6`. The tables the chains of S2.3 and
+  S2.4 write after their code run (12.7) were held with `made` after the part: both hold.
+- **Flip-flops.** `ff_map.json`, 1,776 entries at 222 sites, and `rule.json`, one rule at all 222 sites, are those of
+  `17A6`. **Of the 2,773 frames read after a capture, none differs in any bit**: the 896 and 880 places of the table
+  in every record, and every other bit too. Section 3 allowed the other bits to differ and be counted. They do not.
+- **Block RAM.** All of block type 1 under `bram_a` (row 2) and under `bram_b` (row 10), bit for bit as `17A6` read
+  it; the check bits of row 9, with bit 5 of the status after the same records.
+- **The status.** Bit 5 shows in the runs it shows in on `17A6`, after the same records, and no other bit beside the
+  usual ones shows in any run.
+- **The number of the die** is `0x07c45c16325885c` in each of the 8 runs that give it so far (rows 2, 9 and 10). The
+  part began with `bram_a` and ended with `bram_b`, as section 7 has it. The 35 runs between are of this die by the
+  readings around them. Section 7 asks for the owner's word that the board was not exchanged in between; it is asked
+  at the close.
+- **The transport.** 2,232 pieces of results pulled in the 45 runs so far, none a second time. No console has a word
+  of a fault or of a restart.
+
+**The labels in the files.** What a chain writes carries the label its program writes: "half-open" in
+`candidates.json` and `confirmed.json`, "closed-book" in the maps of S2 and S3. The programs were written for `17A6`
+and are not changed. Of the second die these files are half-open, all of them, as section 3 has it: the question came
+from the tables and the sets of `17A6`, and the evidence from the second die alone.
+
+**The counts.** The audit has 568 runs, 560 with a result of their own; stored, 514 say PASS and 51 FAIL; judged
+now, 515 and 50. `tests/test_status_seen.py` counts 375 verdicts with status words after records, 236 of them with
+bit 5; `bram_8_F8B3` and `bram_10_F8B3` join the directories whose runs read block type 1, and the runs of S2.3,
+S2.4 and S3.4 on the second die that show the bit are listed beside those of `17A6`. The stored consoles have 20,081,171 dump lines that are whole and 362 that are damaged;
+the 362 are those there were before, and the 45 consoles of the second die have 1,133,747 whole lines and none
+damaged. `tests/test_evidence_audit.py`, `tests/test_status_seen.py`, `tests/test_board_evidence.py` and the test of
+the consoles' dump lines pass (98 tests in one process).
+
+Nothing stopped the part. B2.3 follows on the same word.

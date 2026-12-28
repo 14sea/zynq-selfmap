@@ -642,3 +642,42 @@ As the author reads it:
 
 So what section 8 asks is met: the mutants of the comparison are judged before it is used on a run of the second
 die. What sections 12.3 and 12.8 say of them was so when they were written.
+
+## 14. B2.1 as run: the first contact (2026-12-28)
+
+On the owner's word of section 13, after the mutants were judged. Two runs; both hold.
+
+**Before the part.** On the machine: the adapter of the console alone, no FTDI device, the processor idle, no other
+work. The card, listed through the console with commands that read (`build/check_F8B3_2026-12-28_card.py`): 575
+files, 398,929,525 bytes, two listings alike. Those are the figures of the first look (2.1). So about 129 MiB are
+free, as reckoned there, and the two runs take 0.34 MiB.
+
+**The check of the board, with one reset**, before each run: the prompt, the boot loader of the card, the design's
+file with the size of the staged file, `Model: Ebang EBAZ4203`, one `U-Boot SPL`. **The status word after the reset
+reads `a802000a`, as on `17A6`**, both times: what section 8 named as not known. As found it read `a802000b`, and
+after run 1 `50033004`, as a finished run leaves it on `17A6`.
+
+| Run | Row | Set | When (UTC) | Verdict | Records | Result | Commit |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | `s1a` | 19:57 to 19:58 | PASS | 11 | 11,960 bytes | `ab1dd9a` |
+| 2 | 2 | `bram_3_0` | 19:58 to 20:01 | PASS | 176 | 344,192 bytes | `43e845c` |
+
+Each was committed as it came and then held to the run of `17A6` by `host/b2_compare.py`.
+
+- **Run 1 holds, in all seven points.** The 704 frames of the carrier are those known (2.2). Set aside: 9 places of
+  polls and one word of U-Boot's context. With it the image on disk has made this set on a board for the first time.
+- **Run 2 holds, in all seven points.** 512 frames of block type 1 under `bram_a`, bit for bit as `17A6` read them;
+  bit 5 of the status after the same records; CTL0 the same. Set aside: 157 places of polls, one of the design's
+  counter, and the number of the die.
+- **The number of the die is `0x07c45c16325885c`.** That of `17A6` is `0x160b5c163258854`. **The board on the console
+  is not `17A6`.** Every later run that gives the number is held to this one (section 7).
+- Neither console has a word of a fault or a restart. No piece of a result was pulled twice, and the card's copy of
+  each result was verified.
+
+**The counts.** With the two runs the audit has 525 runs, 517 with a result of their own; stored, 471 say PASS and
+51 FAIL; judged now, 472 and 50. `tests/test_status_seen.py` counts 332 verdicts with status words after records,
+219 of them with bit 5, and `bram_3_F8B3` joins the directories whose runs read block type 1.
+`tests/test_evidence_audit.py`, `tests/test_status_seen.py` and `tests/test_board_evidence.py` pass with them
+(97 tests in one process).
+
+Nothing stopped the part. B2.2 follows on the same word.

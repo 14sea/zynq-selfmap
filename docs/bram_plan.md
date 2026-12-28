@@ -4945,3 +4945,67 @@ of the state in which no search is stored.
 1. **Judged again**: the 48 (recommended), or the about 120 of 60.7.
 2. **Where the mutants run**: this machine, eight copies (recommended; the working tree is not touched while
    they run, and the machine must stay where it is and awake), or elsewhere.
+
+## 64. BRAM.18: its mutants judged (2026-12-28; before anything is taken)
+
+### 64.1 The owner's two answers
+
+Asked on 2026-12-28 with the counts and the cost of 63.3 and 63.4, the owner chose, of what was put:
+
+1. **Judged again: the 48**, not the about 120 of 60.7.
+2. **Where: this machine, eight copies.**
+
+### 64.2 The run
+
+`tests/mutants.py` on `766fe90`, `SELFMAP_NO_BOARD=1`, `SM_MUTANT_JOBS=8`, the 48 and the 140 in one call
+(`SM_MUTANT_RANGES` with the eighteen stretches of the 48 and `6655:` for the new ones), started apart from the
+session so that it would not end with it. The record: `evidence/host_checks/mutants_2026-12-28_bram18.txt`.
+
+| | |
+|---|---|
+| begun | 2026-12-28T05:30:44Z |
+| ended | 2026-12-28T06:57:11Z, with the code 0 |
+| entries | 188: 140 new, 48 judged again |
+| killed by their nearest tests | **188** |
+| given the whole suite | 0 |
+| survived | **0** |
+| at the end | eight copies, every file of each (5,520) what it was when the copy was made; the nearest tests pass in each (seven sets) |
+
+Of the 140 new entries: 110 of `host/bramr_chain.py`, 14 of `host/bramr_judge.py`, 7 of `host/bramr_states.py`,
+5 of `host/bramp_chain.py`, 1 of `host/bramp_states.py`, 3 of `host/s1a_run.py`. Of the 48: 27 of
+`host/bramp_chain.py`, 14 of `host/bramp_states.py`, 4 of `host/bramp_predict.py`, 2 of `host/bramp_judge.py`, 1
+of `host/s1a_run.py`.
+
+How they were killed, as the record has it: 114 by a failed assertion, 50 by a test that ended in an error and
+no failed assertion, 24 by both; 131 by one test, 57 by more. Of the new 140, 88 were killed by one test alone.
+The three of the counting rule that the look of 63.3 had found resting on one test are among them:
+`test_which_writes_count` and no other kills them.
+
+The time: an hour and 26 minutes for 188 entries, 0.46 minutes an entry — about twelve minutes of the nearest
+tests without a mutant, about 51 of the mutants, about 24 of the closing; 63.3 reckoned about an hour and forty
+minutes by the 0.51 of 55.1. While it ran, the next step was rehearsed in a clone of the repository under the
+session's scratch directory, at a lower priority (65.1); the working tree was not touched.
+
+**Not run**: any other entry of the list (6,795). The whole suite was not run by the tool, no mutant having
+lived through its nearest tests; it is run once at the end of the step (60.8).
+
+### 64.3 What the judging says, and what it does not
+
+It says that each of the 188 changes makes a test of the step fail in the tree as it was on `766fe90`: **nothing
+taken, no product, nothing said beforehand of the two steps after the search.** Of the lists and the judge it
+says that of the lines that decide the product and of no others (60.10, 63.2).
+
+**Four entries judged again here are killed only in that state**, by what three tests ask where no search is
+stored (found by reading the record's lines against those tests; the four are looked at again in 65.4):
+
+| entry | the change | killed by |
+|---|---|---|
+| `run bramp: the sets of the steps after the search are registered before it is stored` | `host/s1a_run.py`: the sets of BRAM.17 and BRAM.14 always in the run script's table | `test_there_are_no_sets_of_the_steps_after_it_until_a_search_is_stored`, `test_what_it_says_where_nothing_is_stored` |
+| `states bramp: the command ends in an error where the search is not stored` | `host/bramp_states.py`: a product that is not there is not caught | `test_the_command_prints_the_runs` |
+| `states bramp: the command plans the steps after a search that is not stored` | `host/bramp_states.py`: the eighteen runs planned without a place | `test_the_command_prints_the_runs` |
+| `chain bramp: sets that are not registered end the chain in an error` | `host/bramp_chain.py`: no word where the sets are missing | `test_what_it_says_where_nothing_is_stored` |
+
+Once the product is stored, each of the four is the program itself wherever those tests look: the product is
+there, the sets are registered. S5.6 met the same when its part 1 was stored (`docs/s5_plan.md`, the closing on
+the host of 2026-12-21), and its tests were mended by asking in a tree in which part 1 is not stored. The same
+is done here with the taking: section 65.

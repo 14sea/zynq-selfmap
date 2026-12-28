@@ -408,6 +408,56 @@ The owner gave the word for the two runs on 2026-12-28, with run 2 only if run 1
 
 Not shown by the three runs: the high side, except for the one cell of the search; the other eight such bits of a frame; the cause that the second frame of a stream is not written (the question was asked with the first frame sent as it read, and not in a different way); that the bit is correct for all memories. Eight memories of 120 have kept a write with it: seven on the low side and one on the high side.
 
+### BRAM.14: 960 writes on 480 cells of the 120 memories
+
+The owner gave the word on 2026-12-28 for the 15 runs, one after the other (`docs/bram_plan.md`, section 71). Each run was committed as it came and was compared with the prediction before the next run was made. A run that stopped, or that was not as the prediction said, was to stop the series. No run stopped. The runs were made between 11:16Z and 13:42Z. Result: `evidence/bram_14_17A6/write_table.json`.
+
+| | |
+|---|---|
+| Runs | 15, all PASS; 7,161 records |
+| Writes | 960: each run changes 32 cells with one write each, and changes each back with a second write |
+| Cells | 480: four cells of one word in each of the 120 memories. 432 are data bits and 48 are parity bits. 240 are 1 in the content (`w19`) and 240 are 0 |
+| Memories | 120: in each of the 60 pairs, the memory on the low side and the memory on the high side |
+| Frames | 60: 30 at `0x0080…` and 30 at `0x00c0…`. Each frame has the eight cells of one pair of memories |
+| The bit that was sent as 0 | Bit 17 of word 4, 14, 24, 34, 44, 55, 65, 75, 85 or 95 of the frame: the one for the pair of the cell. Each of the ten was sent in 96 writes |
+| Writes that were kept | 960 of 960 |
+
+- Each stream differs from the frame that was read before it in two bits: the cell, and that bit, sent as 0. The frame that was read after each write has the cell as it was sent, and that bit reads 1 again. The second frame of each stream was sent as it was read and did not change. Each transfer ended without an error.
+- **The high side.** 480 of the writes are on 240 cells of the 60 memories on the high side. Before these runs, one cell on that side had kept a write (the cell of the search).
+- **The design.** After each write the design read the word of the cell through port A, and the cell through port B if port B shows it (444 of the 480 cells). It also counted the words of all memories that are not as the content. All of this is as the prediction said for all 960 writes. The count is 1 after a write that changes a cell and 0 after the write that changes it back. The last four cells of a run are changed one after the other and stay changed while the frames are read: there the count is 1, 2, 3, 4, and then 3, 2, 1, 0. Thus the design found no other word changed after a write.
+- **The frames.** Each run reads its frames three times (137 to 149 frames). The first and the third time they are the same in each bit, and they are the stored frames of the reading part. The second time they differ in four bits: the four cells that stay changed at that time.
+- Bit 5 of the status: after the 5,061 records of the prediction, and after no other.
+- No part of a result was pulled a second time (1,722 parts). No line of the consoles of the 15 runs was damaged.
+- **The comparison with the prediction.** The prediction was stored and public before the first run of BRAM.17. Between the runs a script made the comparison: the verdicts, each write, the words that the design read, bit 5, and the words of the result without the judge. The script is not in the repository. It was made before the first run and was tried on the three runs of BRAM.17. A test now makes the comparison from the files in the repository for each of the 960 writes. In the test, the position of the bit is calculated from the word of the cell only.
+
+| Run | Start to end (UTC) | Frames that were written | Records | Bit 5 after | crc32 |
+|---|---|---|---|---|---|
+| 0 | 11:16:27 to 11:25:21 | `0x0080010b`, `0x00800130`, `0x00800155`, `0x0080017a` | 482 | 342 | `4db2352d` |
+| 1 | 11:26:04 to 11:34:59 | `0x00800120`, `0x00800145`, `0x0080016a`, `0x00800110` | 482 | 342 | `4c791e10` |
+| 2 | 11:35:15 to 11:44:12 | `0x00800135`, `0x0080015a`, `0x00800180`, `0x008001a5` | 476 | 336 | `da29c40e` |
+| 3 | 11:44:26 to 11:53:32 | `0x008001ca`, `0x008001ef`, `0x00800195`, `0x008001ba` | 476 | 336 | `88a579a6` |
+| 4 | 11:53:48 to 12:03:00 | `0x008001df`, `0x00800185`, `0x008001aa`, `0x008001cf` | 479 | 339 | `8a08a9e6` |
+| 5 | 12:03:14 to 12:12:27 | `0x00800274`, `0x0080021a`, `0x0080023f`, `0x00800264` | 470 | 330 | `47c16cbc` |
+| 6 | 12:12:40 to 12:21:50 | `0x0080020a`, `0x0080022f`, `0x00800254`, `0x00800279` | 470 | 330 | `9dc18368` |
+| 7 | 12:22:06 to 12:31:32 | `0x0080021f`, `0x00800244`, `0x00c00169`, `0x00c0010f` | 473 | 333 | `76bc8c2d` |
+| 8 | 12:31:47 to 12:41:15 | `0x00c00134`, `0x00c00159`, `0x00c0017e`, `0x00c00124` | 473 | 333 | `eff5f725` |
+| 9 | 12:41:31 to 12:51:03 | `0x00c00149`, `0x00c0016e`, `0x00c00114`, `0x00c00139` | 473 | 333 | `91690b70` |
+| 10 | 12:51:17 to 13:01:06 | `0x00c001de`, `0x00c00184`, `0x00c001a9`, `0x00c001ce` | 482 | 342 | `9d659123` |
+| 11 | 13:01:22 to 13:11:14 | `0x00c001f3`, `0x00c00199`, `0x00c001be`, `0x00c001e3` | 482 | 342 | `d72b96a8` |
+| 12 | 13:11:27 to 13:21:22 | `0x00c00189`, `0x00c001ae`, `0x00c00253`, `0x00c00278` | 479 | 339 | `04cbd182` |
+| 13 | 13:21:36 to 13:31:39 | `0x00c0021e`, `0x00c00243`, `0x00c00268`, `0x00c0020e` | 482 | 342 | `80f784aa` |
+| 14 | 13:31:53 to 13:41:52 | `0x00c00233`, `0x00c00258`, `0x00c0027d`, `0x00c00223` | 482 | 342 | `019b22cb` |
+
+**The write side with the bit sent as 0, BRAM.17 and BRAM.14 together.**
+
+- 976 writes that change a cell or change it back. 974 were kept: all those that were sent at the frame of the cell. The other two had the frame of the cell as the second frame of the stream (run 2 of BRAM.17) and changed nothing, as the prediction said.
+- 486 cells: the seven of BRAM.17 and the 480 of BRAM.14, with one cell in both. The two cells of the search are two of the 480.
+- Each of the 120 memories has kept a write.
+- With the bit sent as it reads, a write that changes a cell was not kept: at two cells in BRAM.13, and in 62 of the 66 such writes of the search at its two cells.
+
+Not shown by the 15 runs: a cell that was not changed, except that the design found it as the content after each write (480 of the 2,211,840 cells were changed); more than one changed bit of a frame in one write, or a frame with new content; that the bit must be 0 for each memory (this was measured at four cells only); a write with the clock of the memories stopped (three cells in BRAM.17); the 31 other bits between two memories; what the bit is, or the cause; a second board, a second design.
+
 ### Not done
 
-- BRAM.14 (15 runs). It needs the owner's word. BRAM.16 stays stopped at its first write, as it was built; the two steps use the product of BRAM.18.
+- The stage on block RAM is not closed. The three parts that the owner put in order on 2026-12-23 are complete: the two halves and other widths, the grading, and the write side. The owner decides if the stage is closed and what that needs.
+- BRAM.16 stays stopped at its first write, as it was built; BRAM.17 and BRAM.14 used the product of BRAM.18.

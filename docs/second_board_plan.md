@@ -742,9 +742,79 @@ from the tables and the sets of `17A6`, and the evidence from the second die alo
 **The counts.** The audit has 568 runs, 560 with a result of their own; stored, 514 say PASS and 51 FAIL; judged
 now, 515 and 50. `tests/test_status_seen.py` counts 375 verdicts with status words after records, 236 of them with
 bit 5; `bram_8_F8B3` and `bram_10_F8B3` join the directories whose runs read block type 1, and the runs of S2.3,
-S2.4 and S3.4 on the second die that show the bit are listed beside those of `17A6`. The stored consoles have 20,081,171 dump lines that are whole and 362 that are damaged;
-the 362 are those there were before, and the 45 consoles of the second die have 1,133,747 whole lines and none
-damaged. `tests/test_evidence_audit.py`, `tests/test_status_seen.py`, `tests/test_board_evidence.py` and the test of
-the consoles' dump lines pass (98 tests in one process).
+S2.4 and S3.4 on the second die that show the bit are listed beside those of `17A6`. The stored consoles have
+20,081,171 dump lines that are whole and 362 that are damaged; the 362 are those there were before, and the 45
+consoles of the second die have 1,133,747 whole lines and none damaged. `tests/test_evidence_audit.py`,
+`tests/test_status_seen.py`, `tests/test_board_evidence.py` and the test of the consoles' dump lines pass (98 tests
+in one process).
 
 Nothing stopped the part. B2.3 follows on the same word.
+
+## 16. B2.3 as run: the writes (2026-12-28)
+
+On the owner's word of section 13, B2.2 having stopped at nothing. Runs 46 to 50 of the plan: five runs, from 23:12
+to 23:44 UTC. **Each of the five holds, in all seven points. The four that were to pass say PASS, with every write
+kept; the control stopped as it stopped on `17A6`, and its judge says FAIL, as it was to.** Nothing stopped the
+series.
+
+**Before the part.** The machine as before. The card, listed again: 620 files, 417,049,909 bytes, two listings
+alike — the figure before B2.2 and its 43 results, to the byte. So 111 to 112 MiB were free, reckoned as
+`evidence/board_F8B3_2026-12-28/README.md` reckons it. The five results are 3,809,440 bytes, 3.6 MiB.
+
+**The order.** Row 11 alone, the first write to this board: committed as it came, held to the run of `17A6`, and
+read, before anything more was sent. Then rows 12, 13 and 14, one after another. Then row 15, the control, alone and
+last. Before each run the check of the board with one reset, the status word after it `a802000a` each time.
+
+| Row | What was asked | The run | Verdict | Records | Writes sent | Kept |
+|---|---|---|---|---|---|---|
+| 11 | Block RAM, the bit sent as 0: three cells of three memories, there and back | BRAM.17, run 0 | PASS | 429 | 6 | 6 |
+| 12 | The same at 32 cells of eight memories, both sides of four pairs | BRAM.14, run 5 | PASS | 470 | 64 | 64 |
+| 13 | LUT RAM written: 16 cells at four sites | S5.5, run 0 | PASS | 394 | 32 | 32 |
+| 14 | LUTs written: 16 cells at four sites in four columns | S5.4, run 8 | PASS | 358 | 32 | 32 |
+| 15 | The control: the first write of row 11, the bit sent as it reads | BRAM.13, run 0 | FAIL | 139 | 1 | 0 |
+
+- **What the judge set down of each run is what it set down of the run of `17A6`.** The comparison holds every line
+  of it (12.1). Set aside, as section 3 names them: the polls of a transfer, in 1,373 records; the design's counter,
+  three words in each run; the number of the die, in three runs; and where an output of a block RAM moved, in 167
+  places. Nothing else differs: not a line of a write, not a frame, not the status, not a register.
+- **The bit a write to block RAM needs** (section 6). With the bit sent as 0, all 70 writes were kept: 35 cells of
+  ten memories, on the low and on the high side of a pair, the bit at four of its ten positions (bit 17 of word 4,
+  14, 24 and 34). Each stream differs from the frame read before it in two bits, the cell and that bit. The frame
+  read after the write differs from the stream in that bit alone, which reads 1 again. With the bit sent as it
+  reads, the write was not kept: the transfer ended without an error, the frame read after it is the frame read
+  before it, and the prober stopped with status `0xb42` after one write of six — 139 records and one anomaly, the
+  numbers of `17A6`, and the three lines of what the judge finds wrong are word for word those of `17A6`. The cell
+  of the control is the first of the 35. **So the second die says of this bit what `17A6` said, at these cells.**
+  The database has no line at the bit, and `17A6` was its only witness.
+- **A located cell is the cell when it is written** (section 1, question 4). 16 cells of LUT RAM at four sites and
+  16 cells of LUTs at four sites: each turned over by one write and back by a second, 64 writes, all kept — the
+  frame read after each write is the stream that was sent. After each the design read the change at that cell, and
+  what it read of its sites is word for word what it read on `17A6`.
+- **The frames round the writes.** Each run reads its frames in three states: before, with cells turned over, and
+  after; the control read them once and stopped. They are held to what the read side of `17A6` stored. No frame is
+  other than it must be, and no bit differs beside the cells that stand turned over while the frames are read.
+- **The status.** Bit 5 shows after the records the map of the check bits says, and after no other, in each of the
+  five. No other bit beside the usual ones shows in any of them.
+- **The registers.** IDCODE `0x13722093`, CTL0 `0x00000501`, STAT `0x46107ffc`, COR0 `0x02003fe5` and COR1
+  `0x00000000` in each of the five, as on `17A6`; STAT reads the same after each of the 134 writes that were kept.
+- **The number of the die** is `0x07c45c16325885c` in rows 11, 12 and 15. With the eight runs before, all eleven
+  runs of the fifty that give it read that number. The part began and ended with a run that gives it.
+- **The transport.** 467 pieces pulled, none a second time; in the fifty runs 2,699, none a second time. No console
+  has a word of a fault or of a restart.
+
+**After the control** the rule is that the owner switches the board off and on (section 6). The owner was asked to,
+in the report of the run. Nothing was sent to the board after run 50, and the card was not listed again.
+
+**The counts.** The audit has 573 runs, 565 with a result of their own; stored, 518 say PASS and 52 FAIL; judged
+now, 519 and 51. `tests/test_status_seen.py` counts 380 verdicts with status words after records, 241 of them with
+bit 5; `bram_17_F8B3`, `bram_14_F8B3` and `bram_13_F8B3` join the directories whose runs read block type 1, and the
+runs of S5.5 and S5.4 on the second die are listed beside those of `17A6`. The stored consoles have 20,319,393 dump
+lines that are whole and 362 that are damaged, the 362 there were before: the 50 consoles of the second die have
+1,371,969 whole lines and none damaged. `tests/test_evidence_audit.py`, `tests/test_status_seen.py`,
+`tests/test_board_evidence.py` and the test of the consoles' dump lines pass (98 tests in one process).
+
+**The fifty runs of section 4 are made.** 49 say PASS and the control FAIL, as they were to. Each holds to its run
+of `17A6` in all seven points, and the six files the chains wrote are those of `17A6`. No run was made twice, nothing
+stopped a series, and no table of `17A6` was changed. Of the fifty, 39 are of the second die by the readings round
+them; section 7 asks for the owner's word that the board was not exchanged in between, and it is asked at the close.
+B2.4, the close, follows.

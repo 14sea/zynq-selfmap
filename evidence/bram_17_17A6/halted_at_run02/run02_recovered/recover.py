@@ -24,7 +24,12 @@ must have the crc32 of the run's record, and nothing a piece says decides that.
 
 Stored beside this file: console.log (every byte sent and received), recover.json, result.bin; and, by --judge,
 verdict.json: the judge of the run's set on the result, with the set kept beside the runs, as the run script would
-have written it. Run from the root of the repository."""
+have written it. Run from the root of the repository.
+
+The session of 2026-12-28 was made with this file as commit e6e9792 has it, when it lay one directory higher
+(evidence/bram_17_17A6/run02_recovered). The halted run and this directory were then set aside together
+(halted_at_run02/); since then the two lines that find the repository and the halted run were changed, and nothing
+else of the file."""
 from __future__ import annotations
 
 import json
@@ -37,8 +42,8 @@ import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
-RUN = HERE.parent / "run02" if (HERE.parent / "run02").is_dir() else HERE.parent / "halted_at_run02" / "run02"
+ROOT = next(p for p in HERE.parents if (p / "host" / "s1a_run.py").is_file())      # the repository, wherever under it this file lies
+RUN = HERE.parent / "run02"                                                       # the halted run, beside this directory
 STAGE, CARD_FILE, WORDS, CRC = "bram_17_2", "sb3232da.bin", 119302, "c4221b73"
 ADDR = 0x11000000                                         # host/s1a_run.py, SCRATCH_ADDR
 PIECE, PULLS, ASKS = 512, 20, 5

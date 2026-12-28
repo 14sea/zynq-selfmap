@@ -302,8 +302,12 @@ class TheSearchsLists(unittest.TestCase):
             self.assertIn(f"bram_16_{index}: 1 cells, 33 writes, {len(p['entries'])} entries ({len(p['log'])} accesses), {len(p['reads'])} reads a state, 2 states, may write 0x80001010, "
                           f"{p['records']} records, result {p['result_words']} words ({4 * p['result_words']} bytes)", lines)
         self.assertEqual(sum(1 for ln in lines if "(* reads one)" in ln and ln.count("*") == 2), 2)
-        if not st.PLACES.is_file():
-            self.assertEqual(sum(1 for ln in lines if ln.endswith("not made — the product of the search made again (BRAM.18) is not stored")), 18)
+        not_made = lambda text: sum(1 for ln in text.splitlines() if ln.endswith("not made — the product of the search made again (BRAM.18) is not stored"))    # noqa: E731
+        self.assertEqual(not_made(r.stdout), 0 if st.PLACES.is_file() else 18)
+        # where no search is stored (here one is, since 2026-12-28): the two runs of the search as above, and of each of the eighteen after it a line that it is not made
+        r = subprocess.run([sys.executable, "-B", str(M.tree_where_no_search_is_stored() / "host" / "bramp_states.py")], capture_output=True, text=True)
+        self.assertEqual((r.returncode, not_made(r.stdout), sum(1 for ln in r.stdout.splitlines() if ln.startswith("the search's product: "))), (0, 18, 1), r.stderr[-300:])
+        self.assertEqual([ln for ln in r.stdout.splitlines() if ln.startswith("bram_16_")], [ln for ln in lines if ln.startswith("bram_16_")])
 
 
 class WithThePlaces(unittest.TestCase):
@@ -391,9 +395,10 @@ class TheSets(unittest.TestCase):
         self.assertEqual(("places" in for_16, for_17["places"], for_14["places"]), (False, found, found))
         self.assertEqual([k["as_stored"]["content"] for k in (for_16, for_17, for_14)], ["w0", "w0", "w19"])
         self.assertEqual(sorted(set(for_17) - set(for_16)), ["places"])
-        if not st.PLACES.is_file():
-            with M.registered(), self.assertRaises(OSError):
-                s1a_run.known_for("bram_17_0")
+        with M.registered(), mock.patch.object(st, "stored_places", side_effect=OSError("no product is stored")), self.assertRaisesRegex(OSError, "no product is stored"):
+            s1a_run.known_for("bram_17_0")                 # what the lists say where no search is stored is not kept from the one who asks
+        with M.registered(), mock.patch.object(st, "stored_places", side_effect=OSError("no product is stored")):
+            self.assertNotIn("places", s1a_run.known_for("bram_16_0"))     # and the search's own judge asks for none
 
     def test_there_are_no_sets_of_the_steps_after_it_until_a_search_is_stored(self):
         import s1a_run
@@ -405,6 +410,11 @@ class TheSets(unittest.TestCase):
         with M.registered():
             self.assertEqual(ours(), sorted(st.SETS))
         self.assertEqual(ours(), sorted(n for n in st.SETS if there or st.SETS[n][0] == SEARCH), "and are gone again")
+        # where no search is stored (here one is, since 2026-12-28), asked of the run script as it lies there: the two sets of the search, and none of a step after it
+        asks = ("import json, sys; sys.path.insert(0, 'host'); import s1a_run, bramp_states as st; "
+                "print(json.dumps([sorted(n for n in st.SETS if n in s1a_run.STAGES), st.PLACES.is_file()]))")
+        r = subprocess.run([sys.executable, "-B", "-c", asks], cwd=M.tree_where_no_search_is_stored(), capture_output=True, text=True)
+        self.assertEqual((r.returncode, json.loads(r.stdout or "null")), (0, [["bram_16_0", "bram_16_1"], False]), r.stderr[-300:])
 
     def test_what_the_judge_is_given(self):
         import check_word

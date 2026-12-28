@@ -10,6 +10,8 @@ the other things it has not shown. Nothing here is the device's."""
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -29,6 +31,29 @@ ONE_BIT = 17                                              # the bit of the ten p
 UP = 12                                                   # the memory on the high side has its cells this many bits further up its words
 GAP = [(LOW_WORD + 1, b) for b in range(A_WORD, 32)] + [(LOW_WORD + 2, b) for b in range(UP)]   # the bits between the cells of the two memories of the pairs 0 to 5
 K_ONE = GAP.index((LOW_WORD + 1, ONE_BIT))                # the number of the one among them that reads one
+
+
+NOT_STORED = ("bram_18_17A6", "bramp_prediction")        # under evidence/: what the search made again left, and what is said beforehand of the two steps after it
+
+
+def tree_where_no_search_is_stored() -> Path:
+    """A tree like this one in which the search made again has left nothing and nothing is said beforehand of the two
+    steps after it, made once. The programs are copied, since each finds the repository from where it lies; everything
+    else is there by links, but those two directories of evidence, which are left out. It is no git checkout. What the
+    programs say for want of a search is asked there, now that one is stored here (2026-12-28; docs/bram_plan.md,
+    section 65) — as tests/s5_6_made_up.py does for S5.6."""
+    def make():
+        tree = Path(scratch_dirs.mkdtemp(prefix="smtreebramp_"))
+        shutil.copytree(ROOT / "host", tree / "host", ignore=shutil.ignore_patterns("__pycache__"))
+        for q in sorted(ROOT.iterdir()):
+            if q.name not in ("host", "evidence", ".git"):
+                os.symlink(q, tree / q.name)
+        (tree / "evidence").mkdir()
+        for q in sorted((ROOT / "evidence").iterdir()):
+            if q.name not in NOT_STORED:
+                os.symlink(q, tree / "evidence" / q.name)
+        return tree
+    return once("a tree where no search is stored", make)
 
 
 def at(n: int) -> tuple[int, int, int]:

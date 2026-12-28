@@ -501,14 +501,20 @@ class TheCommand(unittest.TestCase):
         once("the sets are built", H9.prepared)
         r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramp_chain.py"), "16", "--dir", str(Path(scratch_dirs.mkdtemp(prefix="smnochain_")) / "none")], capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stdout.strip().splitlines()[-1]), (0, "0 run(s) stored of 2; the chain: go on"), r.stdout[-300:] + r.stderr[-300:])
-        if not st.PLACES.is_file():
-            for step in ("17", "14"):
-                r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramp_chain.py"), step], capture_output=True, text=True)
-                self.assertEqual(r.returncode, 2)
-                self.assertIn(f"REFUSED: the sets of the step cannot be had: there is no set {st.set_name(int(step), 0)}: the sets of BRAM.{step} are made from what the search made "
-                              "again (BRAM.18) found, and that is not stored", r.stdout)
+        # where no search is stored (here one is, since 2026-12-28): the chains of the two steps after it have no sets, and say so
+        tree = M.tree_where_no_search_is_stored()
+        for step in ("17", "14"):
+            r = subprocess.run([sys.executable, "-B", str(tree / "host" / "bramp_chain.py"), step], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stderr), (2, ""))
+            self.assertIn(f"REFUSED: the sets of the step cannot be had: there is no set {st.set_name(int(step), 0)}: the sets of BRAM.{step} are made from what the search made "
+                          "again (BRAM.18) found, and that is not stored", r.stdout)
+        with mock.patch.dict(s1a_run.STAGES):                # and asked here with the sets of BRAM.14 taken out of the run script's table, as they are where none is stored
+            for name in [n for n, (step, _) in st.SETS.items() if step == 14]:
+                s1a_run.STAGES.pop(name, None)
             with self.assertRaisesRegex(ValueError, "there is no set bram_14p_00"):
                 C.built_sets(14)
+        if st.PLACES.is_file():
+            self.assertEqual(len(C.built_sets(14)), 15)
         self.assertEqual(len(C.built_sets(16)), 2)
         self.assertEqual(C.arguments(14, 3, Path("/x/run03")), ["--stage", "bram_14p_03", "--out", "/x/run03"])
 

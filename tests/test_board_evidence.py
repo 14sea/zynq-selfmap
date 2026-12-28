@@ -3000,8 +3000,8 @@ class StoredBoardResults(unittest.TestCase):
         as it was and the bit as it was sent — and the same bit of the frame after as one, where the stream had it as
         zero. No entry names that place, so the prober stopped there, one write of 33 made, and the run's one line
         does not hold. The search has no product, and is asked nothing by the chains of BRAM.17 and BRAM.14: they go by
-        the search made again, BRAM.18 (docs/bram_plan.md, sections 60 to 62), and are held until that one is stored.
-        The same is read from the words of the result with no judge between. Git is asked nothing here."""
+        the search made again, BRAM.18 (docs/bram_plan.md, sections 60 to 62; the test after this one), whatever
+        this one says. The same is read from the words of the result with no judge between. Git is asked nothing here."""
         import bramp_chain as C
         import bramp_states as st
         import s1a_run
@@ -3016,8 +3016,7 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual(json.loads((d / "chain.json").read_text()), json.loads(json.dumps(C.brief(a))))
         self.assertFalse((d / C.PRODUCT[st.SEARCH]).exists())
         self.assertEqual(C.stands(st.SEARCH, d, a, known, free), "BRAM.16 is halted, not complete, when its stored runs are taken again: run00: the run script's verdict is FAIL: []")
-        held = "BRAM.18 is go on, not complete, when its stored runs are taken again"
-        self.assertEqual((C.ORDER, [C.up_to(step, C.DIRS, free) for step in C.ORDER]), ((16, 17, 14), ["", held, held]))
+        self.assertEqual((C.ORDER, C.up_to(st.SEARCH, C.DIRS, free)), ((16, 17, 14), ""))
         self.assertEqual((r["judge"], r["writes"], r["lines"], r["lines_that_hold"], r["registers"]["STAT"], r["status_bits_other_than_bit_5"], r["bit_5"]["as_said"]),
                          ("FAIL", 1, 1, 0, "0x46107ffc", [], True))
         found = r["search"]
@@ -3048,6 +3047,144 @@ class StoredBoardResults(unittest.TestCase):
                          ([], [(0, "0x8"), (4, "0x10000")], [(0, "0x8"), (101 + 4, "0x10000")], [(4, "0x10000"), (101 + 4, "0x10000")]))
         self.assertEqual([f"{x[k]:08x}" for x in (b_, sent, c_) for k in (0, 4, 101 + 4)],
                          ["852d63c7", "000271f8", "0002f29a", "852d63cf", "000371f8", "0002f29a", "852d63c7", "000371f8", "0003f29a"])
+
+    def test_the_two_runs_of_the_search_made_again_as_they_were_taken(self) -> None:
+        """BRAM.18 (docs/bram_plan.md, sections 57 to 64): the search made again. Its two runs were made on 2026-12-27
+        as an experiment outside the plan, one for each side on the owner's word, before the programs that judge them
+        here were built (evidence/bram_16r_17A6 on the branch exp/bram-gap), and were taken as they were stored. Taken
+        again from their raw words the step is complete.
+
+        On each side each of the thirty-two bits between two memories was sent other than it reads in a write that
+        turned a cell over, the same place of the frame after named, and sent other than it then reads in the write
+        after it, which turned no cell over; every write that turned the cell over went out with those bits of both
+        frames as the read side stored them. The cell kept the write with one bit of the thirty-two — the one that
+        reads one, sent as zero — and with no other: of the 66 writes of the two runs that turned a cell over, four
+        were kept and 62 were not. That bit reads one whatever it is sent; each of the other thirty-one keeps what it
+        is sent, and the same bit of the frame after reads as it does. After each of the 130 writes the design read
+        what the frames say. The product is the one stored beside the runs: for each side the second of the
+        thirty-two bits, which the lists of BRAM.17 and BRAM.14 then send other than it reads with every cell of a
+        memory on that side of its own stretch. By it the chain of BRAM.17 is no longer held.
+
+        The same is read from the words of each result by a reader that shares nothing with the judge
+        (tests/bramr_second_reader.py), given where the cell and the bits lie as they are written out here. And the
+        verdict the experiment's judge wrote as each run ended says what the step's judge says now of the same words
+        but for names: the step, the run and its kind, the mark of an experiment, the name the answer stands under
+        and the name in it; and one line of bit 5 that a chain asks for. A look at the step writes nothing. Git is
+        asked nothing here."""
+        import os, subprocess
+        import bramp_chain as P
+        import bramp_states as st
+        import bramr_chain as C
+        import bramr_states as R
+        import s1a_run
+        if str(ROOT / "tests") not in sys.path:
+            sys.path.insert(0, str(ROOT / "tests"))
+        import bramr_second_reader
+        free = lambda _: ""    # noqa: E731
+        known, built = s1a_run.known_for(R.set_name(0)), C.built_sets()
+        a = C.assess(C.DIR, built, known)
+        self.assertEqual((C.DIR.relative_to(ROOT).as_posix(), a["state"], a["runs_planned"], [r["decision"] for r in a["runs"]], a["set_aside"]),
+                         ("evidence/bram_18_17A6", "complete", 2, ["go on", "complete"], []))
+        self.assertEqual((C.taken_stands(C.DIR), C.stands(C.DIR, a, known, free)), ([], ""))
+        product = json.loads((C.DIR / C.PRODUCT).read_text())
+        self.assertEqual(product, json.loads(json.dumps(C.product(a, known))))
+        self.assertEqual(json.loads((C.DIR / "chain.json").read_text()), json.loads(json.dumps(C.brief(a))))
+        self.assertEqual((product["schema"], st.places_from(product), st.stored_places()), ("bram_18_places", {"low": 1, "high": 1}, {"low": 1, "high": 1}))
+        self.assertEqual([P.up_to(step, P.DIRS, free) for step in P.ORDER], ["", "", "BRAM.17 is go on, not complete, when its stored runs are taken again"])
+        self.assertEqual([(r["judge"], r["made_as"], r["set"], r["writes"], r["lines"], r["lines_that_hold"], r["registers"]["STAT"], r["status_bits_other_than_bit_5"], r["bit_5"], r["written"])
+                          for r in a["runs"]],
+                         [("PASS", f"bram_16_{k}", f"bram_18_{k}", 65, 65, 65, "0x46107ffc", [], {"as_said": True, "shown_after": 324, "nothing_said_of": 0},
+                           [{"address": "0x00800274", "address_after": "0x00800275"}]) for k in (0, 1)])
+        others = [k for k in range(32) if k != 1]
+        self.assertEqual({side: (s["place"], s["kept_with"], s["bits_of_the_gap"], s["bits_of_the_gap_that_read_one"], s["as_said"], s["every_write_that_turned_the_cell_over_counted"],
+                                 s["the_cell_stands_turned_over_at_the_end"], s["bits_that_keep_what_they_are_sent"], s["bits_that_show_in_the_frame_after"])
+                          for side, s in a["closing"]["sides"].items()}, {side: (1, [1], 32, [1], True, True, False, others, others) for side in ("low", "high")})
+        self.assertEqual((len(product["entries"]), sum(1 for row in product["entries"] if row["the_design_agrees"])), (130, 130))
+        kept = not_kept = 0
+        for r in a["runs"]:
+            rows = r["_table"]
+            self.assertEqual(([row["what"] for row in rows], [row["bit_of_the_gap"] for row in rows[::2]], {(row["word"], row["bit"]) for row in rows if row["bit_of_the_gap"] == 1}),
+                             (["asked", "sent back"] * 32 + ["last"], list(range(32)) + [1], {(4, 17)}), r["dir"])
+            turned = [row for row in rows if row["the_cell"]["sent"] != row["the_cell"]["read_before"]]
+            self.assertEqual(([row["write"] for row in turned], {(row["counted"], row["the_gap_as_stored_before"]) for row in turned}), (list(range(0, 65, 2)), {(True, True)}), r["dir"])
+            self.assertEqual([(row["write"], row["what"], row["bit_of_the_gap"], row["the_gap"], row["the_cell"]) for row in turned if row["kept"]],
+                             [(2, "asked", 1, {"read_before": ["0x00000002"] * 2, "sent": ["0x00000000", "0x00000002"], "read_after": ["0x00000002"] * 2}, {"read_before": 0, "sent": 1, "read_after": 1}),
+                              (64, "last", 1, {"read_before": ["0x00000002"] * 2, "sent": ["0x00000000", "0x00000002"], "read_after": ["0x00000002"] * 2}, {"read_before": 1, "sent": 0, "read_after": 0})], r["dir"])
+            # the writes that were not kept: the first, of a cell that reads zero; and, the cell standing at one since write 2, the thirty of the other bits
+            self.assertEqual([(row["write"], row["the_cell"]["read_before"], row["the_cell"]["sent"], row["the_cell"]["read_after"]) for row in turned if not row["kept"]],
+                             [(0, 0, 1, 0)] + [(w, 1, 0, 1) for w in range(4, 64, 2)], r["dir"])
+            kept, not_kept = kept + sum(1 for row in turned if row["kept"]), not_kept + sum(1 for row in turned if not row["kept"])
+        self.assertEqual((kept, not_kept), (4, 62))
+
+        def unlike(x, y, at: str = "") -> list[str]:
+            if isinstance(x, dict) and isinstance(y, dict):
+                return [p for k in sorted(set(x) | set(y)) for p in (unlike(x[k], y[k], f"{at}/{k}") if k in x and k in y else [f"{at}/{k}"])]
+            return [] if x == y else [at]
+        # where the cell and the bits lie, written out and not taken from a program: the frame 0x00800274; on the low side the cell at word 0 bit 3 (RAMB18_X2Y20, word 934, bit 0),
+        # on the high side at word 6 bit 31 (RAMB18_X2Y21, word 935, bit 10); between the cells of the two memories bits 16 to 31 of word 4 and then bits 0 to 15 of word 5, which
+        # read 2 — the second of them one, the others zero — in that frame and in the frame after as the read side stored them
+        gap = [(4, b) for b in range(16, 32)] + [(5, b) for b in range(16)]
+        both = ("kept_with", "the_last_write_kept", "the_cell_stands_turned_over_at_the_end", "bits_whose_write_is_not_counted", "bits_that_keep_what_they_are_sent",
+                "bits_that_show_in_the_frame_after", "bits_not_back", "every_bit_asked_and_counted")
+        for k, (cell, name, sha) in enumerate((((0, 3), "RAMB18_X2Y20", "abd91d3a3f790293a48f4abcf853df83dc598684e8552215474f89725d40986e"),
+                                               ((6, 31), "RAMB18_X2Y21", "2415924fcc6eff6a4e432db82b31c92f2bd89b31b2495ffb301d5f04378ca11e"))):
+            d = C.DIR / f"run{k:02d}"
+            raw = (d / "result.bin").read_bytes()
+            words = list(struct.unpack("<%dI" % (len(raw) // 4), raw))
+            self.assertEqual((hashlib.sha256(raw).hexdigest(), words[2], words[3], words[4], words[5], len(words)), (sha, 1, 466, 0, 227922, 227922), d)
+            v, theirs, rec = (json.loads((d / f).read_text()) for f in ("verdict.json", C.THEIR_VERDICT, "run.json"))
+            s = bramr_second_reader.read(words, cell, gap, [2, 2])
+            self.assertEqual((s["place"], s["kept"], len(s["not_kept"]), s["kept_with"], s["the_last_write_kept"], s["bits_asked"], s["bits_sent_back"], s["bits_whose_write_is_not_counted"],
+                              s["bits_not_back"], s["every_bit_asked_and_counted"], s["bits_that_keep_what_they_are_sent"], s["bits_that_show_in_the_frame_after"]),
+                             (1, [2, 64], 31, [1], True, list(range(32)), list(range(32)), [], [], True, others, others), d)
+            self.assertEqual({(w["address"], w["code"], w["code_of_reading_c"], w["reading_b_is_reading_a"], w["sent_other_elsewhere"] == []) for w in s["writes"]}, {(0x00800274, 0, 0, True, True)}, d)
+            e = v["search"]
+            self.assertEqual({word: s[word] for word in both}, {word: e[word] for word in both}, d)
+            self.assertEqual((s["place"], len(s["bits_asked"]), len(s["bits_sent_back"])), (e["as_a_side_of_the_search_s_product"]["place"], e["bits_asked"], e["bits_sent_back"]), d)
+            self.assertEqual([(w["write"], w["record"], w.get("kept")) for w in s["writes"]], [(row["write"], row["records"][2], row.get("kept")) for row in v["table"]], d)
+            # and what is written out above is where the step's own lists have them
+            self.assertEqual(({(w["flip"]["word"], w["flip"]["bit"]) for w in v["writes"] if w["flip"]}, [w["entry"] for w in v["writes"] if not w["flip"]],
+                              {(row["bit_of_the_gap"], row["word"], row["bit"]) for row in v["table"]}), ({cell}, list(range(1, 64, 2)), {(i, *place) for i, place in enumerate(gap)}), d)
+            self.assertIn(f"one cell of {name} and the 32 bits between the cells of two memories in 0x00800274", built[k]["stage"])
+            # the verdict of the experiment's judge, written as the run ended, against what the step's judge says of the same words
+            self.assertEqual((v["verdict"], v["problems"], theirs["verdict"], theirs["problems"], rec["verdict"], rec["judge"], rec["stage"], rec["result_layout"]),
+                             ("PASS", [], "PASS", [], "PASS", "PASS", f"bram_16_{k}", f"bram_16_{k}"), d)
+            self.assertEqual(unlike(v, theirs), ["/bit_5/as_the_frames_read_say", "/experiment", "/run/experiment", "/run/kind", "/run/run", "/run/step", "/search"], d)
+            self.assertEqual(unlike(v["search"], theirs["experiment"]), ["/name"], d)
+            self.assertEqual(((v["run"]["step"], v["run"]["run"], v["search"]["name"], v["bit_5"]["as_the_frames_read_say"]), (theirs["run"]["step"], theirs["run"]["experiment"], theirs["experiment"]["name"])),
+                             (("BRAM.18", k, "BRAM.18", True), ("BRAM.16r", True, "BRAM.16r")), d)
+            self.assertEqual(v["run"]["kind"], theirs["run"]["kind"].replace("BRAM.16r, an experiment: the search made again for the", "BRAM.18, the search made again, the"), d)
+        # a look at the step: it says where the step stands and leaves every file as it is
+        held = lambda: {str(q): (q.read_bytes() if q.is_file() else None) for q in sorted(C.DIR.rglob("*"))}    # noqa: E731
+        was = held()
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "host" / "bramr_chain.py")], capture_output=True, text=True, env=dict(os.environ, SELFMAP_NO_BOARD="1"))
+        self.assertEqual(((r.stdout.strip().splitlines() or [""])[-1], r.returncode), ("2 run(s) stored of 2; the step: complete", 0), r.stderr[-300:])
+        self.assertEqual((held() == was, len(was)), (True, 26))    # six files and the two runs' directories, each with nine files
+
+    def test_the_files_of_the_search_made_again_are_those_of_the_commits_they_were_taken_from(self) -> None:
+        """BRAM.18: asked of git, where this is a checkout that has the two commits of the branch exp/bram-gap that
+        stored the runs as they came. Every file of the two runs and the image is, byte for byte, the file of that
+        commit that taken.json names; and a taking made now, into an empty directory, writes what is stored. Where
+        there is no such checkout — an archive, a copy made for a mutant, a clone without that branch — there is
+        nothing to ask, and the test says so."""
+        import subprocess
+        import bramr_chain as C
+        import scratch_dirs
+        has = lambda commit: subprocess.run(["git", "cat-file", "-e", commit + "^{commit}"], cwd=ROOT, capture_output=True).returncode == 0    # noqa: E731
+        if not all(has(t["commit"]) for t in C.TAKEN):
+            self.skipTest("not a git checkout that has the commits of exp/bram-gap: nothing to ask")
+        said = json.loads((C.DIR / C.TAKEN_FILE).read_text())
+        asked = 0
+        for r in said["runs"]:
+            for name, entry in r["files"].items():
+                asked += 1
+                self.assertEqual(C.git_show(r["commit"], entry["from"]), (C.DIR / r["dir"] / name).read_bytes(), (r["dir"], name))
+        self.assertEqual(C.git_show(said["image"]["commit"], said["image"]["from"]), (C.DIR / said["image"]["file"]).read_bytes())
+        self.assertEqual(asked, 16)
+        again = Path(scratch_dirs.mkdtemp(prefix="smbramrtaken_")) / "taken"
+        self.assertEqual(C.take(again, C.built_sets()), "")
+        self.assertEqual({q.relative_to(again).as_posix(): q.read_bytes() for q in sorted(again.rglob("*")) if q.is_file()},
+                         {q.relative_to(C.DIR).as_posix(): q.read_bytes() for q in sorted(C.DIR.rglob("*")) if q.is_file() and q.name not in (C.OUR_VERDICT, C.PRODUCT, "chain.json")})
 
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The

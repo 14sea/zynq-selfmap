@@ -1,0 +1,111 @@
+{
+ "schema": "bram_18_taken",
+ "schema_version": 1,
+ "branch": "exp/bram-gap",
+ "what": "the two runs were made on 2026-12-27 as an experiment outside the plan (evidence/bram_16r_17A6 on the branch exp/bram-gap; docs/bram_plan.md, sections 57 to 59), each on the owner's word, before the programs that judge them here were built; the step takes them as they were stored and makes none (section 60.4). Two things are other than in a run a chain made: a run's record names the stage and the layout of its result as the search's set of that side, in whose place the run script made it with the experiment's set and judge; and the verdict the record names is the run script's, by the experiment's judge",
+ "image": {
+  "file": "prober.bin",
+  "commit": "e9359a6450e3ed0b61c96b63712782dc570f626c",
+  "from": "evidence/bram_16r_17A6/prober.bin",
+  "bytes": 25380,
+  "sha256": "a895b78a39b2e123e30bfdcc93d274bf8083f897f30f7eccacd4eb7fe6550fd1"
+ },
+ "runs": [
+  {
+   "dir": "run00",
+   "side": "low",
+   "commit": "e9359a6450e3ed0b61c96b63712782dc570f626c",
+   "from": "evidence/bram_16r_17A6/run_low",
+   "files": {
+    "result.bin": {
+     "from": "evidence/bram_16r_17A6/run_low/result.bin",
+     "bytes": 911688,
+     "sha256": "abd91d3a3f790293a48f4abcf853df83dc598684e8552215474f89725d40986e"
+    },
+    "run.json": {
+     "from": "evidence/bram_16r_17A6/run_low/run.json",
+     "bytes": 122921,
+     "sha256": "1dbcced3543d18ba73eb8900dd6ec645cc3c366a5f76356097e96503d8044786"
+    },
+    "console.log": {
+     "from": "evidence/bram_16r_17A6/run_low/console.log",
+     "bytes": 3728959,
+     "sha256": "8683a8e70066d73459e39042851718cd2b047c78ad7ef55d696bba2e7e0b753a"
+    },
+    "header.bin": {
+     "from": "evidence/bram_16r_17A6/run_low/header.bin",
+     "bytes": 256,
+     "sha256": "7029a09b5791040da82280a319075564c3bcf8d6fb565a8b822ba317857c3f36"
+    },
+    "list.bin": {
+     "from": "evidence/bram_16r_17A6/run_low/list.bin",
+     "bytes": 172,
+     "sha256": "3857655d2a28e9b55ff98c43aa9f43d8deaaf57e4e6a5c9eac18bb4fe673f144"
+    },
+    "acc.bin": {
+     "from": "evidence/bram_16r_17A6/run_low/acc.bin",
+     "bytes": 17208,
+     "sha256": "7fa8ea1ccbb9cd74819df18c8f3276adc1b08433373f51ceb34b68d7c639762f"
+    },
+    "wblk.bin": {
+     "from": "evidence/bram_16r_17A6/run_low/wblk.bin",
+     "bytes": 1620,
+     "sha256": "b5ac022d173eb6bf7cb8891a27455551bc9fb29aab8faaaa6b7df9fdace8601c"
+    },
+    "verdict_of_the_experiment.json": {
+     "from": "evidence/bram_16r_17A6/run_low/verdict.json",
+     "bytes": 499641,
+     "sha256": "f92222162f5244b016f138b28571b68414688655c809071044733ed5a6153bc7"
+    }
+   }
+  },
+  {
+   "dir": "run01",
+   "side": "high",
+   "commit": "2e0312644e17a8ad99cd02fd8bead52c5017040a",
+   "from": "evidence/bram_16r_17A6/run_high",
+   "files": {
+    "result.bin": {
+     "from": "evidence/bram_16r_17A6/run_high/result.bin",
+     "bytes": 911688,
+     "sha256": "2415924fcc6eff6a4e432db82b31c92f2bd89b31b2495ffb301d5f04378ca11e"
+    },
+    "run.json": {
+     "from": "evidence/bram_16r_17A6/run_high/run.json",
+     "bytes": 122921,
+     "sha256": "f6d2e8a10bff86a0ce11d89295ed96a534b0e523589861db33c8a00edfb16632"
+    },
+    "console.log": {
+     "from": "evidence/bram_16r_17A6/run_high/console.log",
+     "bytes": 3728959,
+     "sha256": "289d1f351212905661e3f0030108c353ae0d4104f9dc4a509db99bc88c5062b1"
+    },
+    "header.bin": {
+     "from": "evidence/bram_16r_17A6/run_high/header.bin",
+     "bytes": 256,
+     "sha256": "7029a09b5791040da82280a319075564c3bcf8d6fb565a8b822ba317857c3f36"
+    },
+    "list.bin": {
+     "from": "evidence/bram_16r_17A6/run_high/list.bin",
+     "bytes": 172,
+     "sha256": "3857655d2a28e9b55ff98c43aa9f43d8deaaf57e4e6a5c9eac18bb4fe673f144"
+    },
+    "acc.bin": {
+     "from": "evidence/bram_16r_17A6/run_high/acc.bin",
+     "bytes": 17208,
+     "sha256": "4b9e3a89ee123b341766f303cc0b4a05963093c8720625640e555a7929912c09"
+    },
+    "wblk.bin": {
+     "from": "evidence/bram_16r_17A6/run_high/wblk.bin",
+     "bytes": 1620,
+     "sha256": "9fe7d7a674986fe91b1a8c7e5621c51b8e418dbe86361af69344c4ed13ee8fd5"
+    },
+    "verdict_of_the_experiment.json": {
+     "from": "evidence/bram_16r_17A6/run_high/verdict.json",
+     "bytes": 499809,
+     "sha256": "c83a6bcdaaf6a055a70ab39ce89cc529a0277fe343f9ee7b2ce619c992837781"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,664 @@
+{
+ "step": "bram_18",
+ "runs_planned": 2,
+ "runs": [
+  {
+   "dir": "run00",
+   "run": 0,
+   "set": "bram_18_0",
+   "made_as": "bram_16_0",
+   "problems": [],
+   "result_sha256": "abd91d3a3f790293a48f4abcf853df83dc598684e8552215474f89725d40986e",
+   "judge": "PASS",
+   "written": [
+    {
+     "address": "0x00800274",
+     "address_after": "0x00800275"
+    }
+   ],
+   "lines": 65,
+   "lines_that_hold": 65,
+   "writes": 65,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "die": "0x160b5c163258854",
+   "an_output_moved_in": 68,
+   "search": {
+    "kept_with": [
+     1
+    ],
+    "the_last_write_kept": true,
+    "the_cell_stands_turned_over_at_the_end": false,
+    "the_first_bit_of_the_gap": {
+     "after_it_is_asked": [
+      1,
+      1
+     ],
+     "after_it_is_sent_back": [
+      0,
+      0
+     ]
+    },
+    "the_bit_that_reads_one": {
+     "after_it_is_asked": [
+      1,
+      1
+     ],
+     "after_it_is_sent_back": [
+      1,
+      1
+     ]
+    },
+    "bits_not_back": [],
+    "bits_whose_write_is_not_counted": [],
+    "every_reading_of_the_design_agrees_with_the_frames": true,
+    "the_cell_reads_other_than_stored_in_each_state": [
+     false,
+     true,
+     false
+    ],
+    "bits_other_than_stored_beside_the_cell_in_each_state": [
+     0,
+     0,
+     0
+    ],
+    "name": "BRAM.18",
+    "side": "low",
+    "bits_of_the_gap": 32,
+    "bits_asked": 32,
+    "bits_sent_back": 32,
+    "writes_with_their_readings": 65,
+    "writes_planned": 65,
+    "every_bit_asked_and_counted": true,
+    "bits_that_keep_what_they_are_sent": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "bits_that_show_in_the_frame_after": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "writes_after_which_the_design_does_not_agree_with_the_frames": [],
+    "the_design_s_readings_unlike_the_frames": [],
+    "said_beforehand": {
+     "kept_with": [
+      1
+     ],
+     "the_last_write_kept": true,
+     "the_cell_stands_turned_over_at_the_end": false,
+     "the_first_bit_of_the_gap": {
+      "after_it_is_asked": [
+       1,
+       1
+      ],
+      "after_it_is_sent_back": [
+       0,
+       0
+      ]
+     },
+     "the_bit_that_reads_one": {
+      "after_it_is_asked": [
+       1,
+       1
+      ],
+      "after_it_is_sent_back": [
+       1,
+       1
+      ]
+     },
+     "bits_not_back": [],
+     "bits_whose_write_is_not_counted": [],
+     "every_reading_of_the_design_agrees_with_the_frames": true,
+     "the_cell_reads_other_than_stored_in_each_state": [
+      false,
+      true,
+      false
+     ],
+     "bits_other_than_stored_beside_the_cell_in_each_state": [
+      0,
+      0,
+      0
+     ]
+    },
+    "as_said": true,
+    "as_a_side_of_the_search_s_product": {
+     "place": 1,
+     "kept_with": [
+      1
+     ],
+     "bits_of_the_gap": 32,
+     "bits_of_the_gap_that_read_one": [
+      1
+     ],
+     "the_cell_stands_turned_over_at_the_end": false
+    }
+   },
+   "bit_5": {
+    "as_said": true,
+    "shown_after": 324,
+    "nothing_said_of": 0
+   },
+   "status_bits_other_than_bit_5": [],
+   "decision": "go on"
+  },
+  {
+   "dir": "run01",
+   "run": 1,
+   "set": "bram_18_1",
+   "made_as": "bram_16_1",
+   "problems": [],
+   "result_sha256": "2415924fcc6eff6a4e432db82b31c92f2bd89b31b2495ffb301d5f04378ca11e",
+   "judge": "PASS",
+   "written": [
+    {
+     "address": "0x00800274",
+     "address_after": "0x00800275"
+    }
+   ],
+   "lines": 65,
+   "lines_that_hold": 65,
+   "writes": 65,
+   "registers": {
+    "IDCODE": "0x13722093",
+    "CTL0": "0x00000501",
+    "STAT": "0x46107ffc",
+    "COR0": "0x02003fe5",
+    "COR1": "0x00000000"
+   },
+   "die": "0x160b5c163258854",
+   "an_output_moved_in": 68,
+   "search": {
+    "kept_with": [
+     1
+    ],
+    "the_last_write_kept": true,
+    "the_cell_stands_turned_over_at_the_end": false,
+    "the_first_bit_of_the_gap": {
+     "after_it_is_asked": [
+      1,
+      1
+     ],
+     "after_it_is_sent_back": [
+      0,
+      0
+     ]
+    },
+    "the_bit_that_reads_one": {
+     "after_it_is_asked": [
+      1,
+      1
+     ],
+     "after_it_is_sent_back": [
+      1,
+      1
+     ]
+    },
+    "bits_not_back": [],
+    "bits_whose_write_is_not_counted": [],
+    "every_reading_of_the_design_agrees_with_the_frames": true,
+    "the_cell_reads_other_than_stored_in_each_state": [
+     false,
+     true,
+     false
+    ],
+    "bits_other_than_stored_beside_the_cell_in_each_state": [
+     0,
+     0,
+     0
+    ],
+    "name": "BRAM.18",
+    "side": "high",
+    "bits_of_the_gap": 32,
+    "bits_asked": 32,
+    "bits_sent_back": 32,
+    "writes_with_their_readings": 65,
+    "writes_planned": 65,
+    "every_bit_asked_and_counted": true,
+    "bits_that_keep_what_they_are_sent": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "bits_that_show_in_the_frame_after": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "writes_after_which_the_design_does_not_agree_with_the_frames": [],
+    "the_design_s_readings_unlike_the_frames": [],
+    "said_beforehand": {
+     "kept_with": [
+      1
+     ],
+     "the_last_write_kept": true,
+     "the_cell_stands_turned_over_at_the_end": false,
+     "the_first_bit_of_the_gap": {
+      "after_it_is_asked": [
+       1,
+       1
+      ],
+      "after_it_is_sent_back": [
+       0,
+       0
+      ]
+     },
+     "the_bit_that_reads_one": {
+      "after_it_is_asked": [
+       1,
+       1
+      ],
+      "after_it_is_sent_back": [
+       1,
+       1
+      ]
+     },
+     "bits_not_back": [],
+     "bits_whose_write_is_not_counted": [],
+     "every_reading_of_the_design_agrees_with_the_frames": true,
+     "the_cell_reads_other_than_stored_in_each_state": [
+      false,
+      true,
+      false
+     ],
+     "bits_other_than_stored_beside_the_cell_in_each_state": [
+      0,
+      0,
+      0
+     ]
+    },
+    "as_said": true,
+    "as_a_side_of_the_search_s_product": {
+     "place": 1,
+     "kept_with": [
+      1
+     ],
+     "bits_of_the_gap": 32,
+     "bits_of_the_gap_that_read_one": [
+      1
+     ],
+     "the_cell_stands_turned_over_at_the_end": false
+    }
+   },
+   "bit_5": {
+    "as_said": true,
+    "shown_after": 324,
+    "nothing_said_of": 0
+   },
+   "status_bits_other_than_bit_5": [],
+   "decision": "complete"
+  }
+ ],
+ "set_aside": [],
+ "made_with": {
+  "image_bytes": 25380,
+  "image_crc32": "51845404",
+  "image_sha256": "a895b78a39b2e123e30bfdcc93d274bf8083f897f30f7eccacd4eb7fe6550fd1",
+  "image_from": "kept with the runs",
+  "design_bytes": 2083862,
+  "design_crc32": "8c427549",
+  "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
+ },
+ "closing": {
+  "problems": [],
+  "sides": {
+   "low": {
+    "place": 1,
+    "kept_with": [
+     1
+    ],
+    "bits_of_the_gap": 32,
+    "bits_of_the_gap_that_read_one": [
+     1
+    ],
+    "said_beforehand": {
+     "kept_with": [
+      1
+     ],
+     "the_last_write_kept": true,
+     "the_cell_stands_turned_over_at_the_end": false,
+     "the_first_bit_of_the_gap": {
+      "after_it_is_asked": [
+       1,
+       1
+      ],
+      "after_it_is_sent_back": [
+       0,
+       0
+      ]
+     },
+     "the_bit_that_reads_one": {
+      "after_it_is_asked": [
+       1,
+       1
+      ],
+      "after_it_is_sent_back": [
+       1,
+       1
+      ]
+     },
+     "bits_not_back": [],
+     "bits_whose_write_is_not_counted": [],
+     "every_reading_of_the_design_agrees_with_the_frames": true,
+     "the_cell_reads_other_than_stored_in_each_state": [
+      false,
+      true,
+      false
+     ],
+     "bits_other_than_stored_beside_the_cell_in_each_state": [
+      0,
+      0,
+      0
+     ]
+    },
+    "as_said": true,
+    "the_cell_stands_turned_over_at_the_end": false,
+    "every_write_that_turned_the_cell_over_counted": true,
+    "bits_that_keep_what_they_are_sent": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "bits_that_show_in_the_frame_after": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ]
+   },
+   "high": {
+    "place": 1,
+    "kept_with": [
+     1
+    ],
+    "bits_of_the_gap": 32,
+    "bits_of_the_gap_that_read_one": [
+     1
+    ],
+    "said_beforehand": {
+     "kept_with": [
+      1
+     ],
+     "the_last_write_kept": true,
+     "the_cell_stands_turned_over_at_the_end": false,
+     "the_first_bit_of_the_gap": {
+      "after_it_is_asked": [
+       1,
+       1
+      ],
+      "after_it_is_sent_back": [
+       0,
+       0
+      ]
+     },
+     "the_bit_that_reads_one": {
+      "after_it_is_asked": [
+       1,
+       1
+      ],
+      "after_it_is_sent_back": [
+       1,
+       1
+      ]
+     },
+     "bits_not_back": [],
+     "bits_whose_write_is_not_counted": [],
+     "every_reading_of_the_design_agrees_with_the_frames": true,
+     "the_cell_reads_other_than_stored_in_each_state": [
+      false,
+      true,
+      false
+     ],
+     "bits_other_than_stored_beside_the_cell_in_each_state": [
+      0,
+      0,
+      0
+     ]
+    },
+    "as_said": true,
+    "the_cell_stands_turned_over_at_the_end": false,
+    "every_write_that_turned_the_cell_over_counted": true,
+    "bits_that_keep_what_they_are_sent": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "bits_that_show_in_the_frame_after": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ]
+   }
+  }
+ },
+ "state": "complete"
+}

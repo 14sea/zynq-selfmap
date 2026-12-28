@@ -20,6 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tests"))
+import bramr_chain  # noqa: E402
+import bramr_states  # noqa: E402
 import s1a_run  # noqa: E402
 import test_s1b2 as row_tests  # noqa: E402
 
@@ -46,6 +48,13 @@ ONE_PROBLEM_MORE = {"fifo_rate_17A6_2026-11-14/s1b1_run03": "the header's status
 # bound taken from runs that read 72. The bound of the pass was changed for it (docs/s4_plan.md, sections 54 and 55);
 # the run was set aside as it was stored, and the pass does not rely on it. What differs in its verdict, and nothing else:
 FAILED_BY_A_BOUND_SINCE_CHANGED = {"s4_4a_17A6/halted_at_run00/run00": ["pl.counter_not_a_step_at", "problems", "verdict"]}
+# The two runs that were taken, not made, by the step that stores them: BRAM.18 (docs/bram_plan.md, section 60.4).
+# They were made on 2026-12-27 as an experiment, by the run script in the place of the search's set of each side with
+# the experiment's set and judge given it, so the record of each names that set of the search (the first name) — and
+# the step holds each to its own set of that side (the second), the one kept beside the runs, by whose judge the
+# verdict stored beside the result was written. The audit judges them by that one; the verdict the record names is
+# the experiment's judge's, PASS for both.
+TAKEN = {f"{bramr_chain.DIR.name}/run{k:02d}": (bramr_chain.MADE_AS[k], bramr_states.set_name(k)) for k in range(bramr_states.RUNS)}
 
 
 def name(d: Path) -> str:
@@ -72,6 +81,18 @@ def difference(now, stored, at: str = "") -> tuple[list[str], list[str]]:
     return ([] if now == stored else [at]), []
 
 
+def set_of_a_run(d: Path, rec: dict) -> str:
+    """The set a stored run is judged by: the one its record names — but for a run that was taken, the set the step
+    that took it holds it to, where its record names the set in whose place it was made (TAKEN), and no other."""
+    stage = rec.get("stage", "s1a")                      # the first run of all was recorded before runs named their set
+    if name(d) in TAKEN:
+        made_as, held_to = TAKEN[name(d)]
+        if stage != made_as:
+            raise ValueError(f"{name(d)} was taken as a run made in the place of {made_as}; its record names {stage}")
+        return held_to
+    return stage
+
+
 def params_as_run(exp: dict, rec: dict) -> list[str]:
     """The block of parameters a stored run was given, from its set and what its record says was filled in when it
     was made: where a chain's run began, and — a run of S4 that writes — the word for COR1. (The word for COR1 was not
@@ -93,7 +114,7 @@ def audit() -> dict:
         for rj in sorted(EVIDENCE.rglob("run.json")):
             d = rj.parent
             rec = json.loads(rj.read_text())
-            stage = rec.get("stage", "s1a")              # the first run of all was recorded before runs named their set
+            stage = set_of_a_run(d, rec)
             home = d if (d / "result.bin").is_file() else d.with_name(d.name + "_recovered")
             one = out[name(d)] = {"stage": stage, "stop": rec.get("stop"), "own_result": home == d, "result": None}
             if not (home / "result.bin").is_file():
@@ -139,15 +160,41 @@ class TheParametersARunWasGiven(unittest.TestCase):
             self.assertEqual(params_as_run(exp, rec), s1a_run.set_of(rec["stage"])["params"], f"{rj}: the word S4.0 read, as the run script fills it in")
 
 
+class TheSetARunIsJudgedBy(unittest.TestCase):
+    def test_a_run_that_was_taken_is_judged_by_the_set_its_step_holds_it_to(self):
+        self.assertEqual(TAKEN, {"bram_18_17A6/run00": ("bram_16_0", "bram_18_0"), "bram_18_17A6/run01": ("bram_16_1", "bram_18_1")})
+        for k in (0, 1):
+            d = EVIDENCE / "bram_18_17A6" / f"run{k:02d}"
+            rec = json.loads((d / "run.json").read_text())
+            self.assertEqual((rec["stage"], set_of_a_run(d, rec)), (f"bram_16_{k}", f"bram_18_{k}"))
+            for other in (f"bram_16_{1 - k}", f"bram_18_{k}", "s1a"):
+                with self.assertRaisesRegex(ValueError, f"bram_18_17A6/run0{k} was taken as a run made in the place of bram_16_{k}; its record names {other}$"):
+                    set_of_a_run(d, {"stage": other})
+            with self.assertRaisesRegex(ValueError, "its record names s1a$"):
+                set_of_a_run(d, {})
+        d = EVIDENCE / "bram_16_17A6" / "run00"                 # any other run by the set its record names: the search's own run among them
+        self.assertEqual(set_of_a_run(d, json.loads((d / "run.json").read_text())), "bram_16_0")
+        self.assertEqual((set_of_a_run(EVIDENCE / "s1a_17A6_2026-11-13" / "run1", {}), set_of_a_run(EVIDENCE / "anywhere" / "run00", {"stage": "bram_16_0"})), ("s1a", "bram_16_0"))
+
+    def test_no_run_was_taken_but_those(self):
+        """What marks a directory of runs that were taken is the record of the taking; there is one, and its runs are
+        the ones listed here. And the audit judged each by the step's set: the verdict beside it is that judge's."""
+        self.assertEqual(sorted(str(p.relative_to(EVIDENCE)) for p in EVIDENCE.rglob(bramr_chain.TAKEN_FILE)), ["bram_18_17A6/taken.json"])
+        self.assertEqual(sorted(TAKEN), sorted(name(p.parent) for p in (EVIDENCE / "bram_18_17A6").rglob("run.json")))
+        a = audit()
+        self.assertEqual([(a[k]["stage"], a[k]["verdict_now"], a[k]["verdict_stored"], a[k]["judge_in_the_record"], a[k]["changed"], a[k]["added"], a[k]["own_result"]) for k in sorted(TAKEN)],
+                         [(f"bram_18_{k}", "PASS", "PASS", "PASS", [], [], True) for k in (0, 1)])
+
+
 class EveryStoredRun(unittest.TestCase):
     def test_how_many_there_are_and_which_have_no_result(self) -> None:
         a = audit()
-        self.assertEqual(len(a), 502)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a; the two runs of S3.1, under s3a; the nineteen runs of S3.2; the run of S3.3; the nineteen runs of S3.4, part 1, and the two of part 2; the first run of S4.4c made again with the image of round 2 of S4.4e (2026-12-14); the run on the second frame (2026-12-14); the first run of round 2's six for the places (2026-12-14), and the five after it (2026-12-14); the sixteen runs of S5.1, the thirty of S5.2 and the eight of S5.3 (2026-12-16); the three of S5.5 (2026-12-17); the fourteen of S5.4 (2026-12-19); and run 0 of S5.6, part 1, of 2026-12-21, which stopped at the load and has no result; and the runs of S5.6, part 1, made after it (2026-12-21); and run 0 of BRAM.1 (2026-12-22), on which its chain halted: whole, and failed by its judge; and the four runs of BRAM.1 as it is made again (2026-12-23); and the twenty of BRAM.2, the three of BRAM.3 and the two of BRAM.4 (2026-12-23); and the 24 under the design bram_b (2026-12-24): three of BRAM.6, twelve of BRAM.7, three of BRAM.8, three of BRAM.9, one of BRAM.9s and two of BRAM.10; and the three of BRAM.9e (2026-12-25); and the four of the write side (2026-12-26): the two of BRAM.12, run 0 of BRAM.13, on which its chain halted, and its run with the clock stopped, made alone — those two whole, and failed by their judge: a cell did not keep its write; and run 0 of BRAM.16 (2026-12-27), the search's first, on which its chain halted: whole, and failed by its judge: after its first write a bit that no entry names read other than it was sent
+        self.assertEqual(len(a), 504)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a; the two runs of S3.1, under s3a; the nineteen runs of S3.2; the run of S3.3; the nineteen runs of S3.4, part 1, and the two of part 2; the first run of S4.4c made again with the image of round 2 of S4.4e (2026-12-14); the run on the second frame (2026-12-14); the first run of round 2's six for the places (2026-12-14), and the five after it (2026-12-14); the sixteen runs of S5.1, the thirty of S5.2 and the eight of S5.3 (2026-12-16); the three of S5.5 (2026-12-17); the fourteen of S5.4 (2026-12-19); and run 0 of S5.6, part 1, of 2026-12-21, which stopped at the load and has no result; and the runs of S5.6, part 1, made after it (2026-12-21); and run 0 of BRAM.1 (2026-12-22), on which its chain halted: whole, and failed by its judge; and the four runs of BRAM.1 as it is made again (2026-12-23); and the twenty of BRAM.2, the three of BRAM.3 and the two of BRAM.4 (2026-12-23); and the 24 under the design bram_b (2026-12-24): three of BRAM.6, twelve of BRAM.7, three of BRAM.8, three of BRAM.9, one of BRAM.9s and two of BRAM.10; and the three of BRAM.9e (2026-12-25); and the four of the write side (2026-12-26): the two of BRAM.12, run 0 of BRAM.13, on which its chain halted, and its run with the clock stopped, made alone — those two whole, and failed by their judge: a cell did not keep its write; and run 0 of BRAM.16 (2026-12-27), the search's first, on which its chain halted: whole, and failed by its judge: after its first write a bit that no entry names read other than it was sent; and the two runs of BRAM.18, the search made again, made as an experiment on 2026-12-27 and taken as they were stored (TAKEN)
         self.assertEqual({k for k, v in a.items() if v["result"] is None}, NEVER_PULLED)
         self.assertEqual({k for k, v in a.items() if v["result"] is not None and not v["own_result"]}, RECOVERED)
         for k in RECOVERED | NEVER_PULLED:
             self.assertTrue(a[k]["stop"], f"{k}: a run without a result of its own says in its record why")
-        self.assertEqual(sum(1 for v in a.values() if v["own_result"]), 495)
+        self.assertEqual(sum(1 for v in a.values() if v["own_result"]), 497)
 
     def test_no_result_or_verdict_is_stored_that_the_audit_does_not_reach(self) -> None:
         a = audit()
@@ -173,8 +220,8 @@ class EveryStoredRun(unittest.TestCase):
             self.assertIn(v["verdict_now"], ("PASS", "FAIL"), k)
             if v["own_result"] and v["judge_in_the_record"] is not None:
                 self.assertEqual(v["judge_in_the_record"], v["verdict_now"], f"{k}: what the run script recorded of the judge")
-        self.assertEqual(collections.Counter(v["verdict_stored"] for v in a.values() if v["result"] is not None), {"PASS": 448, "FAIL": 51})
-        self.assertEqual(collections.Counter(v["verdict_now"] for v in a.values() if v["result"] is not None), {"PASS": 449, "FAIL": 50}, "the one exception")
+        self.assertEqual(collections.Counter(v["verdict_stored"] for v in a.values() if v["result"] is not None), {"PASS": 450, "FAIL": 51})
+        self.assertEqual(collections.Counter(v["verdict_now"] for v in a.values() if v["result"] is not None), {"PASS": 451, "FAIL": 50}, "the one exception")
 
     def test_the_stored_verdict_is_the_judges_word_as_it_is_now_or_an_older_form_of_it(self) -> None:
         """An older form lacks fields and has nothing else: whatever a stored verdict says, the judge says now."""
@@ -198,7 +245,7 @@ class EveryStoredRun(unittest.TestCase):
                 older[top] += 1
                 self.assertIn(top, OLDER_FORM, f"{k}: its stored verdict is not what the judge writes now")
         self.assertEqual(dict(older), OLDER_FORM)
-        self.assertEqual(sum(1 for v in a.values() if v["result"] is not None and not v["changed"] and not v["added"]), 499 - sum(OLDER_FORM.values()) - len(FAILED_BY_A_BOUND_SINCE_CHANGED))
+        self.assertEqual(sum(1 for v in a.values() if v["result"] is not None and not v["changed"] and not v["added"]), 501 - sum(OLDER_FORM.values()) - len(FAILED_BY_A_BOUND_SINCE_CHANGED))
         self.assertEqual({x for v in a.values() if v["result"] is not None for x in v["added"]}, ADDED_SINCE, "each of the additions listed is one that is met")
 
     def test_a_change_is_not_taken_for_an_addition(self) -> None:

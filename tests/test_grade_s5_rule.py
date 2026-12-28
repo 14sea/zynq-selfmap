@@ -13,6 +13,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import copy
+import hashlib
 import io
 import json
 import re
@@ -405,6 +406,54 @@ class TheCommand(unittest.TestCase):
     def test_it_reads_the_files_it_names(self) -> None:
         rc, g = self.run_it(database(), names=[f"SLICE_X{x}Y0" for x in T5.MEASURED_X])      # one site of each kind of place
         self.assertEqual((rc, g["sites"]["measured"], g["in_a_column_the_rule_names"]["sites"]), (0, 4, 28))
+
+
+class TheGradeThatIsStored(unittest.TestCase):
+    """The grade stored with the evidence is what this program says of the stored rule and table: its first and only
+    run against the database, 2026-12-28 (docs/s5_plan.md, section 30). Held to the program only where the database
+    lies beside the repository: it is no part of it."""
+
+    STORED = ROOT / "evidence" / "s5_rule_grade_2026-12-28" / "grade.json"
+
+    def test_it_is_what_the_program_says(self) -> None:
+        if not (R.DEFAULT_DB / "xc7z010" / "tilegrid.json").is_file():
+            self.skipTest("no checkout of the database beside the repository")
+        load = lambda p: json.loads(Path(p).read_text())    # noqa: E731
+        g = R.grade(R.Database.read(R.DEFAULT_DB), load(R.TABLE), load(R.DESIGN), load(R.BUILD), load(R.RULE), load(R.CENSUS))
+        self.assertEqual(json.dumps(g, indent=1) + "\n", self.STORED.read_text(), "byte for byte what the command prints")
+
+    def test_what_the_stored_grade_says(self) -> None:
+        self.assertEqual(hashlib.sha256(self.STORED.read_bytes()).hexdigest(), "950a1ec7a72989e2490d40795a916b9016de228bebc3d748353ba359573d4e18")
+        g = json.loads(self.STORED.read_text())
+        before = json.loads((ROOT / "evidence" / "s5_grade_2026-12-21" / "grade.json").read_text())
+        self.assertEqual(g["database_files"], before["database_files"], "the five files of the grade of 2026-12-21, each as it was then")
+        self.assertEqual((g["words_of_the_database_s_lines_not_read"], g["names_that_do_not_fit_the_build"]), (0, []))
+        s = g["sites"]
+        self.assertEqual((s["of_this_kind_in_the_database"], s["measured"], s["not_measured"], s["measured_that_the_database_does_not_have"]), (2900, 128, 2772, []))
+        self.assertEqual((len(s["columns_of_sites_in_the_database"]), len(s["columns_of_sites_the_rule_names"]), s["columns_of_sites_the_rule_does_not_name"]), (29, 23, [1, 2, 3, 5, 7, 9]))
+        n = g["in_a_column_the_rule_names"]
+        self.assertEqual((n["sites"], n["cells"], n["agree"], n["differ"], n["sites_at_which_every_cell_agrees"], n["differences"]), (2172, 556032, 556032, 0, 2172, []))
+        self.assertEqual((n["cells_for_which_the_rule_gives_no_place"], n["cells_the_database_has_no_line_for"]), (0, 0))
+        self.assertEqual(set(n["cells_that_would_agree_under_another_reading_of_the_database"].values()), {0})
+        self.assertEqual({k: v["sites"] for k, v in n["by_type_of_tile_and_site"].items()},
+                         {"CLBLL_L.SLICEL_X0": 284, "CLBLL_L.SLICEL_X1": 284, "CLBLL_R.SLICEL_X0": 282, "CLBLL_R.SLICEL_X1": 282, "CLBLM_L.SLICEL_X1": 472, "CLBLM_R.SLICEL_X1": 568})
+        self.assertTrue(all(v["cells"] == v["agree"] == 256 * v["sites"] and v["sites_at_which_every_cell_agrees"] == v["sites"]
+                            for name in ("by_type_of_tile_and_site", "by_column_of_sites") for v in n[name].values()))
+        self.assertEqual([int(x) for x in n["by_column_of_sites"]], s["columns_of_sites_the_rule_names"])
+        self.assertEqual(sorted(v["sites"] for v in n["by_column_of_sites"].values()), [94] * 13 + [95] * 10)
+        u = g["in_a_column_the_rule_does_not_name"]
+        self.assertEqual((u["sites"], u["sites_at_which_the_parts_cannot_be_read"], u["sites_at_which_the_four_parts_of_section_23_hold"], u["sites_at_which_all_five_hold"]), (600, [], 600, 600))
+        for p in PARTS:
+            self.assertEqual(u[p], {"sites": 600, "agree": 600, "differ": 0, "the_first_that_differ": []}, p)
+        self.assertEqual({k: (v["sites"], v["all_five"]) for k, v in u["by_type_of_tile_and_site"].items()},
+                         {"CLBLL_L.SLICEL_X0": (100, 100), "CLBLL_L.SLICEL_X1": (100, 100), "CLBLM_L.SLICEL_X1": (100, 100), "CLBLM_R.SLICEL_X1": (300, 300)})
+        self.assertEqual({k: (v["sites"], v["all_five"]) for k, v in u["by_column_of_sites"].items()}, {str(x): (100, 100) for x in (1, 2, 3, 5, 7, 9)})
+        k = g["kinds_of_place"]
+        self.assertEqual(k["measured"], {"CLBLL_L.SLICEL_X0": 16, "CLBLL_L.SLICEL_X1": 16, "CLBLL_R.SLICEL_X0": 18, "CLBLL_R.SLICEL_X1": 18, "CLBLM_L.SLICEL_X1": 28, "CLBLM_R.SLICEL_X1": 32})
+        self.assertEqual(k["not_measured"], {"CLBLL_L.SLICEL_X0": 384, "CLBLL_L.SLICEL_X1": 384, "CLBLL_R.SLICEL_X0": 282, "CLBLL_R.SLICEL_X1": 282, "CLBLM_L.SLICEL_X1": 572, "CLBLM_R.SLICEL_X1": 868})
+        self.assertEqual(k["not_measured_and_of_no_kind_that_was_measured"], [])
+        self.assertEqual((g["differs"], len(g["agrees"]), len(g["not_compared"])), ([], 4, 4))
+        self.assertEqual({k: v["cells"] // 256 for k, v in before["cells"]["by_type_of_tile_and_site"].items()}, k["measured"], "the sites measured, as the grade of 2026-12-21 counted their cells")
 
 
 if __name__ == "__main__":

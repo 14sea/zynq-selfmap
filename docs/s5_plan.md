@@ -1,10 +1,10 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured; the owner closed S5 on 2026-12-21, section 27**; after the close, on 2026-12-28, the owner called for the rule to be held to the database at the sites that were not measured, ahead of S6: section 28 has what is compared, set down before the program for it is in the tree and before the database is opened for it, and section 29 the program as built, the database not opened)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured; the owner closed S5 on 2026-12-21, section 27**; after the close, on 2026-12-28, the owner called for the rule to be held to the database at the sites that were not measured, ahead of S6: section 28 has what is compared, set down before the program for it is in the tree and before the database is opened for it, section 29 the program as built, the database not opened, and section 30 the grade: nothing differs at the 2,772 sites)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
 review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs,
 section 18 the rule for bit 5, section 19 the host side of S5.4 as built, section 20 its runs, section 21 the proposal for
-the pins (S5.6), as it was put to the owner, section 22 the decision, S5.6.0 as built and its runs, section 23 the proposal for the grading, section 24 what the owner decided of it, section 25 the grader as built, section 26 the grade, and section 27 the close. Sections 28 and 29 are of 2026-12-28, after the close: the rule held to the database at the sites that were not measured, as the owner called for it — what is compared, and the program for it as built. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+the pins (S5.6), as it was put to the owner, section 22 the decision, S5.6.0 as built and its runs, section 23 the proposal for the grading, section 24 what the owner decided of it, section 25 the grader as built, section 26 the grade, and section 27 the close. Sections 28 to 30 are of 2026-12-28, after the close: the rule held to the database at the sites that were not measured, as the owner called for it — what is compared, the program for it as built, and the grade. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -1675,7 +1675,7 @@ So **0.38 % of the bits are located by measurement**, and rules speak for 4.96 %
 of S3.3 are among the sites of S2.5 and S3.4, and their 264 places are counted once. What a rule says of a place not
 measured is not said to be right by this count: S2's rule was borne out by its grading, S3's was wrong at 700 sites
 that lie in columns this count does not take in, and S5's is held to the database in S6. Block RAM, a quarter of these
-bits, is not begun.
+bits, is not begun. *(2026-12-28: S5's was held to the database ahead of S6, and nothing differs: section 30.)*
 
 **Tests**: `tests/test_grade_s5.py` (33) on a made-up device and a made-up database — that of `tests/test_grade_s3.py`,
 with cells of LUTs put into it — and `tests/test_located.py` (13). The suite has 2,658. Two older tests list by name
@@ -1757,7 +1757,9 @@ before the push, and block RAM is next, in a proposal of its own.
 **What S5 did not show** stands as sections 9 and 22 have it, and with the grading: the rule is not held to the database
 at a site that was not measured (S6); the map of the check bits is not held to any published formula, and what the
 device computes is not said; the graph is that of one design the author made, on one die; the wires of a net are not
-found, only its ends; nothing of block type 1 is located.
+found, only its ends; nothing of block type 1 is located. *(2026-12-28: the rule was held to the database at the
+2,772 sites that were not measured, ahead of S6, and nothing differs: sections 28 to 30. The cells of block RAM, which
+lie in block type 1, were located since: `docs/bram_plan.md`.)*
 
 **Handed on.**
 
@@ -1832,7 +1834,8 @@ database gives for the cells of the site:
   bit within the half word, against the move the rule gives for the address.
 
 Those four are the parts section 23 names. **One part more is held, and it is added here, before anything is
-built**: *the frames by the place in the pair* — the lowest frame of a LUT's cells, counted within the column of
+built** *(said exactly, 2026-12-28, with section 30: before anything of it was in the tree and before the database
+was opened; the draft of the program was being written beside this section, as its third paragraph says)*: *the frames by the place in the pair* — the lowest frame of a LUT's cells, counted within the column of
 frames in which the census has it, against the first frame the rule gives for a site of even or of odd number.
 The census says in which column a frame lies and where; no column of the rule is needed for it. S3's grading
 held the frame of the flip-flops so at the sites of columns that were not measured.
@@ -1923,3 +1926,61 @@ changed (`docs/bram_plan.md`, section 52).
 tests is the first to fit some mutant); the three files whose lists changed (36, 5 and 28, OK); and the two
 that read every test file (`tests/test_scratch_dirs.py`, `tests/test_stage_designs.py`, OK). The suite in one
 process is run when all of section 28 is in.
+
+## 30. The rule held to the database at the sites that were not measured (2026-12-28): nothing differs
+
+**The tool first.** `tests/mutants.py` on `f8ed120`, from 6,795, two copies, 2026-12-28T15:43:31Z to 15:45:36Z, exit 0:
+**73 mutants, 73 killed by their nearest tests, none survived**
+(`evidence/host_checks/mutants_2026-12-28_s5_rule.txt`). The nearest tests are the new file's, 35 then; the copies
+restored pass them. None was judged by the whole suite, since none survived.
+
+**Then the database was opened and the grade made, once** (15:46:00Z to 15:46:16Z, exit 0;
+`evidence/s5_rule_grade_2026-12-28/grade.json` as the program printed it, sha256 `950a1ec7…4e18`, and `RESULT.md`).
+The database is prjxray-db at `0a0adde`, the checkout of the earlier gradings, with nothing changed in it; the five
+files read are those of 2026-12-21, each with the sha256 it had then.
+
+| | | |
+|---|---|---|
+| the sites | 2,900 SLICEL sites in 29 columns of sites; 128 measured; **2,772 not measured** | as section 23 counted them |
+| 4a. in a column of sites the rule names | **556,032 of 556,032 cells** lie where the database puts them | 2,172 sites in 23 columns, each at every one of its 256 cells; the rule gives a place for every cell, and the database has a line for every cell |
+| 4b. in a column the rule does not name | the half, the word, the position, the moves: **600 of 600 sites** each; the frames by the place in the pair, the part section 28 added: **600 of 600** | six columns of sites, X1, X2, X3, X5, X7 and X9, 100 sites each; the parts could be read at every site |
+| the kinds of place | none among the sites not measured that was not measured | six kinds: 384, 384, 282, 282, 572 and 868 sites not measured, where 16, 16, 18, 18, 28 and 32 were measured |
+
+**Nothing differs**, and under no other reading of the database's numbers would any cell of 4a agree. Each of the six
+kinds of place agrees for itself, and each column of sites: the 23 of 4a and the six of 4b. The table names no site or position otherwise
+than the build's record, and every measured site is a site of the database.
+
+- **What was said beforehand held in every point** (section 28): no difference in 4a, all five parts at every site of
+  4b, no kind of place unseen. The reasons were of the sort that did not hold before S2.5, S3 and S5.2. What is other
+  this time is not the reasoning: section 4 chose the sites of S5, after S3, so that every kind of place a SLICEL site
+  has in a tile was among them, and they take in every row. One comparison that agrees does not make the next rule
+  right.
+- **4b gives the rule no place at the 600 sites.** The rule still names no column of frames for the six columns of
+  sites, and this comparison supplies none: where nothing differs the program prints no place of the database, and
+  none was looked at or kept. What it says is that every part of the rule that can be asked without a column holds
+  there.
+- **Not compared**: the sense in which a cell reads at a site that was not measured (the rule is of the place of a
+  cell); that such a cell takes a write, of which the database says nothing; the sites that were measured, which the
+  grade of section 26 holds.
+- **One witness.** The database is one more witness, not the answer; the device has not been asked at any of the 2,772
+  sites, and one die has been asked at the 128.
+
+**Beside the grade: what a rule says, and the database.** `host/located.py` is not changed, and the count is not made
+again here; that is S6's (section 23). The count has 825,296 bits as "said by a rule and not measured" (section 25),
+of three kinds, and with this grade each kind has been held to the database: the 253,440 cells of LUT RAM at 990
+sites by the grading of S2, the 15,824 places of flip-flops at 1,978 sites by the grading of S3, and the 556,032
+cells of ordinary LUTs at 2,172 sites here. None differs. The 700 sites at which S3's rule is wrong lie in columns
+that count does not take in, and so do the 600 sites of 4b.
+
+**Tests**: two more, of what is stored — the grade is what the program says of the stored rule and table where the
+database lies beside the tree, byte for byte, and what the stored grade says. `tests/test_grade_s5_rule.py` has 37,
+and the suite 3,245 by the loader. No program has changed since the tool's run.
+
+**What the comparison ends.** The author has had the database's lines for the LUTs held against every SLICEL site of
+the device. What is measured of them from here on says so, the second die's part "from nothing" first (section 24,
+point 5), as since 2026-12-21.
+
+**Left of section 28**: the suite in one process, on the tree with all of this in.
+
+**For the owner.** S5 stays closed; nothing of it is reopened by this. S6 takes comparison 4 as made, and parts the
+count by it. Nothing of this is pushed without a word of its own.

@@ -17,8 +17,10 @@ and was closed by the owner on 2026-12-21 (`docs/s5_plan.md`): each of the 32,76
 LUTs has one position, and one rule gives the positions at all 128 sites; 44 cells of LUT RAM and
 344 cells of SLICEL LUTs were written, each read by the design; the connections between 64 LUTs of
 a second design were found through their pins, all 384 inputs as the design has them. S5 was
-graded on 2026-12-21: nothing that was measured differs; its rule is held to the sites that were
-not measured in S6. By measurement 62,960 of the 16,625,408 bits of block types 0 and 1 are
+graded on 2026-12-21: nothing that was measured differs. On 2026-12-28, ahead of S6, its rule was
+held to the database at the 2,772 sites that were not measured, and nothing differs: at 2,172 of
+them it gives the database's place for every cell, and at the other 600, where it names no column
+and gives no place, each part of it that needs none holds (`docs/s5_plan.md`, section 30). By measurement 62,960 of the 16,625,408 bits of block types 0 and 1 are
 located (the count of S5, before block RAM; it is made again in S6). A second board and S6 are left; `docs/roadmap.md` has their order.
 Block RAM, the stage "BRAM" (`docs/bram_plan.md`), was agreed on 2026-12-21 and closed by the owner on 2026-12-28 (section 72
 there). Its reading part gave one place in configuration memory for each of the 2,211,840 cells of the device's block RAMs, in
@@ -221,7 +223,7 @@ it takes no anomaly budget and stops at the first anomaly.
 | S2 | LUT RAM location: the probe circuit writes known patterns into LUT RAM through user logic; read back; find where the patterns land. Also settles the readback mask (GLUTMASK) and the bit order of shift registers | no (only user logic writes) | bit table for SLICEM LUTs (closed-book) — *Status: done in six steps and graded on 2026-11-26: nothing differs* |
 | S3 | Flip-flop state through GCAPTURE | no | flip-flop bit table (closed-book); optional — *Status: done in five steps, graded, and closed by the owner on 2026-12-04; the capture is made by `CAPTUREE2` in the design, not by GCAPTURE; no measured place differs, and the rule is wrong at 700 sites that were not measured* |
 | S4 | LUT-level read-modify-write with read-after-write, **writing only bits that S2 located** | yes | the first configuration write; confirms the located bits are LUT content — *Status: done, 2026-12-05 to 2026-12-14, and closed (`docs/s4_plan.md`, section 77); a device takes whole frames, so only located bits are changed and every other bit of a frame is sent as it was read a moment before* |
-| S5 | Ordinary LUTs (SLICEL): known INIT values with locked pins in our design, searched for in readback; then pin-connectivity probing | yes | bit table for SLICEL LUTs (half-open); a connectivity graph — *Status: done in six steps on the board, 2026-12-16 to 2026-12-21, graded, and closed by the owner on 2026-12-21 (`docs/s5_plan.md`, section 27); nothing that was measured differs from the database; the rule's places at sites that were not measured are held to it in S6; the graph is that of the project's own probe design, held to the design's nets* |
+| S5 | Ordinary LUTs (SLICEL): known INIT values with locked pins in our design, searched for in readback; then pin-connectivity probing | yes | bit table for SLICEL LUTs (half-open); a connectivity graph — *Status: done in six steps on the board, 2026-12-16 to 2026-12-21, graded, and closed by the owner on 2026-12-21 (`docs/s5_plan.md`, section 27); nothing that was measured differs from the database; the rule's places at sites that were not measured were held to it on 2026-12-28, ahead of S6, and none differs (section 30 there); the graph is that of the project's own probe design, held to the design's nets* |
 | BRAM | *(a row added by a note of 2026-12-21; the scope, section 2, has "Block RAM last", and this table had no row for it. The stages are not numbered again: it comes after S5 and before S6.)* Block RAM: a probe design writes known contents into its block RAMs; read back; whether the reading leaves the memory as it was, and where the contents land | no (only user logic writes); a write to a located cell would be a proposal of its own | bit table for block RAM (half-open) — *Status: plan agreed by the owner on 2026-12-21 (`docs/bram_plan.md`); the reading part, BRAM.0 to BRAM.4, done on the board by 2026-12-23 (sections 11 to 21 there): a place for every cell of the design, confirmed on the device, not graded; the two halves of a site and the other widths of a port, BRAM.5 to BRAM.10, done on the board on 2026-12-24 (sections 23 to 28 there): 24 runs, a place for every cell of the 120 halves of the second design, not graded; three runs more on 2026-12-25 (sections 30 to 33 there): a read moves the outputs of the memories with a cell in the frame after its last; graded against prjxray-db on 2026-12-25 (sections 34 to 38 there): all 2,211,840 cells of both designs agree and the database has no line of content that is not in the table; the write side agreed on 2026-12-25 and its host side built (sections 39 to 42 there); on 2026-12-26 five frames sent back as read unchanged, two cells not keeping a write, and an experiment outside the plan in which the cell kept it once a bit that is no cell was sent as zero (sections 44 to 47 there); the write side made again with that bit, agreed on 2026-12-26 (sections 48 and 49 there): a search over the 32 bits between the cells of two memories, in which a cell kept its write for that one bit alone (sections 56 to 67), and on 2026-12-28 seven cells turned over and back and a sample of 480 cells, four of each of the 120 memories — 974 writes of 974 kept where the stream was sent at the frame of the cell (sections 69 to 71); **closed by the owner on 2026-12-28** (section 72 there)* |
 | S6 | Grading against prjxray-db; the report | no | a list of differences |
 
@@ -283,7 +285,9 @@ with the same limits.
 *Status, 2026-12-21:* the measure of coverage has a first number. By measurement this project has
 located 62,960 of the 16,625,408 bits of the frames of block types 0 and 1, 0.38 %; its rules give
 places for 825,296 more that were not measured (`docs/s5_plan.md`, section 25; `host/located.py`).
-The count is made again in S6.
+The count is made again in S6. *2026-12-28:* each of those 825,296 places has by now been held to the
+database — in the gradings of S2 and S3, and for the LUTs of SLICEL sites on 2026-12-28
+(`docs/s5_plan.md`, section 30) — and none differs.
 
 ## 10. Risks
 

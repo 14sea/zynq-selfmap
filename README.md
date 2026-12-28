@@ -39,7 +39,7 @@ The commit of the prediction is earlier than the run on the board.
 | S2 | Position of the bits of LUT RAM and of shift registers | Complete. Grading: no difference. The owner closed S2 on 2026-11-26. |
 | S3 | State of flip-flops (not mandatory) | Complete. Grading: no measured place differs. The rule is incorrect at 700 sites that were not measured. The owner closed S3 on 2026-12-04. |
 | S4 | First write to the configuration memory | Done and closed on 2026-12-14. 1,833 write streams on the board, each read back. The cells of LUT RAM and 128 of the 256 places of the shift registers take a write, and the design reads it. The other 128 places do not keep a write. S4 has no grading. |
-| S5 | LUTs of SLICEL sites, and the connections between LUTs | Complete. Grading: no measured cell differs. The rule is not yet compared at the sites that were not measured; that comparison is for S6. The owner closed S5 on 2026-12-21. |
+| S5 | LUTs of SLICEL sites, and the connections between LUTs | Complete. Grading: no measured cell differs. The owner closed S5 on 2026-12-21. On 2026-12-28, the rule was compared with the database at the 2,772 sites that were not measured: no difference. |
 | BRAM | Block RAM | Complete. Each of the 2,211,840 cells of block RAM has one position. Grading: no difference. A read of the frames changes no cell, but it can change the outputs of the memories. A cell keeps a write when one bit that is not a cell is sent as 0: 486 cells, in all the 120 memories. The owner closed the stage on 2026-12-28. |
 | S6 | Grading and report | Not started |
 
@@ -97,7 +97,8 @@ Thus each state is a member of one family of designs, and the board loads the me
 - **Writes.** 44 cells of LUT RAM at 11 sites and 344 cells of SLICEL LUTs at 23 sites were written: 776 writes. Each time, the design read the change at that cell, and no other bit that the prober read changed.
 - **Bit 5 of the status** (`PCFG_SEU_ERR`). This bit shows after some reads. Thirteen bits of each frame are a check of the contents of the frame. The project calculated the relation between the contents and these bits from the frames that the device gave. With this relation, the bit was predicted for each read before the runs. The prediction was correct at all 9,263 records of S5.4 and of the part of S5.6 that writes.
 - **The connections between LUTs.** A second design has 64 LUTs at 16 sites. The prober changed and restored each LUT: 768 writes. From the readings of the design alone, a program found the driver of each of the 384 LUT inputs. This graph was committed and then compared with the nets of the design, which were committed before the runs. All 384 inputs agree. The method shows where a net ends. It does not show the wires of a net.
-- **Grading** (2026-12-21): no difference. All the 32,768 measured cells are in the position that prjxray-db gives. The grading did not compare the rule at the 2,772 SLICEL sites that were not measured.
+- **Grading** (2026-12-21): no difference. All the 32,768 measured cells are in the position that prjxray-db gives.
+- **The rule at the sites that were not measured** (2026-12-28): no difference. The method was written before the database was opened (`docs/s5_plan.md`, section 28). 2,772 SLICEL sites were not measured. 2,172 of them are in the 23 columns that the rule names. There, the rule gives the same position as prjxray-db for all the 556,032 cells. The other 600 sites are in six columns that the rule does not name. There, the rule gives no position. The parts of the rule that do not use a column are correct at all the 600 sites. The result is in `evidence/s5_rule_grade_2026-12-28/`.
 
 ### BRAM: block RAM (closed on 2026-12-28)
 
@@ -119,9 +120,9 @@ A design writes known contents to its memories, and the prober reads the frames 
 ## What the results do not show
 
 - All the runs were made on one board, with one device.
-- In block type 0, the measurements are samples: LUT RAM at 110 of 1,500 sites, flip-flops at 222 of 4,400 sites, and LUTs at 128 of 2,900 sites. For the other sites, a rule gives the positions. The rule of S2 gives the same positions as the database at the 990 sites that are in measured columns and were not measured. The rule of S3 is incorrect at 700 sites. The rule of S5 is not yet compared.
+- In block type 0, the measurements are samples: LUT RAM at 110 of 1,500 sites, flip-flops at 222 of 4,400 sites, and LUTs at 128 of 2,900 sites. For the other sites, a rule gives the positions. The rule of S2 gives the same positions as the database at the 990 sites that are in measured columns and were not measured. The rule of S3 is incorrect at 700 sites. The rule of S5 gives the same positions as the database at the 2,172 sites that are in measured columns and were not measured. For 600 sites in six other columns, the rule of S5 gives no position.
 - The project does not find the function of the bits for routing, I/O and clocks. The proposal puts them out of scope.
-- **A count.** By measurement, the project located 62,960 of the 16,625,408 bits of block types 0 and 1 before the stage on block RAM. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured. The 2,211,840 cells of block RAM are not in this count. The count is made again in S6.
+- **A count.** By measurement, the project located 62,960 of the 16,625,408 bits of block types 0 and 1 before the stage on block RAM. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured. The gradings compared all these positions with prjxray-db: no difference. The 2,211,840 cells of block RAM are not in this count. The count is made again in S6.
 
 ## Equipment
 
@@ -155,7 +156,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 3,208 tests. The whole set took approximately 58 minutes on 2026-12-28, on a computer that did other work at the same time. Without other work, it took approximately 50 minutes on the same day, when there were 3,201 tests.
+There are 3,245 tests. When there were 3,208 tests, the whole set took approximately 58 minutes on 2026-12-28, on a computer that did other work at the same time. Without other work, it took approximately 50 minutes on the same day, when there were 3,201 tests.
 
 This command does the same tests in copies of the repository, with one process for each test file. It uses eight processor cores and eight copies, which are approximately 13 GB. With four copies (`--jobs 4`), on a computer that did other work at the same time, it took approximately 56 minutes; the time with eight copies was not measured after the tests became faster. It does not start if less than approximately 21 GB of disk space is free:
 

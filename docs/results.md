@@ -101,8 +101,20 @@ The grading was on 2026-12-21. Before the grading, a document gave the compariso
 - The number of a cell is the same as in the database. No LUT has its cells in a different sequence.
 - A cell that contains one reads one. The database gives the same sense.
 - The database has SLICEL sites in six positions in its tiles. The 128 measured sites include all six positions.
-- The grading did not examine the rule at the 2,772 SLICEL sites that were not measured. That comparison is for S6.
+- The grading did not examine the rule at the 2,772 SLICEL sites that were not measured. That comparison was made on 2026-12-28. Refer to the next section.
 - A count without the database (2026-12-21, before block RAM): the project has located 62,960 of the 16,625,408 bits of block types 0 and 1 by measurement. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured.
+
+## The rule of S5 at the sites that were not measured
+
+The comparison was on 2026-12-28. The owner asked for it before S6. Before the comparison, a document gave the method (`docs/s5_plan.md`, section 28), and the program was made and its 73 mutants were killed (sections 29 and 30). The program is `host/grade_s5_rule.py`. The result is in `evidence/s5_rule_grade_2026-12-28/`.
+
+- prjxray-db has 2,900 SLICEL sites in 29 columns of sites. S5 measured 128 sites in 23 columns, and the rule names these 23 columns. Thus 2,772 sites were not measured: 2,172 in the 23 columns, and 600 in six columns that the rule does not name (X1, X2, X3, X5, X7 and X9).
+- At the 2,172 sites, the rule gives the same frame, word and bit as the database for all the 556,032 cells.
+- At the 600 sites, the rule gives no position, because it has no column of frames for them. The comparison examined the five parts of the rule that do not use a column: the half of the device, the word, the position of each LUT, the moves (the frame and the bit of each of the 64 cells of a LUT), and the first frame of a LUT for an even or an odd site number. Each part is correct at all the 600 sites. The comparison did not print the frames of these columns, and it does not add them to the rule.
+- A SLICEL site can have six positions in the tiles of the database. Each of the six is among the measured sites. Thus the rule does not speak about a position that was not measured.
+- The prediction before the comparison was "no difference". It was correct. Three earlier rules or predictions were incorrect at sites of a type that was not sampled (S2.5, S3 and S5.2).
+- The comparison does not show the sense of a cell at a site that was not measured. It does not show that such a cell accepts a write.
+- With this comparison, the gradings have examined all the 825,296 positions that the rules give for bits that were not measured: 253,440 cells of LUT RAM (grading of S2), 15,824 flip-flops (grading of S3) and 556,032 cells of LUTs. No position differs from the database. The count is not changed. It is made again in S6.
 
 ## Grading of BRAM
 

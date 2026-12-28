@@ -95,6 +95,18 @@
     "still_set_after_clearing": []
    },
    "decision": "go on"
+  },
+  {
+   "dir": "run02",
+   "run": 2,
+   "set": "bram_17_2",
+   "problems": [
+    "the run record does not show the declared image (crc32 51845404) in RAM just before the prober was started and again after it returned: before ['51845404'], after []",
+    "the run script stopped: piece 32 of the result could not be pulled whole in 5 attempts; the card file holds the result",
+    "the run script's verdict is FAIL: ['piece 32 of the result could not be pulled whole in 5 attempts; the card file holds the result']",
+    "there is no stored result"
+   ],
+   "decision": "halt"
   }
  ],
  "set_aside": [],
@@ -107,6 +119,12 @@
   "design_crc32": "8c427549",
   "design_sha256": "55c5fe05ea198a050c054db796b19f977181362083f6cf3bebf90d6b16873223"
  },
- "state": "go on",
- "next_run": 2
+ "state": "halted",
+ "why": [
+  "run02: the run record does not show the declared image (crc32 51845404) in RAM just before the prober was started and again after it returned: before ['51845404'], after []",
+  "run02: the run script stopped: piece 32 of the result could not be pulled whole in 5 attempts; the card file holds the result",
+  "run02: the run script's verdict is FAIL: ['piece 32 of the result could not be pulled whole in 5 attempts; the card file holds the result']",
+  "run02: there is no stored result"
+ ],
+ "after_a_halt": "if the run wrote: the board is switched off and on by hand before anything else is done with it (docs/s4_plan.md, section 13, point 7)"
 }

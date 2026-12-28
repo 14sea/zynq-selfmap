@@ -1,10 +1,10 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured; the owner closed S5 on 2026-12-21, section 27**; after the close, on 2026-12-28, the owner called for the rule to be held to the database at the sites that were not measured, ahead of S6: section 28 has what is compared, set down before the program for it is in the tree and before the database is opened for it)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured; the owner closed S5 on 2026-12-21, section 27**; after the close, on 2026-12-28, the owner called for the rule to be held to the database at the sites that were not measured, ahead of S6: section 28 has what is compared, set down before the program for it is in the tree and before the database is opened for it, and section 29 the program as built, the database not opened)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
 review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs,
 section 18 the rule for bit 5, section 19 the host side of S5.4 as built, section 20 its runs, section 21 the proposal for
-the pins (S5.6), as it was put to the owner, section 22 the decision, S5.6.0 as built and its runs, section 23 the proposal for the grading, section 24 what the owner decided of it, section 25 the grader as built, section 26 the grade, and section 27 the close. Section 28 is of 2026-12-28, after the close: the rule held to the database at the sites that were not measured, as the owner called for it. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+the pins (S5.6), as it was put to the owner, section 22 the decision, S5.6.0 as built and its runs, section 23 the proposal for the grading, section 24 what the owner decided of it, section 25 the grader as built, section 26 the grade, and section 27 the close. Sections 28 and 29 are of 2026-12-28, after the close: the rule held to the database at the sites that were not measured, as the owner called for it — what is compared, and the program for it as built. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -1886,3 +1886,40 @@ said more than was measured, and is reported as that; the rule is not changed.
 - **The suite in one process**, once, when all of it is in: a program is new.
 
 No card and no board. Nothing here is pushed without a word of its own.
+
+## 29. The program for section 28, as built (2026-12-28; the database not opened for it, nothing graded)
+
+**`host/grade_s5_rule.py`** makes comparison 4 as section 28 has it, and no other. It takes the reading of the rule
+from the grader of 2026-12-21 (`by_rule`; and `luts_of`, the sites of the table by the build's record), the reading
+of the database's tiles and lines from `host/grade_s2.py` and `host/grade_s3.py`, and the column and the place of a
+frame from the project's reading of its census (`host/s2_2_shares.py`). `host/grade_s5.py` is not changed, nor is
+anything that is stored. It writes nothing; the grade is what it prints.
+
+What it does that section 28 did not spell out:
+
+- A column of sites for which the rule says two things is still a column it names: its sites are held cell by
+  cell, the rule gives no place there, and that differs.
+- A LUT whose cells the database has in two columns of frames has neither its moves nor its first frame.
+- A rule whose moves did not begin at nothing would be read as what it says: the moves are held from the least of
+  them, and the first frame with that least added. The stored rule's moves begin at nothing.
+- The counts by column of sites are in the order in which the sites come, which is the order of their numbers.
+
+**Tests**: `tests/test_grade_s5_rule.py` (35) on the made-up device and the made-up database of
+`tests/test_grade_s5.py` — SLICEL sites in five columns of sites, of which the made-up rule names four and the
+made-up S5 measured half the sites of those four — with the lines of one type of tile, of one tile or of one column
+made other where a test needs it. Each part of 4b is failed for itself, from the database's side and from the
+rule's. The suite has 3,243 by the loader. The three tests that list by name the programs that may name the
+database take the new one in (`tests/test_grade_s5.py`, `tests/test_grade_s1b1.py`, `tests/test_s1b2.py`); nothing
+else of them is changed.
+
+**Mutants**: 73 new, all of the new program; the list has 6,868. While the tests were written each was tried
+against them outside the tree, by a script of a few lines and not by the tool, and each failed a test. That is no
+judging. They are judged by the tool, once, on this commit, from 6,795 on, before the database is opened
+(section 30). No mutant that was judged before is judged again: of the files that have judged mutants none is
+changed (`docs/bram_plan.md`, section 52).
+
+**Checked on this tree**, each in a process of its own: the new file (35, OK); the tool's own tests
+(`tests/test_mutants_tool.py`, 44, OK — every mutant has its place in its file, and every rule for the nearest
+tests is the first to fit some mutant); the three files whose lists changed (36, 5 and 28, OK); and the two
+that read every test file (`tests/test_scratch_dirs.py`, `tests/test_stage_designs.py`, OK). The suite in one
+process is run when all of section 28 is in.

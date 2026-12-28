@@ -100,6 +100,11 @@ cells are asked in another run, and the search itself is put to the owner as ano
 *2026-12-28:* the owner agreed the proposal, all eighteen points as recommended (section 11 there). The step is called
 B2. Its host side is begun; each part on the board waits for a word of its own.
 
+*2026-12-28, the host side, B2.0:* built, with no board (section 12 there). The program that holds a run of the second die
+to the run of `17A6`, `host/b2_compare.py`, with its tests; the script of the series, rehearsed on made-up runs; 47 of
+the 50 runs of the plan made on the twin with the lists the device is sent; the storing rehearsed. The program's 131
+mutants are listed and the tool has not judged them: whether and where is the owner's to say. No run was made on `F8B3`.
+
 ### 6. S6
 
 Grading and the report, as the proposal has it, and with it:

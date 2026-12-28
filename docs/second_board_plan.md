@@ -3,8 +3,9 @@
 This is step 4 of `docs/roadmap.md`: what `17A6` found, asked of a second die. On 2026-12-28 the owner said which
 board it is — the EBAZ4203 `F8B3` — and that it is used with the card `17A6` was used with, and asked for this
 proposal. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10 lists what was the
-owner's to decide, each point with what the author recommended. Section 11 has the decision. No line of them is a
-go-ahead for a board or for a push: each part on a board and each push has a word of its own, as before.
+owner's to decide, each point with what the author recommended. Section 11 has the decision. Section 12 is the
+record of B2.0, the host side, as it was built. No line of them is a go-ahead for a board or for a push: each part
+on a board and each push has a word of its own, as before.
 
 Two things of 2026-12-28 that no plan has set down yet:
 
@@ -372,3 +373,244 @@ first run of the second die.
 
 **To point 18 the owner said when:** nothing is pushed now. The plan, and what is built and run under it, are pushed
 together when B2 is done.
+
+## 12. B2.0 as built (2026-12-28; nothing of it touched a board)
+
+The host side of section 8, on the owner's word of section 11. `SELFMAP_NO_BOARD=1` throughout; the development
+machine. No run was made on a board and nothing was pushed. The suite in one process was not run: it is for the close
+(point 14). Section 12.8 lists what is not done.
+
+### 12.1 The comparison
+
+`host/b2_compare.py`: the one new program. No other program is changed. It has three uses.
+
+- `run --stored <the run of 17A6> --second <the run of the second die> [--die 0x...]`: both results are judged again
+  from their raw words, each by the judge of its set as that judge is now. What the judge sets down of each, and the
+  record the run script kept of each, are held together.
+- `made --stored <file> --second <file>`: what two chains wrote, entry for entry, the digests that name the runs set
+  aside.
+- `all --board <name>`: the fifty runs of section 4 in the order of the board, each run in `evidence/<step>_<board>`
+  held to the run of `17A6` of the same name, and the six files of section 3. A run or a file that is not there does
+  not hold. This is the comparison of B2.4.
+
+It prints what it found as JSON. It ends in 0 where all that is held is the same, in 1 where something that is held is
+not, and in 2 where the two cannot be held together at all. It reads no database, grades nothing, makes no run, and
+changes no judge and no table.
+
+**How it reads section 3.** The section names eight points, and a judge sets down more than they name. So the program
+holds everything the judge sets down of a run, but what a list in it names as not held. A place of a verdict that
+belongs to no point by name is counted under point 2, as what the judge says of the run. Nothing is passed over
+because no list named it. What that makes of each point:
+
+1. **The question.** The set; the share, the plan, the start and the word for COR1 the record names; the parameter
+   block and the design, each by the checksum the board itself gave of it; each list byte for byte. And the image: the
+   set on disk must be of the image the plan names, and the second die's run must have had it, by the board's checksum
+   of the image before the run. The checksum after the run is the run script's own affair: where it is another, the
+   record has a problem, and point 2 does not hold.
+2. **The verdict.** The judge's word — PASS, and FAIL for the one control — with the same problems and the same end;
+   and from the record: that the run went through, its stop, its problems, its return code, and the lines the prober
+   wrote to the console. **A stored run of `17A6` is refused** as one to hold another to where it did not go through,
+   where its record has a stop or a problem, or where its judge does not say now what it said then.
+3. **The records.** As section 3 has it, and the number of words of the result.
+4. **The frames.** Each by the digest the judge takes of it, and all the judge made of them: its finding, its table,
+   its writes. In the runs of S3.4 each place of the table is held bit for bit in every record — the places are those
+   the run of `17A6` found to follow a probe — and every other bit that differs is counted and set down.
+5. **The status.** Every status word the judge sets down, bit 5 after the same records, and the word read at the
+   prompt afterwards. And no bit, beside the usual ones and the errors, that no stored run of `17A6` that passed has
+   shown: which those are is a constant of the program — bit 5 alone — and a test counts it again from the 469 stored
+   verdicts of `17A6` that say PASS (228 show bit 5; none shows another).
+6. **The registers.** Every value a register read, and what the judge says of the registers.
+7. **The words of the design**, but for the three kinds section 3 names.
+
+Not held, counted where they differ and set down: the polls of a transfer; the two words of U-Boot's own context in
+the header; the number of the die; the design's counter; where and how often an output of a block RAM moved; and, in
+the runs of S3.4, what the judge counts of the bits that are no place of the table. A verdict has no times.
+
+**The number of the die.** Where the design gives it, both runs must give it; the second die's must be another than
+that of `17A6`; and, where the series read a number before, it must be that one.
+
+### 12.2 Its tests
+
+| File | Tests | What they use | About |
+|---|---|---|---|
+| `tests/test_b2_compare.py` | 88 | made-up verdicts, records and results; no build | 1 s |
+| `tests/test_b2_runs.py` | 27 | stored runs of `17A6` taken again, and copies with one thing changed | 17 s |
+| `tests/test_board_evidence.py` | 3 added | the stored runs of `17A6` | 1 min |
+| `tests/test_b2_twin.py` | 7 | the twin (12.5) | 75 s |
+
+- **What section 8 asked of the stored runs.** A copy of a stored run with one bit of one frame turned does not hold.
+  Nor does a copy that reads the number of `17A6`, one that shows a bit of the status no clean run has shown, one with
+  another value of a register, or one with another word of the design. A copy with other polls and other words of
+  U-Boot's context holds, and they are counted.
+- **The two runs 2 of BRAM.17**, the one pair of whole runs of one set and one image that `17A6` has. Section 8 said
+  they "must come out the same but for the three kinds of word of point 7, with one number of the die". They do, in
+  the question, the records, the frames, the registers and the words of the design; set aside are 234 places of polls,
+  3 of the counter and 10 of outputs that moved. **In two points they do not, and that is right.** The first of the
+  two is the run its chain halted on: its result could not be pulled whole and was read back from the card. So its
+  record has a stop, a problem and no word of a judge (point 2, four places), and no status word read afterwards
+  (point 5, one place). And both read one number of the die, which the comparison names as the number of `17A6`.
+  Section 8's sentence was not exact. The test holds what is there.
+- **The plan as a whole on a second die that is made up.** The fifty stored runs of `17A6`, copied under the
+  directories of another board, each record with the image of today, and with another number of the die in the eleven
+  runs that give one. `all` holds, 50 of 50, and the six files with them. The two runs of S3.4 have 896 and 880
+  places of the table in the frames they read: the 1,776 of section 3.
+- A change of any program under `host/` makes the first build check of a process take about 50 seconds, where it took
+  four. So the tests are in two files: the one that needs no build, and the one that does.
+
+### 12.3 Its mutants: listed, and not yet judged
+
+131 mutants of `host/b2_compare.py` are in the list of `tests/mutants.py`, which has 6,999 with them. Two rules give
+them their nearest tests: `tests/test_b2_compare.py` for 116, `tests/test_b2_runs.py` for 15. No other mutant is new
+and none is judged again, because no other program changed.
+
+**The tool has not judged them.** While the list was written, each was tried by a script outside the tool, in one
+process: the nearest tests find 130 of the 131. The last is of the line that ends the command: a test runs the file
+as a command, and only in a copy the tool makes does that file have the mutant. That is no judging. It is how the list
+and the tests were written toward each other.
+
+The owner asked on 2026-12-28 why new mutants are needed where every program of the step has run on `17A6`. The
+answer given: for those programs none is. These 131 are of the one program that is new, and that program is what says
+"it holds" of each run of the second die. Point 14 left the place and the cost for when the list is known: one run of
+the tool, about ten minutes on the development machine with four copies. **Whether it is made, and where, is put to
+the owner with this record.** Section 8 has it before the program is used on a run of the second die.
+
+### 12.4 The series script
+
+`build/series_b2/drive_b2.py` and `precheck_b2.py`: not in the tree, as section 8 has it. For each run, in the order
+of section 4:
+
+- **Before it.** The run's directory is not there. The tree is clean. No FTDI device is on the machine, and one
+  adapter of the console. The processor is idle (97 in 100 or more, over five seconds) and no compile job runs. Then
+  the check of the board, with one reset: the prompt; the boot loader's version; the status word; the design's file
+  on the card, with the size of the staged file; `Model: Ebang EBAZ4203` and one `U-Boot SPL`; and the status word
+  after the reset, `a802000a`.
+- **The run.** By the step's chain with `--dir`, `--go` and `--max-new 1`, or by the run script with `--out`. The set
+  and the image are kept beside the runs, as they lie beside those of `17A6`.
+- **After it.** The run is committed as it came. Then: it ended as it must (in 0; the control in 1); a chain said
+  "go on" or "complete"; the console has no word of a fault and no restart. Then `b2_compare.py run`, with the number
+  of the die the series read before. After the last run of a chain's row, `b2_compare.py made` for each file of
+  section 3.
+- **Anything else ends the series at that run**, with one line that says where. Nothing is run again.
+
+It is started for a range of runs, on the owner's word for that part of the step.
+
+Tried without a board:
+
+- **Its looks.** For each of the fifty, the run script's dry run or the chain's own look says what would be made.
+  Nothing is sent.
+- **Its judgement of a run**, on made-up runs: one that is as the run of `17A6` holds; one with a bit of a frame
+  turned, one that reads the number of `17A6`, one that reads another number than the first, and a changed file of a
+  chain each end the series.
+- **The whole series, rehearsed.** In a clone of the repository: the script and the six chains as they are, and the
+  board stood in for. Each run is a copy of the stored run of `17A6` with the image of today in its record and, where
+  the design gives one, another number of the die. Fifty runs, each committed and held before the next was made; the
+  chain of S5.1 called 16 times, with the commits between; the six files held; the tree clean at the end; and `all`
+  then says 50 of 50. Once the stand-in answered the check of the board with a word too many, and the series ended at
+  run 1 with nothing made: the stop, seen by accident.
+
+The rehearsal says that the script, the chains and the comparison go through where the runs are as those of `17A6`.
+It says nothing of the board. The scripts of the rehearsals lie beside the series script.
+
+### 12.5 The runs of the plan on the twin
+
+Section 8: "For each set of section 4, a rehearsal on the twin with the image on disk, looked up among the tests that
+are there. Where a set has none, a test is added; no program is."
+
+**Looked up.** Each run the tests make through the run script was written down as it was made: 428 tests of 12 files
+make 596 runs of 122 sets, on the pretend boards of the tests. Of the 24 sets of section 4, 22 are made by name with
+the image on disk, in runs that pass. Two are not: `bram_10_1` and `bram_14p_05`, because the made-up devices of
+their steps have fewer runs. **"By name" is less than it sounds.** In all sets but six the lists are those of a
+made-up device and not the lists the device is sent.
+
+| Row | Sets | Runs that pass, in the tests that were there | Of those, with the lists of a stored run of `17A6` | Runs of the plan in the test added |
+|---|---|---|---|---|
+| 1 | `s1a` | 7 | 7 | 1 of 1 |
+| 2 | `bram_3_0`, `_1`, `_2` | 4, 3, 3 | none | 3 of 3 |
+| 3 | `s5_zero`, `s5_one` | 3, 1 | none | 16 of 16 |
+| 4 | `s5_w16` | 1 | none | 8 of 8 |
+| 5 | `s2_3c`, `s2_3s` | 24, 34 | none | 5 of 5 |
+| 6 | `s2_4c`, `s2_4s`, `s2_4p` | 15, 18, 6 | 1, 1, 1 | 4 of 4 |
+| 7 | `s2_5c` | 9 | none | 1 of 1 |
+| 8 | `s3_4w` | 28 | none | 2 of 2 |
+| 9 | `bram_10_0`, `_1` | 6, none | none | 2 of 2 |
+| 10 | `bram_8_0`, `_1`, `_2` | 5, 5, 5 | none | 3 of 3 |
+| 11 | `bram_17_0` | 2 | none | none |
+| 12 | `bram_14p_05` | none | none | none |
+| 13 | `s5_5r0` | 2 | 2 | 1 of 1 |
+| 14 | `s5_4r8` | 1 | 1 | 1 of 1 |
+| 15 | `bram_13_0` | 4 | none | none |
+
+**Added: `tests/test_b2_twin.py`.** 47 of the 50 runs — rows 1 to 10, 13 and 14 — are made on the pretend board of
+their step, with what the run script knows of the device in the place of the made-up device. For each run:
+
+- the lists made are byte for byte the lists stored beside the run of `17A6`;
+- the twin, which is the prober's source of today built for the host, goes through them without a stop;
+- `host/b2_compare.py` holds the result to the stored run in point 1 and in point 3: the same question, as many
+  records, and record for record the same kind, the same address and the same number of frames.
+
+A run of another share does not come out so, nor one whose transfer fails on the way; a test has both.
+
+It says nothing of points 2 and 4 to 7, because what a pretend board holds is made up. The judge's word over it is
+not looked at.
+
+**Three runs are not rehearsed so: rows 11, 12 and 15, the writes to block RAM.** The prober reads a word of the
+design before it writes, and stops where the word is not what the content gives. No pretend board holds the content
+of the device's block RAM. Tried once, outside the tests: with the device's lists the twin stops after six records
+("a word reads 0x0; by the content and the writes before, it is 0x3222"). What stands for the three, from the stored
+runs — the last test of the file holds it:
+
+- Rows 11 and 12: `17A6` itself made these two runs with the image on disk. Their records name it.
+- Row 15, the control: `17A6` made it with the image before, `0276edae…`. Its reads and its accesses are byte for byte
+  those of row 11; its write block is its own. The stop it is to end in, status `0xb42`, `17A6` has made with the
+  image on disk: the first run of BRAM.16.
+
+**So the image on disk meets the write block of the control on the second die first.** For the board, section 2.3
+stands: 13 of the 15 rows are made there with this image for the first time. On the twin, 12 of those 13 have now
+gone through the device's own lists with it; the thirteenth is the control.
+
+### 12.6 The storing, rehearsed
+
+In two copies of the tree, without the repository.
+
+- **A run of the twin.** One run of `s1a`, stored as `evidence/s1a_F8B3/run1` with its set and the image beside it.
+  `tests/test_evidence_audit.py`: three of its ten tests fail, each at a count the test holds — 524 runs for 523,
+  470 that say PASS for 469, 479 judged now as they were stored for 478. `tests/test_status_seen.py` and
+  `tests/test_board_evidence.py` pass.
+- **The fifty made-up runs** of 12.2, under the directories of the second die. `all` holds. The audit fails at the
+  counts again (573 runs for 523; 518 PASS and 52 FAIL for 469 and 51), and at two things that come of how the runs
+  were made up: the number of the die was changed in a result whose record and whose stored verdict were copied.
+  `tests/test_status_seen.py` fails at its two counts (380 and 241 for 331 and 218) and at its list of the runs that
+  show a bit. `tests/test_board_evidence.py` and the three files of the comparison pass with the directories there.
+
+So the audit takes a stored run of the second die as it takes one of `17A6`. **What the parts on the board have to
+change is the counts**, as every step that stored runs had to: in the commit that closes each part, not run by run.
+
+### 12.7 What B2.0 found that the plan does not say
+
+- **A chain writes more than section 3 lists.** The chains of S2.3 and of S2.4, part 2, write `table/table.json`
+  after their code run and want it committed before the runs that follow. Section 3 does not name it, and the plan
+  is left as it was agreed. The file is made from the code run alone, and the verdict of that run is held place for
+  place. In the rehearsal both tables were those of `17A6`, and `made` holds them. At the close they are held with
+  `made`, and what it says is set down.
+- **The sets beside the runs.** The chain of S5 keeps the sets it makes runs of. The chains of S2.3, S2.4 and S3.4
+  keep none, and beside the runs of `17A6` one lies for each. The series script keeps them: a stored run is judged
+  again by the set kept beside it, where one is.
+- **The device code.** On `F8B3` the word of the PS for the device code reads `13722093`
+  (`evidence/board_F8B3_2026-12-28/`): the value the configuration logic of `17A6` gives as IDCODE, the revision with
+  it. The judges hold IDCODE to that value (2.2). What the configuration logic of `F8B3` gives is read in the first
+  run that reads it.
+- **The status word after a reset** is not known for this board (section 8). The check holds it to `a802000a`, which
+  `17A6` read in each of the 15 checks of BRAM.14. Another value ends B2.1 at the check, before a run is made, and
+  is put to the owner.
+- **The card.** It is listed before each part with the script of the first look
+  (`build/check_F8B3_2026-12-28_card.py`, which reads and nothing else), and the free space is reckoned as
+  `evidence/board_F8B3_2026-12-28/README.md` has it.
+
+### 12.8 What is not done
+
+- **The mutants are not judged by the tool** (12.3). It is the owner's to say whether and where.
+- **The suite in one process was not run** (point 14). What was run: the four files of 12.2,
+  `tests/test_mutants_tool.py`, and the tests that hold every program and every test file to the rules of the
+  project. The loader counts 3,370 tests in 112 files, and no file fails to load.
+- **Nothing is pushed** (section 11).
+- **No board.** B2.1 waits for the owner's word. It begins with the list of the card and the check with one reset.

@@ -685,6 +685,7 @@ class RepliesNotWhole(unittest.TestCase):
         # but in one run: 18,070,614 whole and 362 damaged on 2026-12-28, 56 of the 362 in run 2 of BRAM.17 as its chain halted on it, in twelve
         # attempts at four pieces one after another. Three of the four came whole in the end; the fourth did not in five attempts, and the run
         # stopped there, as its rule has it. Its result was read back from the card (evidence/bram_17_17A6/halted_at_run02).
+        # With the fifteen runs of BRAM.14 stored the same day: 18,947,424 whole and the same 362 damaged — none in the fifteen.
 
     def test_the_header_is_held_to_the_pulled_result(self) -> None:
         """The header is accepted by its form when it is read. A dump that is whole in form and wrong in a word that

@@ -3496,8 +3496,8 @@ class StoredBoardResults(unittest.TestCase):
         with the halted run 2 listed as set aside. Its file and its product, cells.json, are what the chain writes
         now from the stored runs. Seven cells of seven memories, each turned over by a write and back by another,
         every write with the place of its memory sent other than it reads; two of the seven are parity bits and two
-        hold one in the content; and the second frame of a stream is not written. Nothing stands before the sample
-        (BRAM.14) on the host's side: whether it is made is the owner's to say. Git is asked nothing here."""
+        hold one in the content; and the second frame of a stream is not written. Nothing stood before the sample
+        (BRAM.14) on the host's side; it was made the same day (the test below). Git is asked nothing here."""
         import bramp_chain as C
         import bramp_states as st
         import s1a_run
@@ -3524,6 +3524,168 @@ class StoredBoardResults(unittest.TestCase):
                          [("run00", "bram_17_0", "c72581864293cf2e8ca78e650f7e0ad5856f3dfc964a10f9f7fe58a4efa6f802"),
                           ("run01", "bram_17_1", "43b6010589e9fe5dc7311f4562f0162e63f9728fd1662befa126527148692aae"),
                           ("run02", "bram_17_2", "69eee3ec8ef50abde72ca2dfbeffdb8d12b214255bc5d8d7d97f607bfe835dfb")])
+
+    def test_the_fifteen_runs_of_the_sample_each_write_with_the_place_of_its_memory(self) -> None:
+        """BRAM.14 (2026-12-28; docs/bram_plan.md, section 71): the chain taken again from the raw words of its fifteen
+        runs is complete, and its file and its product, write_table.json, are what the chain writes now from the
+        stored runs. Of each of the 120 memories of the design — the low one and the high one of each of the sixty
+        stretches that hold them — four cells of one word of one frame: 480 cells in sixty frames, 48 of them parity
+        bits and half of them holding one in the content w19. Each was turned over by a write and turned back by
+        another, 960 writes, each sent with the place of its memory — bit 17 of the fifth word of the cell's stretch
+        of ten words, the bit the search made again (BRAM.18) found for either side — as zero, where it reads one.
+        Every transfer ended in no error and every write was kept: the reading after it has the cell as it was sent
+        and that one bit as it read before, one again. Until these runs one cell of a memory on the high side had
+        kept a write, the search's; 480 of these writes are on that side, on 240 cells of sixty memories.
+
+        After each write the design read the cell's word through port A, the cell through port B where port B shows
+        it, and its count of the words unlike the content: held here to the prediction stored and in git before the
+        runs (evidence/bramp_prediction), 960 of 960 as said. In each run four cells — the last of each of its four
+        frames — stand turned over together while the frames are read a second time, and the count goes to four and
+        back. Bit 5 shows after the 5,061 records it was said to show after, and after no other.
+
+        The same is read from the words of the results with no judge between: the cell of each write is the one
+        said beforehand, and its place is worked out here from the word of the cell alone. No piece of a result was
+        pulled twice. Git is asked nothing here."""
+        import collections, re
+        import bramp_chain as C
+        import bramp_states as st
+        import s1a_run
+        free = lambda _: ""    # noqa: E731
+        step = st.SAMPLE
+        d = C.DIRS[step]
+        known, built = s1a_run.known_for(st.set_name(step, 0)), C.built_sets(step)
+        a = C.assess(step, d, built, known)
+        self.assertEqual((step, d.relative_to(ROOT).as_posix(), a["state"], a.get("next_run"), a["runs_planned"], [(r["dir"], r["decision"]) for r in a["runs"]], a["set_aside"]),
+                         (14, "evidence/bram_14_17A6", "complete", None, 15, [(f"run{k:02d}", "go on") for k in range(14)] + [("run14", "complete")], []))
+        self.assertEqual(json.loads((d / "chain.json").read_text()), json.loads(json.dumps(C.brief(a))))
+        product = json.loads((d / C.PRODUCT[step]).read_text())
+        self.assertEqual(product, json.loads(json.dumps(C.product(step, a, known))))
+        self.assertEqual((C.PRODUCT[step], C.stands(step, d, a, known, free)), ("write_table.json", ""))
+        self.assertEqual(a["closing"], {"problems": [], "cells": 480, "in_a_table": 480, "follow": 480, "memories": 120, "parity_cells": 48, "cells_that_hold_one": 240})
+        self.assertEqual((product["schema"], product["label"], product["design"], product["content"], product["counts"], product["each_write_with_the_place_of_its_memory"]),
+                         ("bram_14_write_table_with_places", "half-open", "bram_b", "w19", {k: v for k, v in a["closing"].items() if k != "problems"}, {"low": 1, "high": 1}))
+        # run by run: the records of the result, the frames each of its three states reads, the pieces it was pulled in, the records after which bit 5 shows (5,061 in all),
+        # and the checksum of the result as it is stored
+        records = [482, 482, 476, 476, 479, 470, 470, 473, 473, 473, 482, 482, 479, 482, 482]
+        frames = [149, 149, 143, 143, 146, 137, 137, 140, 139, 140, 149, 149, 146, 149, 148]
+        pieces = [116, 116, 114, 114, 115, 113, 113, 114, 114, 114, 116, 116, 115, 116, 116]
+        shown = [342, 342, 336, 336, 339, 330, 330, 333, 333, 333, 342, 342, 339, 342, 342]
+        hashes = ["5aba43e1886223332656c970319f78abecdadf06342867736da8f1f8fa3f54d5", "f8d399408da056df1a7eef5b4d9fc9b28fd05ab18fdee8256545954818e84390",
+                  "8fbdd40f837b361f1afe7fbf596b13c14c2cdee7ae302f023044e9a820fc8d8f", "770022a460a942e4d955d9ce45db76b51adbd734cc48f7cff94f75f47ebcfa55",
+                  "34a59fdb9c826f81e0d65de38fe3fdeb2455eb6d2529c5813c6b7444e14aa3cb", "ffe2063426be627cc4be1f17bcdbca64c48e52d1dc665f0d4a5c4957ef570c4c",
+                  "855b36a7abf741df245f745613cdb2666cbb148d388d938e7bd1ffc8a29e84b0", "b256da331e04a6a09185234c709a8e701c2e70c5a591b9a2872a41be99fe2c17",
+                  "899a41a83f00051ee672d1f9ee62235abcc22c73104cc55f3ddbf3991cf68564", "3f877ab4aa930b606b459b82cf9ae9d90a3c30479eadf82c6a3665abe283bcb1",
+                  "fd996bd1a89da928f1e89957a26c2aca6aeb3aa019dd0d0abdf1a82c431db6e4", "576b879169bff0da0bc4744eaa820e2c93e5e22c64ece9bbef379b66c4d7bcef",
+                  "40c0c2618fafa84f11dbd1405129d4d88d186effe15855892c90488f5bc6b155", "cb975af2b0c8ad468826690ef99423a6cbf129486f1bd58dd45693f790bcd917",
+                  "7d7bc249b0f0b22801faffc94306c62125d62c7e302ba7c1c00dd7e128450929"]
+        self.assertEqual((sum(records), sum(shown), sum(pieces)), (7161, 5061, 1722))
+        for k, r in enumerate(a["runs"]):
+            self.assertEqual((r["judge"], r["set"], r["writes"], r["lines"], r["lines_that_hold"], r["registers"]["STAT"], r["status_bits_other_than_bit_5"], r["the_second_frame_of_a_stream"], r["die"],
+                              len(r["written"])),
+                             ("PASS", f"bram_14p_{k:02d}", 64, 32, 32, "0x46107ffc", [], None, "0x160b5c163258854", 4), k)
+            self.assertEqual(r["bit_5"], {"as_said": True, "shown_after": shown[k], "said_after": shown[k], "nothing_said_of": 0, "shown_where_nothing_was_said": 0, "shown_where_it_was_said_not_to": [],
+                                          "not_shown_where_it_was_said": [], "still_set_after_clearing": []}, k)
+        self.assertEqual([(r["dir"], r["set"], r["result_sha256"]) for r in product["runs"]], [(f"run{k:02d}", f"bram_14p_{k:02d}", hashes[k]) for k in range(15)])
+        # the table: four cells of each of the 120 memories, 32 a run; every one follows. A cell is turned over by one write and back by the next — but the last cell of each
+        # frame, which is turned back four writes on, after the frames are read with it turned over. The design read each through port A before the writes, after the first
+        # and after the second, and through port B where port B shows it: 36 of the 48 parity bits it does not
+        entries = product["entries"]
+        low = lambda name: int(re.fullmatch(r"RAMB18_X\d+Y(\d+)", name)[1]) % 2 == 0    # noqa: E731   (of the two memories of a stretch the low one has the even number in its name)
+        cells_of = collections.Counter(e["name"] for e in entries)
+        self.assertEqual((len(entries), len(cells_of), set(cells_of.values()), sum(low(name) for name in cells_of), len({e["address"].split("/")[0] for e in entries}),
+                          sum(e["parity"] for e in entries), sum(e["holds"] for e in entries), sum(e["port_b_shows_it"] for e in entries), {(e["follows"], e["inverted"]) for e in entries},
+                          collections.Counter(e["run"] for e in entries), collections.Counter(e["writes"][1] - e["writes"][0] for e in entries),
+                          collections.Counter(e["parity"] for e in entries if not e["port_b_shows_it"])),
+                         (480, 120, {4}, 60, 60, 48, 240, 444, {(True, False)}, {f"run{k:02d}": 32 for k in range(15)}, {1: 420, 4: 60}, {True: 36}))
+        half_of = {e["name"]: e["half"] for e in entries}
+        for e in entries:
+            h = e["holds"]
+            self.assertEqual(e["bit"], [{"write": e["writes"][0], "before": h, "after": 1 - h}, {"write": e["writes"][1], "before": 1 - h, "after": h}], e["address"])
+            read = [{"readings": 1, "value": x} for x in (h, 1 - h, h)]
+            self.assertEqual(e["the_design_read"], {"A": read, "B": read if e["port_b_shows_it"] else [{"readings": 0, "value": None}] * 3}, e["address"])
+        # the same from the words of the results, with no judge between. Each write is taken as it was said beforehand (the prediction: its frame, the cell's word and bit,
+        # what the cell holds), and its place is worked out here from the cell's word alone. A frame has ten stretches of ten words, five before the word in its middle (word
+        # 50) and five after it; a stretch holds the low memory in its first 144 bits and the high one in its last 144, with 32 bits between them (the upper half of its fifth
+        # word, the lower half of its sixth); the place is bit 17 of the fifth word. The stream is other than the reading before it in two bits, the cell's and the place; the
+        # reading after it is other than the stream in the place alone — it reads one again — and so other than the reading before it in the cell alone. The second frame of
+        # each stream and of each reading is in none of the three: it was sent as read and reads as before
+        said_of = {x["set"]: x for x in json.loads((ROOT / "evidence" / "bramp_prediction" / "prediction.json").read_text())["runs"]}
+        place_of = lambda word: 10 * (word // 10) + 4 if word < 50 else 10 * ((word - 51) // 10) + 55    # noqa: E731
+        other = lambda x, y: [(i // 101, i % 101, b) for i, (p, q) in enumerate(zip(x, y)) if p != q for b in range(32) if (p ^ q) >> b & 1]    # noqa: E731
+        pattern = [0x4000000d, 0x40000010, 0x40000014, 0x4000000d, 0x40000010, 0x40000014, 0x40000005, 0x4000001c]
+        sides, places, memories, cells = collections.Counter(), collections.Counter(), {}, set()
+        for k in range(15):
+            said = said_of[f"bram_14p_{k:02d}"]
+            raw = (d / f"run{k:02d}" / "result.bin").read_bytes()
+            words = struct.unpack("<%dI" % (len(raw) // 4), raw)
+            self.assertEqual((hashlib.sha256(raw).hexdigest(), words[2], words[3], words[4], words[5], words[7], len(words)), (hashes[k], 1, records[k], 0, 4556 + 480 * records[k], 4556, 4556 + 480 * records[k]), k)
+            record = lambda i: words[words[7] + 480 * i: words[7] + 480 * (i + 1)]    # noqa: E731,B023
+            at_records = [i for i in range(words[3]) if record(i)[1] == 4]
+            self.assertEqual((len(at_records), len(said["writes"]), said["records"], said["content"], said["states"]), (64, 64, records[k], "w19", ["before", "the cells", "after"]), k)
+            for e, (i, w) in enumerate(zip(at_records, said["writes"])):
+                t, cell, place = w["turns_over"], w["cell"], w["the_place_of_its_memory"]
+                here, at = (0, t["word"], t["bit"]), (0, place_of(t["word"]), 17)
+                nth = t["word"] - (at[1] - 4)                                                      # which of the ten words of its stretch the cell lies in
+                side = "low" if nth < 4 or (nth == 4 and t["bit"] < 16) else "high" if nth > 5 or (nth == 5 and t["bit"] > 15) else "between the two"
+                self.assertEqual((w["write"], place, t["in_the_second_frame_of_its_stream"], low(cell["name"])),
+                                 (e, {"side": side, "bit_of_the_gap": 1, "word": at[1], "bit": 17, "in_the_second_frame_of_its_stream": False, "sent": "other than it reads"}, False, side == "low"), (k, e))
+                a_, b_, sent, c_ = (record(j)[x: x + 202] for j, x in zip((i - 2, i - 1, i, i + 1), (76 + 101, 76 + 101, 76 + 23, 76 + 101)))
+                self.assertEqual(({record(j)[0] for j in range(i - 2, i + 2)}, [record(j)[15] for j in (i - 2, i - 1, i, i + 1)], [record(j)[2] for j in range(i - 2, i + 2)]),
+                                 ({int(w["frame"], 16)}, [0x400, 0x401, e, 0x402], [0] * 4), (k, e))
+                self.assertEqual((other(a_, b_), other(sent, b_), other(c_, sent), other(c_, b_)), ([], sorted([here, at]), [at], [here]), (k, e))
+                was = cell["holds"] ^ (w["turns_it"] == "back")                                   # what the cell reads before the write: the content's, or that turned over
+                self.assertEqual(([x[at[1]] >> 17 & 1 for x in (b_, sent, c_)], [x[t["word"]] >> t["bit"] & 1 for x in (b_, sent, c_)]), ([1, 0, 1], [was, 1 - was, 1 - was]), (k, e))
+                sides[side] += 1; places[at[1]] += 1; memories[cell["name"]] = side; cells.add(f"{w['frame']}/{t['word']}/{t['bit']}")
+            # what the design read after each write, from the log of the result, held to what was said beforehand. The eight accesses the design makes after a write — the
+            # address of the cell's word given for port A (the half and the word), the word and its parity bits read; the same given for port B, a word of it and its parity
+            # bit read; and, two accesses on, its count of the words unlike the content — come 64 times in the log, in the order of the writes. The count is one after a write
+            # that turns a cell over and none after the one that turns it back, until the last four cells are turned over one after another, and back
+            log = [(words[80 + 2 * n], words[81 + 2 * n]) for n in range((words[7] - 80) // 2)]
+            at_log = [n for n in range(len(log) - 7) if [x for x, _ in log[n: n + 8]] == pattern]
+            self.assertEqual((len(log), len(at_log)), (2238, 64), k)
+            for e, (n, w) in enumerate(zip(at_log, said["writes"])):
+                cell, then = w["cell"], w["then"]
+                self.assertEqual((f"{log[n][1]:#x}", log[n + 3][1] >> 31, log[n + 3][1] >> 16 & 0x7FFF), (f"{half_of[cell['name']] << 16 | cell['index']:#x}", 1, half_of[cell["name"]]), (k, e))
+                self.assertEqual([f"{log[n + j][1]:#x}" for j in (1, 2, 4, 5)] + [log[n + 7][1]], then["port_a"] + then["port_b"] + [then["words_unlike_the_content"]], (k, e))
+                now = cell["holds"] ^ (w["turns_it"] == "over")                                   # the cell after the write
+                self.assertEqual(int(then["port_a"][cell["parity"]], 16) >> (cell["bit_of_word"] - 16 * cell["parity"]) & 1, now, (k, e))
+            self.assertEqual([log[n + 7][1] for n in at_log], [1, 0] * 28 + [1, 2, 3, 4, 3, 2, 1, 0], k)
+            # the frames of the three states: each state reads the same frames; the first and the third are the same in every bit, and the second is other than they in four
+            # bits — the last cell of each of the run's four frames, turned over by writes 56 to 59 and back by writes 60 to 63
+            seen: dict[int, dict] = {0: {}, 1: {}, 2: {}}
+            for i in range(words[3]):
+                r = record(i)
+                if r[1] or r[2] or r[15] >= 0x100:                              # the reference frame, a read that failed, a write's or a register's
+                    continue
+                for j in range(r[14]):
+                    seen[r[12]][r[0] + j] = r[76 + 101 * (j + 1): 76 + 101 * (j + 2)]
+            self.assertEqual((len(seen[0]), set(seen[1]), seen[2] == seen[0]), (frames[k], set(seen[0]), True), k)
+            stood = sorted((far, word, bit) for far in seen[0] for word in range(101) if seen[0][far][word] != seen[1][far][word] for bit in range(32) if (seen[0][far][word] ^ seen[1][far][word]) >> bit & 1)
+            self.assertEqual((stood, [w["turns_it"] for w in said["writes"][56:]]),
+                             (sorted((int(w["frame"], 16), w["turns_over"]["word"], w["turns_over"]["bit"]) for w in said["writes"][56:60]), ["over"] * 4 + ["back"] * 4), k)
+            # what the judge and the run script wrote of the run, and bit 5 against what was said of it
+            v, rec = json.loads((d / f"run{k:02d}" / "verdict.json").read_text()), json.loads((d / f"run{k:02d}" / "run.json").read_text())
+            self.assertEqual((v["verdict"], v["problems"], rec["verdict"], rec["judge"], rec["stage"], rec["return_code"], rec["problems"], rec.get("stop"), rec["board_crc32"] == rec["host_crc32"],
+                              rec["pull"]["pieces"], rec["pull"]["repeated"], rec.get("replies_not_whole") or []),
+                             ("PASS", [], "PASS", "PASS", f"bram_14p_{k:02d}", "0x0", [], None, True, pieces[k], [], []), k)
+            run, b5 = v["run"], v["bit_5"]
+            self.assertEqual((run["step"], run["run"], run["content"], run["states"], run["writes"], run["lines"], run["lines_that_hold"], run["cells"], run["cells_that_follow"], len(run["memories"]),
+                              run["the_clock_stopped_for_a_write"], run["went_through"], run["bit_5_as_said"], run["the_search_found"], run["as_built_for"], len(v["writes"])),
+                             ("BRAM.14", k, "w19", ["before", "the cells", "after"], 64, 32, 32, 32, 32, 8, False, True, True, {"low": 1, "high": 1}, f"run {k} of BRAM.14 (host/bramw_states.py)", 64), k)
+            self.assertIn("sent other than it reads", run["each_write_with"])
+            self.assertEqual((v["frames"]["states_read"], v["frames"]["frames_a_state"], len(v["frames"]["turned_over"]), v["frames"]["other_than_they_must_be"], v["frames"]["bits_other"],
+                              v["frames"]["held_to"]["content"], v["pl"]["says"], v["pl"]["accesses"], v["pl"]["readings_held"], v["pl"]["readings_unlike"], v["pl"]["counter_stood"]),
+                             (3, frames[k], 4, [], 0, "w19", "nothing wrong", 2238, 481, 0, 0), k)
+            self.assertEqual((said["bit_5"]["shows_after_records"], said["bit_5"]["nothing_said_of_records"], said["bit_5"]["records_said_of"], len(b5["shown_after_records"])),
+                             (b5["shown_after_records"], [], shown[k], shown[k]), k)
+            self.assertEqual((b5["cleared_after_records"] == b5["shown_after_records"], b5["still_set_after_clearing"], b5["shown_where_nothing_was_said"], b5["shown_where_it_was_said_not_to"],
+                              b5["not_shown_where_it_was_said"], b5["by_the_frames_read"]), (True, [], [], [], [], {"records": shown[k], "not_as_they_say": [], "nothing_said_of": []}), k)
+        # all fifteen together: 960 writes, half on each side; each of the ten places of a frame in 96 of them; sixty memories on each side; and the cells are those of the table
+        self.assertEqual((dict(sides), dict(places), collections.Counter(memories.values()), cells),
+                         ({"low": 480, "high": 480}, {word: 96 for word in (4, 14, 24, 34, 44, 55, 65, 75, 85, 95)}, {"low": 60, "high": 60}, {e["address"] for e in entries}))
+        # with the seven cells of BRAM.17, one of which is a cell of this sample too (the first of both): 486 cells have kept a write and the write that turned them back
+        there_and_back = {e["address"] for e in json.loads((C.DIRS[st.THERE_AND_BACK] / C.PRODUCT[st.THERE_AND_BACK]).read_text())["entries"]}
+        self.assertEqual((sorted(there_and_back & cells), len(there_and_back | cells)), (["0x0080010b/0/0"], 486))
 
     def test_run_0_of_bram_17_reads_and_sends_what_the_experiment_of_2026_12_26_did(self) -> None:
         """BRAM.17, run 0, against the experiment BRAM.13m (docs/bram_plan.md, section 47.3; the branch exp/bram-mask),

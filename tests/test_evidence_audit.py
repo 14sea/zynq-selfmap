@@ -29,7 +29,11 @@ EVIDENCE = ROOT / "evidence"
 # Runs whose record has a stop and no result of its own. Four pulls did not give the board's checksum, or the serial
 # adapter dropped off the host; each of those results was taken from the card afterwards and is kept beside the run.
 # The fifth was set aside when the console lost characters before anything could be pulled: there is no result.
-RECOVERED = {"fifo_rate_17A6_2026-11-14/rate1_run01", "fifo_rate_17A6_2026-11-14/ratep_run03", "s1b1_17A6_2026-11-14/run1", "s1b1_17A6_2026-11-14/run2"}
+# And run 2 of BRAM.17 as its chain halted on it (2026-12-28): one piece of the result did not come whole in five
+# attempts. The result had been saved to the card and the card's copy held to the board's checksum; it was read back
+# from the card after the board had been switched off and on, and is kept beside the run, both set aside.
+RECOVERED = {"fifo_rate_17A6_2026-11-14/rate1_run01", "fifo_rate_17A6_2026-11-14/ratep_run03", "s1b1_17A6_2026-11-14/run1", "s1b1_17A6_2026-11-14/run2",
+             "bram_17_17A6/halted_at_run02/run02"}
 # The run of S5.6 stopped before the prober was started: U-Boot did not configure the PL (2026-12-21). There was nothing to pull.
 NEVER_PULLED = {"s1b3_17A6_2026-11-17/halted_at_run51/run51", "s2_2_17A6_2026-11-22/halted_at_run01/run01", "s5_6a_17A6/halted_at_run00/run00"}
 # Stored verdicts that are the judges' words of their day: the judges were given more to say afterwards (where the
@@ -189,12 +193,12 @@ class TheSetARunIsJudgedBy(unittest.TestCase):
 class EveryStoredRun(unittest.TestCase):
     def test_how_many_there_are_and_which_have_no_result(self) -> None:
         a = audit()
-        self.assertEqual(len(a), 505)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a; the two runs of S3.1, under s3a; the nineteen runs of S3.2; the run of S3.3; the nineteen runs of S3.4, part 1, and the two of part 2; the first run of S4.4c made again with the image of round 2 of S4.4e (2026-12-14); the run on the second frame (2026-12-14); the first run of round 2's six for the places (2026-12-14), and the five after it (2026-12-14); the sixteen runs of S5.1, the thirty of S5.2 and the eight of S5.3 (2026-12-16); the three of S5.5 (2026-12-17); the fourteen of S5.4 (2026-12-19); and run 0 of S5.6, part 1, of 2026-12-21, which stopped at the load and has no result; and the runs of S5.6, part 1, made after it (2026-12-21); and run 0 of BRAM.1 (2026-12-22), on which its chain halted: whole, and failed by its judge; and the four runs of BRAM.1 as it is made again (2026-12-23); and the twenty of BRAM.2, the three of BRAM.3 and the two of BRAM.4 (2026-12-23); and the 24 under the design bram_b (2026-12-24): three of BRAM.6, twelve of BRAM.7, three of BRAM.8, three of BRAM.9, one of BRAM.9s and two of BRAM.10; and the three of BRAM.9e (2026-12-25); and the four of the write side (2026-12-26): the two of BRAM.12, run 0 of BRAM.13, on which its chain halted, and its run with the clock stopped, made alone — those two whole, and failed by their judge: a cell did not keep its write; and run 0 of BRAM.16 (2026-12-27), the search's first, on which its chain halted: whole, and failed by its judge: after its first write a bit that no entry names read other than it was sent; and the two runs of BRAM.18, the search made again, made as an experiment on 2026-12-27 and taken as they were stored (TAKEN); and run 0 of BRAM.17 (2026-12-28): three cells of three memories, each turned over by a write and turned back by another, each write with the place of its memory sent other than it reads
+        self.assertEqual(len(a), 508)                         # 185 at the close of S1b; S2.0, S2.1 and S2.2 since: its eight runs and one that stopped; the five runs of S2.3; the eight of S2.4, part 1, and the four of part 2; the eight of S2.5, part 1, and the seventeen of part 2; the two runs of S3.0, under the carrier and under s2a; the two runs of S3.1, under s3a; the nineteen runs of S3.2; the run of S3.3; the nineteen runs of S3.4, part 1, and the two of part 2; the first run of S4.4c made again with the image of round 2 of S4.4e (2026-12-14); the run on the second frame (2026-12-14); the first run of round 2's six for the places (2026-12-14), and the five after it (2026-12-14); the sixteen runs of S5.1, the thirty of S5.2 and the eight of S5.3 (2026-12-16); the three of S5.5 (2026-12-17); the fourteen of S5.4 (2026-12-19); and run 0 of S5.6, part 1, of 2026-12-21, which stopped at the load and has no result; and the runs of S5.6, part 1, made after it (2026-12-21); and run 0 of BRAM.1 (2026-12-22), on which its chain halted: whole, and failed by its judge; and the four runs of BRAM.1 as it is made again (2026-12-23); and the twenty of BRAM.2, the three of BRAM.3 and the two of BRAM.4 (2026-12-23); and the 24 under the design bram_b (2026-12-24): three of BRAM.6, twelve of BRAM.7, three of BRAM.8, three of BRAM.9, one of BRAM.9s and two of BRAM.10; and the three of BRAM.9e (2026-12-25); and the four of the write side (2026-12-26): the two of BRAM.12, run 0 of BRAM.13, on which its chain halted, and its run with the clock stopped, made alone — those two whole, and failed by their judge: a cell did not keep its write; and run 0 of BRAM.16 (2026-12-27), the search's first, on which its chain halted: whole, and failed by its judge: after its first write a bit that no entry names read other than it was sent; and the two runs of BRAM.18, the search made again, made as an experiment on 2026-12-27 and taken as they were stored (TAKEN); and run 0 of BRAM.17 (2026-12-28): three cells of three memories, each turned over by a write and turned back by another, each write with the place of its memory sent other than it reads; and its run 1, the clock of the memories stopped for each write, and its run 2 twice (2026-12-28): the one at which the chain halted, whose result could not be pulled and was read back from the card (RECOVERED), and the one made again
         self.assertEqual({k for k, v in a.items() if v["result"] is None}, NEVER_PULLED)
         self.assertEqual({k for k, v in a.items() if v["result"] is not None and not v["own_result"]}, RECOVERED)
         for k in RECOVERED | NEVER_PULLED:
             self.assertTrue(a[k]["stop"], f"{k}: a run without a result of its own says in its record why")
-        self.assertEqual(sum(1 for v in a.values() if v["own_result"]), 498)
+        self.assertEqual(sum(1 for v in a.values() if v["own_result"]), 500)
 
     def test_no_result_or_verdict_is_stored_that_the_audit_does_not_reach(self) -> None:
         a = audit()
@@ -220,8 +224,8 @@ class EveryStoredRun(unittest.TestCase):
             self.assertIn(v["verdict_now"], ("PASS", "FAIL"), k)
             if v["own_result"] and v["judge_in_the_record"] is not None:
                 self.assertEqual(v["judge_in_the_record"], v["verdict_now"], f"{k}: what the run script recorded of the judge")
-        self.assertEqual(collections.Counter(v["verdict_stored"] for v in a.values() if v["result"] is not None), {"PASS": 451, "FAIL": 51})
-        self.assertEqual(collections.Counter(v["verdict_now"] for v in a.values() if v["result"] is not None), {"PASS": 452, "FAIL": 50}, "the one exception")
+        self.assertEqual(collections.Counter(v["verdict_stored"] for v in a.values() if v["result"] is not None), {"PASS": 454, "FAIL": 51})
+        self.assertEqual(collections.Counter(v["verdict_now"] for v in a.values() if v["result"] is not None), {"PASS": 455, "FAIL": 50}, "the one exception")
 
     def test_the_stored_verdict_is_the_judges_word_as_it_is_now_or_an_older_form_of_it(self) -> None:
         """An older form lacks fields and has nothing else: whatever a stored verdict says, the judge says now."""
@@ -245,7 +249,7 @@ class EveryStoredRun(unittest.TestCase):
                 older[top] += 1
                 self.assertIn(top, OLDER_FORM, f"{k}: its stored verdict is not what the judge writes now")
         self.assertEqual(dict(older), OLDER_FORM)
-        self.assertEqual(sum(1 for v in a.values() if v["result"] is not None and not v["changed"] and not v["added"]), 502 - sum(OLDER_FORM.values()) - len(FAILED_BY_A_BOUND_SINCE_CHANGED))
+        self.assertEqual(sum(1 for v in a.values() if v["result"] is not None and not v["changed"] and not v["added"]), 505 - sum(OLDER_FORM.values()) - len(FAILED_BY_A_BOUND_SINCE_CHANGED))
         self.assertEqual({x for v in a.values() if v["result"] is not None for x in v["added"]}, ADDED_SINCE, "each of the additions listed is one that is met")
 
     def test_a_change_is_not_taken_for_an_addition(self) -> None:

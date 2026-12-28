@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -113,6 +115,9 @@ class Stored(unittest.TestCase):
     """Until the search is stored there is nothing to make it from; then it is what the program gives."""
 
     def test_what_is_stored_is_what_the_program_gives_or_nothing_is(self):
+        # where no search is stored (here one is, since 2026-12-28): the program says in one line that nothing can be said
+        r = subprocess.run([sys.executable, "-B", str(M.tree_where_no_search_is_stored() / "host" / "bramp_predict.py")], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stderr, len(r.stdout.splitlines()), r.stdout.startswith("REFUSED: nothing can be said from what is stored: ")), (2, "", 1, True))
         if not st.PLACES.is_file():
             self.assertFalse(P.STORED.exists(), "nothing is said of lists that cannot be made yet")
             with self.assertRaises(OSError):
@@ -126,6 +131,18 @@ class Stored(unittest.TestCase):
         self.assertEqual(P.STORED.read_text(), json.dumps(now, indent=1) + "\n", "byte for byte what the command prints")
         self.assertEqual(([r["set"] for r in stored["runs"]], sum(len(r["writes"]) for r in stored["runs"]), stored["the_search_found"]),
                          ([st.set_name(s, k) for s in P.STEPS for k in range(st.RUNS[s])], 6 + 6 + 4 + 15 * 64, st.stored_places()))
+        # and the note beside it names this file and the product it was made from, and counts what is in it
+        readme = (P.STORED.parent / "README.md").read_text()
+        self.assertIn(f"sha256 of `prediction.json`: `{hashlib.sha256(P.STORED.read_bytes()).hexdigest()}`", readme)
+        self.assertEqual(stored["rests_on"]["the_search_sha256"], hashlib.sha256(st.PLACES.read_bytes()).hexdigest())
+        self.assertIn(f"(`evidence/bram_18_17A6/places.json`, sha256 `{stored['rests_on']['the_search_sha256']}`)", readme)
+        writes = [w for r in stored["runs"] for w in r["writes"]]
+        self.assertEqual((len(stored["runs"]), len(writes), len({w["cell"]["name"] for w in writes}), sum(len(r["bit_5"]["shows_after_records"]) for r in stored["runs"]),
+                          sum(len(r["bit_5"]["nothing_said_of_records"]) for r in stored["runs"]), sorted({(w["the_place_of_its_memory"]["bit_of_the_gap"], w["the_place_of_its_memory"]["bit"]) for w in writes}),
+                          sorted({w["the_place_of_its_memory"]["word"] for w in writes}), {w["the_place_of_its_memory"]["sent"] for w in writes}),
+                         (18, 976, 120, 6098, 0, [(1, 17)], [4, 14, 24, 34, 44, 55, 65, 75, 85, 95], {"other than it reads"}))
+        for said in ("eighteen runs", "976 writes, of cells of 120 memories", "6,098 records", "bit 17 of word 4, 14, 24, 34, 44, 55, 65, 75, 85 or 95"):
+            self.assertIn(said, readme)
 
     def test_now_over_what_is_stored(self):
         """The program's own reading of what is stored, with a search's product put where it looks for one."""
@@ -138,7 +155,6 @@ class Stored(unittest.TestCase):
             return {"said": 1}
         with mock.patch.object(st, "PLACES", d / "places.json"), mock.patch.object(P, "predict", predict):
             self.assertEqual(P.now(), {"said": 1})
-        import hashlib
         self.assertEqual((seen["bases"], seen["places"], seen["design"], sorted(seen["rests_on"]), seen["rests_on"]["the_search_sha256"]),
                          (["w0", "w19"], {"low": 5, "high": 5}, "bram_b", ["check_word_sha256", "frames", "table_sha256", "the_search_sha256"],
                           hashlib.sha256((d / "places.json").read_bytes()).hexdigest()))

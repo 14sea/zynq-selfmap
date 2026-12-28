@@ -329,6 +329,21 @@ A run made 65 writes to frame `0x00800274`. For each of the 32 bits in turn, one
 - Thus, for one cell of the memory on each side, the device was asked about all 32 bits, and only bit 17 of word 4 sent as 0 lets the cell keep a write.
 - Not shown: the function of any of these bits; whether the 30 new bits are one bit for all frames of the column, as bit 16 is; two bits changed together; whether the design can write a memory while a bit is 1; the other nine such positions of a frame; other columns; whether the second frame of a stream is written.
 
+### The search made again as a step of the plan: BRAM.18
+
+The owner agreed the proposal of section 60 of the plan on 2026-12-27 (section 62). The step was built and completed on the host on 2026-12-28 (sections 63 to 67). No run was made on the board.
+
+- The lists and the judge are those of the experiment, moved into the programs of the project. A test compares the lists that are stored with each run, and the parameters that each result gives back, with the sets of the step: the stored runs are runs of the lists of the step.
+- The owner agreed a smaller set of checks than a step usually has (section 60.10 of the plan). The programs that take the runs, make the product and let the next steps start have the usual tests and mutants. The lists and the judge have mutants only for the lines that decide the product. The verdicts of the experiment, a rehearsal and a second program are the check of their other lines.
+- The step takes the two stored runs of the experiment from the branch `exp/bram-gap` (commits `e9359a6` and `2e03126`), byte for byte: 16 files and the image. A record gives the length and the SHA-256 of each file and where it came from (`evidence/bram_18_17A6/taken.json`). A test compares each file with its commit.
+- The mutants were judged before the runs were taken: 188 of the 6,795 of the list, of which 140 are new and 48 were judged again. All are killed (section 64).
+- The judge of the step gives PASS for the two results. Its verdict is the verdict that the experiment's judge wrote at the end of each run, except for names and one line about bit 5 of the status.
+- The second program shares nothing with the judge. It read the two results. The test gives it the positions of the cell and of the 32 bits as constants. It agrees with the judge: for each side, the cell kept the write only when bit 17 of word 4 was sent as 0 (2 writes of 33).
+- **The product is `evidence/bram_18_17A6/places.json`: for each side, the second of the 32 bits.** The lists of BRAM.17 and BRAM.14 are made from it. In a frame, the bit is bit 17 of word 4, 14, 24, 34, 44, 55, 65, 75, 85 or 95, one for each pair of memories.
+- The prediction for the 18 runs of BRAM.17 and BRAM.14 was stored before a run (`evidence/bramp_prediction`): 976 writes to 486 cells of 120 memories, each with that bit sent other than it reads; bit 5 of the status after 6,098 of the 8,266 records. It is the prediction of 2026-12-25 for the same runs with the bit added and with no other difference. A test compares the two files.
+- Where the question came from: as for the experiment (above). Where the evidence comes from: this device only.
+- Not shown: that the same bit is correct for all memories. The search measured one cell on each side of one pair of memories, in one frame. BRAM.17 and BRAM.14 are the test of this, with 120 memories.
+
 ### Not done
 
-- BRAM.16 as a completed step, BRAM.17 and BRAM.14. The search stops at its first write as it is built. How the result of the search made again as an experiment (above) enters the plan is not decided. Section 60 of the plan is a proposal for it: a step of the plan, BRAM.18, with tests and mutants, whose two runs are the two stored runs of the experiment, judged again. The owner has not decided on it, and nothing of it is built.
+- BRAM.17 and BRAM.14. Each run needs the owner's word. BRAM.16 stays stopped at its first write, as it was built; the two steps use the product of BRAM.18.

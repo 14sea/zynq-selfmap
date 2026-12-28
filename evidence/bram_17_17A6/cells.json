@@ -1,0 +1,647 @@
+{
+ "schema": "bram_17_cells",
+ "schema_version": 1,
+ "label": "half-open",
+ "design": "bram_b",
+ "content": "w0",
+ "what": "bits of configuration memory that BRAM.7 located by reading as cells of block RAMs, each turned over by a write through the configuration port and turned back by a second: the design then read that bit of that word of that memory turned over, and as it was again, through port A and, where port B shows the cell, through port B; after every write its check of every word of every memory found that word unlike the content and no other. In one run the clock of the memories was stopped while each write was made. In another the cell lay in the second frame of the stream: `the_second_frame_of_a_stream` says whether that frame is written. Each write was sent with the place of the cell's memory \u2014 the bit of the gap the search made again (BRAM.18) found for its side \u2014 other than it reads",
+ "not_said": "anything of a cell that was not turned over, but that the design's check found it as the content has it; anything of the bits between the cells of two memories but that the place was sent other than it reads; anything of the word with the check bits, or of the columns of block type 1 without cells: no write was sent there; what a frame the run did not read holds",
+ "counts": {
+  "cells": 7,
+  "in_a_table": 7,
+  "follow": 7,
+  "memories": 7,
+  "parity_cells": 2,
+  "cells_that_hold_one": 2,
+  "the_second_frame_of_a_stream": "not written"
+ },
+ "runs": [
+  {
+   "dir": "run00",
+   "set": "bram_17_0",
+   "written": [
+    {
+     "address": "0x0080010b",
+     "address_after": "0x0080010c"
+    },
+    {
+     "address": "0x0080025e",
+     "address_after": "0x0080025f"
+    },
+    {
+     "address": "0x00c001b2",
+     "address_after": "0x00c001b3"
+    }
+   ],
+   "result_sha256": "c72581864293cf2e8ca78e650f7e0ad5856f3dfc964a10f9f7fe58a4efa6f802"
+  },
+  {
+   "dir": "run01",
+   "set": "bram_17_1",
+   "written": [
+    {
+     "address": "0x008001f4",
+     "address_after": "0x008001f5"
+    },
+    {
+     "address": "0x00c00148",
+     "address_after": "0x00c00149"
+    },
+    {
+     "address": "0x00c0021c",
+     "address_after": "0x00c0021d"
+    }
+   ],
+   "result_sha256": "43b6010589e9fe5dc7311f4562f0162e63f9728fd1662befa126527148692aae"
+  },
+  {
+   "dir": "run02",
+   "set": "bram_17_2",
+   "written": [
+    {
+     "address": "0x008001f1",
+     "address_after": "0x008001f2"
+    },
+    {
+     "address": "0x008001f2",
+     "address_after": "0x008001f3"
+    }
+   ],
+   "result_sha256": "69eee3ec8ef50abde72ca2dfbeffdb8d12b214255bc5d8d7d97f607bfe835dfb"
+  }
+ ],
+ "entries": [
+  {
+   "half": 20,
+   "name": "RAMB18_X0Y20",
+   "index": 88,
+   "bit_of_word": 0,
+   "parity": false,
+   "address": "0x0080010b/0/0",
+   "inverted": false,
+   "holds": 0,
+   "writes": [
+    0,
+    1
+   ],
+   "bit": [
+    {
+     "write": 0,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "write": 1,
+     "before": 1,
+     "after": 0
+    }
+   ],
+   "port_b_shows_it": true,
+   "records": [
+    [
+     135,
+     136,
+     137,
+     138,
+     139
+    ],
+    [
+     269,
+     270,
+     271,
+     272,
+     273
+    ]
+   ],
+   "the_design_read": {
+    "A": [
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     }
+    ],
+    "B": [
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     }
+    ]
+   },
+   "follows": true,
+   "run": "run00"
+  },
+  {
+   "half": 100,
+   "name": "RAMB18_X2Y20",
+   "index": 758,
+   "bit_of_word": 9,
+   "parity": false,
+   "address": "0x0080025e/0/27",
+   "inverted": false,
+   "holds": 1,
+   "writes": [
+    2,
+    3
+   ],
+   "bit": [
+    {
+     "write": 2,
+     "before": 1,
+     "after": 0
+    },
+    {
+     "write": 3,
+     "before": 0,
+     "after": 1
+    }
+   ],
+   "port_b_shows_it": true,
+   "records": [
+    [
+     274,
+     275,
+     276,
+     277,
+     278
+    ],
+    [
+     279,
+     280,
+     281,
+     282,
+     283
+    ]
+   ],
+   "the_design_read": {
+    "A": [
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     }
+    ],
+    "B": [
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     }
+    ]
+   },
+   "follows": true,
+   "run": "run00"
+  },
+  {
+   "half": 40,
+   "name": "RAMB18_X1Y0",
+   "index": 404,
+   "bit_of_word": 16,
+   "parity": true,
+   "address": "0x00c001b2/2/2",
+   "inverted": false,
+   "holds": 0,
+   "writes": [
+    4,
+    5
+   ],
+   "bit": [
+    {
+     "write": 4,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "write": 5,
+     "before": 1,
+     "after": 0
+    }
+   ],
+   "port_b_shows_it": false,
+   "records": [
+    [
+     284,
+     285,
+     286,
+     287,
+     288
+    ],
+    [
+     289,
+     290,
+     291,
+     292,
+     293
+    ]
+   ],
+   "the_design_read": {
+    "A": [
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     }
+    ],
+    "B": [
+     {
+      "readings": 0,
+      "value": null
+     },
+     {
+      "readings": 0,
+      "value": null
+     },
+     {
+      "readings": 0,
+      "value": null
+     }
+    ]
+   },
+   "follows": true,
+   "run": "run00"
+  },
+  {
+   "half": 60,
+   "name": "RAMB18_X1Y20",
+   "index": 931,
+   "bit_of_word": 9,
+   "parity": false,
+   "address": "0x008001f4/0/29",
+   "inverted": false,
+   "holds": 0,
+   "writes": [
+    0,
+    1
+   ],
+   "bit": [
+    {
+     "write": 0,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "write": 1,
+     "before": 1,
+     "after": 0
+    }
+   ],
+   "port_b_shows_it": true,
+   "records": [
+    [
+     135,
+     136,
+     137,
+     138,
+     139
+    ],
+    [
+     269,
+     270,
+     271,
+     272,
+     273
+    ]
+   ],
+   "the_design_read": {
+    "A": [
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     }
+    ],
+    "B": [
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     }
+    ]
+   },
+   "follows": true,
+   "run": "run01"
+  },
+  {
+   "half": 0,
+   "name": "RAMB18_X0Y0",
+   "index": 577,
+   "bit_of_word": 0,
+   "parity": false,
+   "address": "0x00c00148/0/4",
+   "inverted": false,
+   "holds": 1,
+   "writes": [
+    2,
+    3
+   ],
+   "bit": [
+    {
+     "write": 2,
+     "before": 1,
+     "after": 0
+    },
+    {
+     "write": 3,
+     "before": 0,
+     "after": 1
+    }
+   ],
+   "port_b_shows_it": true,
+   "records": [
+    [
+     274,
+     275,
+     276,
+     277,
+     278
+    ],
+    [
+     279,
+     280,
+     281,
+     282,
+     283
+    ]
+   ],
+   "the_design_read": {
+    "A": [
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     }
+    ],
+    "B": [
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     }
+    ]
+   },
+   "follows": true,
+   "run": "run01"
+  },
+  {
+   "half": 80,
+   "name": "RAMB18_X2Y0",
+   "index": 231,
+   "bit_of_word": 16,
+   "parity": true,
+   "address": "0x00c0021c/2/7",
+   "inverted": false,
+   "holds": 0,
+   "writes": [
+    4,
+    5
+   ],
+   "bit": [
+    {
+     "write": 4,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "write": 5,
+     "before": 1,
+     "after": 0
+    }
+   ],
+   "port_b_shows_it": false,
+   "records": [
+    [
+     284,
+     285,
+     286,
+     287,
+     288
+    ],
+    [
+     289,
+     290,
+     291,
+     292,
+     293
+    ]
+   ],
+   "the_design_read": {
+    "A": [
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     }
+    ],
+    "B": [
+     {
+      "readings": 0,
+      "value": null
+     },
+     {
+      "readings": 0,
+      "value": null
+     },
+     {
+      "readings": 0,
+      "value": null
+     }
+    ]
+   },
+   "follows": true,
+   "run": "run01"
+  },
+  {
+   "half": 70,
+   "name": "RAMB18_X1Y30",
+   "index": 916,
+   "bit_of_word": 8,
+   "parity": false,
+   "address": "0x008001f2/51/10",
+   "inverted": false,
+   "holds": 0,
+   "writes": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "bit": [
+    {
+     "write": 0,
+     "before": 0,
+     "after": 0
+    },
+    {
+     "write": 1,
+     "before": 0,
+     "after": 0
+    },
+    {
+     "write": 2,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "write": 3,
+     "before": 1,
+     "after": 0
+    }
+   ],
+   "port_b_shows_it": true,
+   "records": [
+    [
+     49,
+     50,
+     51,
+     52,
+     53
+    ],
+    [
+     97,
+     98,
+     99,
+     100,
+     101
+    ],
+    [
+     145,
+     146,
+     147,
+     148,
+     149
+    ],
+    [
+     193,
+     194,
+     195,
+     196,
+     197
+    ]
+   ],
+   "the_design_read": {
+    "A": [
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     }
+    ],
+    "B": [
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 0
+     },
+     {
+      "readings": 1,
+      "value": 1
+     },
+     {
+      "readings": 1,
+      "value": 0
+     }
+    ]
+   },
+   "the_second_frame_of_a_stream": "not written",
+   "follows": true,
+   "run": "run02"
+  }
+ ],
+ "each_write_with_the_place_of_its_memory": {
+  "low": 1,
+  "high": 1
+ }
+}

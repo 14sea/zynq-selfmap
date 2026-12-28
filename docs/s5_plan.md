@@ -1,10 +1,10 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured; the owner closed S5 on 2026-12-21, section 27**)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured; the owner closed S5 on 2026-12-21, section 27**; after the close, on 2026-12-28, the owner called for the rule to be held to the database at the sites that were not measured, ahead of S6: section 28 has what is compared, set down before the program for it is in the tree and before the database is opened for it)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
 review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs,
 section 18 the rule for bit 5, section 19 the host side of S5.4 as built, section 20 its runs, section 21 the proposal for
-the pins (S5.6), as it was put to the owner, section 22 the decision, S5.6.0 as built and its runs, section 23 the proposal for the grading, section 24 what the owner decided of it, section 25 the grader as built, section 26 the grade, and section 27 the close. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+the pins (S5.6), as it was put to the owner, section 22 the decision, S5.6.0 as built and its runs, section 23 the proposal for the grading, section 24 what the owner decided of it, section 25 the grader as built, section 26 the grade, and section 27 the close. Section 28 is of 2026-12-28, after the close: the rule held to the database at the sites that were not measured, as the owner called for it. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -1776,3 +1776,113 @@ the table of stages, of the measure of coverage, and of bit 5 at the risks), `do
 it did not have), `docs/roadmap.md`. Nothing of a program or a test was changed for the close, and the whole suite was
 not run again: the tool's run of section 26 is on the programs as they stand.
 
+
+## 28. The rule at the sites that were not measured: called for by the owner (2026-12-28; nothing of it is in the tree, and the database is not opened for it)
+
+S5 is closed and stays closed. This section and what follows it change nothing that S5 stored: not the table, not
+the rule, not the grade of 2026-12-21.
+
+**The owner, 2026-12-28**, with the close of the stage on block RAM (`docs/bram_plan.md`, section 72): the rule of
+S5 is to be held to the database at the 2,772 SLICEL sites that were not measured — and we talk when it is done, or
+when something stands in the way. That is comparison 4 of section 23, which the owner left to S6 on 2026-12-21
+(section 24, point 2) and the roadmap has in its step 6. It is made now, ahead of S6; S6 takes it as made.
+
+This section is committed before the program for it is in the tree, and before the database is opened for it. It
+and a draft of the program were written together, outside the tree, on the same afternoon: the suite of
+`docs/bram_plan.md`, section 72, was running, and the tree was not to be touched meanwhile. The draft was run on the
+made-up device of the tests and on nothing else. What the author has seen of the database's lines for LUTs is what
+section 26 says: the grader of section 25 held the 32,768 measured cells to them on 2026-12-21, and its counts are
+stored; no place of a site that was not measured was looked at or kept. No claim of ignorance is made.
+
+### What is compared
+
+`evidence/s5_2_17A6/rule.json`, as it is stored, against prjxray-db at `0a0adde`, the checkout of the earlier
+gradings. The rule gives a place for a cell from the name of its site, the position of its LUT and the address:
+the half from the row; the column of frames from the column of sites; the first of the LUT's four frames from the
+site's number, even or odd; the word from the row and the position; the bit from the position and the address
+(the moves). The reading of the rule is the grader's of section 25 (`by_rule` in `host/grade_s5.py`), which gave
+the table back at all 32,768 cells. How the database's numbers are read is as in every grading since S2: a tile
+has a first frame address and a first word; a line gives a frame of the tile and a bit counted from the tile's
+first word, 32 to a word, bit 0 the least significant.
+
+The sites are every site the database names as a SLICEL. Those of the stored table are the sites measured, by the
+build's record as in section 25; the rest are the sites not measured. Section 23 has their number as 2,772 of
+2,900, in 23 columns of sites that were sampled and six that were not. The grader counts them from the database;
+where the counts are other than section 23 said, the result says so.
+
+**4a. Sites not measured, in a column of sites the rule names.** For each of the four LUTs of a site and each of
+the 64 addresses, the place the rule gives against the place the database gives for that cell of that LUT: frame
+address, word and bit, all three. Counted: the cells that agree and that differ; the cells for which the rule
+gives no place; the cells for which the database has no line; the sites at which every cell agrees. Counted apart
+by the type of tile with the place of the site in its tile — the six kinds of section 26 — and by the column of
+sites. The first differences are listed in full. As in the other gradings, the cells that would agree under
+another reading of the database's numbers are counted under each such reading and named; none is taken as
+agreement.
+
+**4b. Sites not measured, in a column of sites the rule does not name.** The rule has no column of frames for
+them, so it gives no place. Held are the parts that need no column, each for itself, from the places the
+database gives for the cells of the site:
+
+- *the half*: the half of the device in which the census has the frame of each cell, against the half the rule
+  gives for the row;
+- *the word*: the lowest word of the site's cells, against the word the rule gives for the row;
+- *the position*: for each LUT, the word above that lowest word and the half word in which each of its cells
+  lies, against what the rule gives for the position;
+- *the moves*: for each LUT and each address, the frame counted from the lowest frame of the LUT's cells, and the
+  bit within the half word, against the move the rule gives for the address.
+
+Those four are the parts section 23 names. **One part more is held, and it is added here, before anything is
+built**: *the frames by the place in the pair* — the lowest frame of a LUT's cells, counted within the column of
+frames in which the census has it, against the first frame the rule gives for a site of even or of odd number.
+The census says in which column a frame lies and where; no column of the rule is needed for it. S3's grading
+held the frame of the flip-flops so at the sites of columns that were not measured.
+
+The moves are counted as the rule counts them, from the least of them: the rule's are from the first of a LUT's
+four frames, and the least is that frame.
+
+Counted for each part: the sites at which it holds at every LUT, and the sites at which it does not, with the
+first of them listed; the sites at which all four parts of section 23 hold, and at which all five do; and, as in
+4a, by the type of tile with the place of the site in its tile, and by the column of sites. Where the database
+has not a line for every cell of a site, or puts a cell in a frame the census does not have in block type 0, the
+parts cannot be read there: the site is listed and holds in none.
+
+**The kinds of place.** Section 26 found the measured sites at all six kinds of place a SLICEL site has in a
+tile. The grader lists any kind among the sites not measured that is not among those measured. Section 26 says
+there is none; if there is one, the rule speaks there of a kind it never saw, which is where a rule of this
+project went wrong three times.
+
+### What is said beforehand
+
+I expect no difference: in 4a every cell where the database puts it, in 4b all five parts at every site, and no
+kind of place that was not measured. The reasons are section 26's — every kind of place was sampled, every row
+of both halves, and 23 columns — and they are reasons of the same sort that were given before S2.5, S3 and S5.2
+and did not hold there. It is said here so that it can be wrong. A difference is a difference of the rule, which
+said more than was measured, and is reported as that; the rule is not changed.
+
+### What is built, and how it is checked
+
+- **A program of its own**, `host/grade_s5_rule.py`. The grader of 2026-12-21 (`host/grade_s5.py`) is not
+  changed: a test holds its stored grade to what it says, and its lines have their mutants judged. The new
+  program takes the reading of the rule from it and the reading of the database from `host/grade_s3.py`, and
+  writes nothing; the grade is what it prints.
+- **What it says in the end**: "differs" where a cell of 4a is not where the database puts it, or no cell was
+  held; where the four parts of section 23 do not hold at every site of 4b; where the part added here does not;
+  where a kind of place was not measured; where a site of the table is no site of the database, or the table
+  names a site otherwise than the build's record. The command ends in 1 then, and in 0 where nothing differs.
+- **Tests** on the made-up device and the made-up database of `tests/test_grade_s5.py`, with a column of sites
+  the made-up rule does not name: the comparison has to say "agrees" and "differs" correctly whatever the
+  database holds, each part of 4b for itself.
+- **Mutants**: those of the new program, judged once by the tool before the database is opened
+  (`docs/bram_plan.md`, section 52: a mutant that was judged is not judged again where its lines are not
+  changed, so the 42 of `host/grade_s5.py` are not). The nearest tests are the new file's and take seconds, so
+  the batch is a matter of minutes and is run on this machine.
+- **The tests that list the graders by name** take the new one in, as section 25 has it for the last.
+- **Then the database is opened and the grade made, once.** It goes in a directory of its own,
+  `evidence/s5_rule_grade_2026-12-28/`: `grade.json` as the program prints it, and `RESULT.md`. A test holds the
+  stored grade to what the program says where the database lies beside the tree.
+- **The count of what is located** (`host/located.py`) is not changed. Section 23 has it parted, after this
+  comparison, into what the database bears out and what it does not; that is made with the count again in S6,
+  from this grade.
+- **The suite in one process**, once, when all of it is in: a program is new.
+
+No card and no board. Nothing here is pushed without a word of its own.

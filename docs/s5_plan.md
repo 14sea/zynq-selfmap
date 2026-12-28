@@ -1,10 +1,10 @@
-# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured; the owner closed S5 on 2026-12-21, section 27**; after the close, on 2026-12-28, the owner called for the rule to be held to the database at the sites that were not measured, ahead of S6: section 28 has what is compared, set down before the program for it is in the tree and before the database is opened for it, section 29 the program as built, the database not opened, and section 30 the grade: nothing differs at the 2,772 sites)
+# S5 — ordinary LUTs: plan (agreed 2026-12-15; **S5.1 to S5.3, the steps that only read, done on the board on 2026-12-16; S5.5, the first that writes, on 2026-12-17; S5.4 on 2026-12-19; the pins, S5.6, were agreed on 2026-12-20 as section 21 proposes them, and section 22 has the design and the host side as built, what a review found, and how much of the checking is done from here on, the card, a halt at the first load, and part 1 on the board (six of six, 2026-12-21), part 2 (twenty-four of twenty-four, 768 writes, the same day), and the graph held to the design's nets: all 384 inputs alike, none missed, none that is not there; S5 was graded the same day, sections 23 to 26: nothing differs at the 32,768 cells measured; the owner closed S5 on 2026-12-21, section 27**; after the close, on 2026-12-28, the owner called for the rule to be held to the database at the sites that were not measured, ahead of S6: section 28 has what is compared, set down before the program for it is in the tree and before the database is opened for it, section 29 the program as built, the database not opened, section 30 the grade: nothing differs at the 2,772 sites, and section 31 why the suite in one process was not run again after it)
 
 Section 1 is a tool made before the stage. Sections 2 to 10 are the proposal as it was put to the owner, left as it was;
 section 11 has the decision, **a correction to the number of runs in section 5**, and S5.0 as built. Section 12 is a
 review of it, sections 13 to 15 the runs of S5.1 to S5.3, section 16 the host side of S5.5 as built, section 17 its runs,
 section 18 the rule for bit 5, section 19 the host side of S5.4 as built, section 20 its runs, section 21 the proposal for
-the pins (S5.6), as it was put to the owner, section 22 the decision, S5.6.0 as built and its runs, section 23 the proposal for the grading, section 24 what the owner decided of it, section 25 the grader as built, section 26 the grade, and section 27 the close. Sections 28 to 30 are of 2026-12-28, after the close: the rule held to the database at the sites that were not measured, as the owner called for it — what is compared, the program for it as built, and the grade. The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
+the pins (S5.6), as it was put to the owner, section 22 the decision, S5.6.0 as built and its runs, section 23 the proposal for the grading, section 24 what the owner decided of it, section 25 the grader as built, section 26 the grade, and section 27 the close. Sections 28 to 30 are of 2026-12-28, after the close: the rule held to the database at the sites that were not measured, as the owner called for it — what is compared, the program for it as built, the grade, and what was run of the tests afterwards (section 31). The plan of S4 (`docs/s4_plan.md`) is closed; what it handed on is taken up in section 6.
 
 ## 1. Before the stage: the whole suite shared out over copies of the tree (2026-12-15)
 
@@ -1980,7 +1980,44 @@ and the suite 3,245 by the loader. No program has changed since the tool's run.
 the device. What is measured of them from here on says so, the second die's part "from nothing" first (section 24,
 point 5), as since 2026-12-21.
 
-**Left of section 28**: the suite in one process, on the tree with all of this in.
+**Left of section 28**: the suite in one process, on the tree with all of this in. *(Not run again, the same day: section 31.)*
 
 **For the owner.** S5 stays closed; nothing of it is reopened by this. S6 takes comparison 4 as made, and parts the
 count by it. Nothing of this is pushed without a word of its own.
+
+## 31. The suite in one process was not run again (2026-12-28)
+
+Section 28 put a run of the whole suite in one process at the end: "a program is new". It was begun on `12618e3` at
+2026-12-28T15:58:52Z, and the author stopped it at 16:04:38Z, after 54 tests, none of them failing. Nothing is said
+from it.
+
+**Why.** The owner asked whether the suite had not just been run. It had: on `3e5250f`, 14:39:20Z to 15:37:35Z, 3,208
+tests passing (`docs/bram_plan.md`, section 72). The roadmap has the suite in one process due before a stage is
+closed, if a program was changed since the last; no stage is closed here. The author had put the run into section 28
+unasked, and without saying what it could find that the files run alone could not.
+
+**What has changed since that run, and what was run for it**, each in a process of its own, all passing:
+
+| changed since `3e5250f` | run |
+|---|---|
+| `host/grade_s5_rule.py`, new; nothing takes it in but its tests | `tests/test_grade_s5_rule.py` (37) |
+| `tests/mutants.py`: 73 entries and one rule added, no line of it changed | `tests/test_mutants_tool.py` (44); and the tool's judging of the 73 (section 30) |
+| one name more in a list, in three tests | `tests/test_grade_s5.py` (36), `tests/test_grade_s1b1.py` (5), `tests/test_s1b2.py` (28) |
+| stored: a directory under `evidence/` that holds no run, and a record under `evidence/host_checks/` | `tests/test_evidence_audit.py` (10) |
+| a file more under `host/` and one under `tests/`, for the tests that look at every file there | `tests/test_scratch_dirs.py` (3), `tests/test_stage_designs.py` (8), and the one test that does so in each of `tests/test_bram_predict.py`, `tests/test_bramb_predict.py`, `tests/test_build_ready.py`, `tests/test_s5_6_chain.py` and `tests/test_bramw_host.py` |
+| the documents | nothing: no test reads them |
+
+The tests of the last row but one were found by looking through `tests/` for every place that lists files. What a
+run of the whole suite could still find is a test that sees the new files by a way not found so. None is known.
+
+**The suite in one process is due before the next close**, as the roadmap has it: a program has been added since its
+last run.
+
+**One sentence of the program is not exact.** The note at the head of `host/grade_s5_rule.py` says of the fifth part
+of 4b that section 28 added it "before this program was written". Said exactly: before the program was in the tree
+and before the database was opened; a draft of the program was being written beside the section (section 28, third
+paragraph). The program is left as it is, so that it stays what the tool judged and what made the grade; the
+sentence is put right when the file is next changed for a reason of its own.
+
+With this, what section 28 set out is done but for that run. Nothing ran on a board. Nothing of sections 28 to 31 is
+pushed without a word of its own.

@@ -3146,6 +3146,12 @@ class StoredBoardResults(unittest.TestCase):
             self.assertEqual(({(w["flip"]["word"], w["flip"]["bit"]) for w in v["writes"] if w["flip"]}, [w["entry"] for w in v["writes"] if not w["flip"]],
                               {(row["bit_of_the_gap"], row["word"], row["bit"]) for row in v["table"]}), ({cell}, list(range(1, 64, 2)), {(i, *place) for i, place in enumerate(gap)}), d)
             self.assertIn(f"one cell of {name} and the 32 bits between the cells of two memories in 0x00800274", built[k]["stage"])
+            # section 60.3: the stored run is a run of exactly the step's lists — the three kept beside it are the lists of the step's set, byte for byte, and the block of parameters
+            # its result gives back is the set's, with the word for COR1 a run is given; and the header kept beside it is the result's own
+            exp = s1a_run.with_cor1(R.set_name(k), built[k], known)
+            self.assertEqual(((d / "list.bin").read_bytes(), (d / "acc.bin").read_bytes(), (d / "wblk.bin").read_bytes()), (s1a_run.list_bytes(exp), s1a_run.acc_bytes(exp), s1a_run.wblk_bytes(exp)), d)
+            self.assertEqual((words[32:64], raw[:256]), ([int(w, 16) for w in exp["params"]], (d / "header.bin").read_bytes()), d)
+            self.assertEqual((len(exp["list"]), len(exp["acc"]) // 2, len(exp["wblk"]), exp["cor1"]["word"]), (43, 2151, 405, "00000000"), d)
             # the verdict of the experiment's judge, written as the run ended, against what the step's judge says of the same words
             self.assertEqual((v["verdict"], v["problems"], theirs["verdict"], theirs["problems"], rec["verdict"], rec["judge"], rec["stage"], rec["result_layout"]),
                              ("PASS", [], "PASS", [], "PASS", "PASS", f"bram_16_{k}", f"bram_16_{k}"), d)

@@ -143,6 +143,25 @@ class Stored(unittest.TestCase):
                          (18, 976, 120, 6098, 0, [(1, 17)], [4, 14, 24, 34, 44, 55, 65, 75, 85, 95], {"other than it reads"}))
         for said in ("eighteen runs", "976 writes, of cells of 120 memories", "6,098 records", "bit 17 of word 4, 14, 24, 34, 44, 55, 65, 75, 85 or 95"):
             self.assertIn(said, readme)
+        # "what is new against 2026-12-25 is the place, and nothing else": each run, held against what was stored then of the run of BRAM.13 or BRAM.14 that it makes again
+        # (evidence/bramw_prediction_2026-12-25, of the lists of BRAM.11) — its names apart, the place beside each write, and no other line
+        then = {r["set"]: r for r in json.loads((ROOT / "evidence" / "bramw_prediction_2026-12-25" / "prediction.json").read_text())["runs"]}
+
+        def but_for_the_place(run: dict) -> dict:
+            bare = lambda rows: [{k: v for k, v in w.items() if k != "the_place_of_its_memory"} for w in rows]    # noqa: E731
+            out = {k: v for k, v in run.items() if k not in ("set", "kind", "as_built_for")}
+            out["writes"] = bare(out["writes"])
+            if "the_second_frame_of_a_stream" in out:
+                second = dict(out["the_second_frame_of_a_stream"])
+                second["if_it_is_written"] = dict(second["if_it_is_written"], writes=bare(second["if_it_is_written"]["writes"]))
+                out["the_second_frame_of_a_stream"] = second
+            return out
+        for r in stored["runs"]:
+            step, k = next((s, k) for s in P.STEPS for k in range(st.RUNS[s]) if st.set_name(s, k) == r["set"])
+            was = then[f"bram_13_{k}" if step == st.THERE_AND_BACK else f"bram_14_{k:02d}"]
+            self.assertEqual((r["as_built_for"], but_for_the_place(r)), (was["kind"], {k: v for k, v in was.items() if k not in ("set", "kind")}), r["set"])
+            self.assertTrue(all("the_place_of_its_memory" in w for w in r["writes"]) and not any("the_place_of_its_memory" in w for w in was["writes"]), r["set"])
+        self.assertEqual(sorted(set(then) - {f"bram_13_{k}" for k in range(3)} - {f"bram_14_{k:02d}" for k in range(15)}), ["bram_12_0", "bram_12_1"], "the two runs that write a frame back as read are not made again")
 
     def test_now_over_what_is_stored(self):
         """The program's own reading of what is stored, with a search's product put where it looks for one."""

@@ -365,8 +365,49 @@ The owner gave the word for this one run on 2026-12-28 (section 69 of the plan).
 - The six writes are those of the experiment of 2026-12-26 (above), which used an image that was made for it. This run used the image of the project and the product of the search. The data words of all 429 records are the same in the two results: each frame that was read and each stream that was sent. A test compares them.
 - With the first run of BRAM.13, the first cell has the two results on one cell: the write is not kept when the bit is sent as it reads (1), and it is kept when the bit is sent as 0.
 - Where the question came from: as for the experiment (above). Where the evidence comes from: this device only.
-- Not shown: the high side, except for the one cell of the search; a write with the clock of the memories stopped; the second frame of a stream; the other nine such bits of a frame; that the bit is correct for all memories. Four memories of 120 have kept a write with it.
+- This run does not show: the high side, except for the one cell of the search; a write with the clock of the memories stopped, and the second frame of a stream (runs 1 and 2, below); the other nine such bits of a frame; that the bit is correct for all memories.
+
+### BRAM.17, runs 1 and 2: the clock stopped, and the second frame of a stream
+
+The owner gave the word for the two runs on 2026-12-28, with run 2 only if run 1 was as the prediction said (section 70 of the plan). With these runs the step is complete: `evidence/bram_17_17A6/cells.json`.
+
+**Run 1.** The lists are those of the second run of BRAM.13, with the bit of BRAM.18 sent as 0. The clock of the memories is stopped during each write and is started again before the design reads.
+
+- The run was complete: status 1, 429 records, no anomaly, six writes of six. The judge gives PASS and counts six writes with the clock stopped.
+- **All six writes were kept.** The three memories are on the low side of their pairs, and the bit is bit 17 of word 4 of the frame. For each write, the frame before, the stream and the frame after differ as in run 0.
+
+| write | frame | cell | memory | the cell before and after |
+|---|---|---|---|---|
+| 0 and 1 | `0x008001f4` | word 0 bit 29 | `RAMB18_X1Y20`, word 931, bit 9 | 0 → 1, then 1 → 0 |
+| 2 and 3 | `0x00c00148` | word 0 bit 4 | `RAMB18_X0Y0`, word 577, bit 0 | 1 → 0, then 0 → 1 |
+| 4 and 5 | `0x00c0021c` | word 2 bit 7 | `RAMB18_X2Y0`, word 231, parity bit 0 | 0 → 1, then 1 → 0 |
+
+- The 384 frames of each of the three states, the words that the design read after each write, and bit 5 of the status (after 405 records) are as the prediction said.
+
+**Run 2.** One cell: frame `0x008001f2`, word 51, bit 10, which is bit 8 of word 916 of `RAMB18_X1Y30`. The content has 0 there. The memory is on the low side of a pair in the middle of the frame, thus the bit is bit 17 of word 55. This is a different one of the ten such bits of a frame.
+
+| write | the stream starts at | the frame of the cell is | result |
+|---|---|---|---|
+| 0 and 1 | `0x008001f1` | the second frame of the stream | the frame did not change: all bits read as before |
+| 2 and 3 | `0x008001f2` | the first frame of the stream | the cell changed (0 → 1), then changed back |
+
+- In each stream, the cell and bit 17 of word 55 of its frame were sent other than they read. In writes 0 and 1, the first frame of the stream was sent as it read.
+- **The second frame of a stream was not written.** This is as the prediction said. The design read the cell as the content has it after writes 0 and 1, read 1 after write 2 and read 0 after write 3, through the two ports. Eleven of the words that the design read are different in the two cases; all eleven are as in the case "not written".
+- The run reads 128 frames in each of five states. They differ from the stored frames in one bit only, the cell, in the state after write 2.
+- Bit 5 of the status: after the 227 records of the prediction, and after no other.
+
+**Run 2 was made two times.**
+
+- The first time, the device completed the run (status 1, 247 records, no anomaly) and the result was saved to the card. The copy on the card had the checksum that the board gave for the result.
+- Then the console lost characters while the host pulled the result. The result is pulled in parts, and each part is compared with the checksum that the board gives for it. Three parts were received complete only at the second, third and fifth attempt. The subsequent part was not received complete in five attempts. The run script stopped, as its rule says, and the chain stopped. Nothing more was sent to the board.
+- The owner decided: read the result from the card, then make the run again. The owner switched the board off and on.
+- A script read the file from the card. It sent only commands that read, and one command that loads the file into memory. The file has the checksum that the board gave during the run. The judge gives PASS for it. All that is written above for run 2 is true for this result also.
+- That run was moved to `evidence/bram_17_17A6/halted_at_run02` and was not changed. The chain made run 2 again, and that run was complete.
+- **The two results have the same data words in all 247 records.** They differ only in values that differ between any two runs: the number of polls of a transfer, the counter of the design, and the number of times that an output of a memory moved while frames were read.
+- At the time of the first run 2, a different session on the same computer did heavy work in intervals. The load of the computer was 2.9 immediately before that run; it was 0.09 and 0.02 before runs 0 and 1. The load during the pull was not recorded. Before the read from the card and before the second run 2, the computer was idle. In the consoles that were stored before this run, 306 lines of approximately 18 million were damaged; in the last twelve attempts of this run, 56 of approximately 6,100 were. It is not shown that the heavy work caused this: no run was made to show it.
+
+Not shown by the three runs: the high side, except for the one cell of the search; the other eight such bits of a frame; the cause that the second frame of a stream is not written (the question was asked with the first frame sent as it read, and not in a different way); that the bit is correct for all memories. Eight memories of 120 have kept a write with it: seven on the low side and one on the high side.
 
 ### Not done
 
-- Runs 1 and 2 of BRAM.17, and BRAM.14. Each run needs the owner's word. BRAM.16 stays stopped at its first write, as it was built; the two steps use the product of BRAM.18.
+- BRAM.14 (15 runs). It needs the owner's word. BRAM.16 stays stopped at its first write, as it was built; the two steps use the product of BRAM.18.

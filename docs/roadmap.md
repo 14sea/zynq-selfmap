@@ -91,6 +91,12 @@ The EBAZ4205 is not used (the owner, 2026-12-19; the proposal, section 8, said s
   S5 and block RAM). The part that is "found again from nothing" is to say so in a note (the owner, `docs/s5_plan.md`,
   section 24, point 5).
 
+*2026-12-28, later that day:* the owner said which board it is — the EBAZ4203 `F8B3`, with the card `17A6` was used with —
+and asked for the proposal. It is `docs/second_board_plan.md`. Nothing of it is agreed, and no run was made for it; the
+board and the card were looked at from the prompt, with commands that read (`evidence/board_F8B3_2026-12-28/`). In one
+thing the proposal is not as the note above has it: the run script refuses the sets of the search, so the search's two
+cells are asked in another run, and the search itself is put to the owner as another way (section 6 there).
+
 ### 6. S6
 
 Grading and the report, as the proposal has it, and with it:

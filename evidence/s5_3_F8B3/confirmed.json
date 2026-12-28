@@ -1,0 +1,64 @@
+{
+ "schema": "s5_3_confirmed",
+ "schema_version": 1,
+ "label": "half-open",
+ "design": "s5a",
+ "runs": [
+  {
+   "dir": "run00",
+   "member": "w16",
+   "share": 0,
+   "result_sha256": "fd03a38e5d20e6677a343f68f75626d41e482b97b7b00565005c451b3f8ccd44"
+  },
+  {
+   "dir": "run01",
+   "member": "w16",
+   "share": 1,
+   "result_sha256": "e5ec5c27288a7ba0308a84f6d5265e1ca62b557439a235cbb6fd1de58d419f1d"
+  },
+  {
+   "dir": "run02",
+   "member": "w16",
+   "share": 2,
+   "result_sha256": "4c30bb2643e380ec802773f08cd34e221fefbebaae6b450c7165134f8a1fc548"
+  },
+  {
+   "dir": "run03",
+   "member": "w16",
+   "share": 3,
+   "result_sha256": "fa13faef9dec5f16c1a208aa890fc862157eb54a4a1aee1d33bd64ca0b86cb36"
+  },
+  {
+   "dir": "run04",
+   "member": "w16",
+   "share": 4,
+   "result_sha256": "9dc64bd43b5dd32a8ecdf209df3fb8eeabeb5c0c331665cadacebc2e9d996650"
+  },
+  {
+   "dir": "run05",
+   "member": "w16",
+   "share": 5,
+   "result_sha256": "97a16aa3d0e4b4a99d00d82e96922825240a38407db53595a52e505138fddd1b"
+  },
+  {
+   "dir": "run06",
+   "member": "w16",
+   "share": 6,
+   "result_sha256": "2e043c89446121e5a47902aac0c483af429a5a0a44a2a07beee6dc413b1d754c"
+  },
+  {
+   "dir": "run07",
+   "member": "w16",
+   "share": 7,
+   "result_sha256": "0e945a88e30bdc9615bc98e6f6067a320c48951408ee9e71c61e95dd6a5e18d7"
+  }
+ ],
+ "outcome": "7: all 32768 cells read as the table says",
+ "what": "the table of part 2 held to a member it was not made from, all of block type 0 read.",
+ "member": "w16",
+ "cells": 32768,
+ "as_the_table_says": 32768,
+ "wrong": [],
+ "not_read": [],
+ "holds": true
+}

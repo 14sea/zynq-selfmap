@@ -113,6 +113,22 @@
    "bit_5_shown_after_records": [],
    "bit_5_still_set_after_clearing": [],
    "decision": "go on"
+  },
+  {
+   "dir": "run07",
+   "member": "w16",
+   "share": 7,
+   "problems": [],
+   "result_sha256": "0e945a88e30bdc9615bc98e6f6067a320c48951408ee9e71c61e95dd6a5e18d7",
+   "judge": "PASS",
+   "reads": 82,
+   "frames": 244,
+   "first": "0x00401880",
+   "last": "0x00401ba9",
+   "ctl0": "0x00000501",
+   "bit_5_shown_after_records": [],
+   "bit_5_still_set_after_clearing": [],
+   "decision": "complete"
   }
  ],
  "set_aside": [],
@@ -123,8 +139,16 @@
    "w16": "a4ba828130b8bcd1fdfc7edeeee8b8a49c32819a1f7993942ec23654d045670c"
   }
  },
- "state": "go on",
- "next_run": 7,
- "next_member": "w16",
- "next_share": 7
+ "closing": {
+  "problems": [],
+  "outcome": "7: all 32768 cells read as the table says",
+  "member": "w16",
+  "cells": 32768,
+  "as_the_table_says": 32768,
+  "wrong": [],
+  "not_read": [],
+  "holds": true,
+  "bit_5": {}
+ },
+ "state": "complete"
 }

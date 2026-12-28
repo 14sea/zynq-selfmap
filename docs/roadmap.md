@@ -97,6 +97,9 @@ board and the card were looked at from the prompt, with commands that read (`evi
 thing the proposal is not as the note above has it: the run script refuses the sets of the search, so the search's two
 cells are asked in another run, and the search itself is put to the owner as another way (section 6 there).
 
+*2026-12-28:* the owner agreed the proposal, all eighteen points as recommended (section 11 there). The step is called
+B2. Its host side is begun; each part on the board waits for a word of its own.
+
 ### 6. S6
 
 Grading and the report, as the proposal has it, and with it:

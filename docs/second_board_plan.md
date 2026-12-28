@@ -1,10 +1,10 @@
-# The second board: plan (a proposal of 2026-12-28; **nothing of it is agreed yet**)
+# The second board, B2: plan (proposed and agreed on 2026-12-28, all eighteen points as recommended: section 11)
 
 This is step 4 of `docs/roadmap.md`: what `17A6` found, asked of a second die. On 2026-12-28 the owner said which
 board it is — the EBAZ4203 `F8B3` — and that it is used with the card `17A6` was used with, and asked for this
-proposal. Sections 1 to 9 are the proposal. Section 10 lists what is the owner's to decide, each point with what the
-author recommends. No line here is a go-ahead for a board or for a push: each part on a board and each push has a
-word of its own, as before.
+proposal. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10 lists what was the
+owner's to decide, each point with what the author recommended. Section 11 has the decision. No line of them is a
+go-ahead for a board or for a push: each part on a board and each push has a word of its own, as before.
 
 Two things of 2026-12-28 that no plan has set down yet:
 
@@ -356,3 +356,19 @@ does not read as on `17A6`. Nothing is run again, and the owner hears what was f
 17. **If something differs on the second die, that is the result.** No table is changed and no run is made again;
     what follows is decided then.
 18. **Each push on a word of its own**, as before; this proposal is committed and not pushed.
+
+## 11. Decided (the owner, 2026-12-28)
+
+**All eighteen points of section 10 as recommended.** So this is the plan. The step is B2. What "it holds" means is
+section 3, which has been in git since `1be2cc5`, before anything of the step is built. The runs are the fifty of
+section 4: the tables held to the second die with row 7 as the code run alone, S5.1 found again, rows 11, 12 and 15
+for the bit a write to block RAM needs, and rows 13 and 14. No host program is changed, the image and the card are as
+they are, and nothing is graded. The comparison is a program with tests and mutants, built and judged before the
+first run of the second die.
+
+**B2.0, the host side, is begun** on the owner's word of the same day. It touches no board.
+
+**Each of B2.1, B2.2 and B2.3 waits for a word of its own**, as point 13 has it.
+
+**To point 18 the owner said when:** nothing is pushed now. The plan, and what is built and run under it, are pushed
+together when B2 is done.

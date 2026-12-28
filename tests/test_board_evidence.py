@@ -3192,6 +3192,152 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual({q.relative_to(again).as_posix(): q.read_bytes() for q in sorted(again.rglob("*")) if q.is_file()},
                          {q.relative_to(C.DIR).as_posix(): q.read_bytes() for q in sorted(C.DIR.rglob("*")) if q.is_file() and q.name not in (C.OUR_VERDICT, C.PRODUCT, "chain.json")})
 
+    def test_run_0_of_the_cells_there_and_back_each_write_with_the_place_of_its_memory(self) -> None:
+        """BRAM.17, run 0 (2026-12-28; docs/bram_plan.md, section 69): the chain taken again from the raw words of the
+        one run it has so far. Three cells of three memories, each on the low side of its own stretch, each turned
+        over by a write and turned back by another, the clock of the memories going. Each of the six writes was sent
+        with the place of its memory — bit 17 of word 4 of its frame, the bit the search made again (BRAM.18) found
+        for that side in one other frame — as zero, where it reads one. Every transfer ended in no error; the reading
+        after each write has the cell as it was sent, and that one bit as it read before: one again. In the second of
+        the run's three states the 384 frames it reads are those the read side stored but for the one cell then
+        turned over; in the third they are those, whole.
+
+        After each write the design read the cell's word through port A, the cell through port B where port B shows
+        it, and its count of the words unlike the content, as was said beforehand: the words of the log are held here
+        to the prediction stored and in git before the run (evidence/bramp_prediction), with only where an access
+        lies in the log written out between them. Bit 5 shows after the 405 records it was said to show after, and
+        after no other.
+
+        The first of the three cells is the cell of run 0 of BRAM.13 (the test of the write side above), which on
+        2026-12-26, sent with every other bit of its frame as it read, did not keep its write.
+
+        The chain is "go on": two of its three runs are not made, it has no product, and BRAM.14 is held by it. The
+        same is read from the words of the result with no judge between. Git is asked nothing here."""
+        import bramp_chain as C
+        import bramp_states as st
+        import s1a_run
+        free = lambda _: ""    # noqa: E731
+        step = st.THERE_AND_BACK
+        d = C.DIRS[step]
+        known, built = s1a_run.known_for(st.set_name(step, 0)), C.built_sets(step)
+        a = C.assess(step, d, built, known)
+        (r,) = a["runs"]
+        self.assertEqual((step, d.relative_to(ROOT).as_posix(), a["state"], a["next_run"], a["runs_planned"], r["decision"], a["set_aside"]), (17, "evidence/bram_17_17A6", "go on", 1, 3, "go on", []))
+        self.assertEqual(json.loads((d / "chain.json").read_text()), json.loads(json.dumps(C.brief(a))))
+        self.assertFalse((d / C.PRODUCT[step]).exists())
+        self.assertEqual((C.stands(step, d, a, known, free), C.up_to(st.SAMPLE, C.DIRS, free)), ("BRAM.17 is go on, not complete, when its stored runs are taken again",) * 2)
+        self.assertEqual((r["judge"], r["set"], r["writes"], r["lines"], r["lines_that_hold"], r["registers"]["STAT"], r["status_bits_other_than_bit_5"], r["the_second_frame_of_a_stream"], r["die"]),
+                         ("PASS", "bram_17_0", 6, 3, 3, "0x46107ffc", [], None, "0x160b5c163258854"))
+        self.assertEqual(r["bit_5"], {"as_said": True, "shown_after": 405, "said_after": 405, "nothing_said_of": 0, "shown_where_nothing_was_said": 0, "shown_where_it_was_said_not_to": [],
+                                      "not_shown_where_it_was_said": [], "still_set_after_clearing": []})
+        # the three cells, written out and not taken from a program: the frame, the word and the bit of each; the memory, its half, its word and the bit of the word, whether that is
+        # a parity bit; what the content has there; whether port B shows it. And the place of each one's memory: bit 17 of word 4 of the frame written
+        cells = [("0x0080010b", 0, 0, "RAMB18_X0Y20", 20, 88, 0, False, 0, True), ("0x0080025e", 0, 27, "RAMB18_X2Y20", 100, 758, 9, False, 1, True),
+                 ("0x00c001b2", 2, 2, "RAMB18_X1Y0", 40, 404, 16, True, 0, False)]
+        place = {"frame": "the one written", "word": 4, "bit": 17}
+        self.assertEqual([(row["address"], row["name"], row["half"], row["index"], row["bit_of_word"], row["parity"], row["holds"], row["port_b_shows_it"], row["inverted"], row["writes"], row["follows"])
+                          for row in r["_table"]],
+                         [(f"{far}/{word}/{bit}", name, half, index, bit_of_word, parity, holds, port_b, False, [2 * n, 2 * n + 1], True)
+                          for n, (far, word, bit, name, half, index, bit_of_word, parity, holds, port_b) in enumerate(cells)])
+        for row, (*_, holds, port_b) in zip(r["_table"], cells):
+            self.assertEqual(row["bit"], [{"write": row["writes"][0], "before": holds, "after": 1 - holds}, {"write": row["writes"][1], "before": 1 - holds, "after": holds}], row["name"])
+            read = [{"readings": 1, "value": x} for x in (holds, 1 - holds, holds)]              # before the writes, after the first, after the second
+            self.assertEqual(row["the_design_read"], {"A": read, "B": read if port_b else [{"readings": 0, "value": None}] * 3}, row["name"])
+        v, rec = json.loads((d / "run00" / "verdict.json").read_text()), json.loads((d / "run00" / "run.json").read_text())
+        self.assertEqual((v["verdict"], v["problems"], rec["verdict"], rec["judge"], rec["stage"], rec["return_code"], rec["problems"], rec.get("stop"), rec["board_crc32"] == rec["host_crc32"]),
+                         ("PASS", [], "PASS", "PASS", "bram_17_0", "0x0", [], None, True))
+        run = v["run"]
+        self.assertEqual((run["step"], run["run"], run["content"], run["states"], run["writes"], run["lines"], run["lines_that_hold"], run["cells"], run["cells_that_follow"], run["memories"],
+                          run["the_clock_stopped_for_a_write"], run["went_through"], run["bit_5_as_said"], run["the_search_found"], run["as_built_for"], len(v["writes"])),
+                         ("BRAM.17", 0, "w0", ["before", "one cell turned over", "after"], 6, 3, 3, 3, 3, [c[3] for c in cells], False, True, True, {"low": 1, "high": 1},
+                          "run 0 of BRAM.13 (host/bramw_states.py)", 6))
+        self.assertIn("sent other than it reads", run["each_write_with"])
+        self.assertEqual((v["frames"]["states_read"], v["frames"]["frames_a_state"], v["frames"]["turned_over"], v["frames"]["other_than_they_must_be"], v["frames"]["bits_other"],
+                          v["frames"]["held_to"]["content"], v["pl"]["says"], v["pl"]["readings_held"], v["pl"]["readings_unlike"], v["pl"]["counter_stood"]),
+                         (3, 384, [{"state": 1, "frame": "0x0080010b", "word": 0, "bit": 0, "reads_turned_over": True}], [], 0, "w0", "nothing wrong", 75, 0, 0))
+        for e, w in enumerate(v["writes"]):
+            far, word, bit, *_, holds, _ = cells[e // 2]
+            was = holds ^ e % 2                                                                   # what the cell's bit reads before the write: the content's, or that turned over
+            self.assertEqual((w["entry"], w["address"], w["flip"], w["sent"], w["b_is_a"], w["stream_is_the_plan_s"], w["sent_other_than_read"], w["names"], w["c_is_what_was_sent"],
+                              w["c_is_what_was_sent_but_for_bits_named"], w["c_differs"], w["c_differs_in_bits_not_named"], w["stat_after"], w["whole"], w["cell"], w["turns_it"],
+                              w["bit_at_the_place_before"], w["bit_at_the_place_after"]),
+                             (e, far, {"word": word, "bit": bit}, True, True, True, [place], [place], False, True, [dict(place, named=True)], 0, "0x46107ffc", True, e // 2, ("over", "back")[e % 2],
+                              was, 1 - was), e)
+            self.assertEqual([(v["records"][i]["kind"], v["records"][i].get("op"), v["records"][i]["code"]) for i in w["records"]],
+                             [("target", "reading A", "0x0"), ("target", "reading B", "0x0"), ("write", None, "0x0"), ("target", "reading C", "0x0"), ("target", "STAT", "0x0")], e)
+        # the same from the words of the result, with no judge between (the layout as in the test of the search's first run): of each write, the stream is other than the reading
+        # before it in two bits, the cell's and bit 17 of word 4; the reading after it is other than the stream in that bit of word 4 alone — it reads one again — and so other than
+        # the reading before it in the cell's bit alone. The frame after, in the same stream and the same readings, is in none of the three: it was sent as read and reads as before
+        raw = (d / "run00" / "result.bin").read_bytes()
+        words = struct.unpack("<%dI" % (len(raw) // 4), raw)
+        self.assertEqual((hashlib.sha256(raw).hexdigest(), words[2], words[3], words[4], words[5], words[7], len(words)),
+                         ("c72581864293cf2e8ca78e650f7e0ad5856f3dfc964a10f9f7fe58a4efa6f802", 1, 429, 0, 206646, 726, 206646))
+        record = lambda i: words[words[7] + 480 * i: words[7] + 480 * (i + 1)]    # noqa: E731
+        other = lambda x, y: [(i, f"{p ^ q:#x}") for i, (p, q) in enumerate(zip(x, y)) if p != q]    # noqa: E731
+        at_records = (137, 271, 276, 281, 286, 291)
+        self.assertEqual([i for i in range(words[3]) if record(i)[1] == 4], list(at_records), "the records of the kind a write has")
+        for e, i in enumerate(at_records):
+            far, word, bit, *_ = cells[e // 2]
+            a_, b_, sent, c_ = (record(j)[at: at + 202] for j, at in zip((i - 2, i - 1, i, i + 1), (76 + 101, 76 + 101, 76 + 23, 76 + 101)))
+            self.assertEqual(({record(j)[0] for j in range(i - 2, i + 2)}, [record(j)[15] for j in (i - 2, i - 1, i, i + 1)], [record(j)[2] for j in range(i - 2, i + 2)]),
+                             ({int(far, 16)}, [0x400, 0x401, e, 0x402], [0] * 4), e)
+            self.assertEqual((other(a_, b_), other(sent, b_), other(c_, sent), other(c_, b_)),
+                             ([], sorted([(word, f"{1 << bit:#x}"), (4, "0x20000")]), [(4, "0x20000")], [(word, f"{1 << bit:#x}")]), e)
+            self.assertEqual([x[4] >> 17 & 1 for x in (b_, sent, c_)], [1, 0, 1], e)
+        # what the design read after each write, from the log of the result, held to what was said beforehand, with only where the accesses lie in the log written out between
+        # them: after a write, the address of the cell's word given for port A (the half and the word), the word and its parity bits read; the same given for port B, a word of
+        # it and its parity bit read; and, two accesses on, the count of the words unlike the content
+        said = next(x for x in json.loads((ROOT / "evidence" / "bramp_prediction" / "prediction.json").read_text())["runs"] if x["set"] == "bram_17_0")
+        log = lambda at: (words[80 + 2 * at], words[81 + 2 * at])    # noqa: E731
+        self.assertEqual((said["kind"], said["records"], said["content"], said["states"], len(said["writes"]), (words[7] - 80) // 2), (run["kind"], 429, "w0", run["states"], 6, 323))
+        for e, (w, at) in enumerate(zip(said["writes"], (85, 155, 185, 215, 245, 275))):
+            far, word, bit, name, half, index, bit_of_word, parity, holds, port_b = cells[e // 2]
+            self.assertEqual((w["write"], w["frame"], w["turns_over"], w["cell"], w["turns_it"], w["the_place_of_its_memory"]),
+                             (e, far, {"word": word, "bit": bit, "in_the_second_frame_of_its_stream": False},
+                              {"name": name, "index": index, "bit_of_word": bit_of_word, "parity": parity, "holds": holds, "port_b_shows_it": port_b}, ("over", "back")[e % 2],
+                              {"side": "low", "bit_of_the_gap": 1, "word": 4, "bit": 17, "in_the_second_frame_of_its_stream": False, "sent": "other than it reads"}), e)
+            self.assertEqual(([f"{log(k)[0]:#x}" for k in range(at - 1, at + 7)], f"{log(at - 1)[1]:#x}", log(at + 2)[1] >> 31, log(at + 2)[1] >> 16 & 0x7FFF),
+                             (["0x4000000d", "0x40000010", "0x40000014", "0x4000000d", "0x40000010", "0x40000014", "0x40000005", "0x4000001c"], f"{half << 16 | index:#x}", 1, half), e)
+            then = w["then"]
+            self.assertEqual([f"{log(k)[1]:#x}" for k in (at, at + 1, at + 3, at + 4)] + [log(at + 6)[1]], then["port_a"] + then["port_b"] + [then["words_unlike_the_content"]], e)
+            now = holds ^ 1 ^ e % 2                                                               # the cell after the write
+            self.assertEqual((then["words_unlike_the_content"], int(then["port_a"][parity], 16) >> (bit_of_word - 16 * parity) & 1, int(then["port_b"][0], 16) if port_b else now),
+                             (1 - e % 2, now, now), e)
+        b5 = v["bit_5"]
+        self.assertEqual((said["bit_5"]["shows_after_records"], said["bit_5"]["nothing_said_of_records"], said["bit_5"]["records_said_of"], len(b5["shown_after_records"])),
+                         (b5["shown_after_records"], [], 405, 405))
+        self.assertEqual((b5["cleared_after_records"] == b5["shown_after_records"], b5["still_set_after_clearing"], b5["shown_where_nothing_was_said"], b5["shown_where_it_was_said_not_to"],
+                          b5["not_shown_where_it_was_said"], b5["by_the_frames_read"]), (True, [], [], [], [], {"records": 405, "not_as_they_say": [], "nothing_said_of": []}))
+
+    def test_run_0_of_bram_17_reads_and_sends_what_the_experiment_of_2026_12_26_did(self) -> None:
+        """BRAM.17, run 0, against the experiment BRAM.13m (docs/bram_plan.md, section 47.3; the branch exp/bram-mask),
+        asked of git where this is a checkout that has the commit that stored that run as it came. The experiment was
+        made two days before, with an image built for it by hand that sent bit 17 of word 4 as zero; this run with
+        the project's image, its lists taking the place from the product of the search made again. The two results
+        have the same records — the same kinds, operations, addresses and codes in the same order — and **the data
+        words of every record are the same in both**: every frame read and every stream sent. They are two results:
+        their heads differ, in the one parameter word that says which form of block a write goes by and in what the
+        design's counters read. Where there is no such checkout — an archive, a copy made for a mutant, a clone
+        without that branch — there is nothing to ask, and the test says so."""
+        import subprocess
+        import bramp_chain as C
+        import bramp_states as st
+        import bramr_chain
+        commit, path = "0e9bf3a9dd4806e91543602824b5bc8e7b460705", "evidence/bram_13m_17A6/run00/result.bin"
+        if subprocess.run(["git", "cat-file", "-e", commit + "^{commit}"], cwd=ROOT, capture_output=True).returncode:
+            self.skipTest("not a git checkout that has the commit of exp/bram-mask: nothing to ask")
+        theirs, ours = bramr_chain.git_show(commit, path), (C.DIRS[st.THERE_AND_BACK] / "run00" / "result.bin").read_bytes()
+        self.assertEqual((hashlib.sha256(theirs).hexdigest(), len(theirs), len(ours)), ("b5e30e1d497bb04dc995c13fa90d25f4098279b578e332aff00615f8820bb743", 826584, 826584))
+        x, y = (struct.unpack("<%dI" % (len(raw) // 4), raw) for raw in (theirs, ours))
+        self.assertEqual(((x[2], x[3], x[4], x[5], x[7]),) * 2, ((y[2], y[3], y[4], y[5], y[7]), (1, 429, 0, 206646, 726)))
+        record = lambda w, i: w[w[7] + 480 * i: w[7] + 480 * (i + 1)]    # noqa: E731
+        self.assertEqual([(record(x, i)[1], record(x, i)[15], record(x, i)[0], record(x, i)[2]) for i in range(429)], [(record(y, i)[1], record(y, i)[15], record(y, i)[0], record(y, i)[2]) for i in range(429)])
+        self.assertEqual([i for i in range(429) if record(x, i)[76:] != record(y, i)[76:]], [], "the records whose data words are not the same in both")
+        # two results, not one: of the 80 words before the log one is other, the parameter word that has the form of the block in its highest bit; of the log, the addresses
+        # are the same and what was read is other only where the design's counters were read
+        self.assertEqual(([i for i in range(80) if x[i] != y[i]], f"{x[51]:08x}", f"{y[51]:08x}", x[80:726:2] == y[80:726:2]), ([51], "00001010", "80001010", True))
+        self.assertEqual(sorted({f"{x[k]:#x}" for k in range(80, 726, 2) if x[k + 1] != y[k + 1]}), ["0x40000008", "0x4000001c"])
+
     def test_the_replies_the_board_gave_by_the_rule_for_a_whole_reply(self) -> None:
         """The run script asks again for a dump of a few words or a checksum whose reply is not whole (2026-11-18). The
         rule for "whole" is held here against every such reply stored from the board so far, as the run records have

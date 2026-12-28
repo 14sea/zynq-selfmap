@@ -4,8 +4,8 @@ This is step 4 of `docs/roadmap.md`: what `17A6` found, asked of a second die. O
 board it is — the EBAZ4203 `F8B3` — and that it is used with the card `17A6` was used with, and asked for this
 proposal. Sections 1 to 9 are the proposal as it was put to the owner, left as it was. Section 10 lists what was the
 owner's to decide, each point with what the author recommended. Section 11 has the decision. Section 12 is the
-record of B2.0, the host side, as it was built. No line of them is a go-ahead for a board or for a push: each part
-on a board and each push has a word of its own, as before.
+record of B2.0, the host side, as it was built. No line of sections 1 to 12 is a go-ahead for a board or for a push.
+Section 13 has the owner's word for the board, and what was done under it follows, a section for each part.
 
 Two things of 2026-12-28 that no plan has set down yet:
 
@@ -614,3 +614,31 @@ change is the counts**, as every step that stored runs had to: in the commit tha
   project. The loader counts 3,370 tests in 112 files, and no file fails to load.
 - **Nothing is pushed** (section 11).
 - **No board.** B2.1 waits for the owner's word. It begins with the list of the card and the check with one reset.
+
+## 13. The owner's word for the mutants and for the board; the mutants judged (2026-12-28)
+
+**The owner's word**, on the record of section 12 and the two things put to him with it: "Run it once on this
+machine, and then the board may be used; where there is no problem, just go on step by step."
+
+As the author reads it:
+
+- The 131 mutants are judged by the tool, once, on the development machine.
+- **The board may be used when they are judged.** B2.1 begins then. Where nothing stops a part, the next follows
+  without a further word: B2.2 after B2.1, B2.3 after B2.2, and then the close. Point 13 had one word for each part.
+  The owner has given them together, on the condition that there is no problem.
+- **Not said by it: a push.** That waits for the end of B2 and a word then (section 11).
+- **Nothing of what stops a series is changed** (sections 3 and 8). A halt, a stop, a run that does not pass, a run
+  that is not as the run of `17A6`, a restart on the console, another number of the die than section 7 says, a check
+  of the board that does not read as on `17A6`: each ends the series at that run. Nothing is run again, and the
+  owner hears what was found. After row 15 the owner switches the board off and on.
+
+**The mutants, judged.** `evidence/host_checks/mutants_2026-12-28_b2_compare.txt`, as the tool wrote it: on
+`dcb1466`, four copies, from 19:46 to 19:56 UTC.
+
+- 131 taken, and 131 killed by their nearest tests alone: 116 by `tests/test_b2_compare.py`, 15 by
+  `tests/test_b2_runs.py`. None was given the whole suite. None survived.
+- Each kill is a run of tests that failed: as many tests as run without the mutant, and FAILED.
+- At the end each of the four copies was, file for file, what it was when it was made, and its nearest tests passed.
+
+So what section 8 asks is met: the mutants of the comparison are judged before it is used on a run of the second
+die. What sections 12.3 and 12.8 say of them was so when they were written.

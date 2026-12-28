@@ -105,6 +105,9 @@ to the run of `17A6`, `host/b2_compare.py`, with its tests; the script of the se
 the 50 runs of the plan made on the twin with the lists the device is sent; the storing rehearsed. The program's 131
 mutants are listed and the tool has not judged them: whether and where is the owner's to say. No run was made on `F8B3`.
 
+*2026-12-28, later:* the owner said that the mutants are judged on the development machine, and that the board may be
+used then, part after part where nothing stops a part (section 13 there). The tool judged the 131: all killed.
+
 ### 6. S6
 
 Grading and the report, as the proposal has it, and with it:

@@ -7,7 +7,7 @@ section 11. On 2026-12-14 those notes were moved to `docs/proposal_notes.md`, ea
 Where a note stood, a line marked *Status* is left; it says where the matter stands now and
 is no part of the proposal.
 
-**Where the work stands (2026-12-28).** S0 to S3 are done: the census of the frame addresses
+**Where the work stands (2026-12-29).** S0 to S3 are done: the census of the frame addresses
 (S1b), the places of LUT RAM and of shift registers (S2) and of flip-flop state (S3). Each was
 graded against prjxray-db at its end: nothing that was measured differs; one rule of S3 is wrong
 at 700 sites that were not measured. S4, the first writes, ran from 2026-12-05 and was closed on
@@ -21,7 +21,7 @@ graded on 2026-12-21: nothing that was measured differs. On 2026-12-28, ahead of
 held to the database at the 2,772 sites that were not measured, and nothing differs: at 2,172 of
 them it gives the database's place for every cell, and at the other 600, where it names no column
 and gives no place, each part of it that needs none holds (`docs/s5_plan.md`, section 30). By measurement 62,960 of the 16,625,408 bits of block types 0 and 1 are
-located (the count of S5, before block RAM; it is made again in S6). A second board and S6 are left; `docs/roadmap.md` has their order.
+located (the count of S5, before block RAM; it is made again in S6). S6 is left, and the owner's close of the step on a second board; `docs/roadmap.md` has the order.
 Block RAM, the stage "BRAM" (`docs/bram_plan.md`), was agreed on 2026-12-21 and closed by the owner on 2026-12-28 (section 72
 there). Its reading part gave one place in configuration memory for each of the 2,211,840 cells of the device's block RAMs, in
 two designs, each confirmed on the device; both tables were graded against prjxray-db on 2026-12-25, and nothing differs.
@@ -30,7 +30,13 @@ a wrong word now and then. Its write side, 2026-12-26 to 2026-12-28: a frame sen
 read is not taken by the memory; sent with one bit more as zero — a bit that is no cell and reads one, one for each pair of
 memories in a frame — the cell keeps the write: 974 writes of 974 sent at the frame of their cell, on 486 cells of all 120
 memories of the second design. The question that led to that bit came with a hint from a paper on another family of devices;
-the evidence is this device's alone, and each result says both (section 47 there). `README.md` has the status
+the evidence is this device's alone, and each result says both (section 47 there).
+The second board, step 4 of the roadmap ("B2", `docs/second_board_plan.md`), was agreed on 2026-12-28 and run that day:
+fifty runs of sets that `17A6` had run, on a second die, the EBAZ4203 `F8B3`, started from the same card. Each holds to
+its run of `17A6`: every frame that was read is bit for bit the same, 28,975 of them; the search of S5.1, made again from
+nothing, finds the same 32,768 candidates; 134 writes were kept; and a write to block RAM without that bit was not kept,
+as on `17A6`. The result is half-open — to the second die the tables of `17A6` are the database — and nothing of the
+second die was held to prjxray-db. The step is the owner's to close. `README.md` has the status
 table and a summary of the results, `docs/results.md` the results in detail, and the plan of
 each stage (`docs/`) its record.
 
@@ -236,6 +242,8 @@ S1–S3 never write configuration memory. They are finished and reviewed before 
 - Board: EBAZ4203 `17A6` (XC7Z010, TF-card boot). The stages above carry no risk of damaging
   the board. A 4203 keeps no state on the board itself; this project uses **its own TF
   card** and leaves the card and saved environment of other projects untouched.
+  *Status (2026-12-29):* a second EBAZ4203, `F8B3`, made the runs of step 4 of the roadmap, started from the
+  same card (`docs/second_board_plan.md`).
 - The EBAZ4205 is not used (it is the reference board).
 - Tools: Vivado 2025.2, to build the probe design and for nothing else; an ARM bare-metal
   toolchain for the prober.

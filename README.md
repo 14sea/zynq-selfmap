@@ -42,7 +42,7 @@ The commit of the prediction is earlier than the run on the board.
 | S5 | LUTs of SLICEL sites, and the connections between LUTs | Complete. Grading: no measured cell differs. The owner closed S5 on 2026-12-21. On 2026-12-28, the rule was compared with the database at the 2,772 sites that were not measured: no difference. |
 | BRAM | Block RAM | Complete. Each of the 2,211,840 cells of block RAM has one position. Grading: no difference. A read of the frames changes no cell, but it can change the outputs of the memories. A cell keeps a write when one bit that is not a cell is sent as 0: 486 cells, in all the 120 memories. The owner closed the stage on 2026-12-28. |
 | B2 | A second board of the same type | Complete. On 2026-12-28, a second die made 50 runs that `17A6` made before. Each run has the same result: the same frames, bit for bit, and the same decision of the judge. The owner closed the step on 2026-12-29. |
-| S6 | Grading and report | Not started. The proposal is `docs/s6_plan.md` (2026-12-29). The owner has not agreed it. |
+| S6 | Grading and report | In work. The owner agreed the plan on 2026-12-29 (`docs/s6_plan.md`, section 14). S6 uses no board. |
 
 The work that remains is in `docs/roadmap.md`: S6.
 
@@ -216,7 +216,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/roadmap.md` gives the sequence of the work that remains. The owner set it on 2026-12-19.
 - `docs/s1a_plan.md`, `docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`, `docs/s5_plan.md` and `docs/bram_plan.md` are the plans of the stages. A plan is also the record of each step of its stage.
 - `docs/second_board_plan.md` is the plan for the second board (B2), and the record of its steps.
-- `docs/s6_plan.md` is the proposal for S6, the last stage. The owner has not agreed it.
+- `docs/s6_plan.md` is the plan for S6, the last stage, and the record of its steps.
 - `docs/README.md` tells what each document is, and which section of a plan gives which step.
 - `census/README.md` describes the census.
 

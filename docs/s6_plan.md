@@ -1,9 +1,10 @@
-# S6, the grading and the report: plan (proposed on 2026-12-29; nothing of it is agreed)
+# S6, the grading and the report: plan (proposed and agreed on 2026-12-29, all sixteen points as recommended: section 14)
 
 This is step 6 of `docs/roadmap.md`, the last: the grading, the report, and the end of this project. On 2026-12-29
 the owner closed step 4 and asked for this proposal. Sections 1 to 12 are the proposal. Section 13 lists what is the
-owner's to decide, each point with what the author recommends. Nothing of it is built. No line of it is a go-ahead
-for a push, and S6 as it is proposed uses no board.
+owner's to decide, each point with what the author recommended. Sections 1 to 13 are left as they were put to the
+owner. Section 14 has the decision, and what is built under it follows, a section for each part. No line of this
+file is a go-ahead for a push, and S6 uses no board.
 
 One thing of 2026-12-29 that no plan has set down yet. What was pushed that day has in it the serial number of the
 card, as U-Boot prints it (`evidence/board_F8B3_2026-12-28/`). The names of the two boards and the numbers their dies
@@ -389,3 +390,38 @@ What it costs:
 15. **After the tag**: `main` left as it is; errata in a file, in commits after the tag; the tag not moved.
     *(Recommended.)*
 16. **Each push on a word of its own**, as before. This proposal is committed and not pushed.
+
+## 14. Decided (the owner, 2026-12-29)
+
+**The owner's word**, on the proposal as it stands in `4e01d24`: "All as recommended. It may begin. The mutants, if
+there are any, are run on this machine."
+
+**So all sixteen points of section 13 are as recommended**, and this is the plan:
+
+- The names are as proposed: S6, its parts S6.0 to S6.4, `docs/report.md`, `host/located_s6.py` (point 1).
+- No table is graded again, and no new comparison with the database is made. S6 makes the list of differences from
+  the stored grades (point 2).
+- **The map of the check bits is held to the published formula**, in S6.1, as a comparison of its own and no grade,
+  with its source named (point 3). With this the owner allows that source for it: the formula as the Project X-Ray
+  tools have it. It is opened when S6.1 is begun, and not before.
+- Nothing more is measured where a rule is wrong or silent. **S6 uses no board** (point 4).
+- The way of counting is section 6, fixed with this section, before the program is written (point 5).
+- The description gets an index and one test; no description in one form; no new schema (point 6).
+- The report is `docs/report.md`, as section 8 has it, with its numbers traced (point 7); it gives no bare label,
+  and the README's table of names gets both senses of "half-open" (point 8).
+- Of what is owed, rows 3 to 12 of section 9 are not done and are listed in the report (point 9). The stored runs
+  stay in the repository (point 10).
+- **The mutants of the new programs are judged once, on this machine** (point 11; the owner said where with the
+  decision). What a run costs is said in the record of its part before it is begun. The suite in one process is run
+  at the close.
+- No new search of the literature (point 12). No review from outside is called for now (point 13).
+- The tag is `v1.0.0`, annotated, on the commit of the close, with no release page; after it `main` is left as it
+  is, and errata go in a file (points 14 and 15). **The tag is made when the owner closes S6, and not before.**
+- Each push is on a word of its own (point 16). Nothing is pushed now.
+
+**S6.0, the count, is begun** on the owner's word of the same day. The order is section 10: the count, the check
+bits and the formula, the index, the report, the close.
+
+**What was said beforehand stands as it is written**: of the count in section 6, of the formula in section 4. This
+section is committed before either program is written, before the source of the formula is opened, and before
+either is run on what is stored.

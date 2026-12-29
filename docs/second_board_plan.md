@@ -891,6 +891,14 @@ die by the readings round them and by the owner's word, which is asked below.
 summary, and the second board among the equipment; `docs/roadmap.md` has step 4 as made; `docs/README.md` has the
 sections of this plan.
 
+**The suite in one process** (point 14; `docs/roadmap.md`, step 5).
+`SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests`, 2026-12-29T00:11:33Z to 00:55:09Z:
+`Ran 3371 tests in 2608.169s`, `OK (skipped=2)`, the two that are skipped in every run. The tree was `a00a7de` with
+nothing uncommitted, before and after, and nothing in it was touched while the suite ran. Beside it the machine did
+no heavy work: some stored files were read, to check figures of the documents. Since the suite passed last, on
+`3e5250f`, two programs were added, `host/grade_s5_rule.py` and `host/b2_compare.py`, and no program was changed.
+This section, the roadmap and one sentence of `README.md` were written after it; no test reads them.
+
 **Put to the owner with this section:**
 
 - **The word of section 7**: that the board on the console was not exchanged between the first and the last run of

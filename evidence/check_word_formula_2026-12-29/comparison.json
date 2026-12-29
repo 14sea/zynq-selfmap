@@ -1,0 +1,103 @@
+{
+ "schema": "check_word_formula",
+ "schema_version": 1,
+ "what": "the map of the check bits of a frame, as the device showed it, held to a published formula: a comparison, and no grade (docs/s6_plan.md, sections 4 and 16)",
+ "formula": {
+  "project": "Project X-Ray, the tools",
+  "repository": "https://github.com/f4pga/prjxray",
+  "commit": "c9f02d8576042325425824647ab5555b1bc77833",
+  "file": "lib/xilinx/xc7series/ecc.cc",
+  "sha256": "74065d7a10b8650d77ad9dca14659a43dba1426673fef3901d0e8b16ebda349a",
+  "licence": "ISC"
+ },
+ "map": {
+  "file": "evidence/check_word_2026-12-17/check_word.json",
+  "sha256": "166f0bf8163914948a28013af00c7d1ea0ab514d1fd11474d6f9db65e8dadc14"
+ },
+ "places_compared": 3208,
+ "agree": 3208,
+ "differ": 0,
+ "differences": [],
+ "in_another_order": {
+  "what": "the same comparison with something counted from the other end; an agreement here is a difference",
+  "orders": [
+   {
+    "from_the_other_end": [
+     "the words of a frame"
+    ],
+    "agree": 8
+   },
+   {
+    "from_the_other_end": [
+     "the bits of a word"
+    ],
+    "agree": 0
+   },
+   {
+    "from_the_other_end": [
+     "the thirteen bits"
+    ],
+    "agree": 52
+   },
+   {
+    "from_the_other_end": [
+     "the words of a frame",
+     "the bits of a word"
+    ],
+    "agree": 0
+   },
+   {
+    "from_the_other_end": [
+     "the words of a frame",
+     "the thirteen bits"
+    ],
+    "agree": 0
+   },
+   {
+    "from_the_other_end": [
+     "the bits of a word",
+     "the thirteen bits"
+    ],
+    "agree": 0
+   },
+   {
+    "from_the_other_end": [
+     "the words of a frame",
+     "the bits of a word",
+     "the thirteen bits"
+    ],
+    "agree": 0
+   }
+  ]
+ },
+ "held_to_nothing": {
+  "places_the_map_has_no_word_for": {
+   "50/13": "0x09ad",
+   "50/15": "0x19af",
+   "50/16": "0x09b0",
+   "50/17": "0x19b1",
+   "50/19": "0x09b3",
+   "50/24": "0x19b8",
+   "50/26": "0x09ba",
+   "50/27": "0x19bb",
+   "50/28": "0x09bc",
+   "50/29": "0x19bd",
+   "50/31": "0x09bf"
+  },
+  "places_of_the_check_itself": {
+   "50/0": "0x0000",
+   "50/1": "0x0000",
+   "50/2": "0x0000",
+   "50/3": "0x0000",
+   "50/4": "0x0000",
+   "50/5": "0x0000",
+   "50/6": "0x0000",
+   "50/7": "0x0000",
+   "50/8": "0x0000",
+   "50/9": "0x0000",
+   "50/10": "0x0000",
+   "50/11": "0x0000",
+   "50/12": "0x0000"
+  }
+ }
+}

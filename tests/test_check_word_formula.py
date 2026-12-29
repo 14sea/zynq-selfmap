@@ -2,7 +2,8 @@
 sections 4 and 16), on made-up maps.
 
 What the formula gives for a place is written here a second time and in another way: from the place counted through the
-whole frame, with no word taken after another."""
+whole frame, with no word taken after another. Of long lists the first places that differ are compared with none: a
+failure of two lists of 3,232 lines is set out by unittest line against line, and that did not end (2026-12-29)."""
 from __future__ import annotations
 
 import ast
@@ -60,7 +61,7 @@ class TheFormula(unittest.TestCase):
 
     def test_the_word_of_each_place(self) -> None:
         words = [f.formula(frame(p)) for p in range(PLACES)]
-        self.assertEqual(words, [gives(p) for p in range(PLACES)])
+        self.assertEqual([(p, words[p], gives(p)) for p in range(PLACES) if words[p] != gives(p)][:4], [])
         others = [w for p, w in enumerate(words) if p not in CHECK]
         self.assertEqual((len(set(others)), {w.bit_count() % 2 for w in others}, max(others) >> 13), (PLACES - 13, {1}, 0), "no two alike, each with an odd number of ones, in thirteen bits")
 
@@ -86,7 +87,8 @@ class TheFormula(unittest.TestCase):
 
 class TheMap(unittest.TestCase):
     def test_the_words_by_their_place(self) -> None:
-        self.assertEqual(f.words_of(made_up()), {p: gives(p) for p in range(PLACES) if p not in CHECK and p not in WITHOUT})
+        has, places = f.words_of(made_up()), [p for p in range(PLACES) if p not in CHECK and p not in WITHOUT]
+        self.assertEqual((list(has) == places, [p for p in places if has.get(p) != gives(p)][:4]), (True, []))
 
     def test_what_is_no_map_of_the_check_word_is_refused(self) -> None:
         elsewhere = [None if p // 32 == 49 and p % 32 < 13 or p in WITHOUT else f"{gives(p):#06x}" for p in range(PLACES)]

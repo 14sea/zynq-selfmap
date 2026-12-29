@@ -152,8 +152,10 @@ map of the check bits is held to a published formula, as a comparison of its own
 programs are judged on the development machine. S6.0, the count, is begun.
 
 *2026-12-29, S6.0:* the count is made (section 15 there; `evidence/s6_count_2026-12-29/`). By measurement 2,274,800 of the
-16,625,408 bits are located, 13.68 %, and rules give 825,040 places more, each borne out by the stored grades. S6.1, the check bits
-and the formula, is next.
+16,625,408 bits are located, 13.68 %, and rules give 825,040 places more, each borne out by the stored grades.
+
+*2026-12-29, S6.1:* the map of the check bits is held to the formula in the tools of Project X-Ray (sections 16 and 17 there;
+`evidence/check_word_formula_2026-12-29/`): the same word at all 3,208 places. S6.2, the index of the description, is next.
 
 ## Not in this project
 

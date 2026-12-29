@@ -631,3 +631,14 @@ The next table is not a closed-book result. The number of sites comes from the d
 | Cells of block RAM | 2,211,840 | 2,211,840 | 0 | 0 |
 
 A site has no position when no rule names its column of sites. No step measured a site in these columns.
+
+### The check bits and a published formula (S6.1, 2026-12-29)
+
+S5 calculated a map of the check bits from the frames that the device gave. For each position of a frame, the map gives a word of thirteen bits. Published programs have a formula for the error-correcting code of a frame of this device family. S6.1 compared the map with the formula in the tools of Project X-Ray (`lib/xilinx/xc7series/ecc.cc`). The owner permitted this source. It is not the database, and this comparison is not a grading.
+
+- The method and the prediction were written before the source was opened (sections 4 and 16 of the plan). The prediction was "no difference".
+- The map gives a word for 3,208 positions. The formula gives the same word at all the 3,208 positions. The prediction was correct.
+- When the words, the bits or the check bits are counted from the other end, the words are the same at 52 positions or fewer.
+- The map has no word for eleven positions of word 50, because no frame of the project has one of these bits set. The words of the formula for these positions are in the output. The device did not show them.
+- The program is `host/check_word_formula.py`. The output is in `evidence/check_word_formula_2026-12-29/`.
+- The comparison does not show how the device calculates the check, or that the device corrects a bit.

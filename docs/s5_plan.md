@@ -1762,7 +1762,8 @@ at a site that was not measured (S6); the map of the check bits is not held to a
 device computes is not said; the graph is that of one design the author made, on one die; the wires of a net are not
 found, only its ends; nothing of block type 1 is located. *(2026-12-28: the rule was held to the database at the
 2,772 sites that were not measured, ahead of S6, and nothing differs: sections 28 to 30. The cells of block RAM, which
-lie in block type 1, were located since: `docs/bram_plan.md`.)*
+lie in block type 1, were located since: `docs/bram_plan.md`. 2026-12-29: the map was held to the formula of the tools
+of Project X-Ray in S6, the same word at all 3,208 places: `docs/s6_plan.md`, section 17.)*
 
 **Handed on.**
 

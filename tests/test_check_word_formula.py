@@ -1,5 +1,5 @@
 """The map of the check bits of a frame, held to a published formula (host/check_word_formula.py; docs/s6_plan.md,
-sections 4 and 16), on made-up maps.
+sections 4 and 16), on made-up maps; and what came of the stored map.
 
 What the formula gives for a place is written here a second time and in another way: from the place counted through the
 whole frame, with no word taken after another. Of long lists the first places that differ are compared with none: a
@@ -208,6 +208,25 @@ class TheProgram(unittest.TestCase):
                          (json.dumps(no_list).encode(), "places_without_one"), (json.dumps(made_up(columns=[5] + columns[1:])).encode(), "string")):
             rc, said, errors = self.run_on(raw)
             self.assertEqual((rc, said, errors.startswith("nothing is compared: "), why in errors), (2, "", True, True), errors)
+
+
+class TheComparisonThatIsStored(unittest.TestCase):
+    """evidence/check_word_formula_2026-12-29/: what the program printed when it was first given the stored map."""
+    STORED = ROOT / "evidence" / "check_word_formula_2026-12-29" / "comparison.json"
+
+    def test_it_is_what_the_program_says_of_the_stored_map(self) -> None:
+        said, errors = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(said), contextlib.redirect_stderr(errors):
+            rc = f.main(["check_word_formula.py"])
+        self.assertEqual((rc, errors.getvalue(), said.getvalue() == self.STORED.read_bytes().decode()), (0, "", True))
+
+    def test_what_it_says(self) -> None:
+        d = json.loads(self.STORED.read_text())
+        self.assertEqual((d["places_compared"], d["agree"], d["differ"], d["differences"]), (3208, 3208, 0, []))
+        self.assertEqual([r["agree"] for r in d["in_another_order"]["orders"]], [8, 0, 52, 0, 0, 0, 0])
+        self.assertEqual(sorted(d["held_to_nothing"]["places_the_map_has_no_word_for"]), sorted(f"50/{b}" for b in (13, 15, 16, 17, 19, 24, 26, 27, 28, 29, 31)))
+        self.assertEqual(set(d["held_to_nothing"]["places_of_the_check_itself"].values()), {"0x0000"})
+        self.assertEqual(d["map"]["sha256"], hashlib.sha256(f.MAP.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":

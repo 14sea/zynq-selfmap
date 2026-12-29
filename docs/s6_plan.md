@@ -529,3 +529,45 @@ new to me: this project made it, and I looked at eight of its words today when I
 
 **What a run of the mutants costs**: I expect 40 to 60 of them, and two to three minutes on this machine in eight
 copies. The program is small and its tests take less than a second.
+
+## 17. S6.1, made (2026-12-29): the formula gives the word of the map at all 3,208 places
+
+**The source was opened** at 2026-12-29T03:23:21Z, after section 16 was committed (`33e7469`):
+`lib/xilinx/xc7series/ecc.cc` at `c9f02d85`, the test beside it, and the licence of that project (ISC). Nothing else
+of it was read for this.
+
+**The program** is `host/check_word_formula.py` (150 lines), as section 16 has it, with the notice of its source;
+`NOTICE` names the source. Three tests that say which programs may name that project let this one name it and hold it
+to every other word they held it to. `tests/test_check_word_formula.py` has 18 tests on made-up maps, among them the
+six vectors of the source, and two of what is stored. Once by hand, outside the tree, the source itself was compiled:
+it and the program gave the same check for 7,234 made-up frames, each of the 3,232 single places among them.
+
+**Its mutants**: 63, once, on this machine, on `37d7296`, 03:29:46Z to 03:32:56Z. 62 were killed. One had no result:
+it made a test fail that compares two lists of 3,232 numbers, `unittest` sets such a failure out line against line,
+and after 131 seconds that had not ended. I ended that process by hand and the tool wrote the mutant down as broken.
+Two tests now compare the first places that differ with none, which asks the same; so the 62 verdicts stand. The one
+was judged by itself on `03c0891`: killed. (`evidence/host_checks/mutants_2026-12-29_check_word_formula.txt`, and
+`…_formula_2.txt`.) Section 16 expected 40 to 60 mutants and two to three minutes.
+
+**The stored map was given to the program once**, for the first time, on `dde3213` with the tree clean, 03:33:38Z to
+03:33:39Z, exit 0. What it printed was committed as it came (`3e92145`), before it was read:
+`evidence/check_word_formula_2026-12-29/`, with `RESULT.md`.
+
+**What came: 3,208 places compared, the same word at 3,208, none different.** So section 4 was right beforehand. With
+the words of a frame, the bits of a word or the thirteen bits counted from the other end, alone or together, the same
+word comes at 8, 0, 52, 0, 0, 0 and 0 places. The formula's words at the eleven places the map has none for are
+listed, and held to nothing.
+
+**What the report may say of it**: that the thirteen bits are, at these places, the error-correcting code of a frame
+as the tools of Project X-Ray have it; that the map was made from the device and stood without the formula; and that
+this is a comparison with a published source and no grade. Not that the device computes it so, nor that it corrects
+anything. The map is not changed.
+
+**Tests run**, all OK: with the program and its list of mutants in, those that look at every program or every test
+file, or that say which programs may name what — `test_mutants_tool` (44), `test_s1b2` (28), `test_s1b3` (24),
+`test_grade_s5` (36), `test_grade_s1b1` (5), `test_check_word` (12), `test_stage_designs` (8), `test_scratch_dirs`
+(3), `test_bram_predict` (5), `test_bramb_predict` (4), and one or two each of `test_build_ready`, `test_s5_6_chain`
+and `test_bramw_host`; and with what is stored in, the new file (20), the audit of the stored runs (10), and
+`test_scratch_dirs`, `test_check_word` and `test_mutants_tool` again.
+
+**Next is S6.2**, the index of the description.

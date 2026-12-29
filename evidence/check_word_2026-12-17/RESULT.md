@@ -28,3 +28,6 @@ showed, are of runs the map was not made from. Among them are the 63 of S5.5 of 
 **What it does not show.** The runs were stored when the rule was made, so nothing here was said beforehand: S5.4 is the first
 step for which it is. The reference frame, reads of other block types, and the runs from before stage 8, whose records
 do not have the status after the read, are not among the reads. The map is of this device, at the addresses that were read.
+
+*2026-12-29:* the map was held to a published formula, the error-correcting code in the tools of Project X-Ray: the same word at
+all 3,208 places (`evidence/check_word_formula_2026-12-29/RESULT.md`). Nothing of the map was changed.

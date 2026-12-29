@@ -1,0 +1,377 @@
+{
+ "schema": "located_s6",
+ "schema_version": 1,
+ "what": "what part of the bits of the configuration memory this project has located: a count, and no grade (docs/s6_plan.md, section 6). Every part is a set of places \u2014 a frame, a word and a bit \u2014 and `one_place_in_two_parts` lists the parts that share one",
+ "over": {
+  "block_types": [
+   0,
+   1
+  ],
+  "frames": 5144,
+  "words_a_frame": 101,
+  "bits": 16625408,
+  "by_block_type": {
+   "0": {
+    "frames": 3864,
+    "bits": 12488448
+   },
+   "1": {
+    "frames": 1280,
+    "bits": 4136960
+   }
+  }
+ },
+ "located_by_measurement": {
+  "bits": 2274800,
+  "of_a_million": 136827,
+  "by_block_type": {
+   "0": {
+    "bits": 62960,
+    "of_a_million": 5041
+   },
+   "1": {
+    "bits": 2211840,
+    "of_a_million": 534653
+   }
+  },
+  "by_description": [
+   {
+    "what": "cells of LUT RAM, one site (S2.3)",
+    "file": "evidence/s2_3_17A6_2026-11-23/ram_map.json",
+    "label": "closed-book",
+    "places": 256,
+    "counted_here": 256,
+    "already_counted_or_twice_in_it": 0
+   },
+   {
+    "what": "cells of LUT RAM, 110 sites (S2.5)",
+    "file": "evidence/s2_5b_17A6/ram_map.json",
+    "label": "closed-book",
+    "places": 28160,
+    "counted_here": 27904,
+    "already_counted_or_twice_in_it": 256
+   },
+   {
+    "what": "places of the shift registers (S2.4)",
+    "file": "evidence/s2_4b_17A6_2026-11-23/srl_map.json",
+    "label": "closed-book",
+    "places": 256,
+    "counted_here": 256,
+    "already_counted_or_twice_in_it": 0
+   },
+   {
+    "what": "places of flip-flops, one site (S3.3)",
+    "file": "evidence/s3_3_17A6_2026-12-01/ff_map.json",
+    "label": "closed-book in its programs",
+    "places": 8,
+    "counted_here": 8,
+    "already_counted_or_twice_in_it": 0
+   },
+   {
+    "what": "places of flip-flops, 222 sites (S3.4)",
+    "file": "evidence/s3_4_part2_17A6/ff_map.json",
+    "label": "closed-book in its programs",
+    "places": 1776,
+    "counted_here": 1768,
+    "already_counted_or_twice_in_it": 8
+   },
+   {
+    "what": "cells of ordinary LUTs (S5.2)",
+    "file": "evidence/s5_2_17A6/table.json",
+    "label": "half-open",
+    "places": 32768,
+    "counted_here": 32768,
+    "already_counted_or_twice_in_it": 0
+   },
+   {
+    "what": "cells of block RAM, the design bram_a (BRAM.2, confirmed by BRAM.3)",
+    "file": "evidence/bram_2_17A6/table.json",
+    "label": "half-open",
+    "places": 2211840,
+    "counted_here": 2211840,
+    "already_counted_or_twice_in_it": 0
+   },
+   {
+    "what": "cells of block RAM, the design bram_b (BRAM.7, confirmed by BRAM.8)",
+    "file": "evidence/bram_7_17A6/table.json",
+    "label": "half-open",
+    "places": 2211840,
+    "counted_here": 0,
+    "already_counted_or_twice_in_it": 2211840
+   }
+  ]
+ },
+ "said_by_a_rule_and_not_measured": {
+  "places": 825040,
+  "of_a_million": 49625,
+  "borne_out_by_the_database": 825040,
+  "differing_from_the_database": 0,
+  "not_held_to_the_database": 0,
+  "counted_by_sites_as_on_2026_12_21": 825296,
+  "of_those_measured_by_another_description": 256,
+  "by_rule": [
+   {
+    "what": "LUT RAM at SLICEM sites (S2.5)",
+    "file": "evidence/s2_5b_17A6/rule.json",
+    "sites_in_its_columns": 1100,
+    "places_it_gives": 281600,
+    "sites_its_own_descriptions_measured": 110,
+    "places_at_them": 28160,
+    "sites_they_did_not_measure": 990,
+    "places_at_those": 253440,
+    "of_those_measured_by_another_description": {
+     "places": 256,
+     "by_description": {
+      "places of the shift registers (S2.4)": 256
+     },
+     "at_the_sites": [
+      "SLICE_X34Y70"
+     ]
+    },
+    "places_said_and_not_measured": 253184,
+    "the_stored_grade": {
+     "sites": 990,
+     "compared": 253440,
+     "agree": 253440,
+     "differ": 0,
+     "file": "evidence/s2_grade_2026-11-26/grade.json"
+    },
+    "borne_out_by_the_database": 253184,
+    "differing_from_the_database": 0,
+    "not_held_to_the_database": 0
+   },
+   {
+    "what": "flip-flops at sites of both kinds (S3.4)",
+    "file": "evidence/s3_4_part2_17A6/rule.json",
+    "sites_in_its_columns": 2200,
+    "places_it_gives": 17600,
+    "sites_its_own_descriptions_measured": 222,
+    "places_at_them": 1776,
+    "sites_they_did_not_measure": 1978,
+    "places_at_those": 15824,
+    "of_those_measured_by_another_description": {
+     "places": 0,
+     "by_description": {},
+     "at_the_sites": []
+    },
+    "places_said_and_not_measured": 15824,
+    "the_stored_grade": {
+     "sites": 1978,
+     "compared": 15824,
+     "agree": 15824,
+     "differ": 0,
+     "file": "evidence/s3_grade_2026-12-04/grade.json"
+    },
+    "borne_out_by_the_database": 15824,
+    "differing_from_the_database": 0,
+    "not_held_to_the_database": 0
+   },
+   {
+    "what": "ordinary LUTs at SLICEL sites (S5.2)",
+    "file": "evidence/s5_2_17A6/rule.json",
+    "sites_in_its_columns": 2300,
+    "places_it_gives": 588800,
+    "sites_its_own_descriptions_measured": 128,
+    "places_at_them": 32768,
+    "sites_they_did_not_measure": 2172,
+    "places_at_those": 556032,
+    "of_those_measured_by_another_description": {
+     "places": 0,
+     "by_description": {},
+     "at_the_sites": []
+    },
+    "places_said_and_not_measured": 556032,
+    "the_stored_grade": {
+     "sites": 2172,
+     "compared": 556032,
+     "agree": 556032,
+     "differ": 0,
+     "file": "evidence/s5_rule_grade_2026-12-28/grade.json"
+    },
+    "borne_out_by_the_database": 556032,
+    "differing_from_the_database": 0,
+    "not_held_to_the_database": 0
+   }
+  ]
+ },
+ "the_check_bits": {
+  "bits": 66872,
+  "bits_a_frame": 13,
+  "word": 50,
+  "file": "evidence/check_word_2026-12-17/check_word.json",
+  "by_block_type": {
+   "0": {
+    "bits": 50232
+   },
+   "1": {
+    "bits": 16640
+   }
+  }
+ },
+ "apart_and_located_nowhere": {
+  "the_bit_a_write_to_block_ram_needs": {
+   "what": "the bit between two memories that a write to block RAM needs: sent other than it reads, a cell of the memory keeps the write. What the bit is, is not known; it is counted as located nowhere",
+   "places_that_are_no_cell_and_read_one_in_every_reading": {
+    "places": 7680,
+    "by_table": [
+     {
+      "what": "cells of block RAM, the design bram_a (BRAM.2, confirmed by BRAM.3)",
+      "file": "evidence/bram_2_17A6/table.json",
+      "places": 7680,
+      "counted_here": 7680,
+      "already_counted_or_twice_in_it": 0
+     },
+     {
+      "what": "cells of block RAM, the design bram_b (BRAM.7, confirmed by BRAM.8)",
+      "file": "evidence/bram_7_17A6/table.json",
+      "places": 7680,
+      "counted_here": 0,
+      "already_counted_or_twice_in_it": 7680
+     }
+    ]
+   },
+   "sent_other_than_it_reads_in_a_write_that_was_kept": {
+    "places": 66,
+    "of_them_among_those_that_read_one": 66,
+    "by_product": [
+     {
+      "what": "the search made again (BRAM.18)",
+      "file": "evidence/bram_18_17A6/places.json",
+      "places": 1,
+      "counted_here": 1,
+      "already_counted_or_twice_in_it": 0,
+      "writes_that_were_kept": 4
+     },
+     {
+      "what": "cells written there and back (BRAM.17)",
+      "file": "evidence/bram_17_17A6/cells.json",
+      "places": 7,
+      "counted_here": 7,
+      "already_counted_or_twice_in_it": 0,
+      "writes_that_were_kept": 14
+     },
+     {
+      "what": "the sample of every memory (BRAM.14)",
+      "file": "evidence/bram_14_17A6/write_table.json",
+      "places": 60,
+      "counted_here": 58,
+      "already_counted_or_twice_in_it": 2,
+      "writes_that_were_kept": 960
+     }
+    ]
+   }
+  },
+  "the_other_bits_between_two_memories": {
+   "what": "the other bits between two memories, at the one pair where each was asked in a write of its own: no cell kept its write with one of them. What they are, is not known",
+   "file": "evidence/bram_18_17A6/places.json",
+   "bits_asked": 32,
+   "places": 31
+  },
+  "bits_that_changed_and_follow_no_probe": {
+   "what": "bits of block type 0 that read otherwise after a capture than as loaded and followed no probe. What they are, is not known",
+   "changed_and_the_same_at_every_capture": {
+    "places": 176,
+    "by_search": [
+     {
+      "what": "the search under the design s3a (S3.2)",
+      "file": "evidence/s3_2_17A6_2026-11-30/candidates.json",
+      "places": 141,
+      "counted_here": 141,
+      "already_counted_or_twice_in_it": 0
+     },
+     {
+      "what": "the search under the design s3b (S3.4, part 1)",
+      "file": "evidence/s3_4_part1_17A6/candidates.json",
+      "places": 140,
+      "counted_here": 35,
+      "already_counted_or_twice_in_it": 105
+     }
+    ]
+   },
+   "other_between_two_captures_of_one_state": {
+    "places": 12,
+    "by_search": [
+     {
+      "what": "the search under the design s3a (S3.2)",
+      "file": "evidence/s3_2_17A6_2026-11-30/candidates.json",
+      "places": 6,
+      "counted_here": 6,
+      "already_counted_or_twice_in_it": 0
+     },
+     {
+      "what": "the search under the design s3b (S3.4, part 1)",
+      "file": "evidence/s3_4_part1_17A6/candidates.json",
+      "places": 6,
+      "counted_here": 6,
+      "already_counted_or_twice_in_it": 0
+     }
+    ]
+   }
+  }
+ },
+ "one_place_in_two_parts": {
+  "pairs_of_parts_held": 21,
+  "pairs_that_share_a_place": [
+   {
+    "parts": [
+     "changed at a capture and the same at every capture",
+     "other between two captures of one state"
+    ],
+    "places": 2
+   }
+  ]
+ },
+ "in_no_part": {
+  "what": "the bits of which nothing above is said",
+  "bits": 13450799,
+  "of_a_million": 809051,
+  "by_block_type": {
+   "0": {
+    "bits": 11550030
+   },
+   "1": {
+    "bits": 1900769
+   }
+  }
+ },
+ "by_kind": {
+  "what": "of each kind in scope: how many the part has, how many are located by measurement, how many a rule gives that the database bears out, and how many have no place. The count of what the part has is the database's, out of the stored grades: this table is no closed-book figure",
+  "kinds": [
+   {
+    "what": "cells of LUTs at SLICEM sites",
+    "sites_in_the_part_as_the_database_has_them": 1500,
+    "in_the_part_as_the_database_has_it": 384000,
+    "located_by_measurement": 28416,
+    "said_by_a_rule_and_borne_out_by_the_database": 253184,
+    "said_by_a_rule_and_not_borne_out": 0,
+    "with_no_place": 102400
+   },
+   {
+    "what": "cells of LUTs at SLICEL sites",
+    "sites_in_the_part_as_the_database_has_them": 2900,
+    "in_the_part_as_the_database_has_it": 742400,
+    "located_by_measurement": 32768,
+    "said_by_a_rule_and_borne_out_by_the_database": 556032,
+    "said_by_a_rule_and_not_borne_out": 0,
+    "with_no_place": 153600
+   },
+   {
+    "what": "flip-flops",
+    "sites_in_the_part_as_the_database_has_them": 4400,
+    "in_the_part_as_the_database_has_it": 35200,
+    "located_by_measurement": 1776,
+    "said_by_a_rule_and_borne_out_by_the_database": 15824,
+    "said_by_a_rule_and_not_borne_out": 0,
+    "with_no_place": 17600
+   },
+   {
+    "what": "cells of block RAM",
+    "in_the_part_as_the_database_has_it": 2211840,
+    "located_by_measurement": 2211840,
+    "said_by_a_rule_and_borne_out_by_the_database": 0,
+    "said_by_a_rule_and_not_borne_out": 0,
+    "with_no_place": 0
+   }
+  ]
+ }
+}

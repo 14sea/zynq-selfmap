@@ -607,3 +607,137 @@ index is no host program.
 every test file. All OK.
 
 **Next is S6.3**, the report.
+
+## 19. S6.3, the report (2026-12-29): `docs/report.md`, and where each of its numbers is from
+
+**The report is written**: `docs/report.md`, the eleven parts of section 8 and a last one on how to check it, in the
+style of `README.md`, 311 lines. It brings no new result. It gives no bare label: part 3 has a table that says for
+each result where the question came from and where the evidence came from. The list of section 3 stands in its part 4
+as a table, each line with its file and key. Rows 3 to 12 of section 9 are in its part 8, and so is row 2.
+
+**How the numbers were traced.** The facts were gathered from the stored files and the closed sections first, and the
+report was written from them. Then a script, which is not in the tree, held each number of the report to its source:
+to a key of a stored file, to words that stand in a document, or to a count made there and then over the files of the
+tree. The table below is what it printed, 93 rows, and each came out as the report has it. It also looked through the
+report for numbers of two digits and more that no row has: none is left but the numbers of sections. Every section and
+every path that the report names exists. The first column of the table is the part of the report.
+
+**What came out on the way:**
+
+- Section 3 says of the grades "each made once". That is not the whole of it. The stored grade of S2 is not the
+  grader's first output, which was not kept (`docs/s2_review.md`, finding F4), and the first output of the grader of
+  S3 was read before the file was stored (`docs/s3_plan.md`, section 54). The report says both.
+- Of the end of a row, the proposal (section 11, question 2) says that the register "stands still for one step". That
+  is one of two: by sections 31 and 37 of `docs/s1b_plan.md` there are two steps at which it does not advance as along
+  a row, one at the last address and one at the first of the next row. The report has the two.
+- The time on the board is written down nowhere. The report gives an estimate and says so: from the start of a run to
+  the start of the next, counted where the next follows within 12 minutes, or within 30, and the median, 4.2 minutes,
+  taken for every other run. That gives 46 and 52 hours.
+
+**Brought up to date**: `README.md` (the stage, the pointer to the report, both senses of "half-open"),
+`docs/results.md`, `docs/README.md`, `docs/roadmap.md`, and the *Status* lines of `proposal.md` (where the work
+stands, and sections 4, 7 and 10).
+
+**Not final yet**: the number of tests in the report, 3,450 in 115 files, is what the loader finds in this tree. The
+suite of S6.4 confirms it, and then `README.md` gets its count and its time.
+
+**No program changed**, and no test reads the report, so there are no mutants. `tests/test_description.py` was run,
+which looks for the sections of the plans: 10 tests, OK.
+
+**Next is S6.4**: the suite in one process, then the report is put to the owner, whose close it is.
+
+| part | in the report | file | where in it |
+|---|---|---|---|
+| 1, 3, 4 | 5,256; 112 | `census/frame_census_17A6.json` | `totals/addresses`, `totals/by_block_type/2/1` |
+| 1, 4, 5 | 5,144; 16,625,408; 12,488,448; 4,136,960 | `evidence/s6_count_2026-12-29/located.json` | `over/frames`, `over/bits`, `over/by_block_type/0/bits`, `over/by_block_type/1/bits` |
+| 1, 4 | 5,144 agree | `evidence/s1b3_17A6_2026-11-17/grade.json` | `rows/*/frames`, `differs` |
+| 1, 4 | 5,144 agree | `evidence/s1b4_17A6_2026-11-18/grade.json` | `rows/*/frames`, `differs` |
+| 3 | read three times or more | `census/frame_census_17A6.json` | `totals/fewest_readings_of_an_address` |
+| 1, 3, 4 | 28,160 cells at 110 sites | `evidence/s2_5b_17A6/ram_map.json` | `entries`, `sites`, `counts/confirmed` |
+| 1, 4 | 28,160 agree; 256 places of shift registers; 1,500 sites | `evidence/s2_grade_2026-11-26/grade.json` | `s2_5/agree`, `s2_5/differ`, `s2_4/content_bits_of_the_lut_the_build_names`, `s2_4/not_such`, `rule/sites_of_this_kind_in_the_database`, `differs` |
+| 1, 3, 7 | 256 places for 128 outputs, one site | `evidence/s2_4b_17A6_2026-11-23/srl_map.json` | `places`, `cells`, `counts/confirmed` |
+| 1, 3, 4, 7 | 1,776 at 222 sites | `evidence/s3_4_part2_17A6/ff_map.json` | `entries`, `sites_described` |
+| 1, 4 | 1,776 agree; 4,400 sites | `evidence/s3_grade_2026-12-04/grade.json` | `s3_4/agree`, `s3_4/differ`, `rule/sites_of_these_kinds_in_the_database/SLICEM`, `rule/sites_of_these_kinds_in_the_database/SLICEL` |
+| 1, 3, 4 | 32,768 cells at 128 sites | `evidence/s5_2_17A6/table.json` | `cells_with_one_place`, `luts` |
+| 1, 4 | 32,768 agree; 128 sites | `evidence/s5_grade_2026-12-21/grade.json` | `cells/agree`, `cells/differ`, `cells/sites`, `differs` |
+| 1, 4, 8 | 2,900 sites; 2,772 sites | `evidence/s5_rule_grade_2026-12-28/grade.json` | `sites/of_this_kind_in_the_database`, `sites/not_measured` |
+| 1, 3 | 2,211,840; 60 memories | `evidence/bram_2_17A6/table.json` | `cells_with_one_place`, `sites` |
+| 1, 3, 9 | 2,211,840; 120 memories | `evidence/bram_7_17A6/table.json` | `cells_with_one_place`, `halves` |
+| 1, 4 | 2,211,840 agree, in both tables | `evidence/bram_grade_2026-12-25/grade.json` | `cells/agree`, `cells/differ`, `sites/agree`, `differs` |
+| 4 | each line of the database is in the table | `docs/results.md` | “each of the 2,211,840 lines of the database for the content of block RAM is at a position of the table” |
+| 1, 4 | 700 sites | `evidence/s3_grade_2026-12-04/grade.json` | `rule/the_slice/CLBLL_L.SLICEL_X0/sites`, `rule/the_slice/CLBLL_L.SLICEL_X0/positions_that_agree`, `rule/the_slice/CLBLL_R.SLICEL_X0/sites`, `rule/the_slice/CLBLL_R.SLICEL_X0/positions_that_agree` |
+| 1, 3, 10 | 50 runs on the second board | `evidence/b2_compare_F8B3_2026-12-29/all.json` | `runs/planned`, `runs/hold`, `holds` |
+| 1, 5 | 2,274,800; 13.68 %, in part 1 as 13.7 % | `evidence/s6_count_2026-12-29/located.json` | `located_by_measurement/bits`, `located_by_measurement/of_a_million` |
+| 1, 5 | 62,960; 0.50 %; 53.47 % | `evidence/s6_count_2026-12-29/located.json` | `located_by_measurement/by_block_type/0/bits`, `located_by_measurement/by_block_type/0/of_a_million`, `located_by_measurement/by_block_type/1/bits`, `located_by_measurement/by_block_type/1/of_a_million` |
+| 1 | 97 % | counted from the tree | 2,211,840 of 2,274,800 |
+| 2 | a frame is 101 words | `evidence/s6_count_2026-12-29/located.json` | `over/words_a_frame` |
+| 2, 10 | 33 members, one with six | `docs/results.md` | “The design `s5a` has 512 LUTs at 128 SLICEL sites and 33 members”; “In member `p0` each LUT gives the value at its first input, in `p1` the value at its second input, and so on to `p5`” |
+| 2, 10 | 7,219 mutants | counted from the tree | the length of the list in `tests/mutants.py`; the verdicts are in `evidence/host_checks/` and in the plans (section 2.3) |
+| 3 | 256 cells written at one site | `evidence/s4_3_part1_17A6/write_map.json` | `counts/follows`, `counts/does_not_follow` |
+| 3 | 44 cells at 11 sites | `evidence/s5_5_17A6/write_table.json` | `counts/cells`, `counts/follow`, `counts/sites` |
+| 3, 6 | all 256 places; 128 kept the write, 128 did not | `evidence/s4_4e_round2_part1_17A6/srl_write_map.json` | `counts/as_said`, `counts_by_kind/alone/as_said`, `counts_by_kind/beside/as_said`, `counts_by_kind/inverted/as_said` |
+| 3, 8 | 344 cells at 23 sites | `evidence/s5_4_17A6/write_table.json` | `counts/cells`, `counts/follow`, `counts/sites` |
+| 3, 6 | 480 cells of the 120 memories | `evidence/bram_14_17A6/write_table.json` | `counts/cells`, `counts/follow`, `counts/memories` |
+| 3, 6 | 7 cells more | `evidence/bram_17_17A6/cells.json` | `counts/cells`, `counts/follow` |
+| 3, 6, 9 | 486 cells | counted from the tree | the different addresses in the last two files |
+| 3 | 16 cells of LUT RAM, 16 of LUTs, 35 of block RAM on the second board | counted from the tree | `table` in the verdicts of `evidence/s5_5_F8B3/run00`, `s5_4_F8B3/run08`, `bram_14_F8B3/run05` and `bram_17_F8B3/run00` |
+| 3 | the same table, the same rule on the second board | counted from the tree | `entries` of `ram_map.json`, `srl_map.json` and `ff_map.json`, and `sites` of `rule.json`, of the two boards |
+| 3 | the same frames at the 5,144 addresses | counted from the tree | the addresses in the records of the runs of S5.1 and BRAM.3 on `F8B3`; that the frames are the same: `rows/1/holds`, `rows/2/holds` of the comparison |
+| 3 | as the table says, 32,768 cells, on both boards | `evidence/s5_3_F8B3/confirmed.json` | `as_the_table_says`, `wrong` |
+| 3 | 32,768 cells confirmed | `evidence/s5_3_17A6/confirmed.json` | `as_the_table_says`, `wrong` |
+| 3 | the same places in the two tables of block RAM | `evidence/bram_8_17A6/confirmed.json` | `confirmed/as_the_table_says`, `the_two_designs_on_one_another/places_in_both_tables`, `the_two_designs_on_one_another/places_in_one_table_alone` |
+| 3 | 64 LUTs; 384 inputs; 92 and 292; 768 writes | `evidence/s5_6b_17A6/graph.json` | `pins`, `counts/inputs`, `counts/on_a_lut`, `counts/on_the_register`, `cost/writes` |
+| 3 | all 384 inputs agree | `evidence/s5_6b_17A6/comparison.json` | `counts/alike`, `missed`, `not_there` |
+| 3 | 16 sites | `docs/results.md` | “The design `s5b` has 64 LUTs at 16 sites” |
+| 3 | 5,640 contents of frames | `evidence/check_word_2026-12-17/check_word.json` | `contents`, `places_with_a_column` |
+| 4 | commit `0a0adde` (2021-12-14); the dates of the gradings | `docs/s6_plan.md`, section 2.1 | “The database is prjxray-db at `0a0adde` (2021-12-14)”; “S1b: the frame addresses of block types 0 and 1 / 2026-11-15 to 2026-11-18” |
+| 4, 8 | 990 sites not measured, all agree | `evidence/s2_grade_2026-11-26/grade.json` | `rule/sites_not_measured/in_a_column_of_sites_that_was_measured/sites`, `rule/sites_not_measured/in_a_column_of_sites_that_was_measured/cells_agree`, `rule/not_measured/the_rule_says` |
+| 4 | 1,978 sites not measured, all agree | `evidence/s3_grade_2026-12-04/grade.json` | `rule/sites_not_measured/in_a_column_of_sites_that_was_measured/sites`, `rule/sites_not_measured/in_a_column_of_sites_that_was_measured/agree` |
+| 4 | 556,032 cells at 2,172 sites; 600 sites | `evidence/s5_rule_grade_2026-12-28/grade.json` | `in_a_column_the_rule_names/sites`, `in_a_column_the_rule_names/agree`, `in_a_column_the_rule_names/differ`, `in_a_column_the_rule_does_not_name/sites` |
+| 5, 7 | 825,040; 4.96 %; 825,296; 256 | `evidence/s6_count_2026-12-29/located.json` | `said_by_a_rule_and_not_measured/places`, `said_by_a_rule_and_not_measured/of_a_million`, `said_by_a_rule_and_not_measured/borne_out_by_the_database`, `said_by_a_rule_and_not_measured/differing_from_the_database`, `said_by_a_rule_and_not_measured/counted_by_sites_as_on_2026_12_21`, `said_by_a_rule_and_not_measured/of_those_measured_by_another_description` |
+| 5 | 66,872; 50,232; 16,640 | `evidence/s6_count_2026-12-29/located.json` | `the_check_bits/bits`, `the_check_bits/by_block_type/0/bits`, `the_check_bits/by_block_type/1/bits` |
+| 5 | 7,897 = 7,711 (7,680 and 31) and 186 (176 and 12, less 2 that are in both) | `evidence/s6_count_2026-12-29/located.json` | `apart_and_located_nowhere/the_bit_a_write_to_block_ram_needs/places_that_are_no_cell_and_read_one_in_every_reading/places`, `apart_and_located_nowhere/the_other_bits_between_two_memories/places`, `apart_and_located_nowhere/bits_that_changed_and_follow_no_probe/changed_and_the_same_at_every_capture/places`, `apart_and_located_nowhere/bits_that_changed_and_follow_no_probe/other_between_two_captures_of_one_state/places` |
+| 5 | 13,450,799; 80.91 %; 11,550,030; 1,900,769 | `evidence/s6_count_2026-12-29/located.json` | `in_no_part/bits`, `in_no_part/of_a_million`, `in_no_part/by_block_type/0/bits`, `in_no_part/by_block_type/1/bits` |
+| 5 | the columns of the first table add up; 0.40 %, 0.05 % | counted from the tree | the rows above, for each block type |
+| 1, 4, 5 | the second table: 384,000 = 28,416 + 253,184 + 102,400; 742,400 = 32,768 + 556,032 + 153,600; 35,200 = 1,776 + 15,824 + 17,600; 2,211,840 | `evidence/s6_count_2026-12-29/located.json` | `by_kind/kinds/*/in_the_part_as_the_database_has_it`, `by_kind/kinds/*/located_by_measurement`, `by_kind/kinds/*/said_by_a_rule_and_borne_out_by_the_database`, `by_kind/kinds/*/with_no_place` |
+| 4 | 400 SLICEM sites | `evidence/s2_grade_2026-11-26/grade.json` | `rule/sites_not_measured/in_a_column_of_sites_not_measured/sites` |
+| 4 | 600 SLICEL sites | `evidence/s5_rule_grade_2026-12-28/grade.json` | `in_a_column_the_rule_does_not_name/sites` |
+| 4 | 2,200 sites of flip-flops | `evidence/s3_grade_2026-12-04/grade.json` | `rule/sites_not_measured/in_a_column_of_sites_not_measured/sites` |
+| 6 | 3,208 words are the same | `evidence/check_word_formula_2026-12-29/comparison.json` | `places_compared`, `agree`, `differ` |
+| 6 | bits 0 to 12 of word 50 | `evidence/check_word_2026-12-17/check_word.json` | `word`, `bits` |
+| 6 | 9,263 | `docs/s5_plan.md`, section 27 | “said beforehand for the 9,263 records of S5.4 and of the writing part of S5.6, and right at each” |
+| 6 | 29,938 = 21,672 and 8,266 | `docs/s6_plan.md`, section 4 | “at each of the 21,672 reads of the read side of block RAM and at each of the 8,266 records of its write side” |
+| 6 | the second frame, one place in each block type | `docs/s4_plan.md`, section 74 | “a stream of two frames leaves its second frame unwritten” |
+| 6 | the same, in block type 1 | `docs/results.md` | “The second frame of a stream was not written” |
+| 6 | 173 of approximately 7.2 million | `docs/results.md` | “The design read approximately 7.2 million words. 173 of them were not the contents” |
+| 6 | the frame after the last frame of a read | `docs/results.md` | “an output changes if its memory has a cell in a frame that is read, or in the frame after the last frame of a read” |
+| 6, 7 | 974 of 974; 976 writes; 486 cells | `docs/results.md` | “976 writes that change a cell or change it back. 974 were kept: all those that were sent at the frame of the cell”; “486 cells: the seven of BRAM.17 and the 480 of BRAM.14, with one cell in both” |
+| 6 | not kept at four cells | `docs/results.md` | “A write with the bit as it reads was made at four cells only” |
+| 6 | 32 bits; two cells | `evidence/bram_18_17A6/places.json` | `sides`, `sides/low/bits_of_the_gap`, `sides/high/bits_of_the_gap`, `sides/low/kept_with`, `sides/high/kept_with` |
+| 6 | 70 writes kept, one not | `docs/second_board_plan.md`, section 17 | “70 writes of 70, at 35 cells of ten memories”; “one write at one cell, the control” |
+| 6, 8 | `0x00000501` | `docs/results.md` | “Control register 0 reads `0x00000501`” |
+| 6, 8 | the end of a row; two frames that contain zero | `docs/s1b_plan.md`, sections 37 and 31 | “the end of this row is two steps at which it does not advance as along a row, and then the next row”; “**Two frames were delivered from beyond `0x1ba9`**” |
+| 6 | the other 31 bits keep what is sent | `docs/results.md` | “Each of the other 31 bits kept the value that was sent, and the same bit of the next frame read the same value” |
+| 7 | 432 of 440; six columns of frames lower | `docs/results.md` | “432 memories are in the predicted position”; “8 memories, at two sites, are not. They are in the predicted words, but six columns of frames lower” |
+| 7 | 128 places of the shift registers | `docs/s2_review.md` | “128 places of 128” |
+| 7 | 1,776 as predicted | `docs/results.md` | “Each flip-flop was in the predicted position” |
+| 7 | six parts correct, one not | counted from the tree | `the_prediction` of `evidence/s5_2_17A6/rule.json` |
+| 7 | 60 block RAMs as predicted | `docs/bram_plan.md`, section 19 | “**60 of 60 sites have their cells in the 128 frames and the ten words it names” |
+| 7 | the two halves | `docs/results.md` | “The prediction made before the runs was correct for the pair of halves and for the address. It was incorrect for the division of the bits” |
+| 7 | three new runs | `docs/results.md` | “Three runs on 2026-12-25, all passed (section 33 of the plan)” |
+| 7 | the walk stopped two times; three series | `docs/s1b_plan.md`, sections 15 to 22 | “stopped twice by a receive-FIFO overflow” |
+| 7 | two such ends in one pass | `docs/s1b_plan.md`, section 67 | “two row ends in one pass, a stop of the walk's making” |
+| 8 | ten more frames | `census/frame_census_17A6.json` | `seen_not_walked` |
+| 8 | those ten contain zero | `docs/s1b_plan.md`, section 67 | “Every frame all zero; no anomaly, no error bit” |
+| 8 | 1,390; 4,178; 2,772 sites | counted from the tree | 1,500 less 110; 4,400 less 222; 2,900 less 128 |
+| 9 | two papers not read, thirteen not available | `proposal.md`, section 9 | “Two papers on the list were not read and thirteen candidates were not obtained” |
+| 9 | 2013, 2021, 2023 | `proposal.md`, section 9 | “(Jozwik et al., IJRC 2013)”; “(Hofmann et al., XBERT, FCCM 2021)”; “Gomez-Cornejo et al. (Electronics 12(1):102, 2023)” |
+| 10 | 573 records: 523 and 50; 35 days | counted from the tree | the files `run.json` under `evidence/`, the board in their paths, the days in `started` |
+| 10 | four minutes; 46 to 52 hours | counted from the tree | the differences of `started` of at most 12, and of at most 30 minutes, with their median (4.2 minutes) for each other run: 46.4 and 51.5 hours |
+| 10 | less than four hours for the 50 runs | counted from the tree | the first and the last `started` of the runs on `F8B3` |
+| 10 | 4,630 = 1,833, 1,544, 1,118 and 135 | counted from the tree | the records of the kind `write` in the files `verdict.json` |
+| 10 | twelve on the branches | `docs/results.md` | “All six writes were kept: three cells of three memories”; “The first run (BRAM.16h) made four writes to one cell”; “The second run (BRAM.16s) made two writes” |
+| 10 | approximately 4,400, 42,000 and 74,500 lines; 156 files | counted from the tree | `prober/` (4,417 lines), `host/*.py` (42,437), `tests/*.py` (74,542) |
+| 10 | 3,450 tests in 115 files | counted from the tree | the loader of `unittest` |
+| 10 | eight designs | counted from the tree | the directories of `pl/` that have a design |
+| 10 | 1.9 GB | counted from the tree | the size of the tree without `.git` and `build` |

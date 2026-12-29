@@ -42,12 +42,13 @@ The commit of the prediction is earlier than the run on the board.
 | S5 | LUTs of SLICEL sites, and the connections between LUTs | Complete. Grading: no measured cell differs. The owner closed S5 on 2026-12-21. On 2026-12-28, the rule was compared with the database at the 2,772 sites that were not measured: no difference. |
 | BRAM | Block RAM | Complete. Each of the 2,211,840 cells of block RAM has one position. Grading: no difference. A read of the frames changes no cell, but it can change the outputs of the memories. A cell keeps a write when one bit that is not a cell is sent as 0: 486 cells, in all the 120 memories. The owner closed the stage on 2026-12-28. |
 | B2 | A second board of the same type | Complete. On 2026-12-28, a second die made 50 runs that `17A6` made before. Each run has the same result: the same frames, bit for bit, and the same decision of the judge. The owner closed the step on 2026-12-29. |
-| S6 | Grading and report | In work. The owner agreed the plan on 2026-12-29 (`docs/s6_plan.md`, section 14). S6 uses no board. |
+| S6 | Grading and report | The report is written (2026-12-29): `docs/report.md`. The owner has not closed S6. S6 uses no board. |
 
-The work that remains is in `docs/roadmap.md`: S6.
+The work that remains is the close of S6 (`docs/s6_plan.md`, section 12).
 
 ## Results
 
+`docs/report.md` is the report of the project. It is for a reader who did not read the plans.
 This section is a summary. `docs/results.md` gives each result in detail, with the files of the tables and the rules.
 The plan of each stage is the full record (refer to "Documents").
 
@@ -213,6 +214,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 ## Documents
 
 - `proposal.md` gives the purpose, the closed-book rule and the stages. Each line with the word *Status* tells how that matter is now.
+- `docs/report.md` is the report of the project: the question, the method, the results, the grading, the count, what was not done and what can be claimed.
 - `docs/results.md` gives the results of each stage in detail.
 - `docs/roadmap.md` gives the sequence of the work that remains. The owner set it on 2026-12-19.
 - `docs/s1a_plan.md`, `docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`, `docs/s5_plan.md` and `docs/bram_plan.md` are the plans of the stages. A plan is also the record of each step of its stage.
@@ -236,7 +238,7 @@ The plans are not in Simplified Technical English.
 | judge | A host program that reads the result of a run and gives a decision |
 | closed-book | Made without a bit database |
 | grading | The comparison of a description with prjxray-db |
-| half-open | Made with the tables of the first board as the reference, and without a bit database |
+| half-open | Made without a bit database, but not from the device alone. The proposal uses this name for a result that also uses the contents that our own design put in the cells. For the second board, it is the name of a result that uses the tables of the first board as the reference |
 | census | The list of the frame addresses that the device gives |
 | mutant | A copy of a program with one fault. A test must find the fault. |
 

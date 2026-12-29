@@ -599,7 +599,7 @@ The owner closed B2 on 2026-12-29 (`docs/second_board_plan.md`, section 18).
 
 ## Results of S6
 
-S6 is the last stage. It uses no board. The plan and the record are in `docs/s6_plan.md`.
+S6 is the last stage. It uses no board. The plan and the record are in `docs/s6_plan.md`. The report of the project is `docs/report.md`.
 
 ### The count (S6.0, 2026-12-29)
 
@@ -646,3 +646,10 @@ S5 calculated a map of the check bits from the frames that the device gave. For 
 ### The index of the description (S6.2, 2026-12-29)
 
 The structure description is in 24 files, in the directories of the steps that made them. `description/index.json` names each file. It gives the hash, the number of entries, the label, and the step. It also gives the confirming steps, the writes, the grading and the runs of the second die that the file was compared with, and what each comparison said. `description/README.md` tells how to read the files. A test compares the index with the files. No file of the description was changed.
+
+### The report (S6.3, 2026-12-29)
+
+`docs/report.md` is the report of the project, in eleven parts. It has no new result. Each number in it was compared with the file or the section that it comes from. Section 19 of the plan has the table of these sources.
+
+- The list of differences is in part 4 of the report. One item differs: a part of the rule for flip-flops, at 700 sites that were not measured.
+- What was not done is in part 8: the scope of the proposal, its nine open questions, and the items that the stages left.

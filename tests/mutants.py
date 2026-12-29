@@ -7382,6 +7382,17 @@ MUTANTS = [
     ('host/located_s6.py', 'located s6: main: what is refused ends as a count does', '        return 1\n    return 0', '        return 0\n    return 0'),
     ('host/located_s6.py', 'located s6: main: the refusal is printed where the count is', 'print(f"no count: {e}", file=sys.stderr)', 'print(f"no count: {e}")'),
     ('host/located_s6.py', 'located s6: main: the count is printed on one line', 'print(json.dumps(count(read_stored()), indent=1))', 'print(json.dumps(count(read_stored())))'),
+    ('host/located_s6.py', 'located s6: stored: the cells of block RAM the part has are the places of the table', 'BRAM_GRADE = (EVIDENCE / "bram_grade_2026-12-25" / "grade.json", ("lines", "lines_of_content"))', 'BRAM_GRADE = (EVIDENCE / "bram_grade_2026-12-25" / "grade.json", ("lines", "places_of_the_table"))'),
+    ('host/located_s6.py', 'located s6: stored: the last description is not read', '"docs": [j(path) for _, path, _ in located.MEASURED]', '"docs": [j(path) for _, path, _ in located.MEASURED[:-1]]'),
+    ('host/located_s6.py', 'located s6: stored: the rules are handed over in another order', '"rules": [j(path) for _, path, _, _ in located.RULES]', '"rules": [j(path) for _, path, _, _ in located.RULES[::-1]]'),
+    ('host/located_s6.py', 'located s6: stored: the grades are handed over in another order', '"grades": [j(g[0]) for g in GRADES]', '"grades": [j(g[0]) for g in GRADES[::-1]]'),
+    ('host/located_s6.py', 'located s6: stored: the cells of both tables are those of the first', '(path.parent / doc["table"]["file"]).read_bytes()', '(TABLES[0][1].parent / doc["table"]["file"]).read_bytes()'),
+    ('host/located_s6.py', 'located s6: stored: the descriptions of the two tables are changed about', 'for (_, path), doc in zip(TABLES, tables)]', 'for (_, path), doc in zip(TABLES, tables[::-1])]'),
+    ('host/located_s6.py', 'located s6: stored: both products of the write side are the first', '"writes": [j(path) for _, path in WRITES]', '"writes": [j(WRITES[0][1]) for _ in WRITES]'),
+    ('host/located_s6.py', 'located s6: stored: both searches for the flip-flops are the first', '"no_probe": [j(path) for _, path in NO_PROBE]', '"no_probe": [j(NO_PROBE[0][1]) for _ in NO_PROBE]'),
+    ('host/located_s6.py', 'located s6: stored: the place is asked for the first memory of the design', 'bramp_states.place_of(design, table, half, far, found)', 'bramp_states.place_of(design, table, 0, far, found)'),
+    ('host/located_s6.py', 'located s6: stored: the word and the bit of the place of a memory are changed about', 'return p["address"], p["word"], p["bit"]', 'return p["address"], p["bit"], p["word"]'),
+    ('host/located_s6.py', 'located s6: stored: the place of a memory is the first bit between two memories', '    found = bramp_states.places_from(search)\n', '    found = {side: 0 for side in bramp_states.places_from(search)}\n'),
 ]
 
 

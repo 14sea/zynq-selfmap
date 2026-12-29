@@ -26,6 +26,9 @@ sys.path.insert(0, str(ROOT / "host"))
 import located  # noqa: E402
 import located_s6 as s6  # noqa: E402
 
+STORED = ROOT / "evidence" / "s6_count_2026-12-29" / "located.json"             # what the command printed on 2026-12-29, as it came
+STORED_BEFORE = ROOT / "evidence" / "s5_grade_2026-12-21" / "located.json"       # what host/located.py printed on 2026-12-21
+
 FRAMES_A_COLUMN = 9
 BITS = 101 * 32                                                               # of a frame
 HALF = {0: ("bottom", 0), 1: ("bottom", 1), 2: ("top", 0), 3: ("top", 1)}     # the row of a site: its half, and its row of the half
@@ -667,6 +670,66 @@ class TheProgram(unittest.TestCase):
             with mock.patch.object(s6, "read_stored", stored), contextlib.redirect_stdout(said), contextlib.redirect_stderr(errors):
                 rc = s6.main(["located_s6.py"])
             self.assertEqual((rc, said.getvalue(), errors.getvalue()), (1, "", message))
+
+
+class TheStoredFiles(unittest.TestCase):
+    """What is stored, and no made-up device: the count of 2026-12-29 (evidence/s6_count_2026-12-29/)."""
+
+    def test_the_stored_count_is_what_the_command_prints(self) -> None:
+        said, errors = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(said), contextlib.redirect_stderr(errors):
+            rc = s6.main(["located_s6.py"])
+        self.assertEqual((rc, errors.getvalue()), (0, ""))
+        self.assertEqual(said.getvalue(), STORED.read_bytes().decode())
+
+    def test_what_the_stored_count_says(self) -> None:
+        d = json.loads(STORED.read_text())
+        m, s, a = d["located_by_measurement"], d["said_by_a_rule_and_not_measured"], d["apart_and_located_nowhere"]
+        self.assertEqual((d["over"]["frames"], d["over"]["bits"], {t: r["bits"] for t, r in d["over"]["by_block_type"].items()}), (5144, 16625408, {"0": 12488448, "1": 4136960}))
+        self.assertEqual((m["bits"], {t: r["bits"] for t, r in m["by_block_type"].items()}), (2274800, {"0": 62960, "1": 2211840}))
+        self.assertEqual([(r["places"], r["counted_here"]) for r in m["by_description"]],
+                         [(256, 256), (28160, 27904), (256, 256), (8, 8), (1776, 1768), (32768, 32768), (2211840, 2211840), (2211840, 0)])
+        self.assertEqual((s["places"], s["borne_out_by_the_database"], s["differing_from_the_database"], s["not_held_to_the_database"]), (825040, 825040, 0, 0))
+        self.assertEqual([(r["places_it_gives"], r["places_at_them"], r["places_said_and_not_measured"]) for r in s["by_rule"]],
+                         [(281600, 28160, 253184), (17600, 1776, 15824), (588800, 32768, 556032)])
+        self.assertEqual((d["the_check_bits"]["bits"], {t: r["bits"] for t, r in d["the_check_bits"]["by_block_type"].items()}), (66872, {"0": 50232, "1": 16640}))
+        needs, follow = a["the_bit_a_write_to_block_ram_needs"], a["bits_that_changed_and_follow_no_probe"]
+        ones, sent = needs["places_that_are_no_cell_and_read_one_in_every_reading"], needs["sent_other_than_it_reads_in_a_write_that_was_kept"]
+        self.assertEqual((ones["places"], sent["places"], sent["of_them_among_those_that_read_one"]), (7680, 66, 66))
+        self.assertEqual([(r["places"], r["counted_here"], r["writes_that_were_kept"]) for r in sent["by_product"]], [(1, 1, 4), (7, 7, 14), (60, 58, 960)])
+        others = a["the_other_bits_between_two_memories"]["places"]
+        changed, restless = follow["changed_and_the_same_at_every_capture"]["places"], follow["other_between_two_captures_of_one_state"]["places"]
+        self.assertEqual((a["the_other_bits_between_two_memories"]["bits_asked"], others, changed, restless), (32, 31, 176, 12))
+        two = d["one_place_in_two_parts"]
+        self.assertEqual((two["pairs_of_parts_held"], [(r["parts"], r["places"]) for r in two["pairs_that_share_a_place"]]),
+                         (21, [(["changed at a capture and the same at every capture", "other between two captures of one state"], 2)]))
+        self.assertEqual((d["in_no_part"]["bits"], {t: r["bits"] for t, r in d["in_no_part"]["by_block_type"].items()}), (13450799, {"0": 11550030, "1": 1900769}))
+        parts = m["bits"] + s["places"] + d["the_check_bits"]["bits"] + ones["places"] + others + changed + restless
+        self.assertEqual(parts - 2 + d["in_no_part"]["bits"], d["over"]["bits"], "every bit is in one part, or in none, but for two places that are in two")
+        self.assertEqual([(r["in_the_part_as_the_database_has_it"], r["located_by_measurement"], r["said_by_a_rule_and_borne_out_by_the_database"], r["with_no_place"]) for r in d["by_kind"]["kinds"]],
+                         [(384000, 28416, 253184, 102400), (742400, 32768, 556032, 153600), (35200, 1776, 15824, 17600), (2211840, 2211840, 0, 0)])
+
+    def test_the_stored_count_beside_that_of_2026_12_21(self) -> None:
+        """The older count has the same bits by measurement, and says 256 more of the rules: it counted by sites, and those 256 S2.4 had measured."""
+        old, new = json.loads(STORED_BEFORE.read_text()), json.loads(STORED.read_text())
+        m, s = old["located_by_measurement"], old["said_by_a_rule_and_not_measured"]
+        rules = new["said_by_a_rule_and_not_measured"]
+        self.assertEqual(m["bits"], new["located_by_measurement"]["by_block_type"]["0"]["bits"])
+        self.assertEqual([(r["places"], r["counted_here"]) for r in m["by_description"]], [(r["places"], r["counted_here"]) for r in new["located_by_measurement"]["by_description"][:6]])
+        self.assertEqual([r["places_said_and_not_measured"] for r in s["by_rule"]], [r["places_at_those"] for r in rules["by_rule"]])
+        self.assertEqual((s["places"], s["places"] - rules["places"]), (rules["counted_by_sites_as_on_2026_12_21"], 256))
+        self.assertEqual([r["of_those_measured_by_another_description"] for r in rules["by_rule"]],
+                         [{"places": 256, "by_description": {"places of the shift registers (S2.4)": 256}, "at_the_sites": ["SLICE_X34Y70"]}] + 2 * [{"places": 0, "by_description": {}, "at_the_sites": []}])
+        self.assertEqual(old["the_check_bits"]["bits"], new["the_check_bits"]["by_block_type"]["0"]["bits"])
+
+    def test_the_places_of_the_shift_registers_are_those_the_rule_of_the_lut_ram_gives(self) -> None:
+        """At the one site where another description measured what a rule says. S2.4 found these places before there was a
+        rule; the first form of the rule was read from this site and one more (docs/s2_plan.md, section 52)."""
+        gives = s6.lut_ram_rule(json.loads(located.RULES[0][1].read_text()), s6.columns(json.loads(located.CENSUS.read_text())))["SLICE_X34Y70"]
+        _, path, how = located.MEASURED[2]
+        measured = located.places_of(json.loads(path.read_text()), how)
+        self.assertEqual((path.parent.name, len(measured), len(gives)), ("s2_4b_17A6_2026-11-23", 256, 256))
+        self.assertEqual(set(gives), set(measured))
 
 
 if __name__ == "__main__":

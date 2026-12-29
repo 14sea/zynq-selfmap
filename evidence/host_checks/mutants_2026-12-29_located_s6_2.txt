@@ -1,0 +1,19 @@
+begun 2026-12-29T03:17:35Z on c23f17b
+from mutant 7145 to the end of the 7156 in the list (11 taken); the first is: located s6: stored: the cells of block RAM the part has are the places of the table; the last is: located s6: stored: the place of a memory is the first bit between two memories
+unmutated, test_located_s6.py: Ran 49 OK; 0 test(s): 
+KILLED   located s6: stored: the cells of block RAM the part has are the places of the table Ran 49 FAILED (errors=25); 25 test(s): a_census_without_a_block_type, a_grade_that_differs_or_does_not_hold_every [test_located_s6.py]
+KILLED   located s6: stored: the last description is not read           Ran 49 FAILED (errors=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+KILLED   located s6: stored: the rules are handed over in another order Ran 49 FAILED (errors=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+KILLED   located s6: stored: the grades are handed over in another order Ran 49 FAILED (errors=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+KILLED   located s6: stored: the cells of both tables are those of the first Ran 49 FAILED (failures=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+KILLED   located s6: stored: the descriptions of the two tables are changed about Ran 49 FAILED (failures=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+KILLED   located s6: stored: both products of the write side are the first Ran 49 FAILED (failures=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+KILLED   located s6: stored: both searches for the flip-flops are the first Ran 49 FAILED (failures=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+KILLED   located s6: stored: the place is asked for the first memory of the design Ran 49 FAILED (failures=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+KILLED   located s6: stored: the word and the bit of the place of a memory are changed about Ran 49 FAILED (failures=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+KILLED   located s6: stored: the place of a memory is the first bit between two memories Ran 49 FAILED (failures=1); 1 test(s): the_stored_count_is_what_the_command_prints [test_located_s6.py]
+restored: 8 cop(ies), every file of each (6611) what it was when the copy was made; the nearest tests pass in each (1 set(s))
+judged by their nearest tests alone: 11; by the whole suite: 0
+11 mutants, 0 survived
+rc=0
+ended 2026-12-29T03:19:42Z

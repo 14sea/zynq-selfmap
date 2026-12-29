@@ -62,7 +62,8 @@ to give.
 What is known now, for its proposal:
 
 - Block type 1 has 1,280 frames, a quarter of the bits of block types 0 and 1. What is located so far is, by a rough count that S6 has to make properly,
-  under half a percent of them.
+  under half a percent of them. *(2026-12-29: made properly, with block RAM in it: 13.68 % by measurement — 0.504 % of block type 0
+  and 53.47 % of block type 1; `docs/s6_plan.md`, section 15.)*
 - The method is S2's — user logic writes known contents, readback finds them — and then S4's for the write side.
 - **The risk of the proposal, section 10, stands**: reading block-RAM content may disturb its use. The design has to hold the
   memories still while they are read. If the content cannot be read cleanly, that is a result.
@@ -135,7 +136,8 @@ Grading and the report, as the proposal has it, and with it:
   went wrong where it spoke of sites of a kind that had not been sampled (S2.5, S3, S5.2) — *2026-12-28: called for by the owner
   ahead of S6 and made that day; nothing differs at the 2,772 sites that were not measured (`docs/s5_plan.md`, sections 28 to
   30). S6 takes it as made*;
-- the figure the proposal, section 9, says is still missing: which part of the bits this project has located;
+- the figure the proposal, section 9, says is still missing: which part of the bits this project has located — *2026-12-29:
+  counted (`docs/s6_plan.md`, section 15)*;
 - what of the scope was not done, said plainly.
 
 S6 closes zynq-selfmap. The tree is tagged; what follows copies from it and does not change it.
@@ -148,6 +150,10 @@ the close.
 *2026-12-29, later:* the owner agreed the proposal, all sixteen points as recommended (section 14 there). With it the
 map of the check bits is held to a published formula, as a comparison of its own and no grade. The mutants of the new
 programs are judged on the development machine. S6.0, the count, is begun.
+
+*2026-12-29, S6.0:* the count is made (section 15 there; `evidence/s6_count_2026-12-29/`). By measurement 2,274,800 of the
+16,625,408 bits are located, 13.68 %, and rules give 825,040 places more, each borne out by the stored grades. S6.1, the check bits
+and the formula, is next.
 
 ## Not in this project
 

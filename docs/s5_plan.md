@@ -1676,6 +1676,8 @@ of S3.3 are among the sites of S2.5 and S3.4, and their 264 places are counted o
 measured is not said to be right by this count: S2's rule was borne out by its grading, S3's was wrong at 700 sites
 that lie in columns this count does not take in, and S5's is held to the database in S6. Block RAM, a quarter of these
 bits, is not begun. *(2026-12-28: S5's was held to the database ahead of S6, and nothing differs: section 30.)*
+*(2026-12-29: of the 253,440 cells of LUT RAM, S2.4 had measured 256, at `SLICE_X34Y70`; so 825,040 places are said by
+a rule and not measured, and not 825,296: `docs/s6_plan.md`, section 15.)*
 
 **Tests**: `tests/test_grade_s5.py` (33) on a made-up device and a made-up database — that of `tests/test_grade_s3.py`,
 with cells of LUTs put into it — and `tests/test_located.py` (13). The suite has 2,658. Two older tests list by name
@@ -1724,7 +1726,8 @@ site or position otherwise than the build's record.
 
 **The count of what is located** (`evidence/s5_grade_2026-12-21/located.json`; section 25 has the table): 62,960 of
 16,625,408 bits by measurement, 0.38 %, and rules speak for 825,296 more. With this grading, every bit located by
-measurement has been held to the database, in the gradings of S2, S3 and S5, and none differs.
+measurement has been held to the database, in the gradings of S2, S3 and S5, and none differs. *(2026-12-29: 825,040, and
+not 825,296: `docs/s6_plan.md`, section 15.)*
 
 **Tests**: three more, of what is stored — the grade is what the grader says of the stored descriptions where the
 database lies beside the tree, what the stored grade says, and the stored count. The suite has 2,661. No program has
@@ -1969,7 +1972,8 @@ than the build's record, and every measured site is a site of the database.
 again here; that is S6's (section 23). The count has 825,296 bits as "said by a rule and not measured" (section 25),
 of three kinds, and with this grade each kind has been held to the database: the 253,440 cells of LUT RAM at 990
 sites by the grading of S2, the 15,824 places of flip-flops at 1,978 sites by the grading of S3, and the 556,032
-cells of ordinary LUTs at 2,172 sites here. None differs. The 700 sites at which S3's rule is wrong lie in columns
+cells of ordinary LUTs at 2,172 sites here. None differs. *(2026-12-29: 256 of the first had been measured, by S2.4; so
+825,040: `docs/s6_plan.md`, section 15.)* The 700 sites at which S3's rule is wrong lie in columns
 that count does not take in, and so do the 600 sites of 4b.
 
 **Tests**: two more, of what is stored — the grade is what the program says of the stored rule and table where the

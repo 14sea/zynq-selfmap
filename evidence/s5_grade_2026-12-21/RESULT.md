@@ -73,6 +73,9 @@ the owner's decision of the same day (section 24, point 3); the count is made ag
 | said by a rule and not measured | 825,296 | 49,641 |
 | the check bits of the frames of block type 0, apart | 50,232 | |
 
+*2026-12-29: 825,040, and not 825,296. S2.4 had measured 256 of these places, and the count had them in both lines
+(`evidence/s6_count_2026-12-29/RESULT.md`). The bits located by measurement are right.*
+
 Located by measurement: 28,160 cells of LUT RAM, 256 places of shift registers, 1,776 places of flip-flops, 32,768
 cells of ordinary LUTs. With this grading every one of them has been held to the database, and none differs.
 

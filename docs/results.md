@@ -103,7 +103,7 @@ The grading was on 2026-12-21. Before the grading, a document gave the compariso
 - A cell that contains one reads one. The database gives the same sense.
 - The database has SLICEL sites in six positions in its tiles. The 128 measured sites include all six positions.
 - The grading did not examine the rule at the 2,772 SLICEL sites that were not measured. That comparison was made on 2026-12-28. Refer to the next section.
-- A count without the database (2026-12-21, before block RAM): the project has located 62,960 of the 16,625,408 bits of block types 0 and 1 by measurement. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured.
+- A count without the database (2026-12-21, before block RAM): the project has located 62,960 of the 16,625,408 bits of block types 0 and 1 by measurement. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured. *Correction of 2026-12-29: 825,040. Refer to the last section of this file.*
 
 ## The rule of S5 at the sites that were not measured
 
@@ -115,7 +115,7 @@ The comparison was on 2026-12-28. The owner asked for it before S6. Before the c
 - A SLICEL site can have six positions in the tiles of the database. Each of the six is among the measured sites. Thus the rule does not speak about a position that was not measured.
 - The prediction before the comparison was "no difference". It was correct. Three earlier rules or predictions were incorrect at sites of a type that was not sampled (S2.5, S3 and S5.2).
 - The comparison does not show the sense of a cell at a site that was not measured. It does not show that such a cell accepts a write.
-- With this comparison, the gradings have examined all the 825,296 positions that the rules give for bits that were not measured: 253,440 cells of LUT RAM (grading of S2), 15,824 flip-flops (grading of S3) and 556,032 cells of LUTs. No position differs from the database. The count is not changed. It is made again in S6.
+- With this comparison, the gradings have examined all the 825,296 positions that the rules give for bits that were not measured: 253,440 cells of LUT RAM (grading of S2), 15,824 flip-flops (grading of S3) and 556,032 cells of LUTs. No position differs from the database. The count is not changed. It is made again in S6. *Correction of 2026-12-29: 256 of the 253,440 cells had been measured in S2.4. Thus the number of positions that were not measured is 825,040.*
 
 ## Grading of BRAM
 
@@ -596,3 +596,38 @@ The owner closed B2 on 2026-12-29 (`docs/second_board_plan.md`, section 18).
 - No table of `17A6` was changed, and no program but the one that was added.
 - After the control, the owner switched the board off.
 - The work that remains is S6.
+
+## Results of S6
+
+S6 is the last stage. It uses no board. The plan and the record are in `docs/s6_plan.md`.
+
+### The count (S6.0, 2026-12-29)
+
+The program `host/located_s6.py` counts the bits that the project located. The method was written before the program was made (section 6 of the plan). The program reads the stored files. It does not read the database. The output is in `evidence/s6_count_2026-12-29/`. A test compares the output with the program.
+
+The count is over all the bits of the frames of block types 0 and 1.
+
+| | All | Block type 0 | Block type 1 |
+|---|---|---|---|
+| All bits | 16,625,408 | 12,488,448 | 4,136,960 |
+| Located by measurement | 2,274,800 (13.68 %) | 62,960 (0.504 %) | 2,211,840 (53.47 %) |
+| Position from a rule, not measured | 825,040 (4.96 %) | 825,040 (6.61 %) | 0 |
+| Check bits | 66,872 (0.40 %) | 50,232 | 16,640 |
+| Behaviour seen, function not known | 7,897 (0.05 %) | 186 | 7,711 |
+| All other bits | 13,450,799 (80.91 %) | 11,550,030 (92.49 %) | 1,900,769 (45.95 %) |
+
+- **Located by measurement**: 28,160 cells of LUT RAM, 256 places of shift registers, 1,776 flip-flops, 32,768 cells of LUTs at SLICEL sites and 2,211,840 cells of block RAM. The table of the second design for block RAM (`bram_b`) has the same places as the table of the first design.
+- **Position from a rule**: 253,184 cells of LUT RAM, 15,824 flip-flops and 556,032 cells of LUTs at SLICEL sites. The stored gradings compared all these positions with prjxray-db: no difference.
+- **Behaviour seen, function not known**: 7,680 places are of the same type as the bit that a write to block RAM needs. They are not cells, and they read 1 in all the readings. For 66 of them, a write showed the effect: the place was sent as 0, and a cell kept the write. 31 places are the other bits between two memories. No cell kept a write with one of them. 186 places are in block type 0: they changed after a capture and did not follow a flip-flop of the design.
+- **A prediction that was not correct.** The plan gave 825,296 for the number of positions that come from a rule and were not measured. That number came from the count of 2026-12-21, which counted sites and not places. S2.4 had measured the shift registers at one more site in a column of the rule (`SLICE_X34Y70`). The 256 places of that site were in the two parts of that count. The other predictions of the plan were correct.
+
+The next table is not a closed-book result. The number of sites comes from the database, through the stored gradings.
+
+| | In the device | Located by measurement | From a rule, and the same as the database | No position |
+|---|---|---|---|---|
+| Cells of LUTs at SLICEM sites | 384,000 | 28,416 | 253,184 | 102,400 (400 sites) |
+| Cells of LUTs at SLICEL sites | 742,400 | 32,768 | 556,032 | 153,600 (600 sites) |
+| Flip-flops | 35,200 | 1,776 | 15,824 | 17,600 (2,200 sites) |
+| Cells of block RAM | 2,211,840 | 2,211,840 | 0 | 0 |
+
+A site has no position when no rule names its column of sites. No step measured a site in these columns.

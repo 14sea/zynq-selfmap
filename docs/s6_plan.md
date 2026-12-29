@@ -425,3 +425,68 @@ bits and the formula, the index, the report, the close.
 **What was said beforehand stands as it is written**: of the count in section 6, of the formula in section 4. This
 section is committed before either program is written, before the source of the formula is opened, and before
 either is run on what is stored.
+
+## 15. S6.0, the count (2026-12-29): 2,274,800 bits located by measurement; one figure said beforehand did not hold
+
+**What is built.** `host/located_s6.py` (467 lines), a program of its own, as section 6 has it; `host/located.py` is
+not changed. Every part of the count is a set of places, a place being a frame, a word and a bit. It prints JSON and
+writes nothing, and it reads no database: what it says of the database it takes from the stored grades.
+`tests/test_located_s6.py` has 49 tests, 45 on a made-up device and four on what is stored.
+
+**Its mutants**, judged once each on this machine, as the owner said. The cost was put at about five minutes. That was
+said to the owner before the run and not written here before it, as section 14 has it.
+
+| | mutants | judged on | took | |
+|---|---|---|---|---|
+| all but the reading of the stored files | 146 | `be6b242` | 02:39:50Z to 02:41:31Z | all killed (`evidence/host_checks/mutants_2026-12-29_located_s6.txt`) |
+| the reading of the stored files, which only a test of the stored output can judge | 11 | `c23f17b` | 03:17:35Z to 03:19:42Z | all killed (`evidence/host_checks/mutants_2026-12-29_located_s6_2.txt`) |
+
+**The run of record**: 2026-12-29T02:42:39Z to 02:42:47Z, on `55f0550`, exit 0. What it printed was committed as it
+came (`54026ec`), and a test holds the program to it, byte for byte. `evidence/s6_count_2026-12-29/` has the output
+and `RESULT.md`, with all the figures. The three that belong together:
+
+| | all | block type 0 | block type 1 |
+|---|---|---|---|
+| the bits counted over | 16,625,408 | 12,488,448 | 4,136,960 |
+| **located by measurement**, each bit once | **2,274,800** (13.68 %) | **62,960** (0.504 %) | **2,211,840** (53.47 %) |
+| said by a rule and not measured; the stored grades bear out each | 825,040 (4.96 %) | 825,040 (6.61 %) | 0 |
+
+Beside them: 66,872 check bits; 7,897 places at which a behaviour was seen and of which it is not known what they are,
+counted as located nowhere; 13,450,799 bits, 80.9 %, of which the count says nothing.
+
+**What section 6 said beforehand held, but for one figure.** The bits located, the parts of each block type, the check
+bits, no new place in the second table of block RAM, and no place of a rule that differs from the database: so. **The
+places a rule gives and nothing measured are 825,040, and not 825,296.** S2.4 had measured the shift registers at
+`SLICE_X34Y70`, a site in a column of sites the rule of the LUT RAM names, and its 256 places are the 256 the rule
+gives there. The count of 2026-12-21 counted by sites, and took from the sites of a rule only those that the rule's
+own descriptions have; so these 256 bits stood in both of its parts. What it says of the bits located by measurement
+is right. The three rules give 888,000 places in all: 62,960 measured, which is everything located in block type 0,
+and 825,040 not.
+
+I had taken the figure of 2026-12-21 over into sections 2 and 6 without making it again. Those sections stay as they
+were put to the owner. The other documents that carry the figure have a note with a date: `docs/s5_plan.md` (sections
+25, 26 and 30), `docs/results.md`, `README.md`, `proposal.md` (a *Status* line), and the records of the two gradings
+of S5.
+
+**Where the program does otherwise than section 6 has it:**
+
+1. By places, and not by sites, for what a rule says. Section 6 has "as before" there, and before it was by sites. The
+   older figure is printed beside the new one.
+2. The lists of S3.2 are read as well as those of S3.4. Section 6 names the 140 and the six bits of S3.4; S3.2 has 141
+   and six of the same two kinds. Together they are 176 places and 12, two of them in both.
+
+**What was seen before the run of record.** Section 6 and section 10 have the program's first output on the stored
+files committed as it comes. **That is not quite what was done**: I wrote the program against the stored files, and it
+had printed the whole count three times (02:19Z, 02:20Z and 02:28Z) before its mutants were judged. What is committed
+is the first output of the finished program. Between the first of the three and the output of record only the form of
+two tables changed, and no count; `RESULT.md` says what. For a count over files that were stored and graded long
+before, nothing hangs on it. For S6.1 it would: there the program is written, tested and judged on made-up maps, and
+the stored map is given to it once, after that.
+
+**Tests run on this tree**, each file in a process of its own: the count's (49), the older count's (14), the mutant
+tool's (44), the audit of the stored runs (10), and those that look at every program or every test file
+(`test_scratch_dirs`, `test_stage_designs`, `test_grade_s5`, `test_grade_s1b1`, `test_s1b2`, `test_s1b3`,
+`test_bram_predict`, `test_bramb_predict`, and one test each of `test_build_ready`, `test_s5_6_chain` and
+`test_bramw_host`): all OK. The suite in one process is run at the close.
+
+**Next is S6.1**: the source of the formula is opened, and not before this section is committed.

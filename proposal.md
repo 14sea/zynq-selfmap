@@ -295,7 +295,11 @@ located 62,960 of the 16,625,408 bits of the frames of block types 0 and 1, 0.38
 places for 825,296 more that were not measured (`docs/s5_plan.md`, section 25; `host/located.py`).
 The count is made again in S6. *2026-12-28:* each of those 825,296 places has by now been held to the
 database — in the gradings of S2 and S3, and for the LUTs of SLICEL sites on 2026-12-28
-(`docs/s5_plan.md`, section 30) — and none differs.
+(`docs/s5_plan.md`, section 30) — and none differs. *2026-12-29:* the count is made again, with block
+RAM (`docs/s6_plan.md`, section 15; `host/located_s6.py`). By measurement this project has located
+2,274,800 of the 16,625,408 bits, 13.7 %: 62,960 of the 12,488,448 of block type 0, 0.50 %, and
+2,211,840 of the 4,136,960 of block type 1, 53.5 %. Its rules give places for 825,040 more, each borne
+out by the database. The 825,296 above were 256 too many: those had been measured, in S2.4.
 
 ## 10. Risks
 

@@ -107,6 +107,9 @@ the database, and none differs:
 | flip-flops, 1,978 sites not measured in the 22 columns measured | 15,824 | the grading of S3 (2026-12-04) |
 | ordinary LUTs, 2,172 sites not measured in the 23 columns measured | 556,032 | this grade |
 
+*2026-12-29: 256 of the 253,440 had been measured, by S2.4 at `SLICE_X34Y70`; so 825,040 places are said by a rule and
+not measured (`evidence/s6_count_2026-12-29/RESULT.md`). What was held to the database is as the table has it.*
+
 The 700 sites at which S3's rule is wrong lie in columns that count does not take in. Nor does it take in the 600
 sites of 4b, where the rule gives no place.
 

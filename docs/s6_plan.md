@@ -490,3 +490,42 @@ tool's (44), the audit of the stored runs (10), and those that look at every pro
 `test_bramw_host`): all OK. The suite in one process is run at the close.
 
 **Next is S6.1**: the source of the formula is opened, and not before this section is committed.
+
+## 16. S6.1, the check bits and a published formula: fixed before the source is opened (2026-12-29)
+
+Section 4 says what is compared, with which source, and what I expect. The owner allowed that source with the decision
+of section 14. No program of this project has read it, and neither of its two files has been opened for this project.
+What section 4 leaves open is fixed here, and this section is committed before the source is opened.
+
+**The program** is `host/check_word_formula.py`. It has the formula in its own lines, and names in its head the
+source, its commit and its licence. It reads the stored map (`evidence/check_word_2026-12-17/check_word.json`) and no
+other file, and it prints JSON and writes nothing. It is called no grader, because by the proposal's words it is none.
+Tests hold which programs may name the project the source is of; it is added to their lists, with the reason beside
+it.
+
+**The comparison.** For each of the 3,208 places the map has a word for: the map's word, and the word the formula
+gives for a frame of 101 words in which that place alone is set. The words of a frame are counted from 0 in the order
+the device gives them, the bits of a word by their value, and the thirteen bits by their value as bits 0 to 12 of word
+50 — as the map has it, and as the source has it where the source says so. **The result is the number of places at
+which the two are the same**, and the list of those at which they are not.
+
+**The other orders** are made whatever the first gives, and are printed beside it: the words of a frame from the last
+to the first, the bits of a word from the last to the first, the thirteen bits from the last to the first, alone and
+together — seven in all — and for each the number of places at which the words are the same. If the first differs,
+they say whether an order alone is the reason. An agreement under one of them is told as a difference, with its order
+named.
+
+**What is listed, and held to nothing**: the formula's word at each of the eleven places the map has none for; and
+what the formula gives at the thirteen places of the check itself.
+
+**The end of the program**: 0 if no place differs, 1 if one does, and 2 if the map is refused — because it is not a
+map as `host/check_word.py` writes it — and nothing is compared.
+
+**The order of the work**, and here it is kept to the letter: this section committed; the source opened; the program
+written, with its tests on made-up maps and with the vectors of the source, if it has them; its mutants listed; all of
+it committed; the mutants judged once; the program then given the stored map, once; what it prints committed as it
+comes; then the record. **The program is not run on the stored map before that, in any form.** The map itself is not
+new to me: this project made it, and I looked at eight of its words today when I read the form of the file.
+
+**What a run of the mutants costs**: I expect 40 to 60 of them, and two to three minutes on this machine in eight
+copies. The program is small and its tests take less than a second.

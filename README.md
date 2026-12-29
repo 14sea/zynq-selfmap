@@ -29,7 +29,7 @@ Each result that follows from it tells where the question came from and where th
 Where a prediction is possible, the project makes the prediction before the measurement.
 The commit of the prediction is earlier than the run on the board.
 
-## Status on 2026-12-28
+## Status on 2026-12-29
 
 | Stage | Subject | Status |
 |---|---|---|
@@ -41,9 +41,10 @@ The commit of the prediction is earlier than the run on the board.
 | S4 | First write to the configuration memory | Done and closed on 2026-12-14. 1,833 write streams on the board, each read back. The cells of LUT RAM and 128 of the 256 places of the shift registers take a write, and the design reads it. The other 128 places do not keep a write. S4 has no grading. |
 | S5 | LUTs of SLICEL sites, and the connections between LUTs | Complete. Grading: no measured cell differs. The owner closed S5 on 2026-12-21. On 2026-12-28, the rule was compared with the database at the 2,772 sites that were not measured: no difference. |
 | BRAM | Block RAM | Complete. Each of the 2,211,840 cells of block RAM has one position. Grading: no difference. A read of the frames changes no cell, but it can change the outputs of the memories. A cell keeps a write when one bit that is not a cell is sent as 0: 486 cells, in all the 120 memories. The owner closed the stage on 2026-12-28. |
+| B2 | A second board of the same type | The runs are complete. On 2026-12-28, a second die made 50 runs that `17A6` made before. Each run has the same result: the same frames, bit for bit, and the same decision of the judge. The owner has not closed the step. |
 | S6 | Grading and report | Not started |
 
-The work that remains is in `docs/roadmap.md`: a second board, and S6.
+The work that remains is in `docs/roadmap.md`: the close of B2, and S6.
 
 ## Results
 
@@ -117,9 +118,23 @@ A design writes known contents to its memories, and the prober reads the frames 
 - **Where the question came from.** The question about this bit came from a paper about a different device family (`docs/bram_plan.md`, section 47). The evidence is from this device only.
 - **Not shown.** It is not known what the bit is in the device. 486 of the 2,211,840 cells were changed by a write. All the writes were made with one design.
 
+### B2: a second board (2026-12-28)
+
+A second EBAZ4203 board, `F8B3`, made 50 runs that `17A6` made before. The board gets the same lists, byte for byte, and the same judges read the results.
+These results are *half-open*: for the second die, the tables of `17A6` are the database. The questions came from the tables of `17A6`. The evidence is from the second die only. The second die was not compared with prjxray-db.
+
+- **All 50 runs hold.** The plan told what "it holds" means before the first run: the same question, verdict, records, frames, status, registers and words from the design. 49 runs passed. The other run is a control that must fail, and it failed as on `17A6`.
+- **The frames.** The runs read 28,975 frames. Each frame has the same contents as the frame that `17A6` read, bit for bit.
+- **The tables.** The runs read the places of LUT RAM, shift registers, flip-flops, LUTs and block RAM that the tables of `17A6` give. The frames are the same as on `17A6`. Thus each place that was read is as the tables say.
+- **The search made again.** One step was made again from the start: the search for the cells of the LUTs (S5.1). It found the same 32,768 candidates.
+- **Writes.** 134 writes were kept: 70 to cells of block RAM, 32 to cells of LUT RAM and 32 to cells of LUTs.
+- **The bit that a write to block RAM needs.** The second die gives the same result as `17A6`. With the bit sent as 0, the cell keeps the write: 70 writes at 35 cells. With the bit sent as it reads, the cell does not keep the write: one cell, the control. prjxray-db has no line for this bit. Thus the second die is the second device that shows it.
+- **Which die.** The designs for block RAM read the number of the die. 11 of the 50 runs give it, and it is not the number of `17A6`. The other 39 runs do not give it. Each part on the board started and ended with a run that gives the number.
+- **Not shown.** A different type of device or board. B2 made 50 of the runs of `17A6` again, not all of them.
+
 ## What the results do not show
 
-- All the runs were made on one board, with one device.
+- The tables were made on one board, with one device. A second board of the same type made 50 of the runs again and gave the same results (B2). No other type of device or board was used.
 - In block type 0, the measurements are samples: LUT RAM at 110 of 1,500 sites, flip-flops at 222 of 4,400 sites, and LUTs at 128 of 2,900 sites. For the other sites, a rule gives the positions. The rule of S2 gives the same positions as the database at the 990 sites that are in measured columns and were not measured. The rule of S3 is incorrect at 700 sites. The rule of S5 gives the same positions as the database at the 2,172 sites that are in measured columns and were not measured. For 600 sites in six other columns, the rule of S5 gives no position.
 - The project does not find the function of the bits for routing, I/O and clocks. The proposal puts them out of scope.
 - **A count.** By measurement, the project located 62,960 of the 16,625,408 bits of block types 0 and 1 before the stage on block RAM. This is 0.38 %. The rules give positions for 825,296 more bits that were not measured. The gradings compared all these positions with prjxray-db: no difference. The 2,211,840 cells of block RAM are not in this count. The count is made again in S6.
@@ -127,6 +142,7 @@ A design writes known contents to its memories, and the prober reads the frames 
 ## Equipment
 
 - An EBAZ4203 board with an XC7Z010 device. In this project, the name of the board is `17A6`.
+- For B2, a second EBAZ4203 board, `F8B3`. It used the same TF card.
 - A TF card with U-Boot.
 - A USB adapter for the serial console.
 
@@ -156,7 +172,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 3,370 tests. When there were 3,208 tests, the whole set took approximately 58 minutes on 2026-12-28, on a computer that did other work at the same time. Without other work, it took approximately 50 minutes on the same day, when there were 3,201 tests.
+There are 3,371 tests. When there were 3,208 tests, the whole set took approximately 58 minutes on 2026-12-28, on a computer that did other work at the same time. Without other work, it took approximately 50 minutes on the same day, when there were 3,201 tests.
 
 This command does the same tests in copies of the repository, with one process for each test file. It uses eight processor cores and eight copies, which are approximately 13 GB. With four copies (`--jobs 4`), on a computer that did other work at the same time, it took approximately 56 minutes; the time with eight copies was not measured after the tests became faster. It does not start if less than approximately 21 GB of disk space is free:
 
@@ -199,6 +215,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/results.md` gives the results of each stage in detail.
 - `docs/roadmap.md` gives the sequence of the work that remains. The owner set it on 2026-12-19.
 - `docs/s1a_plan.md`, `docs/s1b_plan.md`, `docs/s2_plan.md`, `docs/s3_plan.md`, `docs/s4_plan.md`, `docs/s5_plan.md` and `docs/bram_plan.md` are the plans of the stages. A plan is also the record of each step of its stage.
+- `docs/second_board_plan.md` is the plan for the second board (B2), and the record of its steps.
 - `docs/README.md` tells what each document is, and which section of a plan gives which step.
 - `census/README.md` describes the census.
 
@@ -216,6 +233,7 @@ The plans are not in Simplified Technical English.
 | judge | A host program that reads the result of a run and gives a decision |
 | closed-book | Made without a bit database |
 | grading | The comparison of a description with prjxray-db |
+| half-open | Made with the tables of the first board as the reference, and without a bit database |
 | census | The list of the frame addresses that the device gives |
 | mutant | A copy of a program with one fault. A test must find the fault. |
 

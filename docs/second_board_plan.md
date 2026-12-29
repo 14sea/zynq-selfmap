@@ -818,3 +818,85 @@ of `17A6` in all seven points, and the six files the chains wrote are those of `
 stopped a series, and no table of `17A6` was changed. Of the fifty, 39 are of the second die by the readings round
 them; section 7 asks for the owner's word that the board was not exchanged in between, and it is asked at the close.
 B2.4, the close, follows.
+
+## 17. B2.4: the close (2026-12-29)
+
+On the owner's word of section 13: the three parts on the board stopped at nothing. No board is used in this part.
+
+**The comparison, once more over all.** `python3 -B host/b2_compare.py all --board F8B3`, on `b11ffaf` with the tree
+clean, 2026-12-29T00:01Z, exit 0. It holds: 50 runs planned, 50 stored, 50 hold; the die `0x7c45c16325885c`, which is
+`0x07c45c16325885c` written without its leading zero. What it printed is stored as it came:
+`evidence/b2_compare_F8B3_2026-12-29/all.json`. It was made twice, and the two outputs are the same bytes. Beside it,
+as 12.7 has it, `made` over the two tables the chains of S2.3 and S2.4 write after their code run: both hold, with no
+difference, the one line that names the code run apart. `RESULT.md` there says what the files say.
+
+**A test holds the stored files.** `tests/test_board_evidence.py` makes the comparison again from the files in the
+tree and holds what it says to `all.json`, byte for byte, and the two tables likewise. It counts from it the figures
+below, and from the stored verdicts the records and the frames. With one figure of a stored file changed, the test
+fails. It is a test and no program, so no mutant is new. The loader counts 3,371 tests in 112 files.
+
+**What the fifty runs say to the four questions of section 1.**
+
+1. *Do the tables of `17A6` hold on a second die?* **Yes, in all that these runs read.** Every frame that was read is
+   bit for bit the frame `17A6` read: 28,975 frames in 10,090 records. The files the chains wrote from them —
+   `confirmed.json`, `ram_map.json`, `srl_map.json`, `ff_map.json` and `rule.json` — are those of `17A6`. Bit 5 of
+   the status shows where the map of the check bits says, in 23 runs. How much of each table the runs read is
+   section 9, and `docs/results.md` has it table by table.
+2. *Does the search come out the same when it is made again from nothing?* **Yes.** The chain of S5.1 found 32,768
+   candidates in 184 frames, none inverted, and `candidates.json` is the file of `17A6` entry for entry.
+3. *Does the second die say the same of the bit a write to block RAM needs?* **Yes, at the cells that were asked.**
+   Kept with the bit sent as 0: 70 writes of 70, at 35 cells of ten memories on both sides of a pair. Not kept with
+   the bit as it reads: one write at one cell, the control, which stopped as on `17A6`. The other 31 bits between two
+   memories were not asked (section 6).
+4. *Is a located cell the cell also when it is written?* **Yes, at the 32 cells that were asked**: 16 of LUT RAM and
+   16 of LUTs, at eight sites, 64 writes of 64 kept, and the design read each change.
+
+**In figures**, from `all.json` and the stored verdicts:
+
+| | |
+|---|---|
+| Runs | 50 of 50 stored; 50 hold, each in all seven points with no difference under any |
+| Verdicts | 49 PASS; the control FAIL, with the stop of `17A6` |
+| Records, frames | 10,090 records; 28,975 frames read, each with the content `17A6` read |
+| Frames after a capture | 2,773 of those; no bit differs, at a place of the table or elsewhere |
+| The number of the die | `0x07c45c16325885c` in each of the 11 runs that give it; that of `17A6` is `0x160b5c163258854` |
+| The image | that of the plan in all 50; the runs of `17A6` had another in 13 rows of 15 |
+| What the chains wrote | 6 files of 6 the files of `17A6`; 34 lines that name a run set aside |
+| Set aside, as named in section 3 | 8,886 places of polls, 13 words of U-Boot's context, 61 of the design's counter, 11 of the number of the die, 784 of outputs that moved |
+| Not as `17A6`, and not named | nothing |
+| The transport | 2,699 pieces pulled, none twice; 1,371,969 dump lines in the 50 consoles, none damaged |
+| The check of the board | 50 checks, each with one reset; the status word after it `a802000a` in each |
+| On the card | 50 results, 21,929,824 bytes; 107 to 109 MiB left free, reckoned |
+| In the tree | 125 MB under `evidence/*_F8B3`; `.git` from 186 MB to 205 MB |
+
+**What B2.0 left open** (12.5 and 12.7), and how it came out:
+
+- The status word after a reset was not known for this board. It reads `a802000a`, as on `17A6`.
+- What the configuration logic of `F8B3` gives as IDCODE was not known. It is `0x13722093`, in the five runs that
+  read it.
+- Three sets could not be rehearsed on the twin: the runs of rows 11, 12 and 15, which write to block RAM. On the
+  board each came out as its run of `17A6`.
+- For 13 rows the image was not the image `17A6` had (section 3). Nothing differs, so the question whether the die or
+  the image is the cause did not come up.
+
+**What the step does not show** is section 9, as it was written before the runs. The runs add nothing to it and take
+nothing from it. Of its last point but one: 11 runs give the number of the die, and the other 39 are of the second
+die by the readings round them and by the owner's word, which is asked below.
+
+**The label.** Half-open, all of it (section 3). The files the chains wrote carry the labels their programs write —
+"closed-book" in the maps of S2 and S3 — because the programs were written for `17A6` and are not changed
+(section 15). Nothing of the second die is held to prjxray-db.
+
+**The documents.** `docs/results.md` has a section for B2; `README.md` has its line in the table of the stages, a
+summary, and the second board among the equipment; `docs/roadmap.md` has step 4 as made; `docs/README.md` has the
+sections of this plan.
+
+**Put to the owner with this section:**
+
+- **The word of section 7**: that the board on the console was not exchanged between the first and the last run of
+  a part — 19:57 to 20:01, 20:14 to 22:57 and 23:12 to 23:44 UTC on 2026-12-28.
+- **The close of the step.** It is the owner's (section 8).
+- **A push.** Nothing is pushed since `8ef3b91`; the owner said it waits for the end of B2 and a word then
+  (section 11).
+- After the control the board is to be switched off and on (section 6). The owner was asked to, in the report of
+  B2.3.

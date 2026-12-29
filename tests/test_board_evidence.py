@@ -3897,6 +3897,72 @@ class StoredBoardResults(unittest.TestCase):
         self.assertEqual(made, {"3/candidates.json": (True, 0, 0), "4/confirmed.json": (True, 0, 0), "5/ram_map.json": (True, 0, 0), "6/srl_map.json": (True, 0, 0),
                                 "8/ff_map.json": (True, 0, 0), "8/rule.json": (True, 0, 0)})
 
+    def test_the_fifty_runs_of_b2_on_the_second_die_as_they_are_stored(self) -> None:
+        """B2.4 (docs/second_board_plan.md, sections 8 and 17): the comparison made once more over the fifty runs of
+        the second die, F8B3, from the files in the tree. What it says now is what was stored as it came on
+        2026-12-29 (evidence/b2_compare_F8B3_2026-12-29), byte for byte. What the results say of the step is counted
+        from it here: every run of the plan stored, and holding in each of the seven points; 49 that say PASS, and
+        the control, which says FAIL as its run of 17A6 does; one number of the die in the eleven runs that give it,
+        and not the number of 17A6; no bit of a frame read after a capture other than 17A6 read it, at a place of the
+        table or elsewhere; nothing set aside but the five kinds the plan names; bit 5 of the status in the runs it
+        shows in on 17A6; the image of the plan in every run, where 13 rows of 17A6 had another; and each file a
+        chain wrote the file of 17A6, the lines that name the runs apart. The two tables the chains of S2.3 and S2.4
+        write after their code run are held in the same way. And from the verdicts stored with the runs: 10,090
+        records and 28,975 frames read on the second die, each frame with the digest of the frame 17A6 read."""
+        if str(ROOT / "tests") not in sys.path:
+            sys.path.insert(0, str(ROOT / "tests"))
+        import b2_compare as c
+        import build_ready
+        build_ready.ready()
+        stored = ROOT / "evidence" / "b2_compare_F8B3_2026-12-29"
+        r = c.compare_all("F8B3")
+        self.assertEqual((stored / "all.json").read_text(), json.dumps(r, indent=1) + "\n")
+        self.assertEqual((r["holds"], r["runs"], r["die"], [e["holds"] for e in r["rows"]]), (True, {"planned": 50, "stored": 50, "hold": 50}, "0x7c45c16325885c", [True] * 15))
+        runs = {f"{e['second'].rsplit('/', 1)[-1].removesuffix('_F8B3')}/{k}": v for e in r["rows"] for k, v in e["runs"].items()}
+        self.assertEqual(len(runs), 50)
+        self.assertEqual({k for k, v in runs.items() if not v["holds"] or sorted(v["points"]) != list("1234567")
+                          or any((p["held"], p["differences"]) != (True, 0) for p in v["points"].values())}, set())
+        self.assertEqual({k: v["verdict"] for k, v in runs.items() if v["verdict"] != {"17A6": "PASS", "second": "PASS", "wanted": "PASS"}},
+                         {"bram_13/run00": {"17A6": "FAIL", "second": "FAIL", "wanted": "FAIL"}})
+        self.assertEqual(sorted(k for k, v in runs.items() if v["die"]["given"]),
+                         sorted(["bram_3/run00", "bram_3/run01", "bram_3/run02", "bram_10/run00", "bram_10/run01", "bram_8/run00", "bram_8/run01", "bram_8/run02",
+                                 "bram_17/run00", "bram_14/run05", "bram_13/run00"]))
+        self.assertEqual({(v["die"]["17A6"], v["die"]["second"]) for v in runs.values() if v["die"]["given"]}, {("0x160b5c163258854", "0x07c45c16325885c")})
+        self.assertEqual({k for k, v in runs.items() if v["die"]["problems"]}, set())
+        self.assertEqual([k for k, v in runs.items() if v["die"]["the_series_read_before"] is None], ["s1a/run1", "bram_3/run00"])
+        self.assertEqual({k: tuple(v["frames_after_a_capture"][x] for x in ("places_of_the_table_in_the_frames_read", "frames", "frames_that_differ", "bits_that_differ_at_places",
+                                                                           "bits_that_differ_elsewhere")) for k, v in runs.items() if v["frames_after_a_capture"] is not None},
+                         {"s3_4_part2/run00": (896, 1493, 0, 0, 0), "s3_4_part2/run01": (880, 1280, 0, 0, 0)})
+        aside: dict[str, int] = {}
+        for v in runs.values():
+            for kind, q in v["not_held"].items():
+                aside[kind] = aside.get(kind, 0) + q["places_that_differ"]
+        self.assertEqual(aside, {c.POLLS: 8886, c.CONTEXT: 13, c.COUNTER: 61, c.DIE: 11, c.MOVED: 784})
+        records = frames = same = 0                      # counted from the verdicts stored with the runs: the digest the judge took of each frame it read
+        for _, step, theirs, names, _ in c.PLAN:
+            for name in names:
+                a, b = (json.loads((ROOT / "evidence" / d / name / "verdict.json").read_text())["records"] for d in (theirs, f"{step}_F8B3"))
+                self.assertEqual(len(a), len(b), f"{step}/{name}")
+                records += len(b)
+                for x, y in zip(a, b):
+                    xs, ys = x.get("frame_sha256") or [], y.get("frame_sha256") or []
+                    self.assertEqual(len(xs), len(ys), f"{step}/{name}")
+                    frames += len(ys)
+                    same += sum(p == q for p, q in zip(xs, ys))
+        self.assertEqual((records, frames, same), (10090, 28975, 28975))
+        self.assertEqual({k for k, v in runs.items() if v["status_bits_beside_the_usual"]["17A6"] != v["status_bits_beside_the_usual"]["second"]
+                          or v["status_bits_beside_the_usual"]["second"] not in ([], [5])}, set())
+        self.assertEqual(sum(v["status_bits_beside_the_usual"]["second"] == [5] for v in runs.values()), 23)
+        self.assertEqual({tuple(v["image"]["second"]) for v in runs.values()}, {("crc32 02000000 6324", "51845404")})
+        self.assertEqual(sorted({e["row"] for e in r["rows"] for v in e["runs"].values() if v["image"]["17A6"] != v["image"]["second"]}), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15])
+        made = {f"{e['row']}/{k}": (v["holds"], v["differences"], v["results_named_that_differ"]) for e in r["rows"] for k, v in e["made"].items()}
+        self.assertEqual(made, {"3/candidates.json": (True, 0, 16), "4/confirmed.json": (True, 0, 8), "5/ram_map.json": (True, 0, 5), "6/srl_map.json": (True, 0, 3),
+                                "8/ff_map.json": (True, 0, 2), "8/rule.json": (True, 0, 0)})
+        for name, a, b in (("table_s2_3.json", "s2_3_17A6_2026-11-23", "s2_3_F8B3"), ("table_s2_4b.json", "s2_4b_17A6_2026-11-23", "s2_4b_F8B3")):
+            t = c.compare_made(ROOT / "evidence" / a / "table" / "table.json", ROOT / "evidence" / b / "table" / "table.json")
+            self.assertEqual((stored / name).read_text(), json.dumps(t, indent=1) + "\n")
+            self.assertEqual((t["holds"], t["differences"], t["results_named_that_differ"]), (True, 0, 1))
+
     def test_a_stored_result_with_one_word_changed_does_not_pass(self) -> None:
         for judge, run, expected, _ in RUNS:
             with self.subTest(run=run):

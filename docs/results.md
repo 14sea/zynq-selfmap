@@ -7,6 +7,7 @@ The results of S5 and its grading were added on 2026-12-21. The record of S5 is 
 The results of BRAM.1 to BRAM.10 were added on 2026-12-24, those of BRAM.9e and of the grading of block RAM on 2026-12-25. The record of BRAM is `docs/bram_plan.md`.
 The results of the write side of block RAM (BRAM.12 to BRAM.18) were added from 2026-12-26 to 2026-12-28, each on the day of its runs.
 On 2026-12-28 the owner closed the stage on block RAM, and `README.md` was made shorter. The changes of the image in BRAM.15 were in `README.md` only; they are here now. All other results that `README.md` gave were in this file.
+The results of B2, the second board, were added on 2026-12-29. The record of B2 is `docs/second_board_plan.md`.
 A note in italics with a date tells where a later result changed an earlier statement.
 
 ## Results of S1b
@@ -490,3 +491,98 @@ Not shown by the stage:
 - The settings of a memory (the width of a port, the mode of a write, the registers of the outputs). They are not cells, and the project did not look for them.
 - A memory that the design writes at the same time as the prober reads or writes its frames.
 - Why a read changes the outputs of a memory, and why its effect goes one frame further.
+
+## Results of B2: a second board (2026-12-28)
+
+B2 is step 4 of `docs/roadmap.md`. The plan and the record of each part are in `docs/second_board_plan.md`. The comparison of all the runs is in `evidence/b2_compare_F8B3_2026-12-29/`.
+
+The second board is an EBAZ4203 with the label `F8B3`. It is the same type of board as `17A6`, and it was started from the same card. The designs read the number of the die. On `F8B3` it is `0x07c45c16325885c`. On `17A6` it is `0x160b5c163258854`.
+
+**The label of these results is "half-open".** For the second die, the tables of `17A6` are the database. The questions came from the tables and the sets of `17A6`. The evidence is from the second die only. No result of the second die was compared with prjxray-db.
+
+### What was done
+
+- The owner agreed the plan on 2026-12-28, before the first run. Section 3 of the plan tells what "it holds" means. A run of the second die holds when it has, with the run of `17A6`: the same question, the same verdict of the same judge, the same records, the same frames, the same status, the same registers, and the same words from the design.
+- The plan named the words that can be different, before the runs. From the design: the number of the die, a counter that does not stop, and the record of the outputs of block RAM that moved during the reads. The number of polls of a transfer and two words of U-Boot in the header are not compared.
+- One program was added: `host/b2_compare.py`, which makes the comparison. Its 131 mutants were killed before the first run. No other program was changed. The image of the prober is the image of the write side of block RAM.
+- 50 runs were made on 2026-12-28, between 19:57Z and 23:44Z, in three parts. Each run is a set that `17A6` ran. The lists that the board gets are the same, byte for byte, and the judge of the set uses the data that `17A6` stored.
+- Each run was committed as it came. It was compared with the run of `17A6` before the next run was made. A difference was to stop the series. No run stopped, and no run was made again.
+
+### The result
+
+**All 50 runs hold in all seven points.** 49 runs have the verdict PASS. The other run is the control. It has the verdict FAIL, as it has on `17A6`.
+
+| | |
+|---|---|
+| Runs | 50: 45 that only read, four that write, and the control |
+| Records | 10,090 |
+| Frames | 28,975 frames were read. Each has the same contents as the frame that `17A6` read in the same record of the same run |
+| Registers | CTL0 in 49 runs, and IDCODE, STAT, COR0 and COR1 in the five runs of the write side: the same values as on `17A6` |
+| Bit 5 of the status | In 23 runs, after the same records as on `17A6`. No other bit |
+| Number of the die | 11 runs give it. Each gives `0x07c45c16325885c` |
+| Different, as the plan named | 8,886 counts of polls, 13 words of U-Boot, 61 values of a counter, 11 numbers of the die, and 784 entries about outputs of block RAM that moved |
+| Different, not named | Nothing |
+| Transport | 2,699 parts of results were pulled. No part was pulled a second time. No dump line of the 50 consoles was damaged |
+
+### The tables of `17A6` on the second die
+
+| Table of `17A6` | Runs on the second die | Result |
+|---|---|---|
+| The known frames of the carrier (S1a) | 1 | The 704 frames are the known frames |
+| LUT RAM, one site (S2.3) | 5 | The chain wrote the same map: 256 cells |
+| Shift registers (S2.4, part 2) | 4 | The chain wrote the same map: 128 outputs at 256 places |
+| LUT RAM, 110 sites (S2.5, part 2) | 1 | The code run: the 28,160 places read the same in its 18 states |
+| Flip-flops, 222 sites (S3.4, part 2) | 2 | The chain wrote the same map of 1,776 flip-flops and the same rule |
+| LUTs of SLICEL sites (S5.2) | 8 | All 32,768 cells of the member `w16` read as the table says (S5.3) |
+| Block RAM, 60 memories of 36 Kb (BRAM.2) | 3 | All of block type 1 with the content `w19`: the same frames |
+| Block RAM, 120 memories of 18 Kb (BRAM.7) | 3 | All of block type 1 with the content `w19`: the same frames |
+| The map of the check bits (S5, BRAM.10) | 2, and the runs that write | Bit 5 of the status shows after the same records |
+
+- **The frames after a capture.** In S3.4, a capture puts the state of all the flip-flops of the design into the configuration memory. The plan compared only the 1,776 places of the table there, and it was to count the other bits. The two runs read 2,773 frames. No bit is different, at a place of the table or at another place.
+- **A run that is not a chain.** For block RAM, the runs are not made by their chains, because a chain of block RAM halts at a run of a different die. Thus no program compared the frames of the second die with the table. The frames are the same as the frames of `17A6`, and the chains of `17A6` compared those frames with the table.
+
+### The search made again (S5.1)
+
+One part was not a confirmation. The chain of S5.1 found the cells of the LUTs again, from the frames of the second die. It read all block type 0 with each LUT as zero and with each LUT as one: 16 runs.
+
+- The chain uses the census of `17A6`, one value of CTL0, and the number of cells of the design. It uses no table.
+- It found 32,768 candidates in 184 frames. None is inverted. The design has 32,768 cells.
+- The file `candidates.json` is the same as the file of `17A6`, entry for entry. Only the lines that name the 16 results are different.
+- The words "from nothing" tell what the programs use. They do not tell what the author knows: the author has seen the lines of the database for each type of bit that the project located.
+
+### Writes on the second die
+
+Each write stream is one that `17A6` got, byte for byte.
+
+| Run | Writes | Result |
+|---|---|---|
+| BRAM.17, run 0 | 6, at three cells of three memories | All were kept |
+| BRAM.14, run 5 | 64, at 32 cells of eight memories | All were kept |
+| S5.5, run 0 | 32, at 16 cells of LUT RAM at four sites | All were kept, and the design read each change |
+| S5.4, run 8 | 32, at 16 cells of LUTs at four sites | All were kept, and the design read each change |
+| BRAM.13, run 0 (the control) | 1 of 6 | The cell did not keep the write. The prober stopped with status `0xb42` |
+
+- **The bit that a write to block RAM needs.** With that bit sent as 0, all 70 writes were kept: 35 cells of ten memories, on the low side and on the high side of a pair. The bit was at four of its ten positions in a frame. After each write, the bit reads 1 again.
+- **The control.** The first of the 35 cells was written with that bit as it reads. The transfer ended without an error. The frame that was read after the write is the frame that was read before it. The prober stopped after one write of six: 139 records and one anomaly, as on `17A6`. The judge gives the same three problems, word for word.
+- **Thus the second die tells the same about this bit as `17A6`.** The database has no line for this bit. Before B2, `17A6` was the only device that showed it.
+- **A cell that was located by a read is the cell for a write.** This was shown at 32 cells of LUT RAM and of LUTs, at eight sites. Each cell was changed and changed back.
+- In each run that writes, each frame that the prober read is the frame that `17A6` stored, but for the cells that were changed at that time.
+- After the control, the rule is that the owner switches the board off and on (`docs/bram_plan.md`, section 45).
+
+### Which die a run is of
+
+The console cannot tell which board is connected. Three designs read the number of the die, and two of them are used in B2.
+
+- 11 of the 50 runs give the number: the eight runs that read block RAM and the three runs that write to block RAM. Each gives `0x07c45c16325885c`.
+- The other 39 runs do not give it. Each part on the board started and ended with a run that gives the number. The plan also asks for the word of the owner that the board was not exchanged between those runs (section 7 of the plan).
+- The device code that the boot loader reads is the same on the two boards (`13722093`). It does not tell the boards apart.
+
+### Not shown by B2
+
+- A different type of device, a different type of board, a different boot loader or a different image. B2 used one more die of the same part, on the same type of board, with the same card.
+- The cause of a difference between two dies. For 13 of the 15 rows of the plan, the image of the prober was also different from the image that `17A6` had. Nothing was different in the results, and thus the question did not occur.
+- The limits of the census. All the addresses of block types 0 and 1 were read. No address outside the census was read, and block type 2 was not read.
+- The tables with more runs than these. The table of S5.2 was compared with one member, as on `17A6`, and it was not made again. The LUT RAM of the 110 sites was read in the 18 states of the code run, not with each cell set alone. The flip-flops were read in the 71 states of part 2. Block RAM was read with one content in each of the two designs.
+- A write to the shift registers (S4.4c to S4.4e), and the connections between LUTs (S5.6).
+- Of the bit that a write to block RAM needs: the other 31 bits between the cells of two memories, a write without that bit on the high side, six of the ten positions of the bit, and 110 of the 120 memories.
+- That each run is of the second die, by measurement. 11 of the 50 runs give the number of the die.

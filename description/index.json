@@ -82,11 +82,11 @@
    "schema_file": "schemas/srl_map_v1.schema.json",
    "label": "closed-book",
    "entries": 256,
-   "an_entry_is": "a place that shows one of the 128 outputs of the four shift registers at one site; each output has two places, one of them inverted",
+   "an_entry_is": "a place that shows one of the 128 outputs of the four shift registers at one site; each output has one place as it is, and inverted 120 of them have one, the first of each register two and the last none",
    "counted": {"entries": 256, "places": 256, "cells": 128},
    "made_by": {"step": "S2.4, part 2", "board": "17A6", "date": "2026-11-23", "told_in": "docs/s2_plan.md, section 44"},
    "held_since": [
-    {"by": "a confirming step", "step": "S2.4, part 2", "what": "each output alone the other way: exactly its two places changed", "file": "evidence/s2_4b_17A6_2026-11-23/srl_map.json", "says": {"counts/confirmed": 256, "counts/contradiction": 0}},
+    {"by": "a confirming step", "step": "S2.4, part 2", "what": "each output alone the other way: exactly the places the map has for it changed, two for 120 outputs, three for the first of each register and one for the last", "file": "evidence/s2_4b_17A6_2026-11-23/srl_map.json", "says": {"counts/confirmed": 256, "counts/contradiction": 0}},
     {"by": "a write", "step": "S4.4e", "what": "each place sent as its opposite: as was said beforehand at all 256. The 128 that show the output as it is kept the write and the design read the change; the 128 inverted ones did not keep it", "file": "evidence/s4_4e_round2_part1_17A6/srl_write_map.json", "says": {"counts/as_said": 256, "counts/not_as_said": 0}},
     {"by": "the grade", "step": "the grading of S2", "what": "each place is a content bit of the LUT that the build names for its register; the database does not say which output a bit is", "file": "evidence/s2_grade_2026-11-26/grade.json", "says": {"s2_4/content_bits_of_the_lut_the_build_names": 256, "s2_4/not_such": 0}},
     {"by": "the second die", "step": "S2.4, part 2, made again", "what": "the chain wrote the same map, entry for entry", "file": "evidence/s2_4b_F8B3/srl_map.json", "says": {"entries": 256}, "the_same_here": ["entries"]}

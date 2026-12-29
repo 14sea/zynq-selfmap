@@ -11,7 +11,7 @@ The project made a description of the configuration memory of its device, the XC
 | Frame addresses | `census/frame_census_17A6.json` | 5,256 | An address of a frame |
 | LUT RAM | `evidence/s2_3_17A6_2026-11-23/ram_map.json` | 256 | A cell, one site |
 | LUT RAM | `evidence/s2_5b_17A6/ram_map.json` | 28,160 | A cell, 110 sites |
-| Shift registers | `evidence/s2_4b_17A6_2026-11-23/srl_map.json` | 256 | A place. Each of the 128 outputs has two places |
+| Shift registers | `evidence/s2_4b_17A6_2026-11-23/srl_map.json` | 256 | A place. Each of the 128 outputs has one place with its value. The other places have the opposite value |
 | Flip-flops | `evidence/s3_3_17A6_2026-12-01/ff_map.json` | 8 | A flip-flop, one site |
 | Flip-flops | `evidence/s3_4_part2_17A6/ff_map.json` | 1,776 | A flip-flop, 222 sites |
 | LUTs of SLICEL sites | `evidence/s5_2_17A6/table.json` | 32,768 | A cell, 128 sites |

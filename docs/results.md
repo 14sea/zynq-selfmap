@@ -27,8 +27,8 @@ These results are closed-book, with one exception. In step S2.5, the site of eac
   - The bits are in the frames `0x00401220` to `0x00401223`, in words 61 and 62.
   - Each cell has one bit. A different run for each cell agrees with the table.
 - Shift registers, one site, four registers of 32 outputs:
-  - 256 bits follow the 128 outputs. Each output has two bits.
-  - One bit shows the value of the output. The other bit shows the opposite value.
+  - 256 bits follow the 128 outputs. 128 bits show the value of an output, one for each output.
+  - The other 128 bits show the opposite value: 120 outputs have one such bit, the first output of each register has two, and the last has none.
   - The bits are in the frames `0x00001820` to `0x00001823`, in words 40 and 41.
   - The prediction gave these frames and these words before the run.
 - The two tables are `evidence/s2_3_17A6_2026-11-23/ram_map.json` and `evidence/s2_4b_17A6_2026-11-23/srl_map.json`.
@@ -67,7 +67,7 @@ These results are closed-book in their programs. In the grading of S2, the autho
 
   - The positions are the same for the four types of flip-flop.
   - The flip-flops of a site are in one frame: frame 31 of the 36 frames of its column. At the 110 sites that S2.5 also measured, this is one frame before the four frames of the LUT RAM.
-- The prediction of step S3.4 is in `evidence/s3_4_prediction_2026-12-02/`. It came before the runs. Each flip-flop was in the predicted position.
+- The prediction of step S3.4 is in `evidence/s3_4_prediction_2026-12-02/`. It came before the runs. It gave the position of each of the 888 flip-flops at SLICEM sites, and only the column of each of the 888 at SLICEL sites. All of this was correct.
 - The rule of step S3.4 is `evidence/s3_4_part2_17A6/rule.json`. Its five parts are correct for all the 222 sites: the bits of the site, the sense, the half of the device, the column and the word for each row.
 - The search also found 140 bits that change but follow no flip-flop, and 6 bits that change between two captures of the same state. 100 of the 140 are in the frames `0x00001b9c`, `0x00001b9d`, `0x00401b9c` and `0x00401b9d`. They are the same bits that S3.2 found. What these bits are is not known.
 

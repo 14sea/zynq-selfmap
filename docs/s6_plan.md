@@ -618,7 +618,7 @@ as a table, each line with its file and key. Rows 3 to 12 of section 9 are in it
 **How the numbers were traced.** The facts were gathered from the stored files and the closed sections first, and the
 report was written from them. Then a script, which is not in the tree, held each number of the report to its source:
 to a key of a stored file, to words that stand in a document, or to a count made there and then over the files of the
-tree. The table below is what it printed, 93 rows, and each came out as the report has it. It also looked through the
+tree. The table below is what it printed, 101 rows, and each came out as the report has it. It also looked through the
 report for numbers of two digits and more that no row has: none is left but the numbers of sections. Every section and
 every path that the report names exists. The first column of the table is the part of the report.
 
@@ -637,6 +637,8 @@ every path that the report names exists. The first column of the table is the pa
 **Brought up to date**: `README.md` (the stage, the pointer to the report, both senses of "half-open"),
 `docs/results.md`, `docs/README.md`, `docs/roadmap.md`, and the *Status* lines of `proposal.md` (where the work
 stands, and sections 4, 7 and 10).
+
+*(The table is that of the report as it was corrected the same day: section 20.)*
 
 **Not final yet**: the number of tests in the report, 3,450 in 115 files, is what the loader finds in this tree. The
 suite of S6.4 confirms it, and then `README.md` gets its count and its time.
@@ -673,6 +675,7 @@ which looks for the sections of the plans: 10 tests, OK.
 | 2 | a frame is 101 words | `evidence/s6_count_2026-12-29/located.json` | `over/words_a_frame` |
 | 2, 10 | 33 members, one with six | `docs/results.md` | “The design `s5a` has 512 LUTs at 128 SLICEL sites and 33 members”; “In member `p0` each LUT gives the value at its first input, in `p1` the value at its second input, and so on to `p5`” |
 | 2, 10 | 7,219 mutants | counted from the tree | the length of the list in `tests/mutants.py`; the verdicts are in `evidence/host_checks/` and in the plans (section 2.3) |
+| 2 | the one that no test finds | `docs/s3_plan.md`, sections 47 and 53 | “all killed but the one equivalent of section 47” |
 | 3 | 256 cells written at one site | `evidence/s4_3_part1_17A6/write_map.json` | `counts/follows`, `counts/does_not_follow` |
 | 3 | 44 cells at 11 sites | `evidence/s5_5_17A6/write_table.json` | `counts/cells`, `counts/follow`, `counts/sites` |
 | 3, 6 | all 256 places; 128 kept the write, 128 did not | `evidence/s4_4e_round2_part1_17A6/srl_write_map.json` | `counts/as_said`, `counts_by_kind/alone/as_said`, `counts_by_kind/beside/as_said`, `counts_by_kind/inverted/as_said` |
@@ -690,6 +693,10 @@ which looks for the sections of the plans: 10 tests, OK.
 | 3 | all 384 inputs agree | `evidence/s5_6b_17A6/comparison.json` | `counts/alike`, `missed`, `not_there` |
 | 3 | 16 sites | `docs/results.md` | “The design `s5b` has 64 LUTs at 16 sites” |
 | 3 | 5,640 contents of frames | `evidence/check_word_2026-12-17/check_word.json` | `contents`, `places_with_a_column` |
+| 6 | 128 outputs with one place as it is; opposite: 120 have one, the first of each register two, the last none | counted from the tree | `entries` of `evidence/s2_4b_17A6_2026-11-23/srl_map.json` |
+| 3, 8 | 64 cells at 16 sites in the second design; writes at 34 of the 128 sites | counted from the tree | the sites in `evidence/s5_4_17A6/write_table.json`, `pl/s5b/build.json` and `evidence/s5_2_17A6/table.json`; `pins` of `evidence/s5_6b_17A6/graph.json` |
+| 3 | 18 contents | `docs/results.md` | “The code run: the 28,160 places read the same in its 18 states” |
+| 3 | 35 words | `evidence/s3_4_part2_17A6/RESULT.md` | “then 35 words of the probes, each captured twice” |
 | 4 | commit `0a0adde` (2021-12-14); the dates of the gradings | `docs/s6_plan.md`, section 2.1 | “The database is prjxray-db at `0a0adde` (2021-12-14)”; “S1b: the frame addresses of block types 0 and 1 / 2026-11-15 to 2026-11-18” |
 | 4, 8 | 990 sites not measured, all agree | `evidence/s2_grade_2026-11-26/grade.json` | `rule/sites_not_measured/in_a_column_of_sites_that_was_measured/sites`, `rule/sites_not_measured/in_a_column_of_sites_that_was_measured/cells_agree`, `rule/not_measured/the_rule_says` |
 | 4 | 1,978 sites not measured, all agree | `evidence/s3_grade_2026-12-04/grade.json` | `rule/sites_not_measured/in_a_column_of_sites_that_was_measured/sites`, `rule/sites_not_measured/in_a_column_of_sites_that_was_measured/agree` |
@@ -705,11 +712,12 @@ which looks for the sections of the plans: 10 tests, OK.
 | 4 | 2,200 sites of flip-flops | `evidence/s3_grade_2026-12-04/grade.json` | `rule/sites_not_measured/in_a_column_of_sites_not_measured/sites` |
 | 6 | 3,208 words are the same | `evidence/check_word_formula_2026-12-29/comparison.json` | `places_compared`, `agree`, `differ` |
 | 6 | bits 0 to 12 of word 50 | `evidence/check_word_2026-12-17/check_word.json` | `word`, `bits` |
-| 6 | 9,263 | `docs/s5_plan.md`, section 27 | “said beforehand for the 9,263 records of S5.4 and of the writing part of S5.6, and right at each” |
+| 6 | 9,263 records of the runs that wrote to LUTs | `docs/s5_plan.md`, section 27 | “said beforehand for the 9,263 records of S5.4 and of the writing part of S5.6, and right at each” |
 | 6 | 29,938 = 21,672 and 8,266 | `docs/s6_plan.md`, section 4 | “at each of the 21,672 reads of the read side of block RAM and at each of the 8,266 records of its write side” |
 | 6 | the second frame, one place in each block type | `docs/s4_plan.md`, section 74 | “a stream of two frames leaves its second frame unwritten” |
 | 6 | the same, in block type 1 | `docs/results.md` | “The second frame of a stream was not written” |
 | 6 | 173 of approximately 7.2 million | `docs/results.md` | “The design read approximately 7.2 million words. 173 of them were not the contents” |
+| 6 | 81 in the second step | `docs/bram_plan.md`, section 28 | “it found **81 words unlike the content**” |
 | 6 | the frame after the last frame of a read | `docs/results.md` | “an output changes if its memory has a cell in a frame that is read, or in the frame after the last frame of a read” |
 | 6, 7 | 974 of 974; 976 writes; 486 cells | `docs/results.md` | “976 writes that change a cell or change it back. 974 were kept: all those that were sent at the frame of the cell”; “486 cells: the seven of BRAM.17 and the 480 of BRAM.14, with one cell in both” |
 | 6 | not kept at four cells | `docs/results.md` | “A write with the bit as it reads was made at four cells only” |
@@ -720,8 +728,10 @@ which looks for the sections of the plans: 10 tests, OK.
 | 6 | the other 31 bits keep what is sent | `docs/results.md` | “Each of the other 31 bits kept the value that was sent, and the same bit of the next frame read the same value” |
 | 7 | 432 of 440; six columns of frames lower | `docs/results.md` | “432 memories are in the predicted position”; “8 memories, at two sites, are not. They are in the predicted words, but six columns of frames lower” |
 | 7 | 128 places of the shift registers | `docs/s2_review.md` | “128 places of 128” |
-| 7 | 1,776 as predicted | `docs/results.md` | “Each flip-flop was in the predicted position” |
-| 7 | six parts correct, one not | counted from the tree | `the_prediction` of `evidence/s5_2_17A6/rule.json` |
+| 7 | the positions of 888 flip-flops at SLICEM sites | `evidence/s3_4_prediction_2026-12-02/prediction.json` | `places`, `slicem_sites`, `says/of_the_slicel_probes` |
+| 7 | all correct, with the columns of 888 at SLICEL sites | `docs/s3_plan.md`, section 52 | “the 888 SLICEM probes at the places said”; “the 888 SLICEL probes in the columns said” |
+| 7 | the column of 240 of the 512 LUTs | `evidence/s5_2_17A6/rule.json` | `the_prediction/the_column/said_of`, `the_prediction/the_word/said_of` |
+| 7 | six statements correct, one not | counted from the tree | `the_prediction` of `evidence/s5_2_17A6/rule.json` |
 | 7 | 60 block RAMs as predicted | `docs/bram_plan.md`, section 19 | “**60 of 60 sites have their cells in the 128 frames and the ten words it names” |
 | 7 | the two halves | `docs/results.md` | “The prediction made before the runs was correct for the pair of halves and for the address. It was incorrect for the division of the bits” |
 | 7 | three new runs | `docs/results.md` | “Three runs on 2026-12-25, all passed (section 33 of the plan)” |
@@ -741,3 +751,46 @@ which looks for the sections of the plans: 10 tests, OK.
 | 10 | 3,450 tests in 115 files | counted from the tree | the loader of `unittest` |
 | 10 | eight designs | counted from the tree | the directories of `pl/` that have a design |
 | 10 | 1.9 GB | counted from the tree | the size of the tree without `.git` and `build` |
+
+## 20. S6.4, as far as it is the author's: the suite, and the report read a second time (2026-12-29)
+
+**The suite in one process** ran on `6529703`, from 04:00:52Z to 04:44:26Z, with no other heavy work on the machine:
+3,450 tests in 2,606 seconds, OK, two skipped. That is the number the report has. Nothing in the tree was changed
+while it ran. After it only documents were changed, and with them the words, not the numbers, of
+`description/index.json` and its guide. One test file reads those two, `tests/test_description.py`; it was run again:
+10 tests, OK.
+
+**The report was read a second time.** The trace of section 19 holds numbers. It cannot see a sentence that says more
+than its source does. One such sentence was found while the suite ran: the prediction for the flip-flops gave the
+positions of the 888 at SLICEM sites, and of the 888 at SLICEL sites the column alone; the report said that all 1,776
+were where the prediction had them. So the report was read again, sentence by sentence against the records, by an
+agent that had had no part in writing it. It changed nothing in the tree, and ran no test and no program of the
+project. It named nine statements that were wrong, nine that said more than the records show, eleven small things, and
+one statement it could not trace: that the owner gave the word for each publication. The author held each to its
+source, and each was so. All are corrected in the report, and the one not traced is taken out. The ones that weigh
+most:
+
+- **The outputs of a shift register.** The report gave each output two places. Each has one place as it is; inverted,
+  120 of the 128 have one, the first of each register two, and the last none. The step's own `RESULT.md` has it right.
+  `README.md`, `docs/results.md`, the index of the description with its guide, and the *Status* line of question 7 in
+  the proposal had the same mistake and are corrected too.
+- **Where the rules were held to the database.** One sentence of part 9 said that they agree at every site compared.
+  The rule for flip-flops does not at 700, as part 4 of the same report says.
+- **The walk.** The report had the prober read a frame and then ask for the next address. It reads the pad alone,
+  asks, and then reads the frame.
+- **The mutants.** One of the 7,219 was never killed: it is equivalent, and changes nothing that the program does
+  (`docs/s3_plan.md`, section 47). Section 2.3 above says of the list that "all are killed". It is all but that one.
+  Sections 1 to 13 are left as they were put to the owner.
+- **The sites of LUTs at which a cell was written** are 34 and not 23, with the eleven more of the step for the pins.
+- **The owner's word for every step on the board.** The report now names the one run, of 2026-11-21, that most likely
+  nobody asked for (`docs/bram_plan.md`, section 29). It read frames only, and no result stands on it.
+- **Where questions came from.** The sites of S5 were chosen because of what the grading of S3 had found; the proposal
+  had a hint from another family of devices about the places of a shift register; and before the first walk the author
+  had seen the database's number of frames for one column. Each was told in its plan, and now stands in the report's
+  table.
+
+No stored result, no table and no program is touched by any of this. The table in section 19 was made again from the
+report as corrected, 101 rows, and each came out as the report has it.
+
+**What is left is the owner's**: to read the report; to close S6, and with it the project; the tag `v1.0.0` on the
+commit of the close; and the push. Nothing is pushed since `deadcda`, and there is no tag.

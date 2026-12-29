@@ -393,8 +393,9 @@ To be settled from documents or on the board:
    shift-register state occupies only the odd bits. For the 7 series this is what S2 is for.
    *Status:* answered for LUT RAM in the form `RAM64X1S` and for `SRLC32E` (S2.3 to S2.5), and
    graded with nothing differing. A memory of 64 cells is a half word in each of four frames next
-   to each other. A shift register lies in the same 64 places, each output once as it is and
-   once inverted. The order of a shift register's stages is not in the database.
+   to each other. A shift register lies in the same 64 places: each output once as it is, and
+   inverted at the next address, which the last output does not have; the first is inverted at
+   address 0 also. The order of a shift register's stages is not in the database.
 8. **Getting results off the board, and returning to U-Boot.** The earlier PS program on this
    board (zynq-psoracle's, started with `go 0x02000000`) brought its own startup code and
    took the machine over; it never returned. The prober is meant to be a function in U-Boot's

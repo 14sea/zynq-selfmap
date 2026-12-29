@@ -161,7 +161,8 @@ programs are judged on the development machine. S6.0, the count, is begun.
 (section 18 there).
 
 *2026-12-29, S6.3:* the report is `docs/report.md`; section 19 there has the source of each number in it. What of the scope was
-not done is its part 8. The close, S6.4, is next, and is the owner's.
+not done is its part 8. The suite passed the same day, and the report was read a second time against the records and corrected
+(section 20 there). The close is next, and is the owner's.
 
 ## Not in this project
 

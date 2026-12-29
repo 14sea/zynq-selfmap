@@ -42,7 +42,7 @@ The commit of the prediction is earlier than the run on the board.
 | S5 | LUTs of SLICEL sites, and the connections between LUTs | Complete. Grading: no measured cell differs. The owner closed S5 on 2026-12-21. On 2026-12-28, the rule was compared with the database at the 2,772 sites that were not measured: no difference. |
 | BRAM | Block RAM | Complete. Each of the 2,211,840 cells of block RAM has one position. Grading: no difference. A read of the frames changes no cell, but it can change the outputs of the memories. A cell keeps a write when one bit that is not a cell is sent as 0: 486 cells, in all the 120 memories. The owner closed the stage on 2026-12-28. |
 | B2 | A second board of the same type | Complete. On 2026-12-28, a second die made 50 runs that `17A6` made before. Each run has the same result: the same frames, bit for bit, and the same decision of the judge. The owner closed the step on 2026-12-29. |
-| S6 | Grading and report | The report is written (2026-12-29): `docs/report.md`. The owner has not closed S6. S6 uses no board. |
+| S6 | Grading and report | The report is written (2026-12-29): `docs/report.md`. All tests passed. The owner has not closed S6. S6 uses no board. |
 
 The work that remains is the close of S6 (`docs/s6_plan.md`, section 12).
 
@@ -62,7 +62,7 @@ The plan of each stage is the full record (refer to "Documents").
 The prober only reads in S2. The design changes the data.
 
 - LUT RAM, 110 sites: 28,160 bits of block type 0 follow the 28,160 cells. Each cell has one bit.
-- Shift registers, one site: 256 bits follow the 128 outputs. Each output has two bits. One bit shows the value of the output. The other bit shows the opposite value.
+- Shift registers, one site: 256 bits follow the 128 outputs. 128 bits show the value of an output, one for each output. The other 128 bits show the opposite value: 120 outputs have one such bit, the first output of each register has two, and the last has none.
 - Grading: no difference. The database does not give the sequence of the stages of a shift register. Thus there is no grading for that sequence.
 - Before the run on the 110 sites, a prediction gave the position of each of the 440 memories. 432 memories are in the predicted position. The other 8, at two sites, are six columns of frames lower.
 - The measurement is for 110 of the 1,500 sites of this type.
@@ -174,7 +174,7 @@ The tests do not use a board. This command does all the tests:
     SELFMAP_NO_BOARD=1 python3 -B -m unittest discover -s tests
 
 `SELFMAP_NO_BOARD=1` makes sure that no test opens the serial console.
-There are 3,371 tests. On 2026-12-29, the whole set took approximately 43 minutes on a computer that did no other heavy work. On 2026-12-28, when there were 3,208 tests, it took approximately 58 minutes on a computer that did other work at the same time.
+There are 3,450 tests. On 2026-12-29, the whole set took approximately 43 minutes on a computer that did no other heavy work. On 2026-12-28, when there were 3,208 tests, it took approximately 58 minutes on a computer that did other work at the same time.
 
 This command does the same tests in copies of the repository, with one process for each test file. It uses eight processor cores and eight copies, which are approximately 13 GB. With four copies (`--jobs 4`), on a computer that did other work at the same time, it took approximately 56 minutes; the time with eight copies was not measured after the tests became faster. It does not start if less than approximately 21 GB of disk space is free:
 

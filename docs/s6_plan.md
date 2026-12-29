@@ -1,4 +1,4 @@
-# S6, the grading and the report: plan (proposed and agreed on 2026-12-29, all sixteen points as recommended: section 14)
+# S6, the grading and the report: plan (proposed and agreed on 2026-12-29, all sixteen points as recommended: section 14; closed by the owner the same day: section 21)
 
 This is step 6 of `docs/roadmap.md`, the last: the grading, the report, and the end of this project. On 2026-12-29
 the owner closed step 4 and asked for this proposal. Sections 1 to 12 are the proposal. Section 13 lists what is the
@@ -794,3 +794,45 @@ report as corrected, 101 rows, and each came out as the report has it.
 
 **What is left is the owner's**: to read the report; to close S6, and with it the project; the tag `v1.0.0` on the
 commit of the close; and the push. Nothing is pushed since `deadcda`, and there is no tag.
+
+## 21. The owner's word, and S6 and the project closed (the owner, 2026-12-29)
+
+**The owner's word**, on the author's account of section 20: "S6 is closed, make the tag, push."
+
+- **S6 is closed, and with it the project**, as section 12 has it.
+- **The tag** is `v1.0.0`, annotated, on the commit that brings this section. There is no release page (section 14).
+- **The push.** This section is committed and the tag is made, and then everything since `deadcda` is pushed with the
+  tag, on this word.
+
+With that account the author had named one sentence of the report to the owner, because the push makes it public: the
+one in part 2 on the run of 2026-11-21, which most likely nobody asked for. No change was asked for.
+
+**What S6 leaves.**
+
+- The report, `docs/report.md`, and the source of each number in it (section 19).
+- The count (section 15). By measurement 2,274,800 of the 16,625,408 bits of block types 0 and 1 are located, 13.68 %.
+  In block type 0 alone it is 62,960 bits, 0.504 %. Rules give 825,040 places more, each borne out by the stored
+  grades.
+- The list of differences, part 4 of the report. It has one item: the rule for flip-flops, at 700 sites that were not
+  measured.
+- The map of the check bits held to the published formula: the same word at all 3,208 places the map has (section 17).
+- An index of the structure description, 24 files, and a test that holds it to them (section 18).
+- Two programs, `host/located_s6.py` and `host/check_word_formula.py`, with their tests and their mutants. No host
+  program that was there before was changed, and nothing of the prober or of a design.
+
+**What was not done** is part 8 of the report: of the scope, of the open questions of the proposal, and of what the
+stages left. Rows 3 to 12 of section 9 are left as they are.
+
+**After the tag** `main` is left as it is. A fault found later, in a document or in a result, is told in a file of
+errata, in a commit after the tag. The tag is not moved, and no stored run is changed. The branches `exp/bram-gap` and
+`exp/bram-mask` stay as they are, public and not merged.
+
+**What comes after** is not decided here. Routing, and a device without a PS, are each a project of its own with a
+proposal of its own (part 11 of the report, and the end of `docs/roadmap.md`). Neither is begun. No word given in this
+project is a word for a board, or for a push, in another.
+
+**The documents, for the close.** `README.md` (the row of the stage, the lines under the table, and one line in the
+list of documents), `docs/results.md` (the heading, the close, and a line each at S4 and at B2), `docs/roadmap.md` (a
+note at its head, rows 5 and 6, and a note in its part on S6), `docs/README.md` (two lines), `proposal.md` (the
+paragraph at its head and the row of S6), and the head of this file. Documents only: the suite of section 20 stands.
+`tests/test_description.py`, which looks for headings of this file, was run again: 10 tests, OK.

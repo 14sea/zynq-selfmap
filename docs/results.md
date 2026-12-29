@@ -132,7 +132,7 @@ The grading was on 2026-12-25. Before the grading, a document gave the compariso
 
 ## S4, step by step
 
-This part is the text of the status table of `README.md` on 2026-12-13. It is not in Simplified Technical English.
+This part is the text of the status table of `README.md` on 2026-12-13. It is not in Simplified Technical English. S4 was closed on 2026-12-14.
 The section numbers refer to `docs/s4_plan.md`.
 
 ### S4.0 and S4.1: the image that can write, and a frame sent back as it was read
@@ -595,11 +595,11 @@ The owner closed B2 on 2026-12-29 (`docs/second_board_plan.md`, section 18).
 - The whole set of tests passed in one process on the tree with the 50 runs and their comparison: 3,371 tests (section 17 of the plan).
 - No table of `17A6` was changed, and no program but the one that was added.
 - After the control, the owner switched the board off.
-- The work that remains is S6.
+- After this step, only S6 remained.
 
-## Results of S6
+## Results of S6 (closed on 2026-12-29)
 
-S6 is the last stage. It uses no board. The plan and the record are in `docs/s6_plan.md`. The report of the project is `docs/report.md`.
+S6 is the last stage. It used no board. The plan and the record are in `docs/s6_plan.md`. The report of the project is `docs/report.md`.
 
 ### The count (S6.0, 2026-12-29)
 
@@ -653,3 +653,12 @@ The structure description is in 24 files, in the directories of the steps that m
 
 - The list of differences is in part 4 of the report. One item differs: a part of the rule for flip-flops, at 700 sites that were not measured.
 - What was not done is in part 8: the scope of the proposal, its nine open questions, and the items that the stages left.
+
+### The close of S6 and of the project (2026-12-29)
+
+The owner closed S6 on 2026-12-29, and the project with it (`docs/s6_plan.md`, section 21).
+
+- The whole set of tests passed in one process: 3,450 tests in 2,606 seconds, two skipped (section 20 of the plan).
+- The report was compared with the records again, sentence by sentence. After the test, the incorrect sentences were corrected. No stored result, no table and no program changed.
+- The tag `v1.0.0` is on the commit of the close.
+- No work remains in this project. Part 8 of the report tells what was not done. Part 11 tells what can come after the project.

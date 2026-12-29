@@ -50,7 +50,7 @@ An external review of `v1.0.0` found these items. The author compared each of th
 - **The text says:** The relation was correct at all 21,672 reads of BRAM.1 to BRAM.10.
 - **Correct:** These are not all the reads of these steps. The number does not contain the 516 reads of the first run of BRAM.1, after which the chain stopped, and the 128 reads of BRAM.9e. The relation is also correct at these 644 reads. With them, the number is 22,316.
 - `docs/report.md`, line 179, gives 29,938 records: the 21,672 reads and the 8,266 records of BRAM.14 and BRAM.17. It does not say that these are all the records, and they are not. The relation is also correct at the reads of BRAM.12, BRAM.13, BRAM.16 and BRAM.18, and at those of the second board.
-- `host/bram_bit5.py runs <directory>` compares the relation with the reads of block type 1 in the stored runs. It was used on each directory with runs for block RAM on 2026-12-29: 26,948 reads on the first board and 2,288 reads on the second, without an exception. These numbers do not contain the records of the writes.
+- `host/bram_bit5.py runs <directory>` compares the relation with the reads of block type 1 in the stored runs. It was used on each directory with runs for block RAM on 2026-12-29: 26,948 reads on the first board and 2,288 reads on the second, without an exception. These numbers contain only the reads in the list of each run. They do not contain the writes, or the three reads that the prober makes with each write: two before it and one after it.
 
 ### 6. A tool that no document names
 

@@ -122,6 +122,7 @@ The database has no line at the bit of BRAM.18, so `17A6` was its only witness. 
   the second die by the readings round them: each part on the board began and ended with a run that gives the
   number. Section 7 of the plan asks beside that for the owner's word that the board was not exchanged in between.
   It is asked at the close (section 17 there), and this file was written before it was given.
+  *2026-12-29, later: the owner gave that word, and closed the step (section 18 there).*
 - **Anything of another kind of device, board, boot loader or image.** It is one more die of the same part, on the
   same kind of board, started from the same card, with one image.
 - **The tables at more than these runs read** (section 9 of the plan): the table of S5.2 is held to one member that

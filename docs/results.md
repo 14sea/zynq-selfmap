@@ -7,7 +7,7 @@ The results of S5 and its grading were added on 2026-12-21. The record of S5 is 
 The results of BRAM.1 to BRAM.10 were added on 2026-12-24, those of BRAM.9e and of the grading of block RAM on 2026-12-25. The record of BRAM is `docs/bram_plan.md`.
 The results of the write side of block RAM (BRAM.12 to BRAM.18) were added from 2026-12-26 to 2026-12-28, each on the day of its runs.
 On 2026-12-28 the owner closed the stage on block RAM, and `README.md` was made shorter. The changes of the image in BRAM.15 were in `README.md` only; they are here now. All other results that `README.md` gave were in this file.
-The results of B2, the second board, were added on 2026-12-29. The record of B2 is `docs/second_board_plan.md`.
+The results of B2, the second board, were added on 2026-12-29, and the owner closed B2 on the same day. The record of B2 is `docs/second_board_plan.md`.
 A note in italics with a date tells where a later result changed an earlier statement.
 
 ## Results of S1b
@@ -492,7 +492,7 @@ Not shown by the stage:
 - A memory that the design writes at the same time as the prober reads or writes its frames.
 - Why a read changes the outputs of a memory, and why its effect goes one frame further.
 
-## Results of B2: a second board (2026-12-28)
+## Results of B2 (a second board; closed on 2026-12-29)
 
 B2 is step 4 of `docs/roadmap.md`. The plan and the record of each part are in `docs/second_board_plan.md`. The comparison of all the runs is in `evidence/b2_compare_F8B3_2026-12-29/`.
 
@@ -574,7 +574,7 @@ Each write stream is one that `17A6` got, byte for byte.
 The console cannot tell which board is connected. Three designs read the number of the die, and two of them are used in B2.
 
 - 11 of the 50 runs give the number: the eight runs that read block RAM and the three runs that write to block RAM. Each gives `0x07c45c16325885c`.
-- The other 39 runs do not give it. Each part on the board started and ended with a run that gives the number. The plan also asks for the word of the owner that the board was not exchanged between those runs (section 7 of the plan).
+- The other 39 runs do not give it. Each part on the board started and ended with a run that gives the number. The plan also asks for the word of the owner that the board was not exchanged between those runs (section 7 of the plan). The owner gave this word on 2026-12-29 (section 18 of the plan).
 - The device code that the boot loader reads is the same on the two boards (`13722093`). It does not tell the boards apart.
 
 ### Not shown by B2
@@ -586,3 +586,13 @@ The console cannot tell which board is connected. Three designs read the number 
 - A write to the shift registers (S4.4c to S4.4e), and the connections between LUTs (S5.6).
 - Of the bit that a write to block RAM needs: the other 31 bits between the cells of two memories, a write without that bit on the high side, six of the ten positions of the bit, and 110 of the 120 memories.
 - That each run is of the second die, by measurement. 11 of the 50 runs give the number of the die.
+
+### The close of the step (2026-12-29)
+
+The owner closed B2 on 2026-12-29 (`docs/second_board_plan.md`, section 18).
+
+- The step has 50 run records in this tree. 49 have the verdict PASS. The other is the control, which has the verdict FAIL, as the plan said before the runs.
+- The whole set of tests passed in one process on the tree with the 50 runs and their comparison: 3,371 tests (section 17 of the plan).
+- No table of `17A6` was changed, and no program but the one that was added.
+- After the control, the owner switched the board off.
+- The work that remains is S6.

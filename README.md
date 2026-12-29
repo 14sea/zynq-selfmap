@@ -41,10 +41,10 @@ The commit of the prediction is earlier than the run on the board.
 | S4 | First write to the configuration memory | Done and closed on 2026-12-14. 1,833 write streams on the board, each read back. The cells of LUT RAM and 128 of the 256 places of the shift registers take a write, and the design reads it. The other 128 places do not keep a write. S4 has no grading. |
 | S5 | LUTs of SLICEL sites, and the connections between LUTs | Complete. Grading: no measured cell differs. The owner closed S5 on 2026-12-21. On 2026-12-28, the rule was compared with the database at the 2,772 sites that were not measured: no difference. |
 | BRAM | Block RAM | Complete. Each of the 2,211,840 cells of block RAM has one position. Grading: no difference. A read of the frames changes no cell, but it can change the outputs of the memories. A cell keeps a write when one bit that is not a cell is sent as 0: 486 cells, in all the 120 memories. The owner closed the stage on 2026-12-28. |
-| B2 | A second board of the same type | The runs are complete. On 2026-12-28, a second die made 50 runs that `17A6` made before. Each run has the same result: the same frames, bit for bit, and the same decision of the judge. The owner has not closed the step. |
+| B2 | A second board of the same type | Complete. On 2026-12-28, a second die made 50 runs that `17A6` made before. Each run has the same result: the same frames, bit for bit, and the same decision of the judge. The owner closed the step on 2026-12-29. |
 | S6 | Grading and report | Not started |
 
-The work that remains is in `docs/roadmap.md`: the close of B2, and S6.
+The work that remains is in `docs/roadmap.md`: S6.
 
 ## Results
 
@@ -118,7 +118,7 @@ A design writes known contents to its memories, and the prober reads the frames 
 - **Where the question came from.** The question about this bit came from a paper about a different device family (`docs/bram_plan.md`, section 47). The evidence is from this device only.
 - **Not shown.** It is not known what the bit is in the device. 486 of the 2,211,840 cells were changed by a write. All the writes were made with one design.
 
-### B2: a second board (2026-12-28)
+### B2: a second board (closed on 2026-12-29)
 
 A second EBAZ4203 board, `F8B3`, made 50 runs that `17A6` made before. The board gets the same lists, byte for byte, and the same judges read the results.
 These results are *half-open*: for the second die, the tables of `17A6` are the database. The questions came from the tables of `17A6`. The evidence is from the second die only. The second die was not compared with prjxray-db.
@@ -129,7 +129,7 @@ These results are *half-open*: for the second die, the tables of `17A6` are the 
 - **The search made again.** One step was made again from the start: the search for the cells of the LUTs (S5.1). It found the same 32,768 candidates.
 - **Writes.** 134 writes were kept: 70 to cells of block RAM, 32 to cells of LUT RAM and 32 to cells of LUTs.
 - **The bit that a write to block RAM needs.** The second die gives the same result as `17A6`. With the bit sent as 0, the cell keeps the write: 70 writes at 35 cells. With the bit sent as it reads, the cell does not keep the write: one cell, the control. prjxray-db has no line for this bit. Thus the second die is the second device that shows it.
-- **Which die.** The designs for block RAM read the number of the die. 11 of the 50 runs give it, and it is not the number of `17A6`. The other 39 runs do not give it. Each part on the board started and ended with a run that gives the number.
+- **Which die.** The designs for block RAM read the number of the die. 11 of the 50 runs give it, and it is not the number of `17A6`. The other 39 runs do not give it. Each part on the board started and ended with a run that gives the number, and the owner said that the board was not exchanged between those runs.
 - **Not shown.** A different type of device or board. B2 made 50 of the runs of `17A6` again, not all of them.
 
 ## What the results do not show

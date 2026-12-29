@@ -21,7 +21,7 @@ graded on 2026-12-21: nothing that was measured differs. On 2026-12-28, ahead of
 held to the database at the 2,772 sites that were not measured, and nothing differs: at 2,172 of
 them it gives the database's place for every cell, and at the other 600, where it names no column
 and gives no place, each part of it that needs none holds (`docs/s5_plan.md`, section 30). By measurement 62,960 of the 16,625,408 bits of block types 0 and 1 are
-located (the count of S5, before block RAM; it is made again in S6). S6 is left, and the owner's close of the step on a second board; `docs/roadmap.md` has the order.
+located (the count of S5, before block RAM; it is made again in S6). S6 is left; `docs/roadmap.md` has it.
 Block RAM, the stage "BRAM" (`docs/bram_plan.md`), was agreed on 2026-12-21 and closed by the owner on 2026-12-28 (section 72
 there). Its reading part gave one place in configuration memory for each of the 2,211,840 cells of the device's block RAMs, in
 two designs, each confirmed on the device; both tables were graded against prjxray-db on 2026-12-25, and nothing differs.
@@ -36,7 +36,7 @@ fifty runs of sets that `17A6` had run, on a second die, the EBAZ4203 `F8B3`, st
 its run of `17A6`: every frame that was read is bit for bit the same, 28,975 of them; the search of S5.1, made again from
 nothing, finds the same 32,768 candidates; 134 writes were kept; and a write to block RAM without that bit was not kept,
 as on `17A6`. The result is half-open — to the second die the tables of `17A6` are the database — and nothing of the
-second die was held to prjxray-db. The step is the owner's to close. `README.md` has the status
+second die was held to prjxray-db. The owner closed the step on 2026-12-29. `README.md` has the status
 table and a summary of the results, `docs/results.md` the results in detail, and the plan of
 each stage (`docs/`) its record.
 

@@ -6,6 +6,7 @@ proposal. Sections 1 to 9 are the proposal as it was put to the owner, left as i
 owner's to decide, each point with what the author recommended. Section 11 has the decision. Section 12 is the
 record of B2.0, the host side, as it was built. No line of sections 1 to 12 is a go-ahead for a board or for a push.
 Section 13 has the owner's word for the board, and what was done under it follows, a section for each part.
+**The owner closed the step on 2026-12-29: section 18.**
 
 Two things of 2026-12-28 that no plan has set down yet:
 
@@ -908,3 +909,51 @@ This section, the roadmap and one sentence of `README.md` were written after it;
   (section 11).
 - After the control the board is to be switched off and on (section 6). The owner was asked to, in the report of
   B2.3.
+
+## 18. The owner's word, and the step closed (the owner, 2026-12-29)
+
+**The owner's word**, on the report of section 17: "The board is switched off. It was not exchanged in between. B2 is
+closed. It may be pushed."
+
+- **The board was not exchanged** between the runs of a part. With that, section 7 has what it asks for the 39 runs
+  that give no number of the die: the readings round them, and this word. It is the owner's word, and it is not a
+  measurement of each run; the results say so.
+- **The board is switched off**, after the control (section 6).
+- **B2 is closed.**
+- **The push.** This section is committed, and then everything since `8ef3b91` is pushed, on this word
+  (section 11).
+
+**What the step leaves.**
+
+- The tables of `17A6` hold on a second die, in all that fifty runs read: every frame bit for bit, 28,975 of them,
+  and each file a chain wrote from them. The search of S5.1, made again from nothing, comes out the same.
+- The bit a write to block RAM needs has a second witness. The database has no line at it; two dies say the same
+  of it, at the cells asked.
+- A located cell is the cell when it is written, on a second die: 35 cells of block RAM, 16 of LUT RAM and 16 of
+  LUTs.
+- One program, `host/b2_compare.py`, which holds a run of one board to the run of another of the same set; its
+  tests; and the fifty runs with the comparison over all of them, stored (`evidence/b2_compare_F8B3_2026-12-29/`).
+- The step took 3 h 47 min from the first run to the last, with no program changed and no table changed.
+
+**What the step did not show** is section 9, and what section 17 adds of the 39 runs.
+
+**What section 72.8 of `docs/bram_plan.md` handed to this step**, and where it is: the image is the one the write
+side was made with (2.3); the bit a write needs has its second witness (section 16); the note on what "from
+nothing" says is in section 5. Still owed from there, and not touched here: the small things of the console and of
+the sender, the linker script of the probe, the paths of one machine, and the known limit of `bram_b`. In the
+fifty runs no dump line was damaged and no piece of a result was pulled twice, which mends none of them.
+
+**Handed on.**
+
+- **To S6.** The count of what is located does not change: B2 located nothing new. The report says of the second
+  die that its result is half-open, and that the bit a write to block RAM needs stands on two dies and on no
+  database.
+- **To what comes after this project.** A second board of the same kind cost one new program on the host and no
+  change of any other. What made that so was decided long before: the design names its die, a run names the image
+  it was made with, and every stored run can be judged again from its raw words.
+
+**The documents, for the close.** `README.md` (the table of the stages, the heading and one line of the summary),
+`docs/results.md` (the heading, one line, and the close), `docs/roadmap.md` (step 4, and two notes),
+`docs/README.md`, the paragraph at the head of `proposal.md`, a note in
+`evidence/b2_compare_F8B3_2026-12-29/RESULT.md`, and the head of this file. Documents only: no test reads them, and
+the suite of section 17 stands.

@@ -10,6 +10,15 @@ Material copied from other repositories of the same author:
   IMPORT.json that records the source repository, path, commit and sha256 of
   every file.
 
+Material written after a published source:
+
+- host/check_word_formula.py has the error-correcting code of a frame, written
+  again from lib/xilinx/xc7series/ecc.cc of the tools of Project X-Ray
+  (https://github.com/f4pga/prjxray, commit
+  c9f02d8576042325425824647ab5555b1bc77833), Copyright (C) 2017-2020
+  The Project X-Ray Authors, ISC License. The notice of that licence is in the
+  file.
+
 Generated artifacts and referenced tools:
 
 - Tracked .bit files are exact reproducibility artifacts generated with

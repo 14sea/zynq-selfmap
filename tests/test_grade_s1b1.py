@@ -81,7 +81,8 @@ class Grade(unittest.TestCase):
             text = path.read_text()
             if path.name in ("grade_s1b1.py", "grade_s1b2.py", "grade_s1b3.py", "grade_s2.py", "grade_s3.py", "grade_s5.py", "grade_s5_rule.py", "grade_bram.py"):     # the graders (the later ones are held the same way in test_s1b2, test_s1b3, test_grade_s2, test_grade_s3 and test_grade_s5)
                 continue
-            self.assertNotIn("prjxray", text.lower(), path.name)
+            if path.name != "check_word_formula.py":     # no grader: it names the project for one formula of its tools, and no file of the database (docs/s6_plan.md, section 16; tests/test_check_word_formula.py holds that)
+                self.assertNotIn("prjxray", text.lower(), path.name)
             self.assertNotIn("grade_s1b1", text, path.name)
             self.assertNotIn("frame_count", text, path.name)
         tree = ast.parse((ROOT / "host" / "grade_s1b1.py").read_text())

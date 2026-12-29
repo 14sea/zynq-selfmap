@@ -6,7 +6,9 @@ No item in this file changes a stored run, a table, a rule, a grading or the cou
 
 ## Found on 2026-12-29
 
-An external review of `v1.0.0` found these items. The author compared each of them with the source. During this check, the author found the second location in item 3, and the runs in item 5 that are not BRAM.9e. The review did not make the gradings again, and it ran only a part of the tests.
+An external review of `v1.0.0` found items 1 to 6. The author compared each of them with the source. During this check, the author found the second location in item 3, and the runs in item 5 that are not BRAM.9e. The review did not make the gradings again, and it ran only a part of the tests.
+
+Item 7 comes from a search of the literature that the author made later on the same day.
 
 ### 1. The disk space for the tests in copies
 
@@ -56,6 +58,22 @@ An external review of `v1.0.0` found these items. The author compared each of th
 
 - **Where:** `README.md` and the documents in `docs/`.
 - **What is missing:** `host/s1a_run.py` sends files to the board with the program `sb`, from the package `lrzsz`. A run on the board needs it. The tests do not use it.
+
+### 7. Earlier works on the bit that a write to block RAM needs
+
+- **Where:** `README.md`, line 133; `docs/results.md`, line 567; `docs/roadmap.md`, lines 97 to 99; `docs/bram_plan.md`, lines 6061 and 6062; `docs/second_board_plan.md`, lines 31, 32 and 789; `evidence/b2_compare_F8B3_2026-12-29/RESULT.md`, line 117.
+- **The text says:** prjxray-db has no line for this bit. Thus `17A6` was the only device that showed it, and `F8B3` is the second.
+- **Correct:** prjxray-db has no line for this bit, but two earlier works describe the effect, and one of them used a device of the same family. `17A6` and `F8B3` are the only devices of this project that showed it.
+
+| Work | Device and port | What it says |
+|---|---|---|
+| Malik, Karabulut and Aysu, "EPOCH: Enabling Preemption Operation for Context Saving in Heterogeneous FPGA Systems" (arXiv 2501.16205, 2025-01-27; IEEE Access 14, 2026, DOI `10.1109/ACCESS.2026.3692398`) | XC7Z020, PCAP | A readback of a frame of block RAM "changes certain bits to '1'", and "these bits must be reverted to their original value of '0' to restore BRAM contents successfully". Its equation 1 gives the words 4, 14, 24, 34, 44, 55, 65, 75, 85 and 95. The text gives "bit number 18". |
+| Happe, Traber and Keller, "Preemptive Hardware Multitasking in ReconOS" (ARC 2015, DOI `10.1007/978-3-319-16214-0_7`) | Virtex-6, ICAP | After the readback, certain bits of the configuration of block RAM are changed, "otherwise BRAM contents will not be restored". This is "not described in official Xilinx documentation". The slides of the talk do not tell which bits. |
+
+- The ten words are those of this project. The first work gives bit 18, and this project gives bit 17, counted from 0. The first work does not tell if it counts this bit from 0 or from 1. If it counts from 1, the bit is the same. The measurements of this project agree with that. In these words, only bit 17 reads 1 for all contents. When bit 18 was changed and bit 17 was not, the cell did not keep the write, at the two cells where this was tested (BRAM.18).
+- **Also not complete:** the lists of earlier works in `proposal.md`, section 9, and in `docs/report.md`, line 268. They do not contain these two works.
+- **What does not change:** The author found the two works after the tag. No run, table or judge uses them. The question about this bit came from the paper that `docs/bram_plan.md`, section 47.2, names. The statement in part 9 of the report stays as it is: in both works, the addresses of the frames come from files that the tools of the vendor make.
+- The author read only parts of the first work: those about block RAM, PCAP and the source of the addresses. Of the second work, the author read the slides of the talk (<https://pdfs.semanticscholar.org/725e/b51256bf997752a86489884d452cb05f89c9.pdf>), not the paper.
 
 ## For a project that copies programs from this one
 

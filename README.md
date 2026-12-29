@@ -158,6 +158,7 @@ The runs use only the serial console. JTAG is not necessary.
 | `host/` | The host programs: run scripts, judges, chains, tables, census and grading |
 | `tests/` | The tests and the list of mutants |
 | `evidence/` | The records of each step on the board |
+| `description/` | The index of the structure description: the file for each kind of bit, and what each file was compared with |
 | `census/` | The census of frame addresses |
 | `data/` | Frames that an earlier project measured on this board |
 | `schemas/` | The JSON schemas of the descriptions |
@@ -218,6 +219,7 @@ A test reads each `result.bin` again and gives it to the judge again. The new de
 - `docs/second_board_plan.md` is the plan for the second board (B2), and the record of its steps.
 - `docs/s6_plan.md` is the plan for S6, the last stage, and the record of its steps.
 - `docs/README.md` tells what each document is, and which section of a plan gives which step.
+- `description/README.md` names the files of the structure description and tells how to read them.
 - `census/README.md` describes the census.
 
 The plans are in time sequence. A later section can correct an earlier section.

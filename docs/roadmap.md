@@ -155,7 +155,10 @@ programs are judged on the development machine. S6.0, the count, is begun.
 16,625,408 bits are located, 13.68 %, and rules give 825,040 places more, each borne out by the stored grades.
 
 *2026-12-29, S6.1:* the map of the check bits is held to the formula in the tools of Project X-Ray (sections 16 and 17 there;
-`evidence/check_word_formula_2026-12-29/`): the same word at all 3,208 places. S6.2, the index of the description, is next.
+`evidence/check_word_formula_2026-12-29/`): the same word at all 3,208 places.
+
+*2026-12-29, S6.2:* the index of the structure description is `description/index.json`, 24 files, with a guide beside it
+(section 18 there). S6.3, the report, is next.
 
 ## Not in this project
 

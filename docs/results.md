@@ -642,3 +642,7 @@ S5 calculated a map of the check bits from the frames that the device gave. For 
 - The map has no word for eleven positions of word 50, because no frame of the project has one of these bits set. The words of the formula for these positions are in the output. The device did not show them.
 - The program is `host/check_word_formula.py`. The output is in `evidence/check_word_formula_2026-12-29/`.
 - The comparison does not show how the device calculates the check, or that the device corrects a bit.
+
+### The index of the description (S6.2, 2026-12-29)
+
+The structure description is in 24 files, in the directories of the steps that made them. `description/index.json` names each file. It gives the hash, the number of entries, the label, and the step. It also gives the confirming steps, the writes, the grading and the runs of the second die that the file was compared with, and what each comparison said. `description/README.md` tells how to read the files. A test compares the index with the files. No file of the description was changed.

@@ -571,3 +571,39 @@ and `test_bramw_host`; and with what is stored in, the new file (20), the audit 
 `test_scratch_dirs`, `test_check_word` and `test_mutants_tool` again.
 
 **Next is S6.2**, the index of the description.
+
+## 18. S6.2, the index of the description (2026-12-29)
+
+**What is there**: `description/index.json`, `description/README.md`, and one test file, `tests/test_description.py`.
+The index names 24 files; two of them have a second one, the places of the block RAM as bytes. For each it has what
+section 7 asks for: the path, the sha256, the kind, the number of entries, the label the file carries, the schema file
+if there is one, the step that made it, and what held it since. **No stored file was moved, copied or changed.** The
+index has no result of its own.
+
+**Four things more than section 7 has**, because without them the index could be read as saying more than it does:
+
+- Each number stands with the place it has in a file, as a path of keys, so that a test can look it up; and so does
+  what each confirming step, write, grade and run of the second die said.
+- What a file was *not* held to stands beside what held it: that no place of a flip-flop was written, that the graph
+  was not made on the second die, that the database says nothing of a write.
+- The two files of S2.5 carry a note beside their label. By the words of the proposal, which site a place belongs to
+  is half-open there (`docs/s2_review.md`, F1); the files say `closed-book` and are left so.
+- The section of the plan that tells each step.
+
+**The test** holds every hash, every number, every label and every section to the files; every schema file to the
+files it is for; and the table of the README to the index. It counts the places of the two tables of block RAM from
+their bytes: 2,211,840 each, all different. And it looks through `census/` and `evidence/` for any file of a kind the
+index names that is not in it. There is none; the copies the second die's chains wrote are named where they held the
+first.
+
+**Whether the test sees a mistake** was tried by hand, outside the tree: each of the 298 hashes, numbers, labels and
+sections of the index was changed, one at a time, and the test failed at each. By section 7 there are no mutants: the
+index is no host program.
+
+**Seen on the way**: one schema of `schemas/` is kept to by no file, the one that was copied at the beginning
+(`self_map_v2`). The test says so by name. The proposal's section 4 has why.
+
+**Tests run**: the new file (10 tests, 3 seconds), `test_scratch_dirs` (3) and `test_mutants_tool` (44), which look at
+every test file. All OK.
+
+**Next is S6.3**, the report.

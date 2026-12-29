@@ -1,0 +1,414 @@
+{
+ "schema": "description_index",
+ "schema_version": 1,
+ "as_of": "2026-12-29",
+ "device": "XC7Z010 (IDCODE 0x13722093)",
+ "boards": {"17A6": "the board every file was made on", "F8B3": "the second die"},
+ "what": "The files that together are the description this project made of the configuration memory of its device: which frames there are, which bit is which cell, what takes a write, the rules, the check bits, and the connections of one design. Each file stands in the directory of the step that made it and is as that step left it. This index names them; it holds no place and no result of its own.",
+ "how_to_read_it": {
+  "path, sha256": "the file, and the hash of its bytes; `with_it` is a second file that belongs to it",
+  "schema_file": "the schema it was held to when it was written; null where there is none",
+  "label": "the label in the file, as its program wrote it. `closed-book`: rests on observations made on the device only. `half-open`: also uses what value the project's own design put there (proposal.md, section 3). `closed-book in its programs`: the programs read no database, but the author had seen lines of the database for places of that kind",
+  "note": "what has to be said beside the label",
+  "entries, an_entry_is": "how many, and of what",
+  "counted": "where the file itself has that number: a path of keys, and the value there. The length stands for a list or an object, and `*` adds up over a list",
+  "made_by": "the step, the board, the day it was complete, and the section that tells it",
+  "held_since": "what the file was held to: `by` one of `a confirming step`, `a write`, `the grade`, `the second die`, `another source`; `file` has the result; `says` is read as `counted` is, or is words that stand in that file; `the_same_here` are the keys that have the same content in both files",
+  "not_held_by": "what it was not held to"
+ },
+ "files": [
+  {
+   "kind": "frame addresses",
+   "path": "census/frame_census_17A6.json",
+   "sha256": "dbc6d4a16f5972fbfb354d983150143a3b83d0396729e96f5e6d64fb0b24a208",
+   "schema_file": "schemas/frame_census_v1.schema.json",
+   "label": "closed-book",
+   "entries": 5256,
+   "an_entry_is": "an address of a frame, as the device named it: 3,864 of block type 0, 1,280 of block type 1, 112 of block type 2",
+   "counted": {"entries": 5256, "totals/addresses": 5256, "totals/not_stable": 0},
+   "made_by": {"step": "S1b.3, S1b.4 and S1b.5", "board": "17A6", "date": "2026-11-19", "told_in": "docs/s1b_plan.md, section 68"},
+   "held_since": [
+    {"by": "a confirming step", "step": "S1b.3, S1b.4 and S1b.5", "what": "each address was read at least three times, and always the same", "file": "census/frame_census_17A6.json", "says": {"totals/fewest_readings_of_an_address": 3, "totals/not_stable": 0}},
+    {"by": "the grade", "step": "S1b.3", "what": "the frames of the two rows of block type 0, walked whole, are the database's", "file": "evidence/s1b3_17A6_2026-11-17/grade.json", "says": {"rows/*/frames": 3864, "differs": 0}},
+    {"by": "the grade", "step": "S1b.4", "what": "the frames of the two rows of block type 1, walked whole, are the database's", "file": "evidence/s1b4_17A6_2026-11-18/grade.json", "says": {"rows/*/frames": 1280, "differs": 0}},
+    {"by": "the second die", "step": "S5.1", "what": "sixteen runs that read the frames at all the 3,864 addresses of block type 0 gave the same frames; the walk was not made again", "file": "evidence/b2_compare_F8B3_2026-12-29/all.json", "says": {"rows/2/runs": 16, "rows/2/holds": true}},
+    {"by": "the second die", "step": "BRAM.3", "what": "three runs that read the frames at all the 1,280 addresses of block type 1 gave the same frames; the walk was not made again", "file": "evidence/b2_compare_F8B3_2026-12-29/all.json", "says": {"rows/1/runs": 3, "rows/1/holds": true}}
+   ],
+   "not_held_by": ["the grade, for the 112 addresses of block type 2: the database has no data for them"]
+  },
+  {
+   "kind": "LUT RAM",
+   "path": "evidence/s2_3_17A6_2026-11-23/ram_map.json",
+   "sha256": "1c858207974cbe87e36a2c17e4e76618189b24c9e5ed058d00f3daa3831c741a",
+   "schema_file": "schemas/ram_map_v1.schema.json",
+   "label": "closed-book",
+   "entries": 256,
+   "an_entry_is": "a cell of the four memories of 64 bits at one site, with its one place",
+   "counted": {"entries": 256, "cells": 256},
+   "made_by": {"step": "S2.3", "board": "17A6", "date": "2026-11-23", "told_in": "docs/s2_plan.md, section 36"},
+   "held_since": [
+    {"by": "a confirming step", "step": "S2.3", "what": "each cell set alone, in a state of its own: the place and no other bit that was read changed", "file": "evidence/s2_3_17A6_2026-11-23/ram_map.json", "says": {"counts/confirmed": 256, "counts/contradiction": 0}},
+    {"by": "a write", "step": "S4.3, part 1", "what": "each place turned from 0 to 1 by a write and back, and the design read the change at that cell", "file": "evidence/s4_3_part1_17A6/write_map.json", "says": {"counts/follows": 256, "counts/does_not_follow": 0}},
+    {"by": "a write", "step": "S4.3, part 2", "what": "the same from 1 to 0", "file": "evidence/s4_3_part2_17A6/write_map.json", "says": {"counts/follows": 256, "counts/does_not_follow": 0}},
+    {"by": "the grade", "step": "the grading of S2", "what": "each entry lies where the database has that bit of that LUT", "file": "evidence/s2_grade_2026-11-26/grade.json", "says": {"s2_3/agree": 256, "s2_3/differ": 0}},
+    {"by": "the second die", "step": "S2.3 made again", "what": "the chain wrote the same map, entry for entry", "file": "evidence/s2_3_F8B3/ram_map.json", "says": {"entries": 256}, "the_same_here": ["entries"]}
+   ],
+   "not_held_by": []
+  },
+  {
+   "kind": "LUT RAM",
+   "path": "evidence/s2_5b_17A6/ram_map.json",
+   "sha256": "4386407d8d2277f27907febb8359c2c22a890cfadf669655508551d48b5b34e2",
+   "schema_file": "schemas/ram_map_v2.schema.json",
+   "label": "closed-book",
+   "note": "by the words of the proposal, which site a place belongs to is half-open here: it comes from the words the design loaded (proposal.md, section 3, the note of 2026-11-26). The file is left as it was stored",
+   "entries": 28160,
+   "an_entry_is": "a cell of the four memories of 64 bits at each of 110 sites, with its one place",
+   "counted": {"entries": 28160, "sites": 110},
+   "made_by": {"step": "S2.5, part 2", "board": "17A6", "date": "2026-11-24", "told_in": "docs/s2_plan.md, section 53"},
+   "held_since": [
+    {"by": "a confirming step", "step": "S2.5, part 2", "what": "each cell set alone at every site at once: exactly the places of that cell, one a site, changed", "file": "evidence/s2_5b_17A6/ram_map.json", "says": {"counts/confirmed": 28160, "counts/contradiction": 0}},
+    {"by": "a write", "step": "S5.5", "what": "44 cells at 11 of the sites turned over by a write and back, and the design read the change at that cell", "file": "evidence/s5_5_17A6/write_table.json", "says": {"counts/cells": 44, "counts/follow": 44}},
+    {"by": "the grade", "step": "the grading of S2", "what": "each entry lies where the database has that bit of that LUT", "file": "evidence/s2_grade_2026-11-26/grade.json", "says": {"s2_5/agree": 28160, "s2_5/differ": 0}},
+    {"by": "the second die", "step": "S2.5, part 2, its code run alone", "what": "the places read the same in the 18 states of the run; the run with each cell alone was not made", "file": "evidence/b2_compare_F8B3_2026-12-29/all.json", "says": {"rows/6/runs": 1, "rows/6/holds": true}},
+    {"by": "the second die", "step": "S5.5, run 0", "what": "16 of the 44 cells turned over by a write and back", "file": "evidence/s5_5_F8B3/run00/verdict.json", "says": {"table": 16, "verdict": "PASS"}}
+   ],
+   "not_held_by": []
+  },
+  {
+   "kind": "shift registers",
+   "path": "evidence/s2_4b_17A6_2026-11-23/srl_map.json",
+   "sha256": "927f87a6f7d3ae81af865c5ffc623137f6a0d43e13b709273f8237f8052a49c4",
+   "schema_file": "schemas/srl_map_v1.schema.json",
+   "label": "closed-book",
+   "entries": 256,
+   "an_entry_is": "a place that shows one of the 128 outputs of the four shift registers at one site; each output has two places, one of them inverted",
+   "counted": {"entries": 256, "places": 256, "cells": 128},
+   "made_by": {"step": "S2.4, part 2", "board": "17A6", "date": "2026-11-23", "told_in": "docs/s2_plan.md, section 44"},
+   "held_since": [
+    {"by": "a confirming step", "step": "S2.4, part 2", "what": "each output alone the other way: exactly its two places changed", "file": "evidence/s2_4b_17A6_2026-11-23/srl_map.json", "says": {"counts/confirmed": 256, "counts/contradiction": 0}},
+    {"by": "a write", "step": "S4.4e", "what": "each place sent as its opposite: as was said beforehand at all 256. The 128 that show the output as it is kept the write and the design read the change; the 128 inverted ones did not keep it", "file": "evidence/s4_4e_round2_part1_17A6/srl_write_map.json", "says": {"counts/as_said": 256, "counts/not_as_said": 0}},
+    {"by": "the grade", "step": "the grading of S2", "what": "each place is a content bit of the LUT that the build names for its register; the database does not say which output a bit is", "file": "evidence/s2_grade_2026-11-26/grade.json", "says": {"s2_4/content_bits_of_the_lut_the_build_names": 256, "s2_4/not_such": 0}},
+    {"by": "the second die", "step": "S2.4, part 2, made again", "what": "the chain wrote the same map, entry for entry", "file": "evidence/s2_4b_F8B3/srl_map.json", "says": {"entries": 256}, "the_same_here": ["entries"]}
+   ],
+   "not_held_by": []
+  },
+  {
+   "kind": "flip-flops",
+   "path": "evidence/s3_3_17A6_2026-12-01/ff_map.json",
+   "sha256": "68bf85cef36e8c60144568e28f62e8a47d5b842c72230e8c4d0e0260f28b8f8d",
+   "schema_file": "schemas/ff_map_v1.schema.json",
+   "label": "closed-book in its programs",
+   "entries": 8,
+   "an_entry_is": "a flip-flop of one site, with the one place that shows its state after a capture",
+   "counted": {"entries": 8},
+   "made_by": {"step": "S3.3", "board": "17A6", "date": "2026-12-01", "told_in": "docs/s3_plan.md, section 39"},
+   "held_since": [
+    {"by": "a confirming step", "step": "S3.3", "what": "each of the eight places that the search of S3.2 had found followed one flip-flop through the captures of a run of its own", "file": "evidence/s3_3_17A6_2026-12-01/ff_map.json", "says": {"run/captures": 52}},
+    {"by": "the grade", "step": "the grading of S3", "what": "each entry lies where the database has the initial value of that flip-flop", "file": "evidence/s3_grade_2026-12-04/grade.json", "says": {"s3_3/agree": 8, "s3_3/differ": 0}}
+   ],
+   "not_held_by": ["a write: no place of a flip-flop was written", "the second die: this step was not made there"]
+  },
+  {
+   "kind": "flip-flops",
+   "path": "evidence/s3_4_part2_17A6/ff_map.json",
+   "sha256": "c580257cbc755cf39630c1908c39dfc58432dd17a4c170474619cca2c55022ee",
+   "schema_file": "schemas/ff_map_v2.schema.json",
+   "label": "closed-book in its programs",
+   "entries": 1776,
+   "an_entry_is": "a flip-flop of 222 sites, with the one place that shows its state after a capture",
+   "counted": {"entries": 1776, "sites_described": 222},
+   "made_by": {"step": "S3.4, part 2", "board": "17A6", "date": "2026-12-04", "told_in": "docs/s3_plan.md, section 52"},
+   "held_since": [
+    {"by": "a confirming step", "step": "S3.4, part 2", "what": "each of the 1,776 places that part 1 had found followed one flip-flop, under words of its own", "file": "evidence/s3_4_part2_17A6/ff_map.json", "says": {"part_1/candidates": 1776}},
+    {"by": "the grade", "step": "the grading of S3", "what": "each entry lies where the database has the initial value of that flip-flop", "file": "evidence/s3_grade_2026-12-04/grade.json", "says": {"s3_4/agree": 1776, "s3_4/differ": 0}},
+    {"by": "the second die", "step": "S3.4, part 2, made again", "what": "the chain wrote the same map, entry for entry", "file": "evidence/s3_4_part2_F8B3/ff_map.json", "says": {"entries": 1776}, "the_same_here": ["entries"]}
+   ],
+   "not_held_by": ["a write: no place of a flip-flop was written"]
+  },
+  {
+   "kind": "LUTs of SLICEL sites",
+   "path": "evidence/s5_2_17A6/table.json",
+   "sha256": "673aff2d62e5009aea5f158709de4defeefed8e7bb1b8fd6c215251927196d8a",
+   "schema_file": "schemas/lut_map_v1.schema.json",
+   "label": "half-open",
+   "entries": 32768,
+   "an_entry_is": "a cell of an ordinary LUT, with its one place: 512 LUTs at 128 sites, 64 places in the order of the LUT's address",
+   "counted": {"cells_with_one_place": 32768, "luts": 512, "luts/*/places": 32768, "cells_inverted": 0},
+   "made_by": {"step": "S5.2", "board": "17A6", "date": "2026-12-16", "told_in": "docs/s5_plan.md, section 14"},
+   "held_since": [
+    {"by": "a confirming step", "step": "S5.3", "what": "every cell read as the table says under contents that the table was not made from", "file": "evidence/s5_3_17A6/confirmed.json", "says": {"as_the_table_says": 32768, "wrong": 0, "not_read": 0}},
+    {"by": "a write", "step": "S5.4", "what": "344 cells at 23 of the sites turned over by a write and back, and the design read the change at that cell; one site at all its 256 cells", "file": "evidence/s5_4_17A6/write_table.json", "says": {"counts/cells": 344, "counts/follow": 344}},
+    {"by": "a write", "step": "S5.6, part 2", "what": "one cell of each of the 64 LUTs of another design, at the places of this table, turned over by a write and back under six contents: 768 writes, each kept", "file": "evidence/s5_6b_17A6/graph.json", "says": {"cost/writes": 768, "given_back/not_given_back": 0}},
+    {"by": "the grade", "step": "the grading of S5", "what": "each entry lies where the database has that cell of that LUT", "file": "evidence/s5_grade_2026-12-21/grade.json", "says": {"cells/agree": 32768, "cells/differ": 0, "sense/agree": 32768}},
+    {"by": "the second die", "step": "S5.1 made again", "what": "the search, which uses no table, found the same 32,768 places", "file": "evidence/s5_1_F8B3/candidates.json", "says": {"candidates": 32768}},
+    {"by": "the second die", "step": "S5.3 made again", "what": "every cell read as the table of 17A6 says", "file": "evidence/s5_3_F8B3/confirmed.json", "says": {"as_the_table_says": 32768, "wrong": 0, "not_read": 0}},
+    {"by": "the second die", "step": "S5.4, run 8", "what": "16 of the 344 cells turned over by a write and back", "file": "evidence/s5_4_F8B3/run08/verdict.json", "says": {"table": 16, "verdict": "PASS"}}
+   ],
+   "not_held_by": []
+  },
+  {
+   "kind": "block RAM",
+   "path": "evidence/bram_2_17A6/table.json",
+   "sha256": "bff1e55b47c8b8485ddc7373f985fec41b9b40fdecf327669518818234571733",
+   "with_it": {"path": "evidence/bram_2_17A6/table.bin", "sha256": "905f6f8cbaa6afcf9045acb930da3ca6f7e96bad5d71c526573ce9e12ca252ce"},
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 2211840,
+   "an_entry_is": "a cell of the 60 memories of 36 Kb, with its one place, four bytes a cell in the file beside it; its field `what` says how they are read",
+   "counted": {"cells_with_one_place": 2211840, "sites": 60, "cells_inverted": 0},
+   "made_by": {"step": "BRAM.2", "board": "17A6", "date": "2026-12-23", "told_in": "docs/bram_plan.md, section 19"},
+   "held_since": [
+    {"by": "a confirming step", "step": "BRAM.3", "what": "every cell read as the table says under a content that the table was not made from", "file": "evidence/bram_3_17A6/confirmed.json", "says": {"confirmed/as_the_table_says": 2211840, "confirmed/wrong": 0, "confirmed/not_read": 0}},
+    {"by": "the grade", "step": "the grading of block RAM", "what": "each cell lies where the database has the cell of the half that BRAM.8 names for it; the grader calls this a check and no second grade", "file": "evidence/bram_grade_2026-12-25/grade.json", "says": {"sites/agree": 2211840, "sites/differ": 0}},
+    {"by": "the second die", "step": "BRAM.3 made again", "what": "three runs read all of block type 1 under that content: the same frames", "file": "evidence/b2_compare_F8B3_2026-12-29/all.json", "says": {"rows/1/runs": 3, "rows/1/holds": true}}
+   ],
+   "not_held_by": ["a write in this design: the cells of the same places were written in the other design (`evidence/bram_7_17A6/table.json`)"]
+  },
+  {
+   "kind": "block RAM",
+   "path": "evidence/bram_7_17A6/table.json",
+   "sha256": "f4150f75429a8a1e55a7ac0f4a06e0237484964ff787daa4400101f8dea2a4ba",
+   "with_it": {"path": "evidence/bram_7_17A6/table.bin", "sha256": "11df4c5498e9ade5eadd4269684f3ef746dd3c36244f08cabf97fbed48e1e7a9"},
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 2211840,
+   "an_entry_is": "a cell of the 120 memories of 18 Kb, with its one place, four bytes a cell in the file beside it; its field `what` says how they are read",
+   "counted": {"cells_with_one_place": 2211840, "halves": 120, "cells_inverted": 0},
+   "made_by": {"step": "BRAM.7", "board": "17A6", "date": "2026-12-24", "told_in": "docs/bram_plan.md, section 28"},
+   "held_since": [
+    {"by": "a confirming step", "step": "BRAM.8", "what": "every cell read as the table says under a content that the table was not made from", "file": "evidence/bram_8_17A6/confirmed.json", "says": {"confirmed/as_the_table_says": 2211840, "confirmed/wrong": 0, "confirmed/not_read": 0}},
+    {"by": "a confirming step", "step": "BRAM.8", "what": "the table of BRAM.2 has the same places, though it was made from another design", "file": "evidence/bram_8_17A6/confirmed.json", "says": {"the_two_designs_on_one_another/places_in_both_tables": 2211840, "the_two_designs_on_one_another/places_in_one_table_alone": 0}},
+    {"by": "a write", "step": "BRAM.14", "what": "480 cells, four in each of the 120 memories, turned over by a write and back, and the design read the change at that cell", "file": "evidence/bram_14_17A6/write_table.json", "says": {"counts/cells": 480, "counts/follow": 480, "counts/memories": 120}},
+    {"by": "a write", "step": "BRAM.17", "what": "seven cells of seven memories, the same", "file": "evidence/bram_17_17A6/cells.json", "says": {"counts/cells": 7, "counts/follow": 7}},
+    {"by": "the grade", "step": "the grading of block RAM", "what": "each entry lies where the database has that cell", "file": "evidence/bram_grade_2026-12-25/grade.json", "says": {"cells/agree": 2211840, "cells/differ": 0, "sense/agree": 2211840}},
+    {"by": "the second die", "step": "BRAM.8 made again", "what": "three runs read all of block type 1 under that content: the same frames", "file": "evidence/b2_compare_F8B3_2026-12-29/all.json", "says": {"rows/9/runs": 3, "rows/9/holds": true}},
+    {"by": "the second die", "step": "BRAM.14, run 5", "what": "32 of the 480 cells turned over by a write and back", "file": "evidence/bram_14_F8B3/run05/verdict.json", "says": {"table": 32, "verdict": "PASS"}},
+    {"by": "the second die", "step": "BRAM.17, run 0", "what": "three of the seven cells turned over by a write and back", "file": "evidence/bram_17_F8B3/run00/verdict.json", "says": {"table": 3, "verdict": "PASS"}}
+   ],
+   "not_held_by": []
+  },
+  {
+   "kind": "what takes a write: LUT RAM",
+   "path": "evidence/s4_3_part1_17A6/write_map.json",
+   "sha256": "9c2b7f3c9de17ad70daf297db892b35b2d2bab143bad2c3d1d2daa56994b7167",
+   "schema_file": "schemas/write_map_v1.schema.json",
+   "label": "closed-book",
+   "entries": 256,
+   "an_entry_is": "a cell of the four memories at one site, turned from 0 to 1 and back, with what the frame and the design then read",
+   "counted": {"entries": 256, "counts/follows": 256, "counts/does_not_follow": 0},
+   "made_by": {"step": "S4.3, part 1", "board": "17A6", "date": "2026-12-07", "told_in": "docs/s4_plan.md, section 37"},
+   "held_since": [],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write", "the second die: the 16 cells written there are of the table of S2.5"]
+  },
+  {
+   "kind": "what takes a write: LUT RAM",
+   "path": "evidence/s4_3_part2_17A6/write_map.json",
+   "sha256": "5f4107f84fb9cabfe9757f41ba86e2445255a3b7f1f98004e23081b500c8c8f4",
+   "schema_file": "schemas/write_map_v1.schema.json",
+   "label": "closed-book",
+   "entries": 256,
+   "an_entry_is": "a cell of the four memories at one site, turned from 1 to 0 and back, with what the frame and the design then read",
+   "counted": {"entries": 256, "counts/follows": 256, "counts/does_not_follow": 0},
+   "made_by": {"step": "S4.3, part 2", "board": "17A6", "date": "2026-12-07", "told_in": "docs/s4_plan.md, section 40"},
+   "held_since": [],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write", "the second die: the 16 cells written there are of the table of S2.5"]
+  },
+  {
+   "kind": "what takes a write: LUT RAM",
+   "path": "evidence/s5_5_17A6/write_table.json",
+   "sha256": "eb3ccb81df8d24b474383362949131c811cdf41c67c73bfdcd46322fd1d8c395",
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 44,
+   "an_entry_is": "a cell of LUT RAM at one of 11 sites, turned over and back, with what the frame and the design then read",
+   "counted": {"entries": 44, "counts/follow": 44, "counts/sites": 11},
+   "made_by": {"step": "S5.5", "board": "17A6", "date": "2026-12-17", "told_in": "docs/s5_plan.md, section 17"},
+   "held_since": [
+    {"by": "the second die", "step": "S5.5, run 0", "what": "16 of the cells, the same", "file": "evidence/s5_5_F8B3/run00/verdict.json", "says": {"table": 16, "verdict": "PASS"}}
+   ],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write"]
+  },
+  {
+   "kind": "what takes a write: shift registers",
+   "path": "evidence/s4_4e_round1_part1_17A6/srl_write_map.json",
+   "sha256": "eeda942716eb8b4ea3528307e0e0c7c021328a63256b077319f1e26f429db2c5",
+   "schema_file": "schemas/srl_write_map_v1.schema.json",
+   "label": "closed-book",
+   "entries": 256,
+   "an_entry_is": "a place of the table of S2.4. 116 were sent as their opposite, with the registers at zero; the file lists the other 140 as not written",
+   "counted": {"entries": 256, "counts/as_said": 116, "counts/not_as_said": 0, "counts/not_written": 140},
+   "made_by": {"step": "S4.4e, round 1, part 1", "board": "17A6", "date": "2026-12-13", "told_in": "docs/s4_plan.md, section 67"},
+   "held_since": [],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write", "the second die: no place of a shift register was written there"]
+  },
+  {
+   "kind": "what takes a write: shift registers",
+   "path": "evidence/s4_4e_round1_part2_17A6/srl_write_map.json",
+   "sha256": "314f964e865d2a576b3a05c41e90ffa9a0d6caa5d8bc1c943cf41a6d85274930",
+   "schema_file": "schemas/srl_write_map_v1.schema.json",
+   "label": "closed-book",
+   "entries": 256,
+   "an_entry_is": "the same 116 places, with the registers at one",
+   "counted": {"entries": 256, "counts/as_said": 116, "counts/not_as_said": 0, "counts/not_written": 140},
+   "made_by": {"step": "S4.4e, round 1, part 2", "board": "17A6", "date": "2026-12-13", "told_in": "docs/s4_plan.md, section 67"},
+   "held_since": [],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write", "the second die: no place of a shift register was written there"]
+  },
+  {
+   "kind": "what takes a write: shift registers",
+   "path": "evidence/s4_4e_round2_part1_17A6/srl_write_map.json",
+   "sha256": "25a568c4fac2b256bbaac9b7bc63676000dfc67876143bace65eedad622ceba6",
+   "schema_file": "schemas/srl_write_map_v2.schema.json",
+   "label": "closed-book",
+   "entries": 256,
+   "an_entry_is": "a place of the table of S2.4, sent as its opposite with the registers at zero: the 140 of round 2, and the 116 of round 1, part 1, taken over from there",
+   "counted": {"entries": 256, "counts/as_said": 256, "counts/not_as_said": 0, "counts/not_written": 0, "counts_by_kind/inverted/as_said": 128},
+   "made_by": {"step": "S4.4e, round 2", "board": "17A6", "date": "2026-12-14", "told_in": "docs/s4_plan.md, section 76"},
+   "held_since": [],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write", "the second die: no place of a shift register was written there"]
+  },
+  {
+   "kind": "what takes a write: LUTs of SLICEL sites",
+   "path": "evidence/s5_4_17A6/write_table.json",
+   "sha256": "97e0259424ba30964984be7d32705eff0289e35aeab424df332a6b14e5c021ec",
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 344,
+   "an_entry_is": "a cell of a LUT at one of 23 sites, turned over and back, with what the frame and the design then read",
+   "counted": {"entries": 344, "counts/follow": 344, "counts/sites": 23},
+   "made_by": {"step": "S5.4", "board": "17A6", "date": "2026-12-19", "told_in": "docs/s5_plan.md, section 20"},
+   "held_since": [
+    {"by": "the second die", "step": "S5.4, run 8", "what": "16 of the cells, the same", "file": "evidence/s5_4_F8B3/run08/verdict.json", "says": {"table": 16, "verdict": "PASS"}}
+   ],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write"]
+  },
+  {
+   "kind": "what takes a write: block RAM",
+   "path": "evidence/bram_14_17A6/write_table.json",
+   "sha256": "e0e4608586f6ee6c205ab6e5429dbd5c8d57f65a7c8737daaef6eaa1288b39f8",
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 480,
+   "an_entry_is": "a cell of one of the 120 memories of 18 Kb, turned over and back with the bit between the two memories sent as 0, with what the frame and the design then read",
+   "counted": {"entries": 480, "counts/follow": 480, "counts/memories": 120},
+   "made_by": {"step": "BRAM.14", "board": "17A6", "date": "2026-12-28", "told_in": "docs/bram_plan.md, section 71"},
+   "held_since": [
+    {"by": "the second die", "step": "BRAM.14, run 5", "what": "32 of the cells, the same", "file": "evidence/bram_14_F8B3/run05/verdict.json", "says": {"table": 32, "verdict": "PASS"}}
+   ],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write"]
+  },
+  {
+   "kind": "what takes a write: block RAM",
+   "path": "evidence/bram_17_17A6/cells.json",
+   "sha256": "0e2657c504d4c3af926ff636dd2226d5572d4e13d25de1fb7e69a983cf18225e",
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 7,
+   "an_entry_is": "a cell of one of seven memories, the same",
+   "counted": {"entries": 7, "counts/follow": 7, "counts/memories": 7},
+   "made_by": {"step": "BRAM.17", "board": "17A6", "date": "2026-12-28", "told_in": "docs/bram_plan.md, section 70"},
+   "held_since": [
+    {"by": "the second die", "step": "BRAM.17, run 0", "what": "three of the cells, the same", "file": "evidence/bram_17_F8B3/run00/verdict.json", "says": {"table": 3, "verdict": "PASS"}}
+   ],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write"]
+  },
+  {
+   "kind": "what takes a write: block RAM",
+   "path": "evidence/bram_18_17A6/places.json",
+   "sha256": "4d24725e3bc233f134a6d9ae186d6bfa248b9f93771615cdc538a6a8de729db8",
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 130,
+   "an_entry_is": "a write of one cell of one memory on each side of a pair, each with another of the 32 bits between the two memories sent as its opposite, and the writes beside them",
+   "counted": {"entries": 130, "sides/low/place": 1, "sides/high/place": 1, "sides/low/bits_of_the_gap": 32, "sides/high/bits_of_the_gap": 32},
+   "made_by": {"step": "BRAM.18", "board": "17A6", "date": "2026-12-28", "told_in": "docs/bram_plan.md, section 65"},
+   "held_since": [
+    {"by": "a confirming step", "step": "BRAM.17 and BRAM.14", "what": "with that one bit sent as 0, the writes at the 480 cells of BRAM.14 and at the seven of BRAM.17, one of them the same, were kept", "file": "evidence/bram_14_17A6/write_table.json", "says": {"counts/cells": 480, "counts/follow": 480}},
+    {"by": "the second die", "step": "BRAM.17, run 0, and BRAM.14, run 5", "what": "the 70 writes made there with that bit sent as 0 were kept; the other 31 bits were not asked there", "file": "evidence/b2_compare_F8B3_2026-12-29/all.json", "says": {"rows/10/holds": true, "rows/11/holds": true}},
+    {"by": "the second die", "step": "BRAM.13, run 0, the control", "what": "with the bit sent as it reads, the write was not kept", "file": "evidence/b2_compare_F8B3_2026-12-29/all.json", "says": {"rows/14/holds": true}}
+   ],
+   "not_held_by": ["the grade: the database says nothing of what the device does with a write; it has no line for this bit"]
+  },
+  {
+   "kind": "a rule",
+   "path": "evidence/s2_5b_17A6/rule.json",
+   "sha256": "7b4cec63521356cf48f37973967b50ab93f77e7b0a81ea0db7d1663390bc3165",
+   "schema_file": null,
+   "label": "closed-book",
+   "note": "by the words of the proposal, which site a place belongs to is half-open here: it comes from the words the design loaded (proposal.md, section 3, the note of 2026-11-26). The file is left as it was stored",
+   "entries": 110,
+   "an_entry_is": "a site of LUT RAM the rule was read from; the rule gives the places at others",
+   "counted": {"sites": 110, "sites_measured": 110, "sites_of_this_kind_not_measured": 1390},
+   "made_by": {"step": "S2.5, part 2", "board": "17A6", "date": "2026-11-24", "told_in": "docs/s2_plan.md, section 53"},
+   "held_since": [
+    {"by": "the grade", "step": "the grading of S2", "what": "by the rule, 253,440 of 253,440 cells at 990 sites that were not measured lie where the database puts them; at the other 400 the rule names no column", "file": "evidence/s2_grade_2026-11-26/grade.json", "says": {"rule/sites_not_measured/in_a_column_of_sites_that_was_measured/sites": 990, "rule/sites_not_measured/in_a_column_of_sites_that_was_measured/cells_agree": 253440, "rule/sites_not_measured/in_a_column_of_sites_not_measured/sites": 400, "differs": 0}}
+   ],
+   "not_held_by": ["a measurement at the 1,390 other sites", "the second die: of this kind of place only the 110 sites were read there"]
+  },
+  {
+   "kind": "a rule",
+   "path": "evidence/s3_4_part2_17A6/rule.json",
+   "sha256": "bd5bbb0def86221216fb99c233db7ba95e9afef7e55e5c70677e8f0801c5d7a5",
+   "schema_file": null,
+   "label": "closed-book in its programs",
+   "entries": 222,
+   "an_entry_is": "a site of flip-flops the rule was read from; the rule gives the places at others",
+   "counted": {"sites": 222, "sites_measured": 222},
+   "made_by": {"step": "S3.4, part 2", "board": "17A6", "date": "2026-12-04", "told_in": "docs/s3_plan.md, section 52"},
+   "held_since": [
+    {"by": "the grade", "step": "the grading of S3", "what": "by the rule, 15,824 of 15,824 flip-flops at 1,978 sites that were not measured lie where the database puts them. At 700 sites of a kind that was not measured the rule is wrong, by one bit: the first site of a tile of two SLICEL sites", "file": "evidence/s3_grade_2026-12-04/grade.json", "says": {"rule/sites_not_measured/in_a_column_of_sites_that_was_measured/sites": 1978, "rule/sites_not_measured/in_a_column_of_sites_that_was_measured/agree": 15824, "rule/the_slice/CLBLL_L.SLICEL_X0/sites": 400, "rule/the_slice/CLBLL_L.SLICEL_X0/positions_that_agree": 0, "rule/the_slice/CLBLL_R.SLICEL_X0/sites": 300, "rule/the_slice/CLBLL_R.SLICEL_X0/positions_that_agree": 0, "differs": 3}},
+    {"by": "the second die", "step": "S3.4, part 2, made again", "what": "the chain wrote the same rule", "file": "evidence/s3_4_part2_F8B3/rule.json", "says": {"sites": 222}, "the_same_here": ["sites", "the_slice", "the_sense", "the_half", "the_column", "the_word"]}
+   ],
+   "not_held_by": ["a measurement at any other site"]
+  },
+  {
+   "kind": "a rule",
+   "path": "evidence/s5_2_17A6/rule.json",
+   "sha256": "ba1a3cf08f1f8c5fd5031695c281d734adff2cff5ee50f4a4567b00b0b69bf01",
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 512,
+   "an_entry_is": "a LUT the rule was read from, at 128 SLICEL sites; the rule gives the places at others",
+   "counted": {"rule/luts": 512, "rule/luts_not_laid_out_so": 0},
+   "made_by": {"step": "S5.2", "board": "17A6", "date": "2026-12-16", "told_in": "docs/s5_plan.md, section 14"},
+   "held_since": [
+    {"by": "the grade", "step": "the rule held to the database", "what": "by the rule, the cells at 2,172 sites that were not measured lie where the database puts them; at the other 600 the rule names no column", "file": "evidence/s5_rule_grade_2026-12-28/grade.json", "says": {"sites/not_measured": 2772, "in_a_column_the_rule_names/sites": 2172, "in_a_column_the_rule_names/agree": 556032, "in_a_column_the_rule_names/differ": 0, "in_a_column_the_rule_does_not_name/sites": 600, "differs": 0}}
+   ],
+   "not_held_by": ["a measurement at the 2,772 other sites", "the second die: of this kind of place only the 128 sites were read there against the table"]
+  },
+  {
+   "kind": "the check bits",
+   "path": "evidence/check_word_2026-12-17/check_word.json",
+   "sha256": "166f0bf8163914948a28013af00c7d1ea0ab514d1fd11474d6f9db65e8dadc14",
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 3208,
+   "an_entry_is": "a place of a frame, with the word of thirteen bits it adds to bits 0 to 12 of word 50; eleven places have no word",
+   "counted": {"places_with_a_column": 3208, "places_without_one": 11, "columns": 3232},
+   "made_by": {"step": "S5, before S5.4", "board": "17A6", "date": "2026-12-17", "told_in": "docs/s5_plan.md, section 18"},
+   "held_since": [
+    {"by": "a confirming step", "step": "S5.4", "what": "bit 5 of the status said beforehand for each record of the runs, from this map, and right at each", "file": "evidence/s5_4_17A6/RESULT.md", "says": ["1,062 of the 5,231 records"]},
+    {"by": "a confirming step", "step": "BRAM.10", "what": "the same in block type 1: words that make every check right, words with one cell more, and zero", "file": "evidence/bram_10_17A6/bit_5.json", "says": {"the_map_holds_on_this_side": true, "states/q/bit_5_shown_after": 0, "states/zero/bit_5_shown_after": 258}},
+    {"by": "another source", "step": "S6.1", "what": "the error-correcting code in the tools of Project X-Ray gives the same word at each place; a comparison and no grade", "file": "evidence/check_word_formula_2026-12-29/comparison.json", "says": {"places_compared": 3208, "agree": 3208, "differ": 0}},
+    {"by": "the second die", "step": "BRAM.10 made again", "what": "bit 5 showed after the same records", "file": "evidence/b2_compare_F8B3_2026-12-29/all.json", "says": {"rows/8/runs": 2, "rows/8/holds": true}}
+   ],
+   "not_held_by": ["the grade: the database was not asked for it", "a write of one of the thirteen bits: every write of this project sent them as they were read"]
+  },
+  {
+   "kind": "the connections of one design",
+   "path": "evidence/s5_6b_17A6/graph.json",
+   "sha256": "b90f290f1c81271cd6dc9d9d73620e58a7fe94114c9a77cd615a7e2e197deb04",
+   "schema_file": null,
+   "label": "half-open",
+   "entries": 384,
+   "an_entry_is": "an input of one of the 64 LUTs of the design `s5b`, with the output or the bit of the register that drives it",
+   "counted": {"counts/inputs": 384, "pins": 64, "counts/with_a_driver": 384, "counts/listed": 0},
+   "made_by": {"step": "S5.6, part 2", "board": "17A6", "date": "2026-12-21", "told_in": "docs/s5_plan.md, section 22"},
+   "held_since": [
+    {"by": "another source", "step": "S5.6, the comparison", "what": "the nets of the design, committed before the runs: each input has the driver the graph gives", "file": "evidence/s5_6b_17A6/comparison.json", "says": {"counts/inputs": 384, "counts/alike": 384, "missed": 0, "not_there": 0}}
+   ],
+   "not_held_by": ["the grade: the database has no nets of a design", "the second die: this step was not made there"]
+  }
+ ]
+}

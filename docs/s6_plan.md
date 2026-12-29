@@ -1,0 +1,391 @@
+# S6, the grading and the report: plan (proposed on 2026-12-29; nothing of it is agreed)
+
+This is step 6 of `docs/roadmap.md`, the last: the grading, the report, and the end of this project. On 2026-12-29
+the owner closed step 4 and asked for this proposal. Sections 1 to 12 are the proposal. Section 13 lists what is the
+owner's to decide, each point with what the author recommends. Nothing of it is built. No line of it is a go-ahead
+for a push, and S6 as it is proposed uses no board.
+
+One thing of 2026-12-29 that no plan has set down yet. What was pushed that day has in it the serial number of the
+card, as U-Boot prints it (`evidence/board_F8B3_2026-12-28/`). The names of the two boards and the numbers their dies
+give were public before. The push was on the owner's word; of the serial number the author had not asked first, and
+said so afterwards. **The owner, the same day: the serial number of the card and those of the boards may be
+public.**
+
+## 1. What S6 is to deliver
+
+The proposal's table of stages has S6 as "Grading against prjxray-db; the report", writing nothing to configuration
+memory, with "a list of differences" as its output. The roadmap adds three things — the rule of S5 held to every
+SLICEL site, which was made ahead of S6 on 2026-12-28; the figure of which part of the bits is located; and what of
+the scope was not done, said plainly — and ends: "S6 closes zynq-selfmap. The tree is tagged; what follows copies
+from it and does not change it."
+
+**Where that stands.** The proposal put the grading at the end. It did not go so: on the owner's decisions each stage
+was graded at its own close (section 2.1). No table of this project waits for a grade. What is left is to bring
+together, to count, to say what was not done, and to close:
+
+1. **The list of differences, in one place** (section 3): what the gradings found, in both directions, and what they
+   did not compare. Today it is spread over nine grade files and five plans.
+2. **The count** of which part of the bits is located, made again with block RAM in it (section 6).
+3. **The description named in one place** (section 7): which files are the description that the proposal's first
+   sentence speaks of, each with its hash, its label and what held it.
+4. **The report** (section 8): one document a reader can take without the plans.
+5. **The close** (section 12): what is still owed from the stages before, done or said not done (section 9); the
+   suite in one process; the documents; the owner's word; the tag.
+
+Two questions more are the owner's, because each would add something no stage did: whether the map of the check
+bits is held to a published formula (section 4), and whether anything more is measured where a rule is wrong or
+silent (section 5). I recommend the first, which is small, and not the second.
+
+## 2. What is known going in
+
+### 2.1 The gradings that are made
+
+| what | graded | by | stored | differs |
+|---|---|---|---|---|
+| S1b: the frame addresses of block types 0 and 1 | 2026-11-15 to 2026-11-18 | `host/grade_s1b1.py`, `grade_s1b2.py`, `grade_s1b3.py` | a `grade.json` beside each of four chains (`evidence/s1b1r_…`, `s1b2b_…`, `s1b3_…`, `s1b4_…`) | nothing: 5,144 addresses |
+| S2: LUT RAM, the shift registers, the rule | 2026-11-26 | `host/grade_s2.py` | `evidence/s2_grade_2026-11-26/` | nothing |
+| S3: flip-flops, the rule | 2026-12-04 | `host/grade_s3.py` | `evidence/s3_grade_2026-12-04/` | no measured place; the rule, at 700 sites that were not measured |
+| S5: the cells of LUTs | 2026-12-21 | `host/grade_s5.py` | `evidence/s5_grade_2026-12-21/` | nothing |
+| S5: the rule at the sites not measured | 2026-12-28 | `host/grade_s5_rule.py` | `evidence/s5_rule_grade_2026-12-28/` | nothing |
+| block RAM: both tables, and the database's lines the other way | 2026-12-25 | `host/grade_bram.py` | `evidence/bram_grade_2026-12-25/` | nothing |
+
+The database is prjxray-db at `0a0adde` (2021-12-14), in a checkout beside the tree. Each grade file names the files
+of the database it read, with their hashes.
+
+S4 and the write side of block RAM have no grade: they locate nothing new, and of what the device does with a write
+the database says nothing. Nothing of the second die was held to the database (the owner,
+`docs/second_board_plan.md`, section 11).
+
+**The gradings are made again at every run of the whole suite.** For each of the five grades since S2 a test runs
+the grader on the stored description, with the database beside the tree, and holds the stored file to what the
+grader says (`TheGradeThatIsStored` in `tests/test_grade_*.py`; where there is no such checkout the test is skipped).
+The suite of 2026-12-29 ran them: its two skipped tests are others.
+
+### 2.2 The count as it stands
+
+`host/located.py` counts in the way the owner fixed on 2026-12-21 (`docs/s5_plan.md`, section 24, point 3). What it
+printed that day is stored (`evidence/s5_grade_2026-12-21/located.json`): 62,960 of the 16,625,408 bits of block
+types 0 and 1 located by measurement, 0.38 %; 825,296 said by a rule and not measured; the check bits of block type
+0 apart. It has nothing of block RAM, and it does not part what a rule says by what the database bears out. Both
+were left to S6.
+
+### 2.3 What the stages before handed to S6
+
+| from | what |
+|---|---|
+| `docs/s2_review.md`, F4 | at the next grading the grader's first output is committed as it comes, before anything is changed in what it reports |
+| `docs/s2_plan.md`, section 35, point 3 | before S6 "the complete set" of mutants once. Changed on 2026-11-25 (section 55 there: before a grading, every mutant the tool has never judged); the owner set the complete set aside on 2026-12-05 (`docs/s4_plan.md`, section 18, point 2), and no stage since has run it. Each of the 6,999 mutants of the list has a verdict of the tool, and all are killed |
+| `docs/s4_plan.md`, section 27 | the 700 sites of S3's rule; a message of the write guard that names the wrong word; the console program, which has the serial device written in it and does not close its log; the cost of the mutant tool's copies; whether the stored runs live in the repository |
+| `docs/s5_plan.md`, section 24, points 3 and 4 | the count made again when block RAM is done; the map of the check bits not held to a published formula "in this grading" |
+| `docs/s5_plan.md`, sections 30 and 31 | the count parted by what the database bears out; one sentence at the head of `host/grade_s5_rule.py` that is not exact |
+| `docs/bram_plan.md`, sections 26 and 72.8 | small things of the console and of the sender; the linker script of `probes/ret2uboot`; the paths of one machine; schemas for the later products; small things in three tools; a known limit of `bram_b`; how block type 1 enters the count; that the write side has no grade, and the report says on what it stands |
+| `docs/second_board_plan.md`, sections 10 and 18 | the second die's result is half-open; the bit a write to block RAM needs stands on two dies and on no database; B2 located nothing new |
+| `docs/roadmap.md`, step 6 | the figure of what is located; what of the scope was not done, said plainly; the tag |
+
+## 3. The grading: one list, and no comparison made again
+
+**No table is graded again, and no new comparison with the database is proposed.** Every description this project
+stored has its grade (section 2.1), each made once, on a plan committed before the database was opened for it. A
+second grading of the same tables against the same checkout could say only what the tests say at every run of the
+suite.
+
+**What S6 makes is the list**, as a part of the report, each line with the grade file and the key it is taken from.
+By the stored grades it has this form:
+
+- **Differs: one thing.** The rule of S3 names the eight bits of a slice by the kind of the site. In the database
+  they go by the place of the site in its tile. At the 700 SLICEL sites that are the first of a tile of two SLICEL
+  sites the rule's slice is one bit off at each position. None of them was measured, and they lie in columns for
+  which the rule names no frames. **Nothing that was measured differs, in any stage.**
+- **The database has it, and this project has no place for it** — of the kinds in scope: the cells of the LUTs at
+  the 400 SLICEM sites of four columns of sites and at the 600 SLICEL sites of six, and the flip-flops at the 2,200
+  sites of 22 columns. These are columns in which no step measured a site, so no rule names their frames.
+- **This project has it, and the database has no line for it**: which stage of a shift register is which bit; the
+  map of the thirteen check bits, and when bit 5 of the status shows; the bit a write to block RAM needs, of which
+  7,680 places read one; the 112 frames of block type 2; and what the device does — it does not write the second
+  frame of a stream, a read moves outputs of block RAMs, half of the places of a shift register keep no write.
+- **Not compared, by decision**: the graph of S5.6, which was held to the design's own nets (the owner,
+  2026-12-20); the second die (the owner, 2026-12-28); the check bits and a formula (section 4).
+- **Out of scope, and so not compared**: routing, I/O, clocking, the settings of a slice and of a memory. No grader
+  compares them.
+
+The numbers above are those of the stored grades as the plans have them. The report takes each from its file.
+
+## 4. The check bits and a published formula
+
+S5 found thirteen bits of a frame that move with its content and are no cells, bits 0 to 12 of word 50. From frames
+the device gave it solved a map: which word of thirteen bits each other place of a frame adds to them
+(`evidence/check_word_2026-12-17/`). 3,208 places have a word. Eleven have none, all in word 50, because no stored
+frame has one of them set. From the map it is said beforehand after which reads bit 5 of the status shows. It was
+said, and came so, at each of the 9,263 records of S5's writes, at each of the 21,672 reads of the read side of
+block RAM and at each of the 8,266 records of its write side. On the second die it came out the same.
+
+The author expects that the thirteen bits are the error-correcting code of a frame of this family, for which
+published open programs have a formula. On 2026-12-21 the owner decided that the map is not held to such a formula
+"in this grading" (`docs/s5_plan.md`, section 24, point 4). S6 is the last place where it can be.
+
+**It would be no grading by the proposal's words.** Section 3 of the proposal names one source for grading,
+prjxray-db. A formula in the source of a program is another source. So it is the owner's to allow, and wherever it
+is told it is told as what it is: a comparison with a published formula, apart from the grades.
+
+**What would be compared**, fixed here before the source is opened: for each of the 3,208 places, the word the map
+has and the word the formula gives for a frame with that one place set. Of the eleven places without a word the
+formula's words are listed, and nothing is held. If the two differ throughout and agree under another order of the
+thirteen bits or of the bits of a word, that is told as a difference, with the reading named, as the graders do.
+
+**The source**: the Project X-Ray tools, whose checkout lies beside the tree at `c9f02d85`; the grading of S3 read
+two files of one of its fuzzers afterwards (`docs/s3_plan.md`, section 54). By the names of its files it has the
+formula in `lib/xilinx/xc7series/ecc.cc` and vectors in a test beside it. No program of this project reads them,
+and neither was opened for this proposal.
+
+**What it costs**: one program of the size of `host/located.py`, which writes the formula again in its own lines
+and says where it is from, with the notice its licence asks for; its tests, on made-up maps and with the source's
+own vectors if it has them; its mutants, once; a line in `NOTICE`. No board. It is run once on the stored map, and
+what it prints is committed as it comes.
+
+**What I say beforehand**: no difference at the 3,208 places. The reasons: every word of the map has an odd number
+of ones and no two are alike, so that one bit turned over, or two, never leaves the thirteen bits right, which is
+what a check of that kind is built for; and bit 5 is `PCFG_SEU_ERR` by UG585's name. If it differs, the map is not
+changed. It is what the device showed, and the formula is then not this device's.
+
+*The other way:* not made. The report then says on what the map stands — the device, two dies, and what was said
+beforehand — and that the author's expectation was held to nothing.
+
+## 5. The sites at which a rule is wrong or silent
+
+Four sets of sites have no measured place, and no rule gives them one that the database bears out:
+
+| | sites | what is so there |
+|---|---|---|
+| flip-flops at the first site of a tile of two SLICEL sites | 700 | the rule's slice is one bit off (the grade of S3); the rule names no frames for their columns |
+| flip-flops at the other sites of the 22 columns of sites that S3 did not measure | 1,500 | the rule names no frames for their columns; its other parts hold in the database |
+| LUT RAM in four columns of sites (X0, X4, X6, X8) | 400 | the rule names no frames for these columns; its other parts hold in the database |
+| LUTs of SLICEL sites in six columns of sites (X1, X2, X3, X5, X7, X9) | 600 | the rule names no frames for these columns; its other parts hold in the database |
+
+**I do not propose to measure any of them.** A measurement needs a new design for each, built and brought to the
+card, a board, and steps of the weight of S3.4 or S5.3. And it would be made after the database's lines for exactly
+these sites have been held against the rules by the graders of this project; whatever it found would have to say
+so. What the device was asked is told. Where it was not asked, the report says which rule speaks, whether the
+database bears the rule out, and that the device was not asked.
+
+**The rules are left as they are stored.** The proposal has it so: a grade is never edited back into the
+description. The report says of S3's rule what its grade found, and names the 700 sites.
+
+*The other way:* a step on the board before the close, on a proposal of its own and with its own words for the
+board.
+
+## 6. The count, made again
+
+`host/located.py` and what it printed on 2026-12-21 stay as they are: that figure is a record. The count of S6 is
+**a program of its own**, `host/located_s6.py`, which takes the reading of the descriptions from the older one.
+
+The way of counting, to be fixed before the program is written, as on 2026-12-21:
+
+1. **Over** the bits of the frames of block types 0 and 1 that the census has, 16,625,408, **and over each block
+   type apart**: 12,488,448 and 4,136,960. The two are so unlike that one figure without the other two misleads.
+   Block type 2, 112 frames that read zero, stays outside, as before.
+2. **Located by measurement**, each bit once: what the count of 2026-12-21 has, and the cells of block RAM. The
+   table of `bram_a` is counted first (BRAM.2, confirmed by BRAM.3), the table of `bram_b` after it (BRAM.7,
+   confirmed by BRAM.8), and the program says how many places of the second are new. I expect none.
+3. **Said by a rule and not measured**: as before, and now **parted by the stored grades** into what the database
+   bears out and what it does not. The program reads the grade files. It reads no database.
+4. **Apart, as before: the check bits**, thirteen a frame — now of both block types, since the map held at every
+   read of block type 1 that the stage on block RAM made.
+5. **Apart, and new: bits of which this project found what the device does with them, and not what they are.** The
+   bit a write to block RAM needs: the places where it was sent as zero in a write that was kept, counted from the
+   stored products of BRAM.14, BRAM.17 and BRAM.18, and the 7,680 places of its kind, which read one in every
+   reading. The other 31 bits between two memories, at the one pair where each was asked. The 140 bits of S3 that
+   change and follow no flip-flop, and its six that change between two captures of one state. **None of these is
+   counted as located.**
+6. **A second table, over the kinds in scope**: of the cells of LUTs at SLICEM sites, of the cells of LUTs at SLICEL
+   sites, of the flip-flops and of the cells of block RAM that the part has, how many are located by measurement,
+   how many a rule gives that the database bears out, and how many have no place. The count of sites is taken from
+   the stored grades, and so it is the database's: this table is no closed-book figure, and says so.
+
+**What I say beforehand**: 2,274,800 bits located by measurement, 13.7 % of all — 62,960 of block type 0, which is
+0.50 % of it, and 2,211,840 of block type 1, 53.5 % of it; of the 825,296 places a rule gives, all borne out and
+none differing; 66,872 check bits.
+
+The program prints JSON and writes nothing. Its first output on the stored files is committed as it comes
+(`evidence/s6_count_<date>/`), and a test holds the stored file to the program, as with a grade. Its tests are on
+made-up files; its mutants are judged once (section 10).
+
+## 7. The description, named in one place
+
+The proposal's first sentence asks for "a structure description that carries its evidence". It exists, as files of
+several forms, each in the directory of the step that made it:
+
+| kind | the files | a schema file |
+|---|---|---|
+| frame addresses | `census/frame_census_17A6.json` | yes |
+| LUT RAM | `evidence/s2_5b_17A6/ram_map.json`; S2.3's, of one site | yes |
+| shift registers | `evidence/s2_4b_17A6_2026-11-23/srl_map.json` | yes |
+| flip-flops | `evidence/s3_4_part2_17A6/ff_map.json`; S3.3's, of one site | yes |
+| LUTs of SLICEL sites | `evidence/s5_2_17A6/table.json` | yes |
+| block RAM | `evidence/bram_2_17A6/table.json` and `table.bin`; `evidence/bram_7_17A6/`, the same two | no |
+| what takes a write | the write maps of S4.3 and S4.4e; the write tables of S5.4, S5.5 and BRAM.14; the cells of BRAM.17; the places of BRAM.18 | the first two |
+| the rules | `rule.json` of S2.5, S3.4 and S5.2 | no |
+| the check bits | `evidence/check_word_2026-12-17/check_word.json` | no |
+| the connections of one design | `evidence/s5_6b_17A6/graph.json` | no |
+
+Proposed: **an index**, `description/index.json`, with a `README.md` beside it. For each of these files it has the
+path, the sha256, the kind, the number of entries, the label the file carries, the step that made it, and what held
+it since: a confirming step, a write, the grade, the second die. **No stored file is moved, copied or changed.** One
+test holds every hash and every count of the index to the files. The index is no host program, so it has no
+mutants.
+
+Not proposed: one description in one form. It would be a new program and a new schema over 2.27 million entries, it
+would say nothing the files do not say, and the copied schema of the proposal's section 4 has no place for most of
+them (the note of 2026-11-22 there).
+
+**Schemas for the later products** were left for S6 by `docs/bram_plan.md`, section 26, point 11. I propose none. A
+schema here was what a chain held its own output to as it wrote it. A schema written afterwards, for files that no
+program writes again, guards nothing. The index says which files have one.
+
+## 8. The report
+
+One document, `docs/report.md`, for a reader who has not read the plans. It brings no new result: every number in
+it is taken from a stored file or from a section that is closed, and it names where.
+
+Its parts:
+
+1. What was asked, and the answer on one page.
+2. The method: the prober on the PS and PCAP; states, candidates, a table, a content that confirms it, a write; that
+   nothing is graded before it is stored; the safety check by rule.
+3. What is located, kind by kind: how many by measurement, the file, what confirmed it, whether a write turned it,
+   what the second die said, and for each **where the question came from and where the evidence came from** (the
+   owner's ruling of 2026-12-26; `docs/bram_plan.md`, section 47.6).
+4. The grading: each grade, its date, the database's commit; then the list of section 3.
+5. The count of section 6: the three figures side by side, and the table over the kinds in scope.
+6. What the device does that no table says: bit 5 and the check bits; the second frame of a stream; a read and the
+   outputs of block RAM; the places of a shift register that keep no write; the bit a write to block RAM needs.
+7. What was said beforehand and did not hold: the eight memories of S2.5, the slice of S3, the order of the frames
+   in S5.2, the two halves of a block RAM. And what stopped: the halted chains, which are kept as records.
+8. What was not done, held against the proposal: its scope, line by line; its nine open questions, each with where
+   it stands; and what the stages before left owed (section 9).
+9. What can be claimed: the proposal's section 9 and its limits — one type of device, two dies, one database, a
+   search of the literature as of 2026-12.
+10. What it cost: runs, time on the board, programs, tests, mutants.
+11. What comes after: routing, and a device without a PS, each a project of its own.
+
+**The style** is that of `README.md` and `docs/results.md`: short sentences, one statement each. **The length**:
+under 400 lines. `README.md` keeps its form; its table of stages, its count and its list of documents are brought
+up to date, and it points to the report.
+
+**The labels.** "Half-open" has two senses in this tree: the proposal's, "also uses what value our own design put
+there" (S5, block RAM), and B2's, "the tables of the first board are the reference". The stored files carry the
+labels their programs wrote, and are not changed. The report gives no bare label: of each result it says the two
+things of part 3. The table of names in `README.md` gets both senses.
+
+**Before the report is put to the owner its numbers are traced**: each number to its file and its key, and the
+trace kept as a table in this plan. No test reads the report.
+
+## 9. What is owed from the stages before
+
+| | owed | from | proposed |
+|---|---|---|---|
+| 1 | a grader's first output committed as it comes | `docs/s2_review.md`, F4 | done so for the count, and for the comparison of section 4 if it is made |
+| 2 | the complete set of mutants before S6 | `docs/s2_plan.md`, section 35 | not run: set aside since 2026-12-05, and each mutant has its verdict (section 2.3). The mutants of the new programs once |
+| 3 | small things of the console and of the YMODEM sender | `docs/bram_plan.md`, section 26, point 8 | not done: they are the programs that drive a board, and no run follows in this project |
+| 4 | `host/uboot_console.py` has the serial device written in it and does not close its log | `docs/s4_plan.md`, section 27 | not done: the same |
+| 5 | a message of the write guard names word 9 where another word is the one | `docs/s4_plan.md`, section 27 | not done: it was for a next image, and there is none |
+| 6 | the linker script of `probes/ret2uboot` | `docs/bram_plan.md`, section 26, point 8 | not done: the probe is not built again |
+| 7 | the paths of one machine; small things in three tools | `docs/bram_plan.md`, section 26, point 11 | not done. `README.md` says what a reader needs beside the tree |
+| 8 | in `bram_b`, a change of port B in the clock edge in which a change of port A is taken is not counted | `docs/bram_plan.md`, section 26, point 9 | not done: the bitstream is not built again |
+| 9 | schemas for the later products | `docs/bram_plan.md`, section 26, point 11 | none (section 7) |
+| 10 | the mutant tool copies all of `evidence/` for each copy of the tree | `docs/s4_plan.md`, section 27 | not done |
+| 11 | one sentence at the head of `host/grade_s5_rule.py` is not exact | `docs/s5_plan.md`, section 31 | left: the program stays what the tool judged and what made the grade |
+| 12 | the tree on the mutant server is at an old commit | `docs/bram_plan.md`, section 72.6 | nothing: the server is not used again for this project |
+| 13 | whether the stored runs live outside the repository | `docs/s4_plan.md`, section 27 | the owner's. I propose that they stay: the tests judge every stored run again from the tree, and the tag then holds all of it (1.9 GB in the tree) |
+| 14 | the 700 sites of S3's rule | `docs/s4_plan.md`, section 27 | section 5 |
+| 15 | the labels of what S2 stored | `docs/s2_review.md`, F1 | section 8, the labels |
+| 16 | the lines of `proposal.md` marked *Status* | | brought to the close: the table of stages, the count in its section 9, the open questions |
+
+Rows 3 to 12 are each listed in the report, part 8. None of them is done here, because each would change a program
+of record at the close, and none matters without a further run on a board or a further use of the tool. If the
+owner wants one of them done, it is a change of a program, with its tests and its mutants, before the tag.
+
+## 10. What has to be built, the order, and what it costs
+
+1. **The owner's decisions** on section 13, committed before anything is built.
+2. **S6.0, the count**: `host/located_s6.py` and its tests; its mutants listed, and judged by the tool once; then
+   the program run once on the stored files, and what it prints committed as it comes; a test of the stored file.
+3. **S6.1, the check bits and the formula**, if the owner allows it: the source opened; the program, its tests and
+   its mutants as in S6.0; run once on the stored map; what it prints committed as it comes.
+4. **S6.2, the index** of the description, and its test.
+5. **S6.3, the report**, the trace of its numbers, and the documents.
+6. **S6.4, the close** (section 12).
+
+What it costs:
+
+- **Programs**: one, or two with section 4, each between `host/located.py` (123 lines) and `host/grade_s5_rule.py`
+  (249 lines) in size. No program of record is changed.
+- **Tests**: of the order of 15 to 40 for each program, and one file for the index.
+- **Mutants**: the two programs nearest in kind have 14 (`host/located.py`) and 73 (`host/grade_s5_rule.py`); the
+  73 took the tool two minutes in two copies on this machine. Where the new ones are judged, and at what cost, is
+  put to the owner when the lists are known.
+- **The suite in one process**, once, at the close: 43 minutes on 2026-12-29.
+- **No board, no card, no image, no design, no Vivado.**
+
+## 11. What S6 will not do
+
+- It measures nothing.
+- It changes no table, no rule and no stored run.
+- It does not say that a place is right where neither the device nor the database was asked.
+- The count is a count and no grade. And 13.7 % is no measure of how much of the device is understood: 97 % of the
+  bits it counts are the content of block RAM.
+- No new search of the literature. The statement stays "not found in a search as of 2026-12", with the limits that
+  the proposal's section 9 gives, and no claim of being first is made.
+- Nothing of routing, and nothing for a device without a PS. The roadmap has both as projects of their own.
+
+## 12. The close
+
+- **The suite in one process**, on the tree with everything in. By the owner's rule of 2026-12-28 it is run then
+  without asking.
+- **The documents**: `README.md`; `docs/results.md`, a last part for S6; `docs/roadmap.md`; `docs/README.md`;
+  `proposal.md`, its last lines marked *Status*; `NOTICE`, if section 4 is made.
+- **The report is put to the owner. The owner closes S6, and with it the project.**
+- **The tag**: an annotated tag on the commit of the close. I propose the name `v1.0.0`. It is pushed with that
+  commit, on the owner's word. No release page is made on GitHub unless the owner asks for one.
+- **After the tag** `main` is left as it is. A fault found later in a document or in a result is told in a file of
+  errata, in a commit after the tag. The tag is not moved, and no stored run is changed. The two branches of
+  experiments stay as they are, public and not merged (`docs/bram_plan.md`, section 72.7).
+
+## 13. For the owner
+
+1. **The names.** "S6" for the stage, S6.0 to S6.4 for its parts, this file as it is named, the report as
+   `docs/report.md`, the count as `host/located_s6.py`. *(Recommended; any other name is as good.)*
+2. **No table is graded again, and no new comparison with the database is made; S6 makes the list** (section 3).
+   *(Recommended.)* *The other way:* each grader run once more by hand, and its output stored beside the old. It
+   shows nothing that the tests do not show at every run of the suite.
+3. **The map of the check bits is held to a published formula** (section 4), in S6, as a comparison of its own and
+   no grade, with its source named. *(Recommended: it is small, S6 is the last place for it, and without it the
+   report leaves what the thirteen bits are as the author's expectation.)* *The other way:* never, and the report
+   says on what the map stands.
+4. **Nothing more is measured where a rule is wrong or silent** (section 5); the 700 sites of S3's rule and the
+   columns that no rule names are reported. S6 uses no board. *(Recommended.)* *The other way:* a step on the board
+   before the close, on a proposal of its own.
+5. **The way of counting is section 6**, fixed now: a program of its own; three figures, and never the one alone;
+   the bits of its point 5 apart, and not counted as located; the second table over the kinds in scope.
+   *(Recommended.)*
+6. **The description: an index and one test** (section 7); no description in one form; no new schema.
+   *(Recommended.)* *The other way:* a table in the report and nothing more, with hashes that no test holds.
+7. **The report: `docs/report.md`**, the eleven parts of section 8, in the style of `README.md`, under 400 lines,
+   its numbers traced. *(Recommended.)*
+8. **The labels**: no bare label in the report; both senses of "half-open" in the README's table of names; no
+   stored file changed. *(Recommended.)*
+9. **What is owed: section 9 as it is proposed** — rows 3 to 12 not done, and each listed in the report.
+   *(Recommended.)*
+10. **The stored runs stay in the repository** (section 9, row 13). *(Recommended.)*
+11. **Mutants: those of the new programs, once.** Where they are judged, and at what cost, when the lists are known.
+    **The suite in one process: at the close.**
+12. **No new search of the literature**; the report's statement is "as of 2026-12". *(Recommended.)* *The other
+    way:* the search brought forward once more before the report is written. Its notes are kept outside this
+    repository.
+13. **A review from outside before the close** is the owner's to call for. If there is one, it is of the tree at
+    the commit of the report, and each of its points is held to the source before anything is taken from it, as
+    before.
+14. **The tag: `v1.0.0`, annotated, on the commit of the close; no release page.** *(Recommended; the name is the
+    owner's.)*
+15. **After the tag**: `main` left as it is; errata in a file, in commits after the tag; the tag not moved.
+    *(Recommended.)*
+16. **Each push on a word of its own**, as before. This proposal is committed and not pushed.
